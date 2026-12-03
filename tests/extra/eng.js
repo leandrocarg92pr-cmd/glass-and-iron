@@ -1,0 +1,10 @@
+const fs=require('fs'); eval(fs.readFileSync('/home/claude/tx/tube.js','utf8')+';global.TUBE=TUBE;');
+const M=TUBE.PRESETS['el34']||Object.values(TUBE.PRESETS).find(m=>/EL34/.test(m.name));
+const base={model:M,topo:'SE',Vb:300,Vs:300,Iq:0.075,Raa:3000,x:0.43,c:0,drive:1,vpk:null,vfull:null,scrCu:true};
+const show=(n,T)=>{const t0=Date.now();const r=TUBE.run(T);console.log(n,'ms',Date.now()-t0,'Iq',(r.Iq*1e3).toFixed(1),'Vk',r.Vk.toFixed(2),'bias',r.bias.toFixed(2),'Vmax',r.Vmax.toFixed(2),'P1max',r.P1max.toFixed(2),'Rsrc',r.ss.Rsrc.toFixed(0),'gain',r.ss.gain.toFixed(2),JSON.stringify(r.bp).slice(0,260),r.warn)};
+show('SE fixed',base);
+show('SE cath auto',{...base,bmode:'cath'});
+show('SE cath 270',{...base,bmode:'cath',Rk:270});
+show('SE zener 20',{...base,bmode:'zener',Vz:20});
+const pp={...base,topo:'PP',Vb:450,Iq:0.04,Raa:6600};
+show('PP fixed',pp); show('PP cath shared',{...pp,bmode:'cath'}); show('PP cath each',{...pp,bmode:'cath',kshare:'each'}); show('PP zener',{...pp,bmode:'zener'});

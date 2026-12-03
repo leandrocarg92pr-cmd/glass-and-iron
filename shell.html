@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glass &amp; Iron · Tube Amp Magnetics Workstation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a bench instrument, exact and quiet; numbers first.
+   IDEA: the front panel of a precision test set: readouts on top, scales below, knobs at left.
+   PICTURE: the winding window drawn to scale with its MMF profile, plus live response/B-H scales.
+   COLOUR and TYPE: aluminium ground, black ink, one orange pointer; Geist + Geist Mono for readouts.
+   LAYOUT: toggles and readout strip across the top; inputs column left, live plots and tables right. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#e9eaec,#141517);--panel:light-dark(#f6f6f7,#1c1d20);--ink:light-dark(#121314,#e8e9ea);--mute:light-dark(#5d6168,#9a9ea6);
+ --rule:light-dark(#cfd1d5,#2e3035);--acc:#ff4f00;--c2:light-dark(#1f5fae,#6aa6ff);--c3:light-dark(#0f8a6a,#3fd0a6);--c4:light-dark(#8a5a00,#e0b050);
+ --c5:light-dark(#9b2c6e,#ef7fbf);--c6:light-dark(#4b5563,#b6bcc6);--bob:light-dark(#b08a4e,#9a7a48);--insu:light-dark(#e3d78c,#8a8048);--warnbg:light-dark(#fff1e8,#2a1a12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* neon: dark ground, glowing pointer colours */
+:root[data-theme=neon]{color-scheme:dark;--bg:#07060f;--panel:#0f0d1d;--ink:#eafcff;--mute:#8f9cc2;--rule:#2a2648;--acc:#ff2bd6;--c2:#00e5ff;--c3:#39ff88;--c4:#ffe14d;--c5:#b45cff;--c6:#7d86a8;--warnbg:#24102a;--bob:#c77dff;--insu:#00b3a4}
+:root[data-theme=neon] .ro b,:root[data-theme=neon] h1,:root[data-theme=neon] .sechead h2{text-shadow:0 0 10px rgba(0,229,255,.55),0 0 22px rgba(255,43,214,.25)}
+:root[data-theme=neon] .card,:root[data-theme=neon] details.box,:root[data-theme=neon] .setdlg{box-shadow:0 0 0 1px rgba(0,229,255,.12),0 0 18px -6px rgba(255,43,214,.35)}
+:root[data-theme=neon] .btn.pri{box-shadow:0 0 14px rgba(255,43,214,.6)}
+:root[data-theme=neon] input[type=range]{accent-color:#00e5ff}
+/* vintage: paper, sepia ink, rust pointer, serif headings */
+:root[data-theme=vintage]{color-scheme:light;--bg:#e9dfc8;--panel:#f5edd9;--ink:#2e2216;--mute:#6f5d47;--rule:#cbb996;--acc:#b3471f;--c2:#2f5d7c;--c3:#5f7a33;--c4:#a67312;--c5:#7d3a5f;--c6:#6d6455;--warnbg:#f3dcc4;--bob:#8a6b3e;--insu:#d8c27a}
+:root[data-theme=vintage] h1,:root[data-theme=vintage] h2,:root[data-theme=vintage] h3,:root[data-theme=vintage] .sechead h2,:root[data-theme=vintage] summary{font-family:Georgia,'Times New Roman',serif;letter-spacing:0}
+:root[data-theme=vintage] .card,:root[data-theme=vintage] details.box{box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),0 1px 0 rgba(60,40,20,.15)}
+:root[data-theme=vintage] .ro b{font-family:'Courier New',monospace;font-weight:600}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs,15px)/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(26px,3.4vw,38px);line-height:1.05;margin:0;font-weight:600;letter-spacing:-.01em}
+h2{font-size:17px;margin:0 0 8px;font-weight:600}
+.band{padding:clamp(16px,2.4vw,28px) max(3vw,14px)}
+.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between;border-bottom:1px solid var(--rule)}
+.sub{color:var(--mute);margin:6px 0 0;max-width:62ch}
+.toggles{display:flex;flex-wrap:wrap;gap:10px}
+.topright{display:flex;flex-direction:column;align-items:flex-end;gap:12px;margin-left:auto}
+.credit{margin:0;text-align:right;font-size:12px;line-height:1.5;color:var(--mute)}.credit .cname{color:var(--ink);font-weight:600}
+.credit a,.linkbtn{color:var(--acc)}
+.refs{margin:6px 0 14px;padding-left:22px}.refs li{margin:0 0 6px;font-size:13px;line-height:1.5}
+sup.cite{color:var(--acc);font-size:.72em;font-weight:600}
+.schem{width:100%;height:auto;max-width:780px;display:block;margin:4px auto}
+.schem line,.schem polyline,.schem path,.schem rect,.schem polygon,.schem circle{stroke:var(--ink);stroke-width:1.6;vector-effect:non-scaling-stroke}
+.schem .env{fill:none;stroke:var(--mute);stroke-width:1.6}
+.schem .w{stroke:var(--ink);stroke-width:1.6}
+.schem .coil{stroke:var(--acc);stroke-width:1.8}
+.schem .core{stroke:var(--mute);stroke-width:2}
+.schem .jn{fill:var(--ink);stroke:none}
+.schem .arr{fill:var(--ink);stroke:none}
+.schem .res{fill:none;stroke:var(--ink)}
+.gflow{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin:0 0 12px}.gblk{border:1px solid var(--rule);border-radius:8px;padding:8px 10px;min-width:96px;display:flex;flex-direction:column;gap:2px;background:var(--panel)}.gblk b{font-family:'Geist Mono',monospace;font-weight:500}.gblk span{font-size:12px;color:var(--mute)}.garr{display:flex;flex-direction:column;justify-content:center;font-size:12px;color:var(--mute);text-align:center;padding:0 2px}.garr span:first-child{color:var(--acc);font-family:'Geist Mono',monospace}
+.schem .capp{stroke:var(--ink);stroke-width:2.2}
+.schem .zen{fill:none;stroke:var(--ink);stroke-width:1.6}
+.schem .sup{fill:var(--panel)}
+.schem .sup.bp{stroke:var(--c4)}.schem .sup.vs{stroke:var(--c2)}
+.schem .spk{fill:var(--panel);stroke:var(--mute)}
+.schem .gnd line{stroke:var(--mute)}
+.schem text{fill:var(--ink);font:12px var(--ui,system-ui,sans-serif)}
+.schem .sl{fill:var(--mute);font-size:12px}
+.schem .sl.sm{font-size:11px}
+.schem .tl{fill:var(--ink);font-size:12px;font-weight:600;text-anchor:middle}
+.schem .sl{text-anchor:start}
+.schem .sl.end{text-anchor:end}
+.schem .sup.vg{stroke:var(--c5)}
+.schembox{border:1px solid var(--rule);border-radius:12px;padding:10px 12px;background:var(--panel)}
+h4{margin:14px 0 4px;font-size:13px;letter-spacing:.02em;color:var(--mute);text-transform:uppercase}.linkbtn{background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:underline}
+@media (max-width:760px){.topright{align-items:flex-start;margin-left:0}.credit{text-align:left}}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:8px;overflow:hidden;background:var(--panel)}
+.seg button{font:500 14px Geist,sans-serif;color:var(--ink);background:none;border:0;padding:0 14px;min-height:40px;cursor:pointer;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.readout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-bottom:1px solid var(--rule);background:var(--panel)}@media(min-width:720px){.readout{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(min-width:1360px){.readout{grid-template-columns:repeat(8,minmax(0,1fr))}}.readout .ro-fatal{grid-column:1/-1}
+.ro{padding:12px 16px;border-right:1px solid var(--rule)}
+.readout .ro{border-bottom:1px solid var(--rule);margin-bottom:-1px}.ro b{display:block;font:500 clamp(20px,2.4vw,32px)/1.1 'Geist Mono',monospace;white-space:nowrap}@media(min-width:1360px){.ro b{font-size:clamp(20px,1.65vw,30px)}}
+.ro span{color:var(--mute);font-size:13px;display:block}.ro small{display:block;margin-top:3px;font-size:11.5px;line-height:1.3;color:var(--mute);opacity:.85}.ro b sup{font-size:.55em;line-height:0}.ro small sup{font-size:.8em;line-height:0}.ro b{overflow:hidden;text-overflow:ellipsis}
+.ro.bad b{color:var(--acc)}
+.main{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:980px){.main{grid-template-columns:minmax(0,1fr)}}
+details.box{background:var(--panel);border:1px solid var(--rule);border-radius:10px;margin-bottom:12px}
+details.box>summary{cursor:pointer;padding:12px 14px;font-weight:600;list-style:none;min-height:44px}
+details.box>summary::after{content:'+';float:right;color:var(--mute)}details.box[open]>summary::after{content:'–'}
+.fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 12px;padding:0 14px 14px}
+.fields label{display:flex;flex-direction:column;font-size:calc(var(--fs,15px) - 2px);color:var(--mute);gap:3px}
+.fields label.chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px}
+input,select{font:16px 'Geist Mono',monospace;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:7px 8px;min-height:40px;width:100%}
+input[type=checkbox]{width:20px;min-height:20px;accent-color:var(--acc)}
+.full{grid-column:1/-1}
+.wt{width:100%;border-collapse:collapse;font-size:13px}
+.wt th{text-align:left;color:var(--mute);font-weight:500;padding:4px 3px;white-space:nowrap}
+.wt td{padding:3px}
+.wt input,.wt select{font-size:14px;padding:5px;min-height:36px}
+.wt .n{width:64px;min-width:58px}.wt .id{width:54px;min-width:50px}.wt select{min-width:82px}
+.btn{font:500 14px Geist,sans-serif;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:0 14px 14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px;min-height:0}
+.fig{position:relative;height:var(--figh,280px)}.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.fig.tall{height:calc(var(--figh,280px) + 40px)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px;border-radius:2px}
+table.res{width:100%;border-collapse:collapse;font-size:calc(var(--fs,15px) - 1px)}
+table.res td,table.res th{padding:5px 6px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+table.res td:first-child,table.res th:first-child{text-align:left;white-space:normal}
+table.res th{color:var(--mute);font-weight:500}
+.num{font-family:'Geist Mono',monospace}
+.scroll{overflow-x:auto}
+.warns{margin:0;padding:10px 14px 10px 30px;background:var(--warnbg);border-left:3px solid var(--acc);border-radius:6px}
+.warns:empty{display:none}
+.note{color:var(--mute);font-size:calc(var(--fs,15px) - 2px)}
+.notes{padding:0 16px 16px;font-size:calc(var(--fs,15px) - 1px)}.notes p{margin:6px 0}.notes code{font:13px 'Geist Mono',monospace}
+textarea{width:100%;min-height:120px;font:13px 'Geist Mono',monospace;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:8px}
+.fatal{color:var(--acc);font-weight:600}
+[hidden]{display:none!important}
+html{scroll-padding-top:66px}
+.secnav{position:sticky;top:0;z-index:20;display:flex;gap:6px;overflow-x:auto;padding:8px max(3vw,14px);background:var(--bg);border-bottom:1px solid var(--rule);box-shadow:0 6px 12px -10px rgba(0,0,0,.25)}
+.secnav a{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:500;border:1px solid var(--rule);background:var(--panel)}
+.secnav a[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.secnav a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.sechead{padding:clamp(26px,3.4vw,44px) max(3vw,14px) 0}
+.sec+.sec .sechead{border-top:1px solid var(--rule)}
+.sechead h2{font-size:clamp(24px,2.6vw,32px);line-height:1.1;margin:0;font-weight:600;letter-spacing:-.01em}
+.sechead p{margin:6px 0 0;color:var(--mute);max-width:72ch}
+.subsec{font-size:15px;font-weight:600;color:var(--mute);margin:8px 0 10px}.subsec~.subsec{margin-top:26px}
+.grid2{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:980px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.stack{display:grid;gap:14px;align-content:start}
+#specInputs .fields{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.sec .tubeband{border-bottom:0}
+table.res.wrap td{white-space:normal;text-align:left;vertical-align:top;line-height:1.4}table.res.wrap td:first-child{width:9em;color:var(--mute)}table.res.wrap td.num{font-family:inherit}
+.ctog{all:unset;cursor:pointer;display:flex;gap:8px;align-items:baseline;min-height:28px}.ctog:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.chev{color:var(--mute);width:12px;flex:none}.card.closed .cbody,.tubeband.closed .tgrid{display:none}.card.closed h2,.tubeband.closed .thead{margin:0}
+.tubeband{border-bottom:1px solid var(--rule);padding-bottom:20px}
+.thead{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;margin-bottom:12px}.thead h2{margin:0;font-size:20px}
+.thead .chk,.fields .chk{display:flex;align-items:center;gap:8px;font-size:14px}
+.tgrid{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr) minmax(0,340px);gap:18px;align-items:start}
+@media(max-width:1250px){.tgrid{grid-template-columns:minmax(0,290px) minmax(0,1fr)}.tread{grid-column:1/-1}}
+@media(max-width:780px){.tgrid{grid-template-columns:minmax(0,1fr)}.tplot{order:-1}}
+.tctl .blk{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:3px;margin-bottom:8px}
+.sl{margin-bottom:6px}.sl label{font-size:13px;color:var(--mute)}
+.slr{display:flex;gap:8px;align-items:center}.slr input[type=range]{flex:1;accent-color:var(--acc);min-height:32px;padding:0;border:0;background:none}
+.slr .sv{width:86px;flex:none;padding:5px 6px;min-height:36px;font-size:15px}
+.tctl details{margin-top:8px;border-top:1px solid var(--rule)}.tctl details>summary{cursor:pointer;padding:10px 0;font-weight:500;min-height:40px}
+.tctl .fields{padding:0 0 10px}
+.fig.plate{height:clamp(360px,46vw,540px);background:var(--panel);border:1px solid var(--rule);border-radius:10px;touch-action:none}
+.tread table.res td{font-size:13.5px}.tread h3{font-size:14px;margin:14px 0 4px;color:var(--mute);font-weight:500}
+#tubeBand .tgop{display:block}
+#tubeBand .sgrid{grid-template-columns:minmax(0,320px) minmax(0,1fr)}@media(max-width:780px){#tubeBand .sgrid{grid-template-columns:minmax(0,1fr)}}
+#tubeBand .sgrid .fields{padding:0 0 6px}
+#tubeBand .ttop{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:18px;align-items:start}
+#tubeBand .ttop .tplot{position:sticky;top:64px}
+#tubeBand .tgop .tread{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:0 26px;align-items:start;border-top:1px solid var(--rule);padding-top:4px;margin-top:18px}
+#tubeBand .tgop .tread>.warns{grid-column:1/-1;margin-top:12px}
+@media(max-width:780px){#tubeBand .ttop{grid-template-columns:minmax(0,1fr)}#tubeBand .ttop .tplot{position:static;order:-1}}
+.linbox{border:1px solid var(--rule);border-radius:8px;padding:8px 10px;margin:0 0 10px;background:var(--bg)}.linsvg{color:var(--ink);display:flex;justify-content:center;margin:2px 0 6px}
+.tctl .seg button{min-height:36px;padding:0 10px;font-size:13px;white-space:normal;text-align:left}
+input:disabled{opacity:.6}
+@media(max-width:600px){.fields{grid-template-columns:minmax(0,1fr)}.ro b{font-size:22px}.fig{height:min(var(--figh,280px),240px)}}
+.navsp{flex:1}.secnav .btn{flex:none;min-height:40px;border-radius:999px;border-color:var(--rule)}
+.setdlg{width:min(980px,96vw);max-height:90vh;padding:0;border:1px solid var(--rule);border-radius:12px;background:var(--panel);color:var(--ink)}
+.setdlg::backdrop{background:rgba(0,0,0,.45)}
+.sethead{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:14px 18px;background:var(--panel);border-bottom:1px solid var(--rule)}.sethead h2{margin:0;font-size:20px;flex:1 1 auto}
+.setbody{padding:6px 18px 20px}.setbody h3{font-size:15px;margin:18px 0 8px}
+.setbody .fields{padding:0}.setbody table.res td,.setbody table.res th{text-align:left}.setbody table.res input{min-height:34px;padding:4px 6px;font-size:14px;width:100%;min-width:70px}
+.man h3{font-size:16px;margin:22px 0 6px;scroll-margin-top:80px}.man ol,.man ul{padding-left:22px;margin:6px 0}.man li{margin:3px 0}
+.mantoc{display:flex;flex-wrap:wrap;gap:4px 14px;padding:4px 0 6px;border-bottom:1px solid var(--rule)}.mantoc a{color:var(--ink)}
+.eqs p{margin:6px 0}.mant td,.mant th{white-space:normal!important;text-align:left!important;vertical-align:top;font-size:calc(var(--fs,15px) - 2px)}.mant td:first-child{font-weight:500;min-width:9em}
+.recipes{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.recipes>div{border:1px solid var(--rule);border-radius:8px;padding:8px 12px;background:var(--bg)}
+.compact .band{padding:clamp(10px,1.6vw,18px) max(2vw,10px)}.compact .card{padding:10px}.compact table.res td,.compact table.res th{padding:3px 5px}.compact .fields{gap:5px 10px}.compact .stack{gap:10px}.compact .sechead{padding-top:clamp(16px,2vw,26px)}
+.hide-notes .card .cbody>p.note,.hide-notes .card .cbody>.note{display:none}
+.hide-readout #readout{display:none}
+.cards>section.card[data-cid=efficiency]{grid-column:1/-1}
+.effg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:12px}
+table.res.diag td{white-space:normal;text-align:left;vertical-align:top}table.res.diag td:first-child{width:28px}table.res.diag td.num{font-size:calc(var(--fs,15px) - 2px)}
+table.res.diag tr.dgh th{text-align:left;color:var(--ink);font-weight:600;padding-top:12px}
+.dgi{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font:600 12px Geist,sans-serif;color:#fff}
+.dg-blue .dgi{background:#2f6fd0}.dg-green .dgi{background:var(--c3)}.dg-yellow .dgi{background:#d98e04}.dg-red .dgi{background:#d03b2f}.dg-rainbow .dgi{background:conic-gradient(#e33,#f90,#fd0,#3c5,#29f,#83f,#e3c,#e33);color:#fff;text-shadow:0 0 2px #000}table.res.diag tr.dg-rainbow td{background:linear-gradient(90deg,light-dark(#fff0f0,#2a1515),light-dark(#fff8e6,#2a2412),light-dark(#effbf0,#132a17),light-dark(#eef4ff,#131c2a),light-dark(#f6efff,#21132a))}.secnav .dg-btn-rainbow{border:2px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,conic-gradient(#e33,#f90,#fd0,#3c5,#29f,#83f,#e3c,#e33) border-box}
+.dg-black .dgi{background:#111;color:#ffd84d;box-shadow:inset 0 0 0 1.5px #ffd84d}.dg-info .dgi{background:transparent;color:var(--mute);box-shadow:inset 0 0 0 1.5px var(--mute);font:italic 700 13px Georgia,'Times New Roman',serif}
+table.res.diag tr.dg-black td{background:light-dark(#fde8e6,#2a1210)}
+.dgs{font-size:13px;font-weight:600;padding:3px 10px 3px 4px;border-radius:999px;border:1px solid var(--rule);display:inline-flex;align-items:center;gap:4px}.dgs .dgi{width:18px;height:18px;font-size:11px}.dgs.dg-black{color:inherit}.dgs.dg-red{color:#d03b2f}.dgs.dg-yellow{color:#b07400}.dgs.dg-green{color:var(--c3)}.dgs.dg-blue{color:#2f6fd0}
+.secnav .dg-btn-black{border-color:#111;background:#111;color:#ffd84d}.secnav .dg-btn-red{border-color:#d03b2f;color:#d03b2f}.secnav .dg-btn-yellow{border-color:#d98e04;color:#b07400}.secnav .dg-btn-ok{color:var(--c3)}
+table.res.trade td:first-child{width:1%;padding-right:10px}table.res.trade td:nth-child(2),table.res.trade th:nth-child(2){text-align:left;white-space:normal;min-width:12em;font-family:inherit}
+table.lib td,table.lib th{text-align:left}table.lib td.num{text-align:right}
+.kicker{margin:0 0 4px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);font-weight:600}
+.fgrp{grid-column:1/-1;margin:10px 0 0;padding-bottom:3px;font-size:11.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--rule)}
+.fields>.fgrp:first-child{margin-top:0}.tctl .fgrp{margin:14px 0 8px}
+table.sortable th[data-col]{cursor:pointer;user-select:none;white-space:nowrap}table.sortable th[data-col]:hover{color:var(--acc)}
+table.sortable th[data-col]::after{content:'↕';opacity:.3;margin-left:4px;font-size:.85em}
+table.sortable th[aria-sort=ascending]::after{content:'▲';opacity:.9;color:var(--acc)}table.sortable th[aria-sort=descending]::after{content:'▼';opacity:.9;color:var(--acc)}
+table.res.fom td,table.res.fom th{text-align:left}table.res.fom td.num{text-align:right;white-space:nowrap}table.res.fom td.fdef{text-align:left;white-space:nowrap;font-family:var(--mono,inherit)}
+.dgpop{position:fixed;z-index:60;background:var(--card,var(--bg));color:var(--ink);border:1px solid var(--rule);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:10px 12px;font-size:13px;line-height:1.4;pointer-events:none}
+.dgpop p{margin:6px 0 0}table.diag tr[data-di]{cursor:help}table.diag tr[data-di]:focus{outline:2px solid var(--acc);outline-offset:-2px}
+.tubeband.closed>:not(.thead),.coreband.closed>:not(.thead){display:none!important}
+.sec.closed>:not(.sechead),.sec.closed .sechead p{display:none}.sechead h2 .ctog,.subsec .ctog{font:inherit;color:inherit}
+.subgrp.closed>.cards{display:none}.subgrp+.subgrp{margin-top:26px}
+.slr .svu{flex:none;min-width:2.6em;font-size:13px;color:var(--mute);white-space:nowrap}
+sub.xs{font-size:.74em;line-height:0;vertical-align:-.25em}
+.hlp{outline:2px solid var(--acc);outline-offset:3px;border-radius:6px;background:color-mix(in srgb,var(--acc) 9%,transparent)}
+.hlhost::after{content:' ●';color:var(--acc);font-size:.8em}td.dhl,th.dhl{width:1%;text-align:center!important;white-space:nowrap;font-size:11px;font-weight:500}td.dhl input{width:18px;height:18px;accent-color:var(--acc)}
+tr.sp-ok td:last-child{color:var(--c3);font-weight:600}tr.sp-warn td:last-child{color:#b07400;font-weight:600}tr.sp-bad td:last-child{color:#d03b2f;font-weight:600}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div>
+    <p class="kicker">Tube amp magnetics workstation</p>
+    <h1>Glass &amp; Iron</h1>
+    <p class="sub">Power tubes, output and power transformers from Maxwell’s equations up: load lines, flux, gap, leakage, capacitance, losses, response and figures of merit. Every number updates as you type.</p>
+  </div>
+  <div class="topright">
+  <p class="credit"><span class="cname">Leandro Cargnelutti</span> · <a href="mailto:leandrocarg92pr@gmail.com">leandrocarg92pr@gmail.com</a><br>
+    <span>© 2026 · free for non-commercial use, no derivatives</span> · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/" target="_blank" rel="noopener license">CC BY-NC-ND 4.0</a> · <button class="linkbtn" id="aboutOpen" type="button" aria-haspopup="dialog">About</button></p>
+  <div class="toggles" role="toolbar" aria-label="Design type">
+    <div class="seg" data-tog="topo" id="togTopo" title="Output stage topology"><button data-v="SE">Single-ended</button><button data-v="PP">Push-pull</button></div>
+    <div class="seg" data-tog="app"><button data-v="OPT">Output transformer</button><button data-v="PT">Power transformer</button></div>
+    <div class="seg" data-tog="core"><button data-v="EI">EI</button><button data-v="TOR">Toroid</button></div>
+    <div class="seg" data-tog="dc"><button data-v="1">DC on</button><button data-v="0">DC off</button></div>
+    <div class="seg" data-tog="gapMode"><button data-v="auto">Gap auto</button><button data-v="manual">Manual</button><button data-v="none">None</button></div>
+  </div>
+  </div>
+</header>
+<section class="readout" id="readout" aria-live="polite"></section>
+<nav class="secnav" aria-label="Sections">
+  <a href="#design">Design criteria</a><a href="#construction">Core and windings</a><a href="#analysis">Analysis</a><a href="#docs">Notes and files</a>
+  <span class="navsp"></span><button class="btn" id="diagGo" type="button">Diagnostics</button><button class="btn" id="manOpen" type="button">Manual</button><button class="btn" id="setOpen" type="button" aria-haspopup="dialog">Settings</button>
+</nav>
+<main id="out">
+  <section id="design" class="sec" data-cid="sec-design">
+    <div class="sechead"><h2><button class="ctog" data-card="sec-design" aria-expanded="true"><span class="chev" aria-hidden="true">▾</span>Design criteria</button></h2><p>What the transformer has to do. The tube's operating point sets load, power and source resistance; the targets set turns, flux and bandwidth.</p></div>
+    <section class="band tubeband" id="tubeBand" hidden></section>
+    <section class="band tubeband" id="schemBand" hidden></section>
+    <div class="band stack"><div id="specInputs"></div><ul class="warns" id="warns"></ul><div class="stack" id="grpSpec"></div></div>
+  </section>
+  <section id="construction" class="sec" data-cid="sec-construction">
+    <div class="sechead"><h2><button class="ctog" data-card="sec-construction" aria-expanded="true"><span class="chev" aria-hidden="true">▾</span>Core and windings</button></h2><p>How it is built: core size and stack, material, bobbin, winding order and wire.</p></div>
+    <section class="band tubeband" id="coreBand"></section>
+    <div class="band grid2"><div id="buildInputs"></div><div class="stack" id="grpBuild"></div></div>
+  </section>
+  <section id="analysis" class="sec" data-cid="sec-analysis">
+    <div class="sechead"><h2><button class="ctog" data-card="sec-analysis" aria-expanded="true"><span class="chev" aria-hidden="true">▾</span>Analysis</button></h2><p>What the design does: response and distortion, the magnetic circuit, parasitics, losses and heat.</p></div>
+    <div class="band">
+      <div class="subgrp" data-cid="sub-freq"><h3 class="subsec"><button class="ctog" data-card="sub-freq" aria-expanded="true"><span class="chev" aria-hidden="true">▾</span><span id="hFreq">Frequency response and distortion</span></button></h3><div class="cards" id="grpFreq"></div></div>
+      <div class="subgrp" data-cid="sub-mag"><h3 class="subsec"><button class="ctog" data-card="sub-mag" aria-expanded="true"><span class="chev" aria-hidden="true">▾</span>Magnetics</button></h3><div class="cards" id="grpMag"></div></div>
+      <div class="subgrp" data-cid="sub-par"><h3 class="subsec"><button class="ctog" data-card="sub-par" aria-expanded="true"><span class="chev" aria-hidden="true">▾</span>Parasitics, losses and heat</button></h3><div class="cards" id="grpPar"></div></div>
+    </div>
+  </section>
+  <section id="docs" class="sec" data-cid="sec-docs">
+    <div class="sechead"><h2><button class="ctog" data-card="sec-docs" aria-expanded="true"><span class="chev" aria-hidden="true">▾</span>Notes and files</button></h2><p>Save, load or reset a design, and the formulas behind every number.</p></div>
+    <div class="band stack"><div class="grid2"><div><div id="fileBox"></div><div id="spiceBox"></div></div><details class="box" open><summary>Model notes: what each number comes from</summary><div class="notes" id="notes"></div></details></div></div>
+  </section>
+</main>
+<dialog id="setDlg" class="setdlg" aria-labelledby="setTitle">
+  <div class="sethead"><h2 id="setTitle">Settings</h2>
+    <div class="seg" role="tablist" id="setTabs"><button data-stab="display">Display</button><button data-stab="sliders">Slider ranges</button><button data-stab="plots">Plot scales</button><button data-stab="files">Files &amp; folders</button></div>
+    <button class="btn" id="setClose" type="button">Close</button></div>
+  <div id="setBody" class="setbody"></div>
+</dialog>
+<dialog id="aboutDlg" class="setdlg" aria-labelledby="aboutTitle">
+  <div class="sethead"><h2 id="aboutTitle">About Glass &amp; Iron</h2><span class="navsp" style="flex:1"></span><button class="btn" id="aboutClose" type="button">Close</button></div>
+  <div class="setbody notes" id="aboutBox" data-noi18n></div>
+</dialog>
+<dialog id="manDlg" class="setdlg" aria-labelledby="manTitle">
+  <div class="sethead"><h2 id="manTitle">User manual</h2><span class="navsp" style="flex:1"></span><button class="btn" id="manClose" type="button">Close</button></div>
+  <div class="setbody notes" id="manualBox" data-noi18n></div>
+</dialog>
+<script>
+/* Startup guard: if the app throws before it finishes starting, show the error and a way out instead of an empty page. */
+(function () {
+  var shown = false;
+  function show(msg) {
+    if (window.__glassBooted || shown) return; shown = true;
+    var d = document.createElement('div');
+    d.setAttribute('data-noi18n', '');
+    d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#f4f4f2;color:#111;font:15px/1.5 system-ui,sans-serif;padding:40px;overflow:auto';
+    d.innerHTML = '<h2 style="margin:0 0 8px">The app could not start · La app no pudo iniciar</h2>' +
+      '<p>Something in the saved settings or designs in this browser may not match this version. Copy the error below if you want it fixed, then try a reset.</p>' +
+      '<p>Algo guardado en este navegador puede no coincidir con esta versión. Copia el error si quieres que se corrija y luego prueba un reinicio.</p>' +
+      '<pre style="white-space:pre-wrap;background:#fff;border:1px solid #ccc;padding:12px;font-size:12px"></pre>' +
+      '<p><button type="button" id="gbUI">Reset display settings only · Reiniciar solo la pantalla</button> ' +
+      '<button type="button" id="gbAll">Reset everything saved (designs too) · Reiniciar todo lo guardado</button></p>';
+    d.querySelector('pre').textContent = String(msg);
+    document.body.appendChild(d);
+    d.querySelector('#gbUI').onclick = function () { try { localStorage.removeItem('txdesign-ui'); } catch (e) {} location.reload(); };
+    d.querySelector('#gbAll').onclick = function () {
+      if (!confirm('Delete every design, tube and setting saved in this browser? / ¿Borrar todos los diseños, válvulas y ajustes guardados en este navegador?')) return;
+      try { Object.keys(localStorage).forEach(function (k) { if (/^tx/.test(k)) localStorage.removeItem(k); }); } catch (e) {}
+      location.reload();
+    };
+  }
+  window.addEventListener('error', function (e) { show((e.error && e.error.stack) || e.message || e); });
+  window.addEventListener('unhandledrejection', function (e) { show((e.reason && e.reason.stack) || e.reason); });
+})();
+</script>
+<script>
+/*ENGINE*/
+</script>
+<script>
+/*TUBE*/
+</script>
+<script>
+/*TEMPLATES*/
+</script>
+<script>
+/*MANUAL*/
+</script>
+<script>
+/*MANUALES*/
+</script>
+<script>
+/*UI*/
+</script>
+<script>window.__glassBooted = true;</script>
+</body>
+</html>

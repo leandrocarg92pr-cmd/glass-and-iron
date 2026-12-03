@@ -1,0 +1,87 @@
+import asyncio, json, sys
+from playwright.async_api import async_playwright
+COLLECT = r"""() => {
+  const out = window.__miss || (window.__miss = {});
+  const ES = window.__esVals || (window.__esVals = new Set(Object.values(__i18n.dict.es).map(v=>String(v).replace(/\s+/g,' ').trim())));
+  const add = (k, kind) => { k = k.replace(/\s+/g,' ').trim(); if (!/[A-Za-z]{3,}/.test(k) || ES.has(k)) return; const t = i18nTmpl(k).key; if (i18nLookup(k) != null) return; out[t] = out[t] || {kind, n:0, ex:k}; out[t].n++; };
+  const skip = el => { for (let p=el; p; p=p.parentNode) if (p.nodeType===1 && (['SCRIPT','STYLE','TEXTAREA','CODE','PRE','svg'].includes(p.nodeName) || (p.dataset && p.dataset.noi18n!=null))) return true; return false; };
+  document.querySelectorAll('*').forEach(el => {
+    if (skip(el)) return;
+    ['placeholder','title','aria-label'].forEach(a => { const v = el.getAttribute(a); if (v) add(v,'attr'); });
+    if (el.tagName === 'OPTION') { add(el.textContent,'opt'); return; }
+    if ((__i18n.inlineOnly(el) || el.matches('span.xsw')) && !el.dataset.i18n_html) { if (!el.closest('[data-i18n_html]')) add(__i18n.keyHTML(el),'html'); }
+  });
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) { const n = w.currentNode; if (!n.nodeValue.trim() || skip(n.parentNode) || n.parentNode.closest('[data-i18n_html]')) continue;
+    const pe = n.parentNode; if (pe.nodeName==='OPTION' || pe.nodeName==='SUB' || pe.nodeName==='SUP' || pe.closest('span.xsw')) continue; if (__i18n.inlineOnly(pe)) continue; add(n.nodeValue,'text'); }
+  return Object.keys(out).length; }"""
+HOOK = r"""() => { window.__miss = window.__miss || {};
+  const P = CanvasRenderingContext2D.prototype, f = P.fillText;
+  P.fillText = function(t,...a){ try { if (typeof t==='string' && /[A-Za-z]{3,}/.test(t) && TR(t)===t) { const k=i18nTmpl(t).key; window.__miss[k]=window.__miss[k]||{kind:'canvas',n:0,ex:t}; window.__miss[k].n++; } } catch(e){} return f.call(this,t,...a); };
+}"""
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(); ctx=await b.new_context(viewport={'width':1500,'height':1200}, accept_downloads=True); pg=await ctx.new_page()
+        errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
+        await pg.goto('file:///home/claude/tx/index.html'); await pg.wait_for_timeout(1200)
+        await pg.evaluate("(()=>{const k='txdesign-ui';const u=JSON.parse(localStorage.getItem(k)||'{}');u.set=Object.assign(u.set||{},{lang:'es',cards:'open'});localStorage.setItem(k,JSON.stringify(u));})()")
+        await pg.reload(); await pg.wait_for_timeout(1500); await pg.evaluate(HOOK)
+        async def snap(tag):
+            await pg.wait_for_timeout(700); n = await pg.evaluate(COLLECT); print(tag, n, flush=True)
+        async def tog(v): await pg.locator(f'header [data-v="{v}"]').first.click(); await pg.wait_for_timeout(900)
+        async def safe(coro):
+            try: await coro
+            except Exception as e: print('  skip:', str(e)[:80])
+        for topo in ['SE','PP']:
+            await tog(topo)
+            for core in ['EI','TOR']:
+                await tog(core); await snap(f'{topo} {core}')
+                for v in ['0','1']: await safe(tog(v))
+                for g in ['manual','none','auto']: await safe(tog(g))
+                await snap(f'{topo} {core} dc/gap')
+            await tog('EI')
+            for md in ['pent','ul','wind','tri']:
+                await safe(pg.evaluate("document.querySelector('[data-ttab=conn]').click()")); await safe(pg.select_option('#sG2', md)); await snap(f'{topo} feed {md}')
+            await safe(pg.fill('#sn_c','10')); await safe(pg.press('#sn_c','Enter')); await snap(f'{topo} cathode')
+            await safe(pg.click('[data-lin=lin]')); await snap(f'{topo} linear'); await safe(pg.click('[data-lin=lin]'))
+            for fam in ['ayumi','cl','own']: await safe(pg.click(f'[data-fam={fam}]')); await pg.wait_for_timeout(2500)
+            await snap(f'{topo} families')
+            await safe(pg.evaluate("document.querySelector('[data-ttab=conn]').click()"))
+            for bm in ['cath','zener']:
+                await safe(pg.select_option('#sBias', bm)); await snap(f'{topo} bias {bm}')
+                if topo=='PP': await safe(pg.select_option('#sKsh','each')); await snap(f'{topo} bias {bm} each')
+                for rv in ['st','all','tx']: await safe(pg.click(f'button[data-rview={rv}]')); await snap(f'{topo} resp {rv}')
+                await safe(pg.evaluate(f"document.querySelector('[data-ttab=ana]').click()")); await snap(f'{topo} ana {bm}')
+                await safe(pg.evaluate(f"document.querySelector('[data-ttab=op]').click()")); await snap(f'{topo} op {bm}')
+                await safe(pg.evaluate("document.querySelector('[data-ttab=conn]').click()"))
+            await safe(pg.evaluate("document.querySelector('[data-ttab=drv]').click()")); await snap(f'{topo} drv')
+            for tp in (['ltp','cath'] if topo=='PP' else ['cc']):
+                await safe(pg.select_option('#dTopo', tp)); await snap(f'{topo} drv {tp}')
+                await safe(pg.evaluate("document.querySelector('[data-ttab=gain]').click()")); await snap(f'{topo} gain {tp}')
+                await safe(pg.evaluate("document.querySelector('[data-ttab=drv]').click()"))
+            if topo=='PP': await safe(pg.click('[data-din=diff]')); await snap('PP drv diff')
+            await safe(pg.evaluate("document.querySelector('[data-ttab=conn]').click()"))
+            if topo=='PP':
+                for sh in ['each','shared']: await safe(pg.click(f'[data-ksh={sh}]')); await snap(f'PP share {sh}')
+            for tab in ['fit','lib','ana','conn','op']: await safe(pg.evaluate(f"document.querySelector('[data-ttab={tab}]').click()")); await snap(f'{topo} tab {tab}')
+            # diagnostics popups
+            rows = await pg.evaluate("document.querySelectorAll('[data-di]').length")
+            for i in range(rows):
+                await safe(pg.evaluate(f"(()=>{{const r=document.querySelectorAll('[data-di]')[{i}]; r.dispatchEvent(new MouseEvent('mouseover',{{bubbles:true}})); r.dispatchEvent(new FocusEvent('focusin',{{bubbles:true}}));}})()"))
+                await pg.wait_for_timeout(60); await pg.evaluate(COLLECT)
+            await snap(f'{topo} diag popups ({rows})')
+        # SPICE compare with logs
+        await safe(pg.evaluate("document.querySelector('#spiceBox details.box') && (document.querySelector('#spiceBox details.box').open=true)"))
+        await safe(pg.set_input_files('#spLog', ['/tmp/c_ppul_ac.log','/tmp/c_ppul_tran.log'])); await snap('spice')
+        # core comparison
+        await safe(pg.click('#tradeRun')); await pg.wait_for_timeout(15000); await snap('trade')
+        # power transformer
+        await tog('PT'); await snap('PT EI'); await tog('TOR'); await snap('PT TOR'); await tog('EI'); await tog('OPT')
+        # settings tabs
+        await pg.click('#setOpen')
+        for st in ['display','sliders','plots','files']: await safe(pg.click(f'[data-stab={st}]')); await snap(f'set {st}')
+        await pg.click('#setClose')
+        miss = await pg.evaluate("window.__miss")
+        json.dump(miss, open('/tmp/fr/h/miss.json','w'), ensure_ascii=False, indent=0)
+        print('TOTAL', len(miss), '| errors:', errs[:3] or 'none'); await b.close()
+asyncio.run(main())
