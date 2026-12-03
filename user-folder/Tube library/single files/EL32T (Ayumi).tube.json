@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S68gcdx",
+ "name": "EL32T (Ayumi)",
+ "notes": "Ayumi SPICE model from EL32T.inc; ratings: unknown: placeholder 10 W; EL32T",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.99999999,
+  "a1": 0.12471331,
+  "b1": -1.9909547,
+  "a2": 0.42968188,
+  "mu2": 4.5730334,
+  "e2": 3.4909547,
+  "C": 0.0011713028,
+  "mu": 10.642835,
+  "K2": 0.0020582453,
+  "Kg": 0.00058565141,
+  "Kd": 0.00075455382,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "EL32T (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.044Z",
+ "spice": {
+  "file": "EL32T.inc",
+  "subckt": "EL32T",
+  "caps": {
+   "G-A": 5.5999999999999996e-12,
+   "G-K": 2.4e-12,
+   "A-K": 4e-12
+  }
+ }
+}

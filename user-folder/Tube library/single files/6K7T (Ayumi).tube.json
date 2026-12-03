@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S44iclt",
+ "name": "6K7T (Ayumi)",
+ "notes": "Ayumi SPICE model from 6K7T.inc; ratings: unknown: placeholder 10 W; 6K7T",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": -1,
+  "a1": 2.3738651,
+  "b1": -38.694622,
+  "a2": 0.037318425,
+  "mu2": 0.40553339,
+  "e2": 40.194622,
+  "C": 0.00060436625,
+  "mu": 10.866841,
+  "K2": 2.5180035e+51,
+  "Kg": 0.00030218313,
+  "Kd": 0.00038749733,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "6K7T (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.034Z",
+ "spice": {
+  "file": "6K7T.inc",
+  "subckt": "6K7T",
+  "caps": {
+   "G-A": 2.7999999999999998e-12,
+   "G-K": 4.2e-12,
+   "A-K": 1.2e-11
+  }
+ }
+}

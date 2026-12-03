@@ -1,0 +1,46 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S5in4bu",
+ "name": "8417 (Ayumi)",
+ "notes": "Ayumi SPICE model from 8417.inc; ratings: unknown: placeholder 10 W; 8417",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "pent",
+ "model": {
+  "type": "ayumi",
+  "tri": false,
+  "G0": 0.63054378,
+  "a1": 0.036846957,
+  "b1": -1.2260611,
+  "a2": 0.55024446,
+  "mu2": 12.206043,
+  "e2": 2.7260611,
+  "C": 0.0099006053,
+  "mu": 22.182946,
+  "K2": 0.0077318666,
+  "Kg": 0.0049503027,
+  "Kd": 0.0056272659,
+  "Y2": 0.953390978,
+  "Y3": 0.046609022,
+  "EA": 2100,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "8417 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.041Z",
+ "spice": {
+  "file": "8417.inc",
+  "subckt": "8417",
+  "caps": {
+   "G1-A": 9e-13,
+   "G1-K": 1.2699999999999999e-11,
+   "G1-G2": 8.5e-12,
+   "A-K": 8.1e-12
+  }
+ }
+}

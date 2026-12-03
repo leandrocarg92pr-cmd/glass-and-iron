@@ -1,0 +1,46 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S47raby",
+ "name": "6KM6 (Ayumi)",
+ "notes": "Ayumi SPICE model from 6KM6.inc; ratings: unknown: placeholder 10 W; 6KM6",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "pent",
+ "model": {
+  "type": "ayumi",
+  "tri": false,
+  "G0": 0.57761874,
+  "a1": 0.52339318,
+  "b1": -5.2554363,
+  "a2": 0.22204339,
+  "mu2": 1.4863713,
+  "e2": 6.7554363,
+  "C": 0.006536245,
+  "mu": 6.6940577,
+  "K2": 4.7534114,
+  "Kg": 0.0032681225,
+  "Kd": 0.0047861683,
+  "Y2": 0.987878393,
+  "Y3": 0.012121607,
+  "EA": 1060,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "6KM6 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.034Z",
+ "spice": {
+  "file": "6KM6.inc",
+  "subckt": "6KM6",
+  "caps": {
+   "G1-A": 1.2e-12,
+   "G1-K": 1.2599999999999999e-11,
+   "G1-G2": 8.4e-12,
+   "A-K": 7.9e-12
+  }
+ }
+}

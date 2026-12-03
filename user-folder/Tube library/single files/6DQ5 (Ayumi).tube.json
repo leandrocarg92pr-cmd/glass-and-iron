@@ -1,0 +1,46 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S32f6g7",
+ "name": "6DQ5 (Ayumi)",
+ "notes": "Ayumi SPICE model from 6DQ5.inc; ratings: unknown: placeholder 10 W; 6DQ5",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "pent",
+ "model": {
+  "type": "ayumi",
+  "tri": false,
+  "G0": 0.99999998,
+  "a1": 0.097911417,
+  "b1": -0.59116807,
+  "a2": 0.71730246,
+  "mu2": 2.8872786,
+  "e2": 2.0911681,
+  "C": 0.0034387228,
+  "mu": 4.0251899,
+  "K2": 0.001983081,
+  "Kg": 0.0017193614,
+  "Kd": 0.0030773802,
+  "Y2": 0.96869564,
+  "Y3": 0.03130436,
+  "EA": 1112.5,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "6DQ5 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.028Z",
+ "spice": {
+  "file": "6DQ5.inc",
+  "subckt": "6DQ5",
+  "caps": {
+   "G1-A": 5e-13,
+   "G1-K": 1.35e-11,
+   "G1-G2": 9e-12,
+   "A-K": 1.05e-11
+  }
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "Sn2peu",
+ "name": "2A3 (Ayumi)",
+ "notes": "Ayumi SPICE model from 2A3.inc; ratings: built-in table; 2A3",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": -0.47258991,
+  "a1": 0.056835059,
+  "b1": -0.4044593,
+  "a2": 0.78762513,
+  "mu2": 3.7366878,
+  "e2": 1.9044593,
+  "C": 0.0012053852,
+  "mu": 4.7442465,
+  "K2": 0.000709416,
+  "Kg": 0.00060269261,
+  "Kd": 0.0010032299,
+  "Pa": 15,
+  "Vh": 2.5,
+  "Ih": 2.5,
+  "ratingsFrom": "built-in table",
+  "name": "2A3 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.015Z",
+ "spice": {
+  "file": "2A3.inc",
+  "subckt": "2A3",
+  "caps": {
+   "G-A": 1.65e-11,
+   "G-K": 7.5e-12,
+   "A-K": 5.4999999999999996e-12
+  }
+ }
+}

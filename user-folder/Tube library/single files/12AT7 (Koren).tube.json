@@ -1,0 +1,32 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S79akx3",
+ "name": "12AT7 (Koren)",
+ "notes": "Koren SPICE model from Tube.lib; ratings: built-in table",
+ "family": "koren",
+ "fam": "koren",
+ "base": "tri",
+ "model": {
+  "type": "tri",
+  "mu": 60,
+  "ex": 1.35,
+  "kg1": 460,
+  "kp": 300,
+  "kvb": 300,
+  "vo": 0,
+  "Pa": 2.5,
+  "Vh": 6.3,
+  "Ih": 0.3,
+  "ratingsFrom": "built-in table",
+  "name": "12AT7 (Koren)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.051Z",
+ "spice": {
+  "file": "Tube.lib",
+  "subckt": "12AT7",
+  "caps": {}
+ }
+}

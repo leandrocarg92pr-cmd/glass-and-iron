@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S6xrpc0",
+ "name": "WE310AT (Ayumi)",
+ "notes": "Ayumi SPICE model from WE310AT.inc; ratings: unknown: placeholder 10 W; WE310AT",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.54054476,
+  "a1": 0.010235898,
+  "b1": -0.32209043,
+  "a2": 0.82323027,
+  "mu2": 17.269587,
+  "e2": 1.8220904,
+  "C": 0.00076747724,
+  "mu": 20.977833,
+  "K2": 0.00046759791,
+  "Kg": 0.00038373862,
+  "Kd": 0.00043926524,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "WE310AT (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.049Z",
+ "spice": {
+  "file": "WE310AT.inc",
+  "subckt": "WE310AT",
+  "caps": {
+   "G-A": 2.4e-12,
+   "G-K": 3.6e-12,
+   "A-K": 9e-12
+  }
+ }
+}

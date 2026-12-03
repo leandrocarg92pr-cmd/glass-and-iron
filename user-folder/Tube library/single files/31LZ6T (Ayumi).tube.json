@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "Sqcgo8",
+ "name": "31LZ6T (Ayumi)",
+ "notes": "Ayumi SPICE model from 31LZ6T.inc; ratings: unknown: placeholder 10 W; 31LZ6T",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": -0.11976616,
+  "a1": 0.21025804,
+  "b1": -1.445676,
+  "a2": 0.50922098,
+  "mu2": 2.3341748,
+  "e2": 2.945676,
+  "C": 0.0061264796,
+  "mu": 4.5838151,
+  "K2": 0.0058083241,
+  "Kg": 0.0030632398,
+  "Kd": 0.0051737191,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "31LZ6T (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.016Z",
+ "spice": {
+  "file": "31LZ6T.inc",
+  "subckt": "31LZ6T",
+  "caps": {
+   "G-A": 9.2e-12,
+   "G-K": 1.29e-11,
+   "A-K": 1.0400000000000001e-11
+  }
+ }
+}

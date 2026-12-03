@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S1lw9t5",
+ "name": "62BTT (Ayumi)",
+ "notes": "Ayumi SPICE model from 62BTT.inc; ratings: unknown: placeholder 10 W; 62BTT",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.99999993,
+  "a1": 0.10647561,
+  "b1": -1.0560332,
+  "a2": 0.58684685,
+  "mu2": 3.8802609,
+  "e2": 2.5560332,
+  "C": 0.002839063,
+  "mu": 6.6120504,
+  "K2": 0.0019598422,
+  "Kg": 0.0014195315,
+  "Kd": 0.0020873677,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "62BTT (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.020Z",
+ "spice": {
+  "file": "62BTT.inc",
+  "subckt": "62BTT",
+  "caps": {
+   "G-A": 9.5e-12,
+   "G-K": 1.35e-11,
+   "A-K": 1.05e-11
+  }
+ }
+}

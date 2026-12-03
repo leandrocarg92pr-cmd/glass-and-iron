@@ -1,0 +1,33 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S7fv7us",
+ "name": "12BH7A (Child–Langmuir)",
+ "notes": "Child–Langmuir SPICE model from 12BH7A.INC; ratings: unknown: placeholder 10 W",
+ "family": "cl",
+ "fam": "cl",
+ "base": "tri",
+ "model": {
+  "type": "cl",
+  "tri": true,
+  "K": 0.0015163978210689195,
+  "mu": 16.64,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "12BH7A (Child–Langmuir)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.055Z",
+ "spice": {
+  "file": "12BH7A.INC",
+  "subckt": "12BH7A",
+  "caps": {
+   "G-K": 3.2e-12,
+   "G-P": 2.6000000000000002e-12,
+   "P-K": 5e-13
+  }
+ }
+}

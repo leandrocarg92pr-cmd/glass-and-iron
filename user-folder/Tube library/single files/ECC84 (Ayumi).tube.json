@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S5v3zc5",
+ "name": "ECC84 (Ayumi)",
+ "notes": "Ayumi SPICE model from ECC84.inc; ratings: unknown: placeholder 10 W; ECC84",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.84230976,
+  "a1": 0.028730107,
+  "b1": -1.1882664,
+  "a2": 0.55798041,
+  "mu2": 15.38524,
+  "e2": 2.6882664,
+  "C": 0.0027771882,
+  "mu": 27.573083,
+  "K2": 0.0021056179,
+  "Kg": 0.0013885941,
+  "Kd": 0.0015410372,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "ECC84 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.042Z",
+ "spice": {
+  "file": "ECC84.inc",
+  "subckt": "ECC84",
+  "caps": {
+   "G-A": 2.3e-12,
+   "G-K": 4.7e-12,
+   "A-K": 4e-13
+  }
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S1b5652",
+ "name": "6072 (Ayumi)",
+ "notes": "Ayumi SPICE model from 6072.inc; ratings: unknown: placeholder 10 W; 6072",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.75743218,
+  "a1": 0.0057774859,
+  "b1": -0.42611934,
+  "a2": 0.77876794,
+  "mu2": 38.292098,
+  "e2": 1.9261193,
+  "C": 0.00098547839,
+  "mu": 49.1701,
+  "K2": 0.00057643098,
+  "Kg": 0.0004927392,
+  "Kd": 0.00052295488,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "6072 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.019Z",
+ "spice": {
+  "file": "6072.inc",
+  "subckt": "6072",
+  "caps": {
+   "G-A": 1.3999999999999999e-12,
+   "G-K": 1.3999999999999999e-12,
+   "A-K": 5e-13
+  }
+ }
+}

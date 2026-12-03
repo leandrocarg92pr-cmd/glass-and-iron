@@ -1,0 +1,38 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S7md7o9",
+ "name": "KT88 (Child–Langmuir)",
+ "notes": "Child–Langmuir SPICE model from KT88.INC; ratings: built-in table",
+ "family": "cl",
+ "fam": "cl",
+ "base": "pent",
+ "model": {
+  "type": "cl",
+  "tri": false,
+  "K": 0.002172290290152053,
+  "mu": 7.754185381788486,
+  "mup": 189.9,
+  "Vk": 40,
+  "alpha": 0.95,
+  "Pa": 35,
+  "Pg2": 6,
+  "Vh": 6.3,
+  "Ih": 1.6,
+  "ratingsFrom": "built-in table",
+  "name": "KT88 (Child–Langmuir)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.057Z",
+ "spice": {
+  "file": "KT88.INC",
+  "subckt": "KT88",
+  "caps": {
+   "G-K": 8e-12,
+   "G-S": 8e-12,
+   "G-P": 1.2e-12,
+   "P-K": 1.2e-11
+  }
+ }
+}

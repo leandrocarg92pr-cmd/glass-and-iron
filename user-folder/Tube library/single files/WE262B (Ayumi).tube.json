@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S6vxug2",
+ "name": "WE262B (Ayumi)",
+ "notes": "Ayumi SPICE model from WE262B.inc; ratings: unknown: placeholder 10 W; WE262B",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.88434569,
+  "a1": 0.017408503,
+  "b1": -0.46076878,
+  "a2": 0.76500606,
+  "mu2": 13.498802,
+  "e2": 1.9607688,
+  "C": 0.00032011417,
+  "mu": 17.645353,
+  "K2": 0.00018582795,
+  "Kg": 0.00016005708,
+  "Kd": 0.0001876514,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "WE262B (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.048Z",
+ "spice": {
+  "file": "WE262B.inc",
+  "subckt": "WE262B",
+  "caps": {
+   "G-A": 1.9e-12,
+   "G-K": 2.4e-12,
+   "A-K": 3.8e-12
+  }
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S1tszb3",
+ "name": "6AF4 (Ayumi)",
+ "notes": "Ayumi SPICE model from 6AF4.inc; ratings: unknown: placeholder 10 W; 6AF4",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.77962386,
+  "a1": 0.090647641,
+  "b1": -2.2226779,
+  "a2": 0.40293574,
+  "mu2": 6.5866497,
+  "e2": 3.7226779,
+  "C": 0.0031145251,
+  "mu": 16.34665,
+  "K2": 0.0074643586,
+  "Kg": 0.00128701,
+  "Kd": 0.0012749818,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "6AF4 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.021Z",
+ "spice": {
+  "file": "6AF4.inc",
+  "subckt": "6AF4",
+  "caps": {
+   "G-A": 1.9e-12,
+   "G-K": 2.2000000000000003e-12,
+   "A-K": 1.3999999999999999e-12
+  }
+ }
+}

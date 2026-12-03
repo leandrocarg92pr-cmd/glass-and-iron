@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S2e59ut",
+ "name": "6BQ7A (Ayumi)",
+ "notes": "Ayumi SPICE model from 6BQ7A.inc; ratings: unknown: placeholder 10 W; 6BQ7A",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.20509979,
+  "a1": 0.018083864,
+  "b1": -1.3247636,
+  "a2": 0.53101788,
+  "mu2": 25.933734,
+  "e2": 2.8247636,
+  "C": 0.004700912,
+  "mu": 48.837779,
+  "K2": 0.003987561,
+  "Kg": 0.0024349538,
+  "Kd": 0.00085381496,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "6BQ7A (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.025Z",
+ "spice": {
+  "file": "6BQ7A.inc",
+  "subckt": "6BQ7A",
+  "caps": {
+   "G-A": 1.2e-12,
+   "G-K": 2.6000000000000002e-12,
+   "A-K": 1.2e-12
+  }
+ }
+}

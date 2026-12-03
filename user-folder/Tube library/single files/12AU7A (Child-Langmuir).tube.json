@@ -1,0 +1,33 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S7ey42i",
+ "name": "12AU7A (Child–Langmuir)",
+ "notes": "Child–Langmuir SPICE model from 12AU7A.INC; ratings: built-in table",
+ "family": "cl",
+ "fam": "cl",
+ "base": "tri",
+ "model": {
+  "type": "cl",
+  "tri": true,
+  "K": 0.0008503411232668151,
+  "mu": 18.28,
+  "Pa": 2.75,
+  "Vh": 6.3,
+  "Ih": 0.3,
+  "ratingsFrom": "built-in table",
+  "name": "12AU7A (Child–Langmuir)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.054Z",
+ "spice": {
+  "file": "12AU7A.INC",
+  "subckt": "12AU7A",
+  "caps": {
+   "G-K": 1.6e-12,
+   "G-P": 1.5e-12,
+   "P-K": 5e-13
+  }
+ }
+}

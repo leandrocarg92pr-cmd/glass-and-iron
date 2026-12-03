@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "Svsbhq",
+ "name": "35C5T (Ayumi)",
+ "notes": "Ayumi SPICE model from 35C5T.inc; ratings: unknown: placeholder 10 W; 35C5T",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.99999998,
+  "a1": 0.12544688,
+  "b1": -1.6161868,
+  "a2": 0.48135753,
+  "mu2": 4.1343593,
+  "e2": 3.1161868,
+  "C": 0.0021455369,
+  "mu": 8.5889574,
+  "K2": 0.0024204769,
+  "Kg": 0.0010727685,
+  "Kd": 0.0014581748,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "35C5T (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.017Z",
+ "spice": {
+  "file": "35C5T.inc",
+  "subckt": "35C5T",
+  "caps": {
+   "G-A": 5.2000000000000005e-12,
+   "G-K": 6.9e-12,
+   "A-K": 8.4e-12
+  }
+ }
+}

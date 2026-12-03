@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S2jbpts",
+ "name": "6C33CB (Ayumi)",
+ "notes": "Ayumi SPICE model from 6C33CB.inc; ratings: built-in table; 6C33CB",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 1,
+  "a1": 0.31995431,
+  "b1": -1.9846926,
+  "a2": 0.43045404,
+  "mu2": 1.7800853,
+  "e2": 3.4846926,
+  "C": 0.015432878,
+  "mu": 4.1353667,
+  "K2": 0.026902304,
+  "Kg": 0.0077164388,
+  "Kd": 0.013640208,
+  "Pa": 60,
+  "Vh": 6.3,
+  "Ih": 6.6,
+  "ratingsFrom": "built-in table",
+  "name": "6C33CB (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.026Z",
+ "spice": {
+  "file": "6C33CB.inc",
+  "subckt": "6C33CB",
+  "caps": {
+   "G-A": 3.0999999999999996e-11,
+   "G-K": 3e-11,
+   "A-K": 1.05e-11
+  }
+ }
+}

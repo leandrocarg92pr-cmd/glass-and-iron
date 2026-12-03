@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S645aag",
+ "name": "EL12T (Ayumi)",
+ "notes": "Ayumi SPICE model from EL12T.inc; ratings: unknown: placeholder 10 W; EL12T",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.99999993,
+  "a1": 0.014506242,
+  "b1": -0.43509457,
+  "a2": 0.77515592,
+  "mu2": 15.499816,
+  "e2": 1.9350946,
+  "C": 0.0044414767,
+  "mu": 19.99574,
+  "K2": 0.0025921537,
+  "Kg": 0.0022207383,
+  "Kd": 0.0025580516,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "EL12T (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.043Z",
+ "spice": {
+  "file": "EL12T.inc",
+  "subckt": "EL12T",
+  "caps": {
+   "G-A": 4.400000000000001e-12,
+   "G-K": 5.7e-12,
+   "A-K": 5.9e-12
+  }
+ }
+}

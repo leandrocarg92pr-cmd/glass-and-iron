@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "St8hly",
+ "name": "354V (Ayumi)",
+ "notes": "Ayumi SPICE model from 354V.inc; ratings: unknown: placeholder 10 W; 354V",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.65601816,
+  "a1": 0.006476558,
+  "b1": -0.39630014,
+  "a2": 0.79101402,
+  "mu2": 32.268063,
+  "e2": 1.8963001,
+  "C": 0.0016633526,
+  "mu": 40.793288,
+  "K2": 0.00098151348,
+  "Kg": 0.00083167629,
+  "Kd": 0.00089321233,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "354V (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.016Z",
+ "spice": {
+  "file": "354V.inc",
+  "subckt": "354V",
+  "caps": {
+   "G-A": 2e-12,
+   "G-K": 2e-12,
+   "A-K": 2e-12
+  }
+ }
+}

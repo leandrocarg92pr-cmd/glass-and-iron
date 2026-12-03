@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "Sfq683",
+ "name": "1619T (Ayumi)",
+ "notes": "Ayumi SPICE model from 1619T.inc; ratings: unknown: placeholder 10 W; 1619T",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": -0.99999999,
+  "a1": 0.021726327,
+  "b1": -0.34437983,
+  "a2": 0.8132815,
+  "mu2": 8.5941123,
+  "e2": 1.8443798,
+  "C": 0.00095297512,
+  "mu": 10.567205,
+  "K2": 0.00057412229,
+  "Kg": 0.00047648756,
+  "Kd": 0.0006149126,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "1619T (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.013Z",
+ "spice": {
+  "file": "1619T.inc",
+  "subckt": "1619T",
+  "caps": {
+   "G-A": 4.400000000000001e-12,
+   "G-K": 6.0999999999999995e-12,
+   "A-K": 1.2199999999999999e-11
+  }
+ }
+}

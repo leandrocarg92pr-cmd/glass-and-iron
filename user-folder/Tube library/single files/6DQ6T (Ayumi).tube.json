@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S35vvct",
+ "name": "6DQ6T (Ayumi)",
+ "notes": "Ayumi SPICE model from 6DQ6T.inc; ratings: unknown: placeholder 10 W; 6DQ6T",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": -1,
+  "a1": 0.17812317,
+  "b1": -1.6443126,
+  "a2": 0.47705181,
+  "mu2": 2.9358797,
+  "e2": 3.1443126,
+  "C": 0.0034562529,
+  "mu": 6.1542156,
+  "K2": 0.0040197798,
+  "Kg": 0.0017281264,
+  "Kd": 0.0026038839,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "6DQ6T (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.029Z",
+ "spice": {
+  "file": "6DQ6T.inc",
+  "subckt": "6DQ6T",
+  "caps": {
+   "G-A": 6.2999999999999994e-12,
+   "G-K": 8.7e-12,
+   "A-K": 6.5e-12
+  }
+ }
+}

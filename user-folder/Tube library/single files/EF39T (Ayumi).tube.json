@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S62ym3b",
+ "name": "EF39T (Ayumi)",
+ "notes": "Ayumi SPICE model from EF39T.inc; ratings: unknown: placeholder 10 W; EF39T",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.0036430998,
+  "a1": 0.43484193,
+  "b1": -13.214995,
+  "a2": 0.10193683,
+  "mu2": 2.0652635,
+  "e2": 14.714995,
+  "C": 0.0015911301,
+  "mu": 20.260228,
+  "K2": 4892774400,
+  "Kg": 0.00079556505,
+  "Kd": 0.00091480891,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "EF39T (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.043Z",
+ "spice": {
+  "file": "EF39T.inc",
+  "subckt": "EF39T",
+  "caps": {
+   "G-A": 1.65e-11,
+   "G-K": 2.35e-11,
+   "A-K": 1.52e-11
+  }
+ }
+}

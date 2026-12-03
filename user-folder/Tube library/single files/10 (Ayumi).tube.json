@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S1kpwm",
+ "name": "10 (Ayumi)",
+ "notes": "Ayumi SPICE model from 10.inc; ratings: unknown: placeholder 10 W; 10",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": -0.99999237,
+  "a1": 0.0096683582,
+  "b1": -0.12233483,
+  "a2": 0.92459336,
+  "mu2": 7.7993226,
+  "e2": 1.6223348,
+  "C": 0.00027480869,
+  "mu": 8.4354085,
+  "K2": 0.00020223856,
+  "Kg": 0.00013740434,
+  "Kd": 0.00018769219,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "10 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.005Z",
+ "spice": {
+  "file": "10.inc",
+  "subckt": "10",
+  "caps": {
+   "G-A": 7e-12,
+   "G-K": 4e-12,
+   "A-K": 3e-12
+  }
+ }
+}

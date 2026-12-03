@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S40aqkw",
+ "name": "6JS6T (Ayumi)",
+ "notes": "Ayumi SPICE model from 6JS6T.inc; ratings: unknown: placeholder 10 W; 6JS6T",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.9999936,
+  "a1": 0.21913245,
+  "b1": -1.3747601,
+  "a2": 0.52178266,
+  "mu2": 2.1823209,
+  "e2": 2.8747601,
+  "C": 0.0035536558,
+  "mu": 4.1824327,
+  "K2": 0.0031522524,
+  "Kg": 0.0017768279,
+  "Kd": 0.0031247106,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "6JS6T (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.033Z",
+ "spice": {
+  "file": "6JS6T.inc",
+  "subckt": "6JS6T",
+  "caps": {
+   "G-A": 1e-11,
+   "G-K": 1.4e-11,
+   "A-K": 9.300000000000001e-12
+  }
+ }
+}

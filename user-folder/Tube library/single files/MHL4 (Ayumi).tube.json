@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S6meun3",
+ "name": "MHL4 (Ayumi)",
+ "notes": "Ayumi SPICE model from MHL4.inc; ratings: unknown: placeholder 10 W; MHL4",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.4016137,
+  "a1": 0.017679176,
+  "b1": -0.56606943,
+  "a2": 0.72601626,
+  "mu2": 15.49754,
+  "e2": 2.0660694,
+  "C": 0.00078960956,
+  "mu": 21.345996,
+  "K2": 0.00045482006,
+  "Kg": 0.00039480478,
+  "Kd": 0.00045093613,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "MHL4 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.047Z",
+ "spice": {
+  "file": "MHL4.inc",
+  "subckt": "MHL4",
+  "caps": {
+   "G-A": 3.9e-12,
+   "G-K": 5.4000000000000004e-12,
+   "A-K": 4.5e-12
+  }
+ }
+}

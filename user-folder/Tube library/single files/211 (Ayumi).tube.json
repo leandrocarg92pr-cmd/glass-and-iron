@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "Siffn7",
+ "name": "211 (Ayumi)",
+ "notes": "Ayumi SPICE model from 211.inc; ratings: built-in table; 211",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 1,
+  "a1": 0.0021297199,
+  "b1": -0.038461562,
+  "a2": 0.97499998,
+  "mu2": 11.73864,
+  "e2": 1.5384616,
+  "C": 0.00045306372,
+  "mu": 12.039631,
+  "K2": 0.00039351788,
+  "Kg": 0.00011014965,
+  "Kd": 0.00041468102,
+  "Pa": 75,
+  "Vh": 10,
+  "Ih": 3.25,
+  "ratingsFrom": "built-in table",
+  "name": "211 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.014Z",
+ "spice": {
+  "file": "211.inc",
+  "subckt": "211",
+  "caps": {
+   "G-A": 1.4e-11,
+   "G-K": 5.4000000000000004e-12,
+   "A-K": 4.8e-12
+  }
+ }
+}

@@ -1,0 +1,33 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S7lq2gi",
+ "name": "GL211 (Child–Langmuir)",
+ "notes": "Child–Langmuir SPICE model from GL211.INC; ratings: unknown: placeholder 10 W",
+ "family": "cl",
+ "fam": "cl",
+ "base": "tri",
+ "model": {
+  "type": "cl",
+  "tri": true,
+  "K": 0.00039571435672189744,
+  "mu": 12.11,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "GL211 (Child–Langmuir)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.056Z",
+ "spice": {
+  "file": "GL211.INC",
+  "subckt": "GL211",
+  "caps": {
+   "G-K": 6e-12,
+   "G-P": 1.45e-11,
+   "P-K": 5.4999999999999996e-12
+  }
+ }
+}

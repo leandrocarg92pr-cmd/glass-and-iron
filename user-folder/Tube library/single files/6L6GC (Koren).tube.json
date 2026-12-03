@@ -1,0 +1,34 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S7b3vcy",
+ "name": "6L6GC (Koren)",
+ "notes": "Koren SPICE model from Tube.lib; ratings: built-in table",
+ "family": "koren",
+ "fam": "koren",
+ "base": "pent",
+ "model": {
+  "type": "pent",
+  "mu": 8.7,
+  "ex": 1.35,
+  "kg1": 1460,
+  "kg2": 4500,
+  "kp": 48,
+  "kvb": 12,
+  "vo": 0,
+  "Pa": 30,
+  "Pg2": 5,
+  "Vh": 6.3,
+  "Ih": 0.9,
+  "ratingsFrom": "built-in table",
+  "name": "6L6GC (Koren)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.051Z",
+ "spice": {
+  "file": "Tube.lib",
+  "subckt": "6L6GC",
+  "caps": {}
+ }
+}

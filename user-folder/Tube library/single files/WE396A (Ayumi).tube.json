@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S6ymitk",
+ "name": "WE396A (Ayumi)",
+ "notes": "Ayumi SPICE model from WE396A.inc; ratings: unknown: placeholder 10 W; WE396A",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.052879817,
+  "a1": 0.014753653,
+  "b1": -0.87734793,
+  "a2": 0.63095518,
+  "mu2": 25.013793,
+  "e2": 2.3773479,
+  "C": 0.0026962883,
+  "mu": 39.644326,
+  "K2": 0.0016842826,
+  "Kg": 0.0013481441,
+  "Kd": 0.0014508027,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "WE396A (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.049Z",
+ "spice": {
+  "file": "WE396A.inc",
+  "subckt": "WE396A",
+  "caps": {
+   "G-A": 1.3000000000000001e-12,
+   "G-K": 2.2000000000000003e-12,
+   "A-K": 1e-12
+  }
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S5ttvpu",
+ "name": "ECC33 (Ayumi)",
+ "notes": "Ayumi SPICE model from ECC33.inc; ratings: unknown: placeholder 10 W; ECC33",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.39854224,
+  "a1": 0.00456874,
+  "b1": -0.2251333,
+  "a2": 0.86949802,
+  "mu2": 28.564106,
+  "e2": 1.7251333,
+  "C": 0.001087821,
+  "mu": 32.85126,
+  "K2": 0.00070978374,
+  "Kg": 0.00054391049,
+  "Kd": 0.00059395688,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "ECC33 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.042Z",
+ "spice": {
+  "file": "ECC33.inc",
+  "subckt": "ECC33",
+  "caps": {
+   "G-A": 2.5e-12,
+   "G-K": 3.5e-12,
+   "A-K": 1.5e-12
+  }
+ }
+}

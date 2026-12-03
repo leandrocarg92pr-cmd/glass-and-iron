@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S5akxep",
+ "name": "7591T (Ayumi)",
+ "notes": "Ayumi SPICE model from 7591T.inc; ratings: unknown: placeholder 10 W; 7591T",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.99926889,
+  "a1": 0.013694604,
+  "b1": -0.39656351,
+  "a2": 0.79090417,
+  "mu2": 15.268483,
+  "e2": 1.8965635,
+  "C": 0.0034491916,
+  "mu": 19.305098,
+  "K2": 0.0020351267,
+  "Kg": 0.0017245958,
+  "Kd": 0.0019960381,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "7591T (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.039Z",
+ "spice": {
+  "file": "7591T.inc",
+  "subckt": "7591T",
+  "caps": {
+   "G-A": 4.2e-12,
+   "G-K": 5.9e-12,
+   "A-K": 4.8e-12
+  }
+ }
+}

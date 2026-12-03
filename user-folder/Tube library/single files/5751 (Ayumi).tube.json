@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S16bghx",
+ "name": "5751 (Ayumi)",
+ "notes": "Ayumi SPICE model from 5751.inc; ratings: unknown: placeholder 10 W; 5751",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.5559861,
+  "a1": 0.0052861104,
+  "b1": -0.6766372,
+  "a2": 0.68913644,
+  "mu2": 58.807619,
+  "e2": 2.1766372,
+  "C": 0.0013669039,
+  "mu": 85.335234,
+  "K2": 0.00079762831,
+  "Kg": 0.00068345195,
+  "Kd": 0.00070754928,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "5751 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.018Z",
+ "spice": {
+  "file": "5751.inc",
+  "subckt": "5751",
+  "caps": {
+   "G-A": 1.3999999999999999e-12,
+   "G-K": 1.3999999999999999e-12,
+   "A-K": 5e-13
+  }
+ }
+}

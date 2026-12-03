@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "Shi3s9",
+ "name": "20P1T (Ayumi)",
+ "notes": "Ayumi SPICE model from 20P1T.inc; ratings: unknown: placeholder 10 W; 20P1T",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.99999997,
+  "a1": 0.15450603,
+  "b1": -1.2979847,
+  "a2": 0.53610015,
+  "mu2": 3.0024709,
+  "e2": 2.7979847,
+  "C": 0.002051274,
+  "mu": 5.6005784,
+  "K2": 0.0017001298,
+  "Kg": 0.001025637,
+  "Kd": 0.0015988677,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "20P1T (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.014Z",
+ "spice": {
+  "file": "20P1T.inc",
+  "subckt": "20P1T",
+  "caps": {
+   "G-A": 9.5e-12,
+   "G-K": 1.35e-11,
+   "A-K": 1.05e-11
+  }
+ }
+}

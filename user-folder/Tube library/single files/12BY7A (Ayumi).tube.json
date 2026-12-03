@@ -1,0 +1,46 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S97uge",
+ "name": "12BY7A (Ayumi)",
+ "notes": "Ayumi SPICE model from 12BY7A.inc; ratings: unknown: placeholder 10 W; 12BY7A",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "pent",
+ "model": {
+  "type": "ayumi",
+  "tri": false,
+  "G0": -0.02185341,
+  "a1": 0.014593712,
+  "b1": -0.7027291,
+  "a2": 0.68097344,
+  "mu2": 21.860549,
+  "e2": 2.2027291,
+  "C": 0.0061475247,
+  "mu": 32.101912,
+  "K2": 0.0036081888,
+  "Kg": 0.0030737623,
+  "Kd": 0.0033632383,
+  "Y2": 0.82512147,
+  "Y3": 0.17487853,
+  "EA": 4890,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "12BY7A (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.012Z",
+ "spice": {
+  "file": "12BY7A.inc",
+  "subckt": "12BY7A",
+  "caps": {
+   "G1-A": 6.3e-14,
+   "G1-K": 6.0999999999999995e-12,
+   "G1-G2": 4.1e-12,
+   "A-K": 3.3999999999999996e-12
+  }
+ }
+}

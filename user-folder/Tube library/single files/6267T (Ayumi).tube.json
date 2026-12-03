@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S1jbr68",
+ "name": "6267T (Ayumi)",
+ "notes": "Ayumi SPICE model from 6267T.inc; ratings: unknown: placeholder 10 W; 6267T",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.59868749,
+  "a1": 0.010782364,
+  "b1": -0.70765893,
+  "a2": 0.67945278,
+  "mu2": 29.728844,
+  "e2": 2.2076589,
+  "C": 0.0013378994,
+  "mu": 43.754099,
+  "K2": 0.00078620809,
+  "Kg": 0.00066894969,
+  "Kd": 0.00071507731,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "6267T (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.020Z",
+ "spice": {
+  "file": "6267T.inc",
+  "subckt": "6267T",
+  "caps": {
+   "G-A": 1.6e-12,
+   "G-K": 2.3e-12,
+   "A-K": 5.3e-12
+  }
+ }
+}

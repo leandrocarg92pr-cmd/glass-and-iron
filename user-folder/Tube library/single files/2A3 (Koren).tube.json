@@ -1,0 +1,32 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S768ntc",
+ "name": "2A3 (Koren)",
+ "notes": "Koren SPICE model from Tube.lib; ratings: built-in table",
+ "family": "koren",
+ "fam": "koren",
+ "base": "tri",
+ "model": {
+  "type": "tri",
+  "mu": 4.2,
+  "ex": 1.4,
+  "kg1": 1500,
+  "kp": 60,
+  "kvb": 300,
+  "vo": 0,
+  "Pa": 15,
+  "Vh": 2.5,
+  "Ih": 2.5,
+  "ratingsFrom": "built-in table",
+  "name": "2A3 (Koren)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.051Z",
+ "spice": {
+  "file": "Tube.lib",
+  "subckt": "2A3",
+  "caps": {}
+ }
+}

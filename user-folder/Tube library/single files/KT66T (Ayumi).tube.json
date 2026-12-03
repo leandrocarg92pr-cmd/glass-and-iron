@@ -1,0 +1,43 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S6gcvse",
+ "name": "KT66T (Ayumi)",
+ "notes": "Ayumi SPICE model from KT66T.inc; ratings: built-in table; KT66T",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 1,
+  "a1": 0.051887963,
+  "b1": -0.76669755,
+  "a2": 0.66175569,
+  "mu2": 6.5187433,
+  "e2": 2.2666975,
+  "C": 0.0018223197,
+  "mu": 9.8506796,
+  "K2": 0.0010893248,
+  "Kg": 0.00091115984,
+  "Kd": 0.0011955789,
+  "Pa": 25,
+  "Pg2": 3.5,
+  "Vh": 6.3,
+  "Ih": 1.27,
+  "ratingsFrom": "built-in table",
+  "name": "KT66T (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.047Z",
+ "spice": {
+  "file": "KT66T.inc",
+  "subckt": "KT66T",
+  "caps": {
+   "G-A": 6.5e-12,
+   "G-K": 8.1e-12,
+   "A-K": 9e-12
+  }
+ }
+}

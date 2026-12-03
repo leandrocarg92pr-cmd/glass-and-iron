@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S1c894y",
+ "name": "6080 (Ayumi)",
+ "notes": "Ayumi SPICE model from 6080.inc; ratings: built-in table; 6080",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 1,
+  "a1": 0.37781455,
+  "b1": -1.6383781,
+  "a2": 0.47795388,
+  "mu2": 1.3817523,
+  "e2": 3.1383781,
+  "C": 0.0026607218,
+  "mu": 2.8909741,
+  "K2": 0.0030745874,
+  "Kg": 0.0013303609,
+  "Kd": 0.0028241574,
+  "Pa": 13,
+  "Vh": 6.3,
+  "Ih": 2.5,
+  "ratingsFrom": "built-in table",
+  "name": "6080 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.019Z",
+ "spice": {
+  "file": "6080.inc",
+  "subckt": "6080",
+  "caps": {
+   "G-A": 8.6e-12,
+   "G-K": 6e-12,
+   "A-K": 2.2000000000000003e-12
+  }
+ }
+}

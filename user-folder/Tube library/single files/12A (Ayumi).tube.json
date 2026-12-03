@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S29ikl",
+ "name": "12A (Ayumi)",
+ "notes": "Ayumi SPICE model from 12A.inc; ratings: unknown: placeholder 10 W; 12A",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": -0.99999998,
+  "a1": 0.02099402,
+  "b1": -0.30518364,
+  "a2": 0.83094039,
+  "mu2": 8.0527506,
+  "e2": 1.8051836,
+  "C": 0.00060950916,
+  "mu": 9.6911291,
+  "K2": 0.00037491826,
+  "Kg": 0.00030475458,
+  "Kd": 0.00040148822,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "12A (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.010Z",
+ "spice": {
+  "file": "12A.inc",
+  "subckt": "12A",
+  "caps": {
+   "G-A": 8.5e-12,
+   "G-K": 4e-12,
+   "A-K": 2e-12
+  }
+ }
+}

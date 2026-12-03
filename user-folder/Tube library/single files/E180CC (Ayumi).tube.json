@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S5o6ue6",
+ "name": "E180CC (Ayumi)",
+ "notes": "Ayumi SPICE model from E180CC.inc; ratings: unknown: placeholder 10 W; E180CC",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.56698133,
+  "a1": 0.01851887,
+  "b1": -1.618055,
+  "a2": 0.48106912,
+  "mu2": 28.021736,
+  "e2": 3.118055,
+  "C": 0.004697796,
+  "mu": 58.248876,
+  "K2": 0.0053104514,
+  "Kg": 0.002348898,
+  "Kd": 0.0024703913,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "E180CC (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.041Z",
+ "spice": {
+  "file": "E180CC.inc",
+  "subckt": "E180CC",
+  "caps": {
+   "G-A": 2.3e-12,
+   "G-K": 3.5e-12,
+   "A-K": 5e-13
+  }
+ }
+}

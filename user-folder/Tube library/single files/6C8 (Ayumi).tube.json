@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S2mfxlm",
+ "name": "6C8 (Ayumi)",
+ "notes": "Ayumi SPICE model from 6C8.inc; ratings: unknown: placeholder 10 W; 6C8",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.83697566,
+  "a1": 0.0025120128,
+  "b1": -0.14595588,
+  "a2": 0.91132455,
+  "mu2": 35.300556,
+  "e2": 1.6459559,
+  "C": 0.00061711142,
+  "mu": 38.735438,
+  "K2": 0.00043921307,
+  "Kg": 0.00030855571,
+  "Kd": 0.00033260645,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "6C8 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.027Z",
+ "spice": {
+  "file": "6C8.inc",
+  "subckt": "6C8",
+  "caps": {
+   "G-A": 2.6000000000000002e-12,
+   "G-K": 2.6000000000000002e-12,
+   "A-K": 2.2000000000000003e-12
+  }
+ }
+}

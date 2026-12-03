@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "Smb3rt",
+ "name": "27 (Ayumi)",
+ "notes": "Ayumi SPICE model from 27.inc; ratings: unknown: placeholder 10 W; 27",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.99999994,
+  "a1": 0.041269212,
+  "b1": -0.69845105,
+  "a2": 0.68229856,
+  "mu2": 7.6982676,
+  "e2": 2.1984511,
+  "C": 0.00036339312,
+  "mu": 11.282843,
+  "K2": 0.00021306994,
+  "Kg": 0.00018169656,
+  "Kd": 0.00023106309,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "27 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.015Z",
+ "spice": {
+  "file": "27.inc",
+  "subckt": "27",
+  "caps": {
+   "G-A": 3.2999999999999997e-12,
+   "G-K": 3.1e-12,
+   "A-K": 2.3e-12
+  }
+ }
+}

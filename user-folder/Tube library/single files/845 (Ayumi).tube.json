@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S5klt94",
+ "name": "845 (Ayumi)",
+ "notes": "Ayumi SPICE model from 845.inc; ratings: built-in table; 845",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 1,
+  "a1": 0.097678365,
+  "b1": -1.1468909,
+  "a2": 0.56670261,
+  "mu2": 4.4359607,
+  "e2": 2.6468909,
+  "C": 0.00074300992,
+  "mu": 7.8276694,
+  "K2": 0.00054613816,
+  "Kg": 0.00037150496,
+  "Kd": 0.00051834132,
+  "Pa": 75,
+  "Vh": 10,
+  "Ih": 3.25,
+  "ratingsFrom": "built-in table",
+  "name": "845 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.041Z",
+ "spice": {
+  "file": "845.inc",
+  "subckt": "845",
+  "caps": {
+   "G-A": 1.35e-11,
+   "G-K": 6e-12,
+   "A-K": 6.5e-12
+  }
+ }
+}

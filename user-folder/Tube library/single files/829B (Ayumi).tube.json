@@ -1,0 +1,46 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S5gto26",
+ "name": "829B (Ayumi)",
+ "notes": "Ayumi SPICE model from 829B.inc; ratings: unknown: placeholder 10 W; 829B",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "pent",
+ "model": {
+  "type": "ayumi",
+  "tri": false,
+  "G0": -0.31275554,
+  "a1": 0.031067512,
+  "b1": -0.44774132,
+  "a2": 0.7701228,
+  "mu2": 7.3992794,
+  "e2": 1.9477413,
+  "C": 0.0023834096,
+  "mu": 9.6079215,
+  "K2": 0.0013870937,
+  "Kg": 0.0013863621,
+  "Kd": 0.0016211493,
+  "Y2": 0.87139424,
+  "Y3": 0.12860576,
+  "EA": 2800,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "829B (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.040Z",
+ "spice": {
+  "file": "829B.inc",
+  "subckt": "829B",
+  "caps": {
+   "G1-A": 1.2e-13,
+   "G1-K": 8.6e-12,
+   "G1-G2": 5.7999999999999995e-12,
+   "A-K": 6.9e-12
+  }
+ }
+}

@@ -1,0 +1,47 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S6berjs",
+ "name": "EL95 (Ayumi)",
+ "notes": "Ayumi SPICE model from EL95.inc; ratings: built-in table; EL95",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "pent",
+ "model": {
+  "type": "ayumi",
+  "tri": false,
+  "G0": 1,
+  "a1": 0.012612458,
+  "b1": -0.34815571,
+  "a2": 0.81161992,
+  "mu2": 14.936032,
+  "e2": 1.8481557,
+  "C": 0.001923993,
+  "mu": 18.402742,
+  "K2": 0.0011570767,
+  "Kg": 0.00096199651,
+  "Kd": 0.0011209319,
+  "Y2": 0.84850548,
+  "Y3": 0.15149452,
+  "EA": 2630,
+  "Pa": 6,
+  "Pg2": 1.2,
+  "Vh": 6.3,
+  "Ih": 0.2,
+  "ratingsFrom": "built-in table",
+  "name": "EL95 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.044Z",
+ "spice": {
+  "file": "EL95.inc",
+  "subckt": "EL95",
+  "caps": {
+   "G1-A": 4e-13,
+   "G1-K": 3.2e-12,
+   "G1-G2": 2.1e-12,
+   "A-K": 3.5e-12
+  }
+ }
+}

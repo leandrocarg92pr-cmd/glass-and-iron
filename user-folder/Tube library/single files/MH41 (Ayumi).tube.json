@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S6lpbsm",
+ "name": "MH41 (Ayumi)",
+ "notes": "Ayumi SPICE model from MH41.inc; ratings: unknown: placeholder 10 W; MH41",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.69037329,
+  "a1": 0.016743849,
+  "b1": -2.3893886,
+  "a2": 0.38566473,
+  "mu2": 36.690206,
+  "e2": 3.8893886,
+  "C": 0.0031372081,
+  "mu": 95.134979,
+  "K2": 0.0095426065,
+  "Kg": 0.0015686041,
+  "Kd": 0.0016181984,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "MH41 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.047Z",
+ "spice": {
+  "file": "MH41.inc",
+  "subckt": "MH41",
+  "caps": {
+   "G-A": 3.2e-12,
+   "G-K": 8.5e-12,
+   "A-K": 4.1e-12
+  }
+ }
+}

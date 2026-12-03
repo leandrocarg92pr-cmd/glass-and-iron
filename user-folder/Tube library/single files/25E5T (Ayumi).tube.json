@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "Sliz4a",
+ "name": "25E5T (Ayumi)",
+ "notes": "Ayumi SPICE model from 25E5T.inc; ratings: unknown: placeholder 10 W; 25E5T",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 1,
+  "a1": 0.081561717,
+  "b1": -0.79980677,
+  "a2": 0.65222871,
+  "mu2": 4.2639035,
+  "e2": 2.2998068,
+  "C": 0.0042185857,
+  "mu": 6.5374361,
+  "K2": 0.0025511424,
+  "Kg": 0.0021092928,
+  "Kd": 0.00311336,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "25E5T (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.015Z",
+ "spice": {
+  "file": "25E5T.inc",
+  "subckt": "25E5T",
+  "caps": {
+   "G-A": 7.7e-12,
+   "G-K": 9.9e-12,
+   "A-K": 7e-12
+  }
+ }
+}

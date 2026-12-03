@@ -1,0 +1,46 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "Sbgfxs",
+ "name": "12GN7A (Ayumi)",
+ "notes": "Ayumi SPICE model from 12GN7A.inc; ratings: unknown: placeholder 10 W; 12GN7A",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "pent",
+ "model": {
+  "type": "ayumi",
+  "tri": false,
+  "G0": -0.52499611,
+  "a1": 0.0070794303,
+  "b1": -0.51284817,
+  "a2": 0.74521269,
+  "mu2": 35.989804,
+  "e2": 2.0128482,
+  "C": 0.032317671,
+  "mu": 48.294674,
+  "K2": 0.018638041,
+  "Kg": 0.016158835,
+  "Kd": 0.017167779,
+  "Y2": 0.81776253,
+  "Y3": 0.18223747,
+  "EA": 1950,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "12GN7A (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.013Z",
+ "spice": {
+  "file": "12GN7A.inc",
+  "subckt": "12GN7A",
+  "caps": {
+   "G1-A": 1.2e-13,
+   "G1-K": 1.0400000000000001e-11,
+   "G1-G2": 7e-12,
+   "A-K": 3.9e-12
+  }
+ }
+}

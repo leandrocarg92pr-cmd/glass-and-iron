@@ -1,0 +1,46 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S6rqvn2",
+ "name": "Pen45 (Ayumi)",
+ "notes": "Ayumi SPICE model from Pen45.inc; ratings: unknown: placeholder 10 W; Pen45",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "pent",
+ "model": {
+  "type": "ayumi",
+  "tri": false,
+  "G0": 0.77688676,
+  "a1": 0.013260501,
+  "b1": -0.37488998,
+  "a2": 0.80004694,
+  "mu2": 15.078846,
+  "e2": 1.87489,
+  "C": 0.0032965978,
+  "mu": 18.847452,
+  "K2": 0.0019602521,
+  "Kg": 0.0016482989,
+  "Kd": 0.001914113,
+  "Y2": 0.84850548,
+  "Y3": 0.15149452,
+  "EA": 950,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "Pen45 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.048Z",
+ "spice": {
+  "file": "Pen45.inc",
+  "subckt": "Pen45",
+  "caps": {
+   "G1-A": 8.499999999999999e-13,
+   "G1-K": 1.3199999999999999e-11,
+   "G1-G2": 8.800000000000001e-12,
+   "A-K": 1.19e-11
+  }
+ }
+}

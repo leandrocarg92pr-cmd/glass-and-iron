@@ -1,0 +1,33 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S7dnhp0",
+ "name": "12AT7 (Child–Langmuir)",
+ "notes": "Child–Langmuir SPICE model from 12AT7.INC; ratings: built-in table",
+ "family": "cl",
+ "fam": "cl",
+ "base": "tri",
+ "model": {
+  "type": "cl",
+  "tri": true,
+  "K": 0.003374021777070323,
+  "mu": 63.19,
+  "Pa": 2.5,
+  "Vh": 6.3,
+  "Ih": 0.3,
+  "ratingsFrom": "built-in table",
+  "name": "12AT7 (Child–Langmuir)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.054Z",
+ "spice": {
+  "file": "12AT7.INC",
+  "subckt": "12AT7",
+  "caps": {
+   "G-K": 2.2000000000000003e-12,
+   "G-P": 1.5e-12,
+   "P-K": 5e-13
+  }
+ }
+}

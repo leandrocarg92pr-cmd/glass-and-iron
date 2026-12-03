@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "Sc00xe",
+ "name": "12GN7AT (Ayumi)",
+ "notes": "Ayumi SPICE model from 12GN7AT.inc; ratings: unknown: placeholder 10 W; 12GN7AT",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": -0.52499611,
+  "a1": 0.0070794303,
+  "b1": -0.51284817,
+  "a2": 0.74521269,
+  "mu2": 35.989804,
+  "e2": 2.0128482,
+  "C": 0.032317671,
+  "mu": 48.294674,
+  "K2": 0.018638041,
+  "Kg": 0.016158835,
+  "Kd": 0.017167779,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "12GN7AT (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.013Z",
+ "spice": {
+  "file": "12GN7AT.inc",
+  "subckt": "12GN7AT",
+  "caps": {
+   "G-A": 7.099999999999999e-12,
+   "G-K": 1.0400000000000001e-11,
+   "A-K": 3.9e-12
+  }
+ }
+}

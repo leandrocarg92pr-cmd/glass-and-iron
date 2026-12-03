@@ -1,0 +1,46 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S496vuf",
+ "name": "6KV6 (Ayumi)",
+ "notes": "Ayumi SPICE model from 6KV6.inc; ratings: unknown: placeholder 10 W; 6KV6",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "pent",
+ "model": {
+  "type": "ayumi",
+  "tri": false,
+  "G0": 0.5805065,
+  "a1": 0.16898169,
+  "b1": -1.508747,
+  "a2": 0.4985464,
+  "mu2": 2.9675026,
+  "e2": 3.008747,
+  "C": 0.0050541434,
+  "mu": 5.9523097,
+  "K2": 0.0050986757,
+  "Kg": 0.0025270717,
+  "Kd": 0.0038528147,
+  "Y2": 0.984089257,
+  "Y3": 0.015910743,
+  "EA": 1212.6074,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "6KV6 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.035Z",
+ "spice": {
+  "file": "6KV6.inc",
+  "subckt": "6KV6",
+  "caps": {
+   "G1-A": 6e-13,
+   "G1-K": 1.29e-11,
+   "G1-G2": 8.6e-12,
+   "A-K": 8.4e-12
+  }
+ }
+}

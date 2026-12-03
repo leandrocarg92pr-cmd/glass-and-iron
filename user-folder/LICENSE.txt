@@ -1,0 +1,21 @@
+Glass & Iron: Tube Amp Magnetics Workstation
+(c) 2026 Leandro Cargnelutti <leandrocarg92pr@gmail.com>
+
+The app and its manuals are released under Creative Commons
+Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0).
+https://creativecommons.org/licenses/by-nc-nd/4.0/
+
+- Free use: you may use, copy and share the app and its output at no cost.
+- Attribution: keep this credit and licence notice with it.
+- Non-commercial: no commercial use without the author's permission.
+- No derivatives: share the app as is; do not distribute modified versions without permission.
+
+Designs you create with the app are yours. Nothing here is a warranty.
+
+Tube library (third-party models, NOT covered by the licence above)
+The entries are model parameters imported from SPICE files by their authors, among them
+Ayumi Nakabayashi (Ayumi models) and Norman Koren (Koren models), plus Child-Langmuir
+(Leach/Rydel form) models. Each entry names its source file in its notes. The rights of the
+original authors apply. See the manual's References.
+
+Built with the help of Claude (Anthropic).

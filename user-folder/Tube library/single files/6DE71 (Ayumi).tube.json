@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S30rjn9",
+ "name": "6DE71 (Ayumi)",
+ "notes": "Ayumi SPICE model from 6DE71.inc; ratings: unknown: placeholder 10 W; 6DE71",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.97660212,
+  "a1": 0.012940444,
+  "b1": -0.39564264,
+  "a2": 0.79128838,
+  "mu2": 16.128628,
+  "e2": 1.8956426,
+  "C": 0.00091559181,
+  "mu": 20.382743,
+  "K2": 0.00054039164,
+  "Kg": 0.00045779591,
+  "Kd": 0.00052599563,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "6DE71 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.028Z",
+ "spice": {
+  "file": "6DE71.inc",
+  "subckt": "6DE71",
+  "caps": {
+   "G-A": 4e-12,
+   "G-K": 2.2000000000000003e-12,
+   "A-K": 5e-13
+  }
+ }
+}

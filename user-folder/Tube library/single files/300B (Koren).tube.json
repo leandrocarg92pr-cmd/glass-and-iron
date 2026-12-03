@@ -1,0 +1,32 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S77vt26",
+ "name": "300B (Koren)",
+ "notes": "Koren SPICE model from Tube.lib; ratings: built-in table",
+ "family": "koren",
+ "fam": "koren",
+ "base": "tri",
+ "model": {
+  "type": "tri",
+  "mu": 3.95,
+  "ex": 1.4,
+  "kg1": 1550,
+  "kp": 65,
+  "kvb": 300,
+  "vo": 0,
+  "Pa": 40,
+  "Vh": 5,
+  "Ih": 1.2,
+  "ratingsFrom": "built-in table",
+  "name": "300B (Koren)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.051Z",
+ "spice": {
+  "file": "Tube.lib",
+  "subckt": "300B",
+  "caps": {}
+ }
+}

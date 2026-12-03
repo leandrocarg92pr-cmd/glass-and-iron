@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S6tyasj",
+ "name": "RE604 (Ayumi)",
+ "notes": "Ayumi SPICE model from RE604.inc; ratings: unknown: placeholder 10 W; RE604",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.99997938,
+  "a1": 0.030921607,
+  "b1": -0.18515194,
+  "a2": 0.89012745,
+  "mu2": 3.5532613,
+  "e2": 1.6851519,
+  "C": 0.00042470572,
+  "mu": 3.9918568,
+  "K2": 0.00028831412,
+  "Kg": 0.00021235286,
+  "Kd": 0.00038155471,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "RE604 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.048Z",
+ "spice": {
+  "file": "RE604.inc",
+  "subckt": "RE604",
+  "caps": {
+   "G-A": 4e-12,
+   "G-K": 4e-12,
+   "A-K": 4e-12
+  }
+ }
+}

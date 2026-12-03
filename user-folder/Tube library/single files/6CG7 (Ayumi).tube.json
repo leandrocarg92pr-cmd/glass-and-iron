@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S2ugrho",
+ "name": "6CG7 (Ayumi)",
+ "notes": "Ayumi SPICE model from 6CG7.inc; ratings: built-in table; 6CG7",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.54900933,
+  "a1": 0.020494606,
+  "b1": -0.76277031,
+  "a2": 0.66290422,
+  "mu2": 16.448024,
+  "e2": 2.2627703,
+  "C": 0.0012465111,
+  "mu": 24.812067,
+  "K2": 0.00074417047,
+  "Kg": 0.0003834058,
+  "Kd": 0.0006816103,
+  "Pa": 4,
+  "Vh": 6.3,
+  "Ih": 0.6,
+  "ratingsFrom": "built-in table",
+  "name": "6CG7 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.028Z",
+ "spice": {
+  "file": "6CG7.inc",
+  "subckt": "6CG7",
+  "caps": {
+   "G-A": 4e-12,
+   "G-K": 2.3e-12,
+   "A-K": 2.2000000000000003e-12
+  }
+ }
+}

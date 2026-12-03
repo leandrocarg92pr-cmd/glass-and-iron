@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S6s6ilz",
+ "name": "Pen45T (Ayumi)",
+ "notes": "Ayumi SPICE model from Pen45T.inc; ratings: unknown: placeholder 10 W; Pen45T",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.77688676,
+  "a1": 0.013260501,
+  "b1": -0.37488998,
+  "a2": 0.80004694,
+  "mu2": 15.078846,
+  "e2": 1.87489,
+  "C": 0.0032965978,
+  "mu": 18.847452,
+  "K2": 0.0019602521,
+  "Kg": 0.0016482989,
+  "Kd": 0.001914113,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "Pen45T (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.048Z",
+ "spice": {
+  "file": "Pen45T.inc",
+  "subckt": "Pen45T",
+  "caps": {
+   "G-A": 9.6e-12,
+   "G-K": 1.3199999999999999e-11,
+   "A-K": 1.19e-11
+  }
+ }
+}

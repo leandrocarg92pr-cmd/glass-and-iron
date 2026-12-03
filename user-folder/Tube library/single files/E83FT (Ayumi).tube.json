@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S5r2jli",
+ "name": "E83FT (Ayumi)",
+ "notes": "Ayumi SPICE model from E83FT.inc; ratings: unknown: placeholder 10 W; E83FT",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.67775811,
+  "a1": 0.012440248,
+  "b1": -0.83377528,
+  "a2": 0.6427354,
+  "mu2": 28.718446,
+  "e2": 2.3337753,
+  "C": 0.0069226192,
+  "mu": 44.6816,
+  "K2": 0.0042425066,
+  "Kg": 0.0034613096,
+  "Kd": 0.0036950034,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "E83FT (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.042Z",
+ "spice": {
+  "file": "E83FT.inc",
+  "subckt": "E83FT",
+  "caps": {
+   "G-A": 3.2e-12,
+   "G-K": 4.8e-12,
+   "A-K": 3.5e-12
+  }
+ }
+}

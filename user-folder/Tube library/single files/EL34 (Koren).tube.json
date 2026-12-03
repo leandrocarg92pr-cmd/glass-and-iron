@@ -1,0 +1,34 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S71r3de",
+ "name": "EL34 (Koren)",
+ "notes": "Koren SPICE model from Tube.lib; ratings: built-in table",
+ "family": "koren",
+ "fam": "koren",
+ "base": "pent",
+ "model": {
+  "type": "pent",
+  "mu": 11,
+  "ex": 1.35,
+  "kg1": 650,
+  "kg2": 4200,
+  "kp": 60,
+  "kvb": 24,
+  "vo": 0,
+  "Pa": 25,
+  "Pg2": 8,
+  "Vh": 6.3,
+  "Ih": 1.5,
+  "ratingsFrom": "built-in table",
+  "name": "EL34 (Koren)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.051Z",
+ "spice": {
+  "file": "Tube.lib",
+  "subckt": "EL34",
+  "caps": {}
+ }
+}

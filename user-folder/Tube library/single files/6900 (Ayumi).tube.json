@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S1r3ca0",
+ "name": "6900 (Ayumi)",
+ "notes": "Ayumi SPICE model from 6900.inc; ratings: unknown: placeholder 10 W; 6900",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.77471006,
+  "a1": 0.027887036,
+  "b1": -0.93085057,
+  "a2": 0.61706796,
+  "mu2": 13.731543,
+  "e2": 2.4308506,
+  "C": 0.0043178017,
+  "mu": 22.252886,
+  "K2": 0.0027693634,
+  "Kg": 0.0021589009,
+  "Kd": 0.0024531966,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "6900 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.021Z",
+ "spice": {
+  "file": "6900.inc",
+  "subckt": "6900",
+  "caps": {
+   "G-A": 5.2000000000000005e-12,
+   "G-K": 8e-12,
+   "A-K": 1e-12
+  }
+ }
+}

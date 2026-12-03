@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S3cvoro",
+ "name": "6F5 (Ayumi)",
+ "notes": "Ayumi SPICE model from 6F5.inc; ratings: unknown: placeholder 10 W; 6F5",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.58201919,
+  "a1": 0.0023425283,
+  "b1": -0.39892191,
+  "a2": 0.7899219,
+  "mu2": 89.68007,
+  "e2": 1.8989219,
+  "C": 0.00094722724,
+  "mu": 113.5303,
+  "K2": 0.00055846113,
+  "Kg": 0.00047361362,
+  "Kd": 0.00048615622,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "6F5 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.030Z",
+ "spice": {
+  "file": "6F5.inc",
+  "subckt": "6F5",
+  "caps": {
+   "G-A": 2e-12,
+   "G-K": 6e-12,
+   "A-K": 1.2e-11
+  }
+ }
+}

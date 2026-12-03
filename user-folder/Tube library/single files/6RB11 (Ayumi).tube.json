@@ -1,0 +1,46 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S4netcj",
+ "name": "6RB11 (Ayumi)",
+ "notes": "Ayumi SPICE model from 6RB11.inc; ratings: unknown: placeholder 10 W; 6RB11",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "pent",
+ "model": {
+  "type": "ayumi",
+  "tri": false,
+  "G0": 0.65537204,
+  "a1": 0.11100294,
+  "b1": -2.2938121,
+  "a2": 0.39538068,
+  "mu2": 5.4468766,
+  "e2": 3.7938121,
+  "C": 0.0034776823,
+  "mu": 13.776284,
+  "K2": 0.0092134348,
+  "Kg": 0.0017388412,
+  "Kd": 0.0021242915,
+  "Y2": 0.957316208,
+  "Y3": 0.042683792,
+  "EA": 2500,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "6RB11 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.036Z",
+ "spice": {
+  "file": "6RB11.inc",
+  "subckt": "6RB11",
+  "caps": {
+   "G1-A": 6.999999999999999e-13,
+   "G1-K": 5.5999999999999996e-12,
+   "G1-G2": 3.7e-12,
+   "A-K": 6.2999999999999994e-12
+  }
+ }
+}

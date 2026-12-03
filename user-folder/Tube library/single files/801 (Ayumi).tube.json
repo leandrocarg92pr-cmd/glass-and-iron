@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S5exgmo",
+ "name": "801 (Ayumi)",
+ "notes": "Ayumi SPICE model from 801.inc; ratings: unknown: placeholder 10 W; 801",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.99999971,
+  "a1": 0.0050075033,
+  "b1": -0.062819059,
+  "a2": 0.95980401,
+  "mu2": 8.027152,
+  "e2": 1.5628191,
+  "C": 0.00024894009,
+  "mu": 8.3633241,
+  "K2": 0.00020395304,
+  "Kg": 4.8000001e-05,
+  "Kd": 0.000225,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "801 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.040Z",
+ "spice": {
+  "file": "801.inc",
+  "subckt": "801",
+  "caps": {
+   "G-A": 6e-12,
+   "G-K": 4.5e-12,
+   "A-K": 1.5e-12
+  }
+ }
+}

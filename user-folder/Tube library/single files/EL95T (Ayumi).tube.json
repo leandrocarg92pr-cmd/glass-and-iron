@@ -1,0 +1,43 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S6clxl2",
+ "name": "EL95T (Ayumi)",
+ "notes": "Ayumi SPICE model from EL95T.inc; ratings: built-in table; EL95T",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 1,
+  "a1": 0.012612458,
+  "b1": -0.34815571,
+  "a2": 0.81161992,
+  "mu2": 14.936032,
+  "e2": 1.8481557,
+  "C": 0.001923993,
+  "mu": 18.402742,
+  "K2": 0.0011570767,
+  "Kg": 0.00096199651,
+  "Kd": 0.0011209319,
+  "Pa": 6,
+  "Pg2": 1.2,
+  "Vh": 6.3,
+  "Ih": 0.2,
+  "ratingsFrom": "built-in table",
+  "name": "EL95T (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.044Z",
+ "spice": {
+  "file": "EL95T.inc",
+  "subckt": "EL95T",
+  "caps": {
+   "G-A": 2.5e-12,
+   "G-K": 3.2e-12,
+   "A-K": 3.5e-12
+  }
+ }
+}

@@ -1,0 +1,46 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S5qpg81",
+ "name": "E83F (Ayumi)",
+ "notes": "Ayumi SPICE model from E83F.inc; ratings: unknown: placeholder 10 W; E83F",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "pent",
+ "model": {
+  "type": "ayumi",
+  "tri": false,
+  "G0": 0.67775811,
+  "a1": 0.012440248,
+  "b1": -0.83377528,
+  "a2": 0.6427354,
+  "mu2": 28.718446,
+  "e2": 2.3337753,
+  "C": 0.0069226192,
+  "mu": 44.6816,
+  "K2": 0.0042425066,
+  "Kg": 0.0034613096,
+  "Kd": 0.0036950034,
+  "Y2": 0.81925243,
+  "Y3": 0.18074757,
+  "EA": 9975,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "E83F (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.041Z",
+ "spice": {
+  "file": "E83F.inc",
+  "subckt": "E83F",
+  "caps": {
+   "G1-A": 1.5e-14,
+   "G1-K": 4.8e-12,
+   "G1-G2": 3.2e-12,
+   "A-K": 3.5e-12
+  }
+ }
+}

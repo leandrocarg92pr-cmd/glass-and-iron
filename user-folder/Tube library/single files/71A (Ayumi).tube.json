@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S57orc2",
+ "name": "71A (Ayumi)",
+ "notes": "Ayumi SPICE model from 71A.inc; ratings: unknown: placeholder 10 W; 71A",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": -0.99999999,
+  "a1": 0.058225528,
+  "b1": -0.29538374,
+  "a2": 0.83547598,
+  "mu2": 2.8256337,
+  "e2": 1.7953837,
+  "C": 0.00034434696,
+  "mu": 3.3820645,
+  "K2": 0.00021307994,
+  "Kg": 0.00017217348,
+  "Kd": 0.00033568367,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "71A (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.039Z",
+ "spice": {
+  "file": "71A.inc",
+  "subckt": "71A",
+  "caps": {
+   "G-A": 7.5e-12,
+   "G-K": 3.2e-12,
+   "A-K": 2.8999999999999998e-12
+  }
+ }
+}

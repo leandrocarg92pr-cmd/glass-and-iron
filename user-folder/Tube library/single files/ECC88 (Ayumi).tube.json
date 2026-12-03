@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S5x3r6k",
+ "name": "ECC88 (Ayumi)",
+ "notes": "Ayumi SPICE model from ECC88.inc; ratings: built-in table; ECC88",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.34001426,
+  "a1": 0.009343174,
+  "b1": -0.49661195,
+  "a2": 0.75127268,
+  "mu2": 26.621288,
+  "e2": 1.9966119,
+  "C": 0.007130155,
+  "mu": 35.434921,
+  "K2": 0.0041180199,
+  "Kg": 0.0035650775,
+  "Kd": 0.0038690245,
+  "Pa": 1.5,
+  "Vh": 6.3,
+  "Ih": 0.365,
+  "ratingsFrom": "built-in table",
+  "name": "ECC88 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.042Z",
+ "spice": {
+  "file": "ECC88.inc",
+  "subckt": "ECC88",
+  "caps": {
+   "G-A": 1.3999999999999999e-12,
+   "G-K": 3.2999999999999997e-12,
+   "A-K": 1.8e-12
+  }
+ }
+}

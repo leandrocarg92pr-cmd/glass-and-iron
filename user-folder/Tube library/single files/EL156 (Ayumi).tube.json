@@ -1,0 +1,46 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S65mu2x",
+ "name": "EL156 (Ayumi)",
+ "notes": "Ayumi SPICE model from EL156.inc; ratings: unknown: placeholder 10 W; EL156",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "pent",
+ "model": {
+  "type": "ayumi",
+  "tri": false,
+  "G0": 1,
+  "a1": 0.011748081,
+  "b1": -0.24110473,
+  "a2": 0.86152198,
+  "mu2": 11.787288,
+  "e2": 1.7411047,
+  "C": 0.0036416815,
+  "mu": 13.681935,
+  "K2": 0.0023436481,
+  "Kg": 0.0018208407,
+  "Kd": 0.0022273001,
+  "Y2": 0.86493423,
+  "Y3": 0.13506577,
+  "EA": 3400,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "EL156 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.043Z",
+ "spice": {
+  "file": "EL156.inc",
+  "subckt": "EL156",
+  "caps": {
+   "G1-A": 5e-13,
+   "G1-K": 1.1099999999999999e-11,
+   "G1-G2": 7.4e-12,
+   "A-K": 7e-12
+  }
+ }
+}

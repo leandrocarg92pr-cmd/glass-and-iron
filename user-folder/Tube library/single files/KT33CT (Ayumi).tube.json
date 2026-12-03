@@ -1,0 +1,43 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S6eneiv",
+ "name": "KT33CT (Ayumi)",
+ "notes": "Ayumi SPICE model from KT33CT.inc; ratings: built-in table; KT33CT",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.96267547,
+  "a1": 0.055090322,
+  "b1": -0.90062349,
+  "a2": 0.62483768,
+  "mu2": 6.8099498,
+  "e2": 2.4006235,
+  "C": 0.0032650112,
+  "mu": 10.89875,
+  "K2": 0.0020623072,
+  "Kg": 0.0016325056,
+  "Kd": 0.0020920259,
+  "Pa": 15,
+  "Pg2": 2.5,
+  "Vh": 13,
+  "Ih": 0.3,
+  "ratingsFrom": "built-in table",
+  "name": "KT33CT (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.046Z",
+ "spice": {
+  "file": "KT33CT.inc",
+  "subckt": "KT33CT",
+  "caps": {
+   "G-A": 8.4e-12,
+   "G-K": 1.0800000000000001e-11,
+   "A-K": 1.0900000000000001e-11
+  }
+ }
+}

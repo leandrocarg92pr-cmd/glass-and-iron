@@ -1,0 +1,46 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S3x35gt",
+ "name": "6JR6 (Ayumi)",
+ "notes": "Ayumi SPICE model from 6JR6.inc; ratings: unknown: placeholder 10 W; 6JR6",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "pent",
+ "model": {
+  "type": "ayumi",
+  "tri": false,
+  "G0": 0.99994363,
+  "a1": 0.13323481,
+  "b1": -1.5275541,
+  "a2": 0.49544944,
+  "mu2": 3.7869273,
+  "e2": 3.0275541,
+  "C": 0.0072054321,
+  "mu": 7.6434182,
+  "K2": 0.0074085952,
+  "Kg": 0.003602716,
+  "Kd": 0.0050620509,
+  "Y2": 0.986575754,
+  "Y3": 0.013424246,
+  "EA": 1900,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "6JR6 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.033Z",
+ "spice": {
+  "file": "6JR6.inc",
+  "subckt": "6JR6",
+  "caps": {
+   "G1-A": 6.999999999999999e-13,
+   "G1-K": 1.28e-11,
+   "G1-G2": 8.5e-12,
+   "A-K": 8.3e-12
+  }
+ }
+}

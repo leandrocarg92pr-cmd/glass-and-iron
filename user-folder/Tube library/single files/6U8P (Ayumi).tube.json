@@ -1,0 +1,46 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S509ex5",
+ "name": "6U8P (Ayumi)",
+ "notes": "Ayumi SPICE model from 6U8P.inc; ratings: unknown: placeholder 10 W; 6U8P",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "pent",
+ "model": {
+  "type": "ayumi",
+  "tri": false,
+  "G0": 0.65071871,
+  "a1": 0.046006989,
+  "b1": -2.7651713,
+  "a2": 0.35168575,
+  "mu2": 14.091647,
+  "e2": 4.2651713,
+  "C": 0.003445744,
+  "mu": 40.068859,
+  "K2": 0.018698107,
+  "Kg": 0.001722872,
+  "Kd": 0.0018526668,
+  "Y2": 0.74580496,
+  "Y3": 0.25419504,
+  "EA": 6302.5,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "6U8P (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.038Z",
+ "spice": {
+  "file": "6U8P.inc",
+  "subckt": "6U8P",
+  "caps": {
+   "G1-A": 7e-15,
+   "G1-K": 3e-12,
+   "G1-G2": 2e-12,
+   "A-K": 3.5e-12
+  }
+ }
+}

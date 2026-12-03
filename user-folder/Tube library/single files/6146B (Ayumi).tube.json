@@ -1,0 +1,47 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S1dr5yf",
+ "name": "6146B (Ayumi)",
+ "notes": "Ayumi SPICE model from 6146B.inc; ratings: built-in table; 6146B",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "pent",
+ "model": {
+  "type": "ayumi",
+  "tri": false,
+  "G0": 0.99999998,
+  "a1": 0.058258554,
+  "b1": -0.41427032,
+  "a2": 0.78358839,
+  "mu2": 3.7146753,
+  "e2": 1.9142703,
+  "C": 0.001563206,
+  "mu": 4.7405951,
+  "K2": 0.0009173158,
+  "Kg": 0.000781603,
+  "Kd": 0.0013014595,
+  "Y2": 0.956750418,
+  "Y3": 0.043249582,
+  "EA": 3004,
+  "Pa": 25,
+  "Pg2": 3,
+  "Vh": 6.3,
+  "Ih": 1.125,
+  "ratingsFrom": "built-in table",
+  "name": "6146B (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.019Z",
+ "spice": {
+  "file": "6146B.inc",
+  "subckt": "6146B",
+  "caps": {
+   "G1-A": 2.2e-13,
+   "G1-K": 7.7e-12,
+   "G1-G2": 5.1e-12,
+   "A-K": 8.3e-12
+  }
+ }
+}

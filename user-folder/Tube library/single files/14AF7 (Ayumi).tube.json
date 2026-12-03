@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "Sdirvf",
+ "name": "14AF7 (Ayumi)",
+ "notes": "Ayumi SPICE model from 14AF7.inc; ratings: unknown: placeholder 10 W; 14AF7",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.77793251,
+  "a1": 0.0061210583,
+  "b1": -0.15593519,
+  "a2": 0.90583256,
+  "mu2": 15.384177,
+  "e2": 1.6559352,
+  "C": 0.0006681181,
+  "mu": 16.983467,
+  "K2": 0.00046940316,
+  "Kg": 0.00033405905,
+  "Kd": 0.00039392832,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "14AF7 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.013Z",
+ "spice": {
+  "file": "14AF7.inc",
+  "subckt": "14AF7",
+  "caps": {
+   "G-A": 2.3e-12,
+   "G-K": 2.2000000000000003e-12,
+   "A-K": 1.6e-12
+  }
+ }
+}

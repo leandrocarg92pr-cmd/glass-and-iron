@@ -1,0 +1,47 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S1pgqn3",
+ "name": "6550A (Ayumi)",
+ "notes": "Ayumi SPICE model from 6550A.inc; ratings: built-in table; 6550A",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "pent",
+ "model": {
+  "type": "ayumi",
+  "tri": false,
+  "G0": 0.1919366,
+  "a1": 0.064698506,
+  "b1": -0.90961742,
+  "a2": 0.62250546,
+  "mu2": 5.8346717,
+  "e2": 2.4096174,
+  "C": 0.0027588474,
+  "mu": 9.3728844,
+  "K2": 0.0017503674,
+  "Kg": 0.0013794237,
+  "Kd": 0.0018325138,
+  "Y2": 0.928052868,
+  "Y3": 0.071947132,
+  "EA": 2900,
+  "Pa": 35,
+  "Pg2": 6,
+  "Vh": 6.3,
+  "Ih": 1.6,
+  "ratingsFrom": "built-in table",
+  "name": "6550A (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.021Z",
+ "spice": {
+  "file": "6550A.inc",
+  "subckt": "6550A",
+  "caps": {
+   "G1-A": 8e-13,
+   "G1-K": 8.6e-12,
+   "G1-G2": 5.7e-12,
+   "A-K": 9.2e-12
+  }
+ }
+}

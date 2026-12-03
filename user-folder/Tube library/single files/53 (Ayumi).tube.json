@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S14df3v",
+ "name": "53 (Ayumi)",
+ "notes": "Ayumi SPICE model from 53.inc; ratings: unknown: placeholder 10 W; 53",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 1,
+  "a1": 0.00077005461,
+  "b1": -0.038461586,
+  "a2": 0.97499997,
+  "mu2": 32.465269,
+  "e2": 1.5384616,
+  "C": 0.00055508206,
+  "mu": 33.297713,
+  "K2": 0.00048212799,
+  "Kg": 0.00016903085,
+  "Kd": 0.00042499185,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "53 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.018Z",
+ "spice": {
+  "file": "53.inc",
+  "subckt": "53",
+  "caps": {
+   "G-A": 4e-12,
+   "G-K": 4e-12,
+   "A-K": 4e-12
+  }
+ }
+}

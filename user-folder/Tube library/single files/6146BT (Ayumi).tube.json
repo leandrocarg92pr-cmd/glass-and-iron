@@ -1,0 +1,43 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S1estjn",
+ "name": "6146BT (Ayumi)",
+ "notes": "Ayumi SPICE model from 6146BT.inc; ratings: built-in table; 6146BT",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.99999998,
+  "a1": 0.058258554,
+  "b1": -0.41427032,
+  "a2": 0.78358839,
+  "mu2": 3.7146753,
+  "e2": 1.9142703,
+  "C": 0.001563206,
+  "mu": 4.7405951,
+  "K2": 0.0009173158,
+  "Kg": 0.000781603,
+  "Kd": 0.0013014595,
+  "Pa": 25,
+  "Pg2": 3,
+  "Vh": 6.3,
+  "Ih": 1.125,
+  "ratingsFrom": "built-in table",
+  "name": "6146BT (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.019Z",
+ "spice": {
+  "file": "6146BT.inc",
+  "subckt": "6146BT",
+  "caps": {
+   "G-A": 5.3e-12,
+   "G-K": 7.7e-12,
+   "A-K": 8.3e-12
+  }
+ }
+}

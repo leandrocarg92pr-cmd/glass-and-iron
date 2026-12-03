@@ -1,0 +1,33 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S7g2rvi",
+ "name": "6DJ8 (Child–Langmuir)",
+ "notes": "Child–Langmuir SPICE model from 6DJ8.INC; ratings: built-in table",
+ "family": "cl",
+ "fam": "cl",
+ "base": "tri",
+ "model": {
+  "type": "cl",
+  "tri": true,
+  "K": 0.005950654203310154,
+  "mu": 30.95,
+  "Pa": 1.5,
+  "Vh": 6.3,
+  "Ih": 0.365,
+  "ratingsFrom": "built-in table",
+  "name": "6DJ8 (Child–Langmuir)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.055Z",
+ "spice": {
+  "file": "6DJ8.INC",
+  "subckt": "6DJ8",
+  "caps": {
+   "G-K": 3.1e-12,
+   "G-P": 1.3999999999999999e-12,
+   "P-K": 1.8e-13
+  }
+ }
+}

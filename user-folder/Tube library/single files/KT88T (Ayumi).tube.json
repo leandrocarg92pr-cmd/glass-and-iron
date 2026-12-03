@@ -1,0 +1,43 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S6i81n1",
+ "name": "KT88T (Ayumi)",
+ "notes": "Ayumi SPICE model from KT88T.inc; ratings: built-in table; KT88T",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.99999999,
+  "a1": 0.097534908,
+  "b1": -1.4398564,
+  "a2": 0.51022901,
+  "mu2": 5.0214944,
+  "e2": 2.9398564,
+  "C": 0.0031096914,
+  "mu": 9.8416483,
+  "K2": 0.0029317575,
+  "Kg": 0.0015548457,
+  "Kd": 0.0020406477,
+  "Pa": 35,
+  "Pg2": 6,
+  "Vh": 6.3,
+  "Ih": 1.6,
+  "ratingsFrom": "built-in table",
+  "name": "KT88T (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.047Z",
+ "spice": {
+  "file": "KT88T.inc",
+  "subckt": "KT88T",
+  "caps": {
+   "G-A": 7.2e-12,
+   "G-K": 9e-12,
+   "A-K": 1.0900000000000001e-11
+  }
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S78ihkm",
+ "name": "6C33C (Koren)",
+ "notes": "Koren SPICE model from Tube.lib; ratings: built-in table",
+ "family": "koren",
+ "fam": "koren",
+ "base": "tri",
+ "model": {
+  "type": "tri",
+  "mu": 3.1,
+  "ex": 1.4,
+  "kg1": 163,
+  "kp": 15,
+  "kvb": 300,
+  "vo": 0,
+  "Pa": 60,
+  "Vh": 6.3,
+  "Ih": 6.6,
+  "ratingsFrom": "built-in table",
+  "name": "6C33C (Koren)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.051Z",
+ "spice": {
+  "file": "Tube.lib",
+  "subckt": "6C33C",
+  "caps": {}
+ }
+}

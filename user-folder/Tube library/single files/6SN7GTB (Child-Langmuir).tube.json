@@ -1,0 +1,33 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S7j1x0p",
+ "name": "6SN7GTB (Child–Langmuir)",
+ "notes": "Child–Langmuir SPICE model from 6SN7GTB.INC; ratings: built-in table",
+ "family": "cl",
+ "fam": "cl",
+ "base": "tri",
+ "model": {
+  "type": "cl",
+  "tri": true,
+  "K": 0.001005611959584558,
+  "mu": 20.43,
+  "Pa": 5,
+  "Vh": 6.3,
+  "Ih": 0.6,
+  "ratingsFrom": "built-in table",
+  "name": "6SN7GTB (Child–Langmuir)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.056Z",
+ "spice": {
+  "file": "6SN7GTB.INC",
+  "subckt": "6SN7GTB",
+  "caps": {
+   "G-K": 2.4e-12,
+   "G-P": 4e-12,
+   "P-K": 6.999999999999999e-13
+  }
+ }
+}

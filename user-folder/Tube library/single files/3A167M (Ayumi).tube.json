@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "Sw1byp",
+ "name": "3A167M (Ayumi)",
+ "notes": "Ayumi SPICE model from 3A167M.inc; ratings: unknown: placeholder 10 W; 3A167M",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.41219892,
+  "a1": 0.0067454169,
+  "b1": -0.5944305,
+  "a2": 0.71618514,
+  "mu2": 42.075214,
+  "e2": 2.0944305,
+  "C": 0.034181438,
+  "mu": 58.749074,
+  "K2": 0.01971674,
+  "Kg": 0.017090719,
+  "Kd": 0.017967154,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "3A167M (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.017Z",
+ "spice": {
+  "file": "3A167M.inc",
+  "subckt": "3A167M",
+  "caps": {
+   "G-A": 4e-12,
+   "G-K": 1.0999999999999999e-11,
+   "A-K": 2.5e-12
+  }
+ }
+}

@@ -9,6 +9,7 @@ cp tests/extra/pp.json /tmp/fr/pp.json 2>/dev/null
 fail=0
 echo "== build"; python3 build.py >/dev/null || { echo "BUILD FAILED"; exit 1; }
 echo "   index.html $(wc -c < index.html) bytes"
+python3 make_user_folder.py || { echo "USER FOLDER FAILED"; exit 1; }
 
 run() { # name, command; a run fails on a non-zero exit or a page error in its output
   local out; out=$(timeout 300 "${@:2}" 2>&1); local rc=$?

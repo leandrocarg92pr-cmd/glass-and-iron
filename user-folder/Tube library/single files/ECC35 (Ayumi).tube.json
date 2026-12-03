@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S5u403w",
+ "name": "ECC35 (Ayumi)",
+ "notes": "Ayumi SPICE model from ECC35.inc; ratings: unknown: placeholder 10 W; ECC35",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.62544373,
+  "a1": 0.0050202395,
+  "b1": -0.5890158,
+  "a2": 0.71804148,
+  "mu2": 56.164356,
+  "e2": 2.0890158,
+  "C": 0.001261268,
+  "mu": 78.218818,
+  "K2": 0.00072725712,
+  "Kg": 0.000630634,
+  "Kd": 0.00065489844,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "ECC35 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.042Z",
+ "spice": {
+  "file": "ECC35.inc",
+  "subckt": "ECC35",
+  "caps": {
+   "G-A": 3e-12,
+   "G-K": 3e-12,
+   "A-K": 1.3000000000000001e-12
+  }
+ }
+}

@@ -1,0 +1,46 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S12plyh",
+ "name": "50HB26 (Ayumi)",
+ "notes": "Ayumi SPICE model from 50HB26.inc; ratings: unknown: placeholder 10 W; 50HB26",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "pent",
+ "model": {
+  "type": "ayumi",
+  "tri": false,
+  "G0": 0.99999978,
+  "a1": 0.092479665,
+  "b1": -0.92218999,
+  "a2": 0.6192743,
+  "mu2": 4.1168586,
+  "e2": 2.42219,
+  "C": 0.0043389918,
+  "mu": 6.6478758,
+  "K2": 0.0027704924,
+  "Kg": 0.0021694959,
+  "Kd": 0.0031844715,
+  "Y2": 0.953564854,
+  "Y3": 0.046435146,
+  "EA": 1715,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "50HB26 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.017Z",
+ "spice": {
+  "file": "50HB26.inc",
+  "subckt": "50HB26",
+  "caps": {
+   "G1-A": 1.1000000000000002e-12,
+   "G1-K": 9.800000000000001e-12,
+   "G1-G2": 6.5e-12,
+   "A-K": 6.7e-12
+  }
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S5shm2a",
+ "name": "EC86 (Ayumi)",
+ "notes": "Ayumi SPICE model from EC86.inc; ratings: unknown: placeholder 10 W; EC86",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.22760069,
+  "a1": 0.0026112468,
+  "b1": -0.29355976,
+  "a2": 0.83632563,
+  "mu2": 62.680543,
+  "e2": 1.7935598,
+  "C": 0.0095464624,
+  "mu": 74.947533,
+  "K2": 0.0059140675,
+  "Kg": 0.0047732312,
+  "Kd": 0.00496493,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "EC86 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.042Z",
+ "spice": {
+  "file": "EC86.inc",
+  "subckt": "EC86",
+  "caps": {
+   "G-A": 2.2000000000000003e-12,
+   "G-K": 3.5e-12,
+   "A-K": 2e-13
+  }
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S6qb8os",
+ "name": "PX4 (Ayumi)",
+ "notes": "Ayumi SPICE model from PX4.inc; ratings: built-in table; PX4",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": -0.81287548,
+  "a1": 0.047093515,
+  "b1": -0.41642857,
+  "a2": 0.78270592,
+  "mu2": 4.6140976,
+  "e2": 1.9164286,
+  "C": 0.0010767826,
+  "mu": 5.895059,
+  "K2": 0.000631487,
+  "Kg": 0.00053839132,
+  "Kd": 0.00082368923,
+  "Pa": 15,
+  "Vh": 4,
+  "Ih": 1,
+  "ratingsFrom": "built-in table",
+  "name": "PX4 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.048Z",
+ "spice": {
+  "file": "PX4.inc",
+  "subckt": "PX4",
+  "caps": {
+   "G-A": 1.3699999999999999e-11,
+   "G-K": 7.7e-12,
+   "A-K": 3.9e-12
+  }
+ }
+}

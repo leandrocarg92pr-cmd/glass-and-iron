@@ -1,0 +1,33 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S7nd9z8",
+ "name": "WE300B (Child–Langmuir)",
+ "notes": "Child–Langmuir SPICE model from WE300B.INC; ratings: unknown: placeholder 10 W",
+ "family": "cl",
+ "fam": "cl",
+ "base": "tri",
+ "model": {
+  "type": "cl",
+  "tri": true,
+  "K": 0.0009097757421423975,
+  "mu": 3.87,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "WE300B (Child–Langmuir)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.057Z",
+ "spice": {
+  "file": "WE300B.INC",
+  "subckt": "WE300B",
+  "caps": {
+   "G-K": 9e-12,
+   "G-P": 1.5e-11,
+   "P-K": 4.3e-12
+  }
+ }
+}

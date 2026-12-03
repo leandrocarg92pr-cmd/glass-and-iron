@@ -1,0 +1,46 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "Sjws25",
+ "name": "24 (Ayumi)",
+ "notes": "Ayumi SPICE model from 24.inc; ratings: unknown: placeholder 10 W; 24",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "pent",
+ "model": {
+  "type": "ayumi",
+  "tri": false,
+  "G0": 0.67663821,
+  "a1": 0.056557649,
+  "b1": -1.0488029,
+  "a2": 0.58851157,
+  "mu2": 7.2755574,
+  "e2": 2.5488029,
+  "C": 0.00036970393,
+  "mu": 12.362641,
+  "K2": 0.00025402288,
+  "Kg": 0.00018485196,
+  "Kd": 0.0002306046,
+  "Y2": 0.89560668,
+  "Y3": 0.10439332,
+  "EA": 2237.1045,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "24 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.015Z",
+ "spice": {
+  "file": "24.inc",
+  "subckt": "24",
+  "caps": {
+   "G1-A": 7e-15,
+   "G1-K": 3.2e-12,
+   "G1-G2": 2.1e-12,
+   "A-K": 1.05e-11
+  }
+ }
+}

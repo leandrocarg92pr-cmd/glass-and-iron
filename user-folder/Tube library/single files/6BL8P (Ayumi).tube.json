@@ -1,0 +1,46 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S24nf15",
+ "name": "6BL8P (Ayumi)",
+ "notes": "Ayumi SPICE model from 6BL8P.inc; ratings: unknown: placeholder 10 W; 6BL8P",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "pent",
+ "model": {
+  "type": "ayumi",
+  "tri": false,
+  "G0": 0.57453871,
+  "a1": 0.0091087169,
+  "b1": -0.67124576,
+  "a2": 0.69084764,
+  "mu2": 33.940276,
+  "e2": 2.1712458,
+  "C": 0.0040028722,
+  "mu": 49.128454,
+  "K2": 0.0023332764,
+  "Kg": 0.0020014361,
+  "Kd": 0.0021242724,
+  "Y2": 0.79161587,
+  "Y3": 0.20838413,
+  "EA": 5830,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "6BL8P (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.023Z",
+ "spice": {
+  "file": "6BL8P.inc",
+  "subckt": "6BL8P",
+  "caps": {
+   "G1-A": 2.5e-14,
+   "G1-K": 3.1e-12,
+   "G1-G2": 2.1e-12,
+   "A-K": 3.3999999999999996e-12
+  }
+ }
+}

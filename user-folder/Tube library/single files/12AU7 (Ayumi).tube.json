@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S49y3o",
+ "name": "12AU7 (Ayumi)",
+ "notes": "Ayumi SPICE model from 12AU7.inc; ratings: built-in table; 12AU7",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.89005722,
+  "a1": 0.028826571,
+  "b1": -0.90897681,
+  "a2": 0.622671,
+  "mu2": 13.089625,
+  "e2": 2.4089768,
+  "C": 0.00087237591,
+  "mu": 21.021735,
+  "K2": 0.00055330711,
+  "Kg": 0.00043618795,
+  "Kd": 0.00049917061,
+  "Pa": 2.75,
+  "Vh": 6.3,
+  "Ih": 0.3,
+  "ratingsFrom": "built-in table",
+  "name": "12AU7 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.011Z",
+ "spice": {
+  "file": "12AU7.inc",
+  "subckt": "12AU7",
+  "caps": {
+   "G-A": 1.5e-12,
+   "G-K": 1.6e-12,
+   "A-K": 4e-13
+  }
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S6ulqd6",
+ "name": "WE104D (Ayumi)",
+ "notes": "Ayumi SPICE model from WE104D.inc; ratings: unknown: placeholder 10 W; WE104D",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": -0.56998685,
+  "a1": 0.125122,
+  "b1": -0.50749668,
+  "a2": 0.74719924,
+  "mu2": 2.0204341,
+  "e2": 2.0074967,
+  "C": 0.00015779238,
+  "mu": 2.7040098,
+  "K2": 9.1039243e-05,
+  "Kg": 7.8896192e-05,
+  "Kd": 0.00017408127,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "WE104D (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.048Z",
+ "spice": {
+  "file": "WE104D.inc",
+  "subckt": "WE104D",
+  "caps": {
+   "G-A": 4.9000000000000005e-12,
+   "G-K": 4.1e-12,
+   "A-K": 3.3999999999999996e-12
+  }
+ }
+}

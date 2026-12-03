@@ -1,0 +1,46 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S3jw125",
+ "name": "6GB8 (Ayumi)",
+ "notes": "Ayumi SPICE model from 6GB8.inc; ratings: unknown: placeholder 10 W; 6GB8",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "pent",
+ "model": {
+  "type": "ayumi",
+  "tri": false,
+  "G0": 0.18361766,
+  "a1": 0.023367579,
+  "b1": -0.5778846,
+  "a2": 0.72188802,
+  "mu2": 11.901617,
+  "e2": 2.0778846,
+  "C": 0.0065222813,
+  "mu": 16.486791,
+  "K2": 0.0037584671,
+  "Kg": 0.0032611407,
+  "Kd": 0.0038634597,
+  "Y2": 0.928052868,
+  "Y3": 0.071947132,
+  "EA": 2900,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "6GB8 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.031Z",
+ "spice": {
+  "file": "6GB8.inc",
+  "subckt": "6GB8",
+  "caps": {
+   "G1-A": 1.8e-12,
+   "G1-K": 1.34e-11,
+   "G1-G2": 9e-12,
+   "A-K": 1.63e-11
+  }
+ }
+}

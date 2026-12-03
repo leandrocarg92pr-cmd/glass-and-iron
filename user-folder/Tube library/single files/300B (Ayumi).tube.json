@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "So25bm",
+ "name": "300B (Ayumi)",
+ "notes": "Ayumi SPICE model from 300B.inc; ratings: built-in table; 300B",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.99996017,
+  "a1": 0.038949013,
+  "b1": -0.25159159,
+  "a2": 0.85636401,
+  "mu2": 3.6877954,
+  "e2": 1.7515916,
+  "C": 0.0011156138,
+  "mu": 4.3063409,
+  "K2": 0.00071191966,
+  "Kg": 0.00055780691,
+  "Kd": 0.00096815606,
+  "Pa": 40,
+  "Vh": 5,
+  "Ih": 1.2,
+  "ratingsFrom": "built-in table",
+  "name": "300B (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.016Z",
+ "spice": {
+  "file": "300B.inc",
+  "subckt": "300B",
+  "caps": {
+   "G-A": 1.5e-11,
+   "G-K": 8.5e-12,
+   "A-K": 4.1e-12
+  }
+ }
+}

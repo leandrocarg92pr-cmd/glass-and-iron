@@ -1,0 +1,32 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S7a0e3l",
+ "name": "6DJ8 (Koren)",
+ "notes": "Koren SPICE model from Tube.lib; ratings: built-in table",
+ "family": "koren",
+ "fam": "koren",
+ "base": "tri",
+ "model": {
+  "type": "tri",
+  "mu": 28,
+  "ex": 1.3,
+  "kg1": 330,
+  "kp": 320,
+  "kvb": 300,
+  "vo": 0,
+  "Pa": 1.5,
+  "Vh": 6.3,
+  "Ih": 0.365,
+  "ratingsFrom": "built-in table",
+  "name": "6DJ8 (Koren)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.051Z",
+ "spice": {
+  "file": "Tube.lib",
+  "subckt": "6DJ8",
+  "caps": {}
+ }
+}

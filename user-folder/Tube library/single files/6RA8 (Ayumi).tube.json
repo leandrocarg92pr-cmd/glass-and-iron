@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S4mto2g",
+ "name": "6RA8 (Ayumi)",
+ "notes": "Ayumi SPICE model from 6RA8.inc; ratings: unknown: placeholder 10 W; 6RA8",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 1,
+  "a1": 0.044109598,
+  "b1": -0.88419381,
+  "a2": 0.62914349,
+  "mu2": 8.4076149,
+  "e2": 2.3841938,
+  "C": 0.0062736966,
+  "mu": 13.363589,
+  "K2": 0.0039315365,
+  "Kg": 0.0031368483,
+  "Kd": 0.0038540551,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "6RA8 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.036Z",
+ "spice": {
+  "file": "6RA8.inc",
+  "subckt": "6RA8",
+  "caps": {
+   "G-A": 5.2000000000000005e-12,
+   "G-K": 6.9e-12,
+   "A-K": 5.4000000000000004e-12
+  }
+ }
+}

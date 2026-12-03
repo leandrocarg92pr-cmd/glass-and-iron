@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S3if4iv",
+ "name": "6GB5T (Ayumi)",
+ "notes": "Ayumi SPICE model from 6GB5T.inc; ratings: unknown: placeholder 10 W; 6GB5T",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.84509256,
+  "a1": 0.074600608,
+  "b1": -0.78902807,
+  "a2": 0.65529996,
+  "mu2": 4.6206063,
+  "e2": 2.2890281,
+  "C": 0.0051497371,
+  "mu": 7.0511317,
+  "K2": 0.0031020384,
+  "Kg": 0.0025748686,
+  "Kd": 0.0037083507,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "6GB5T (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.031Z",
+ "spice": {
+  "file": "6GB5T.inc",
+  "subckt": "6GB5T",
+  "caps": {
+   "G-A": 1.0400000000000001e-11,
+   "G-K": 1.29e-11,
+   "A-K": 9.4e-12
+  }
+ }
+}

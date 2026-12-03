@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S5zzqz8",
+ "name": "ECL85PT (Ayumi)",
+ "notes": "Ayumi SPICE model from ECL85PT.inc; ratings: unknown: placeholder 10 W; ECL85PT",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.61401316,
+  "a1": 0.075869075,
+  "b1": -1.148877,
+  "a2": 0.56627772,
+  "mu2": 5.7167203,
+  "e2": 2.648877,
+  "C": 0.0037731888,
+  "mu": 10.095259,
+  "K2": 0.0027774625,
+  "Kg": 0.0018865944,
+  "Kd": 0.0024608947,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "ECL85PT (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.043Z",
+ "spice": {
+  "file": "ECL85PT.inc",
+  "subckt": "ECL85PT",
+  "caps": {
+   "G-A": 4.400000000000001e-12,
+   "G-K": 5.1e-12,
+   "A-K": 7.099999999999999e-12
+  }
+ }
+}

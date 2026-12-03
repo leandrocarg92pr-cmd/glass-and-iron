@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S2n41o7",
+ "name": "6CA10 (Ayumi)",
+ "notes": "Ayumi SPICE model from 6CA10.inc; ratings: unknown: placeholder 10 W; 6CA10",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.85922191,
+  "a1": 0.052995899,
+  "b1": -0.89537568,
+  "a2": 0.62620658,
+  "mu2": 7.0532519,
+  "e2": 2.3953757,
+  "C": 0.0063159843,
+  "mu": 11.263459,
+  "K2": 0.003979238,
+  "Kg": 0.0031579921,
+  "Kd": 0.004017519,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "6CA10 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.027Z",
+ "spice": {
+  "file": "6CA10.inc",
+  "subckt": "6CA10",
+  "caps": {
+   "G-A": 1.6e-11,
+   "G-K": 2.4e-11,
+   "A-K": 1.6e-11
+  }
+ }
+}

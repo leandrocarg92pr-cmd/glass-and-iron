@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S5dweh9",
+ "name": "77T (Ayumi)",
+ "notes": "Ayumi SPICE model from 77T.inc; ratings: unknown: placeholder 10 W; 77T",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": -1,
+  "a1": 0.0016865419,
+  "b1": -0.038461538,
+  "a2": 0.975,
+  "mu2": 14.823231,
+  "e2": 1.5384615,
+  "C": 0.00049759802,
+  "mu": 15.203314,
+  "K2": 0.00043219909,
+  "Kg": 0.00024879901,
+  "Kd": 0.00029869203,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "77T (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.039Z",
+ "spice": {
+  "file": "77T.inc",
+  "subckt": "77T",
+  "caps": {
+   "G-A": 1.9e-12,
+   "G-K": 2.7999999999999998e-12,
+   "A-K": 1.0999999999999999e-11
+  }
+ }
+}

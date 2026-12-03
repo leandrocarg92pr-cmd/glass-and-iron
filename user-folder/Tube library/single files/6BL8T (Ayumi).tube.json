@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S26ovks",
+ "name": "6BL8T (Ayumi)",
+ "notes": "Ayumi SPICE model from 6BL8T.inc; ratings: unknown: placeholder 10 W; 6BL8T",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.9999996,
+  "a1": 0.034840251,
+  "b1": -1.1549542,
+  "a2": 0.5649815,
+  "mu2": 12.48609,
+  "e2": 2.6549542,
+  "C": 0.002049189,
+  "mu": 22.099998,
+  "K2": 0.0015151796,
+  "Kg": 0.0010245945,
+  "Kd": 0.0011652414,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "6BL8T (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.023Z",
+ "spice": {
+  "file": "6BL8T.inc",
+  "subckt": "6BL8T",
+  "caps": {
+   "G-A": 1.5e-12,
+   "G-K": 2.5e-12,
+   "A-K": 1.8e-12
+  }
+ }
+}

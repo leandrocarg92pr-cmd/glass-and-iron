@@ -1,0 +1,46 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "Sr2h30",
+ "name": "350B (Ayumi)",
+ "notes": "Ayumi SPICE model from 350B.inc; ratings: unknown: placeholder 10 W; 350B",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "pent",
+ "model": {
+  "type": "ayumi",
+  "tri": false,
+  "G0": 0.99999998,
+  "a1": 0.060793226,
+  "b1": -0.90421858,
+  "a2": 0.62390334,
+  "mu2": 6.1864896,
+  "e2": 2.4042186,
+  "C": 0.0019265247,
+  "mu": 9.9157821,
+  "K2": 0.0012190211,
+  "Kg": 0.00096326237,
+  "Kd": 0.0012619241,
+  "Y2": 0.946533574,
+  "Y3": 0.053466426,
+  "EA": 4981.25,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "350B (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.016Z",
+ "spice": {
+  "file": "350B.inc",
+  "subckt": "350B",
+  "caps": {
+   "G1-A": 5e-13,
+   "G1-K": 9.300000000000001e-12,
+   "G1-G2": 6.2e-12,
+   "A-K": 7.5e-12
+  }
+ }
+}

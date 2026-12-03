@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S1add1a",
+ "name": "59Th (Ayumi)",
+ "notes": "Ayumi SPICE model from 59Th.inc; ratings: unknown: placeholder 10 W; 59Th",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.99979071,
+  "a1": 0.073387615,
+  "b1": -5.8658889,
+  "a2": 0.20364141,
+  "mu2": 10.851403,
+  "e2": 7.3658889,
+  "C": 0.00056363412,
+  "mu": 53.286819,
+  "K2": 1.6789061,
+  "Kg": 0.00021213204,
+  "Kd": 0.00038183766,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "59Th (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.018Z",
+ "spice": {
+  "file": "59Th.inc",
+  "subckt": "59Th",
+  "caps": {
+   "G-A": 4e-12,
+   "G-K": 4e-12,
+   "A-K": 4e-12
+  }
+ }
+}

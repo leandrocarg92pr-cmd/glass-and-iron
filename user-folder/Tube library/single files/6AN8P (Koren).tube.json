@@ -1,0 +1,33 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S757zw0",
+ "name": "6AN8P (Koren)",
+ "notes": "Koren SPICE model from Tube.lib; ratings: unknown: placeholder 10 W",
+ "family": "koren",
+ "fam": "koren",
+ "base": "pent",
+ "model": {
+  "type": "pent",
+  "mu": 45,
+  "ex": 1.35,
+  "kg1": 520,
+  "kg2": 120,
+  "kp": 120,
+  "kvb": 18,
+  "vo": 0,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "6AN8P (Koren)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.051Z",
+ "spice": {
+  "file": "Tube.lib",
+  "subckt": "6AN8P",
+  "caps": {}
+ }
+}

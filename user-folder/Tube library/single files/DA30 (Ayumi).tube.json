@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S5nawzy",
+ "name": "DA30 (Ayumi)",
+ "notes": "Ayumi SPICE model from DA30.inc; ratings: unknown: placeholder 10 W; DA30",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 1,
+  "a1": 0.07753701,
+  "b1": -0.45364741,
+  "a2": 0.76779464,
+  "mu2": 2.9947681,
+  "e2": 1.9536474,
+  "C": 0.00090166046,
+  "mu": 3.9004806,
+  "K2": 0.00052412019,
+  "Kg": 0.00045083023,
+  "Kd": 0.00081893623,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "DA30 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.041Z",
+ "spice": {
+  "file": "DA30.inc",
+  "subckt": "DA30",
+  "caps": {
+   "G-A": 1.3e-11,
+   "G-K": 1e-11,
+   "A-K": 6.5e-12
+  }
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "Syjbng",
+ "name": "41MXP (Ayumi)",
+ "notes": "Ayumi SPICE model from 41MXP.inc; ratings: unknown: placeholder 10 W; 41MXP",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.99999047,
+  "a1": 0.24250237,
+  "b1": -4.0569457,
+  "a2": 0.26993246,
+  "mu2": 3.0105584,
+  "e2": 5.5569457,
+  "C": 0.0015885113,
+  "mu": 11.153006,
+  "K2": 0.089955716,
+  "Kg": 0.00079425566,
+  "Kd": 0.0010126188,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "41MXP (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.017Z",
+ "spice": {
+  "file": "41MXP.inc",
+  "subckt": "41MXP",
+  "caps": {
+   "G-A": 4e-12,
+   "G-K": 4e-12,
+   "A-K": 4e-12
+  }
+ }
+}

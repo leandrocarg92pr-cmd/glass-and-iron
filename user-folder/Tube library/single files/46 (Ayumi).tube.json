@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S100y4x",
+ "name": "46 (Ayumi)",
+ "notes": "Ayumi SPICE model from 46.inc; ratings: unknown: placeholder 10 W; 46",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": -0.6332578,
+  "a1": 0.012087887,
+  "b1": -1.4892322,
+  "a2": 0.50180111,
+  "mu2": 41.214721,
+  "e2": 2.9892322,
+  "C": 0.00056616214,
+  "mu": 82.13358,
+  "K2": 0.0005601202,
+  "Kg": 0.00016122035,
+  "Kd": 0.00033941125,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "46 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.017Z",
+ "spice": {
+  "file": "46.inc",
+  "subckt": "46",
+  "caps": {
+   "G-A": 4e-12,
+   "G-K": 4e-12,
+   "A-K": 4e-12
+  }
+ }
+}

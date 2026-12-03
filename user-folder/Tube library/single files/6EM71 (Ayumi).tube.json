@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S39zm3i",
+ "name": "6EM71 (Ayumi)",
+ "notes": "Ayumi SPICE model from 6EM71.inc; ratings: unknown: placeholder 10 W; 6EM71",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.75136004,
+  "a1": 0.00038946438,
+  "b1": -0.038461538,
+  "a2": 0.975,
+  "mu2": 64.190723,
+  "e2": 1.5384615,
+  "C": 0.00085260112,
+  "mu": 65.836639,
+  "K2": 0.00074054441,
+  "Kg": 0.00042630056,
+  "Kd": 0.00044579952,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "6EM71 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.030Z",
+ "spice": {
+  "file": "6EM71.inc",
+  "subckt": "6EM71",
+  "caps": {
+   "G-A": 4.8e-12,
+   "G-K": 2.2000000000000003e-12,
+   "A-K": 6e-13
+  }
+ }
+}

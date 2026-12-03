@@ -1,0 +1,43 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S6a04pe",
+ "name": "EL34T (Ayumi)",
+ "notes": "Ayumi SPICE model from EL34T.inc; ratings: built-in table; EL34T",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.29360503,
+  "a1": 0.040003405,
+  "b1": -0.73308055,
+  "a2": 0.67171782,
+  "mu2": 8.2063559,
+  "e2": 2.2330806,
+  "C": 0.0033402929,
+  "mu": 12.216969,
+  "K2": 0.0019762451,
+  "Kg": 0.0016701465,
+  "Kd": 0.0020885491,
+  "Pa": 25,
+  "Pg2": 8,
+  "Vh": 6.3,
+  "Ih": 1.5,
+  "ratingsFrom": "built-in table",
+  "name": "EL34T (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.044Z",
+ "spice": {
+  "file": "EL34T.inc",
+  "subckt": "EL34T",
+  "caps": {
+   "G-A": 7.2e-12,
+   "G-K": 9.1e-12,
+   "A-K": 8.4e-12
+  }
+ }
+}

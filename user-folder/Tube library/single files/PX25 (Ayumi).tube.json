@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S6orykc",
+ "name": "PX25 (Ayumi)",
+ "notes": "Ayumi SPICE model from PX25.inc; ratings: built-in table; PX25",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": -1,
+  "a1": 0.042915161,
+  "b1": -0.71624142,
+  "a2": 0.67682157,
+  "mu2": 7.5306353,
+  "e2": 2.2162414,
+  "C": 0.0019818048,
+  "mu": 11.126471,
+  "K2": 0.0011671444,
+  "Kg": 0.00099090241,
+  "Kd": 0.0012639928,
+  "Pa": 25,
+  "Vh": 4,
+  "Ih": 2,
+  "ratingsFrom": "built-in table",
+  "name": "PX25 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.047Z",
+ "spice": {
+  "file": "PX25.inc",
+  "subckt": "PX25",
+  "caps": {
+   "G-A": 1.48e-11,
+   "G-K": 1.14e-11,
+   "A-K": 8.3e-12
+  }
+ }
+}

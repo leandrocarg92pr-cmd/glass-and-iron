@@ -1,0 +1,38 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S7k9yo1",
+ "name": "6V6GTA (Child–Langmuir)",
+ "notes": "Child–Langmuir SPICE model from 6V6GTA.INC; ratings: built-in table",
+ "family": "cl",
+ "fam": "cl",
+ "base": "pent",
+ "model": {
+  "type": "cl",
+  "tri": false,
+  "K": 0.0008221179568237797,
+  "mu": 9.666419570051891,
+  "mup": 130.4,
+  "Vk": 25,
+  "alpha": 0.92,
+  "Pa": 14,
+  "Pg2": 2.2,
+  "Vh": 6.3,
+  "Ih": 0.45,
+  "ratingsFrom": "built-in table",
+  "name": "6V6GTA (Child–Langmuir)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.056Z",
+ "spice": {
+  "file": "6V6GTA.INC",
+  "subckt": "6V6GTA",
+  "caps": {
+   "G-K": 4.5e-12,
+   "G-S": 4.5e-12,
+   "G-P": 6.999999999999999e-13,
+   "P-K": 7.5e-12
+  }
+ }
+}

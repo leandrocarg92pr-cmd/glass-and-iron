@@ -1,0 +1,42 @@
+{
+ "kind": "txdesign-tube",
+ "v": 1,
+ "id": "S36fzrj",
+ "name": "6DT8 (Ayumi)",
+ "notes": "Ayumi SPICE model from 6DT8.inc; ratings: unknown: placeholder 10 W; 6DT8",
+ "family": "ayumi",
+ "fam": "ayumi",
+ "base": "tri",
+ "model": {
+  "type": "ayumi",
+  "tri": true,
+  "G0": 0.65426696,
+  "a1": 0.023769959,
+  "b1": -2.7472313,
+  "a2": 0.35317125,
+  "mu2": 27.212026,
+  "e2": 4.2472313,
+  "C": 0.0033862784,
+  "mu": 77.050513,
+  "K2": 0.017852785,
+  "Kg": 0.0016931392,
+  "Kd": 0.0017592759,
+  "Pa": 10,
+  "Vh": 6.3,
+  "Ih": 0.5,
+  "ratingsFrom": "unknown: placeholder 10 W",
+  "name": "6DT8 (Ayumi)"
+ },
+ "fit": null,
+ "image": null,
+ "saved": "2026-12-02T22:49:33.029Z",
+ "spice": {
+  "file": "6DT8.inc",
+  "subckt": "6DT8",
+  "caps": {
+   "G-A": 1.6e-12,
+   "G-K": 2.7000000000000002e-12,
+   "A-K": 1.6e-12
+  }
+ }
+}
