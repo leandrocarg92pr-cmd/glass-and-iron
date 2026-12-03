@@ -7,7 +7,11 @@ let DEF_DIR = '~/Documents/Glass and Iron';   // older installs keep ~/Documents
 const libDir = () => SET().libDir || DEF_DIR + '/Tube library';
 const sesDir = () => SET().sesDir || DEF_DIR + '/Sessions';
 const useFolders = () => !!(DESK && DESK.fs && deskFull === 'granted');
-const safeName = s => String(s || 'untitled').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 80) || 'untitled';
+// file names are kept to plain ASCII: the desktop file layer on Windows mangled non-ASCII names (an en dash became "â€“"); the display name stays inside the file
+const ASCII_MAP = { '–': '-', '—': '-', '−': '-', 'µ': 'u', 'μ': 'u', '×': 'x', '·': '-', '’': "'", '‘': "'", '“': '', '”': '', 'Ω': 'Ohm', '°': 'deg' };
+const safeName = s => String(s || 'untitled').replace(/[–—−µμ×·’‘“”Ω°]/g, c => ASCII_MAP[c]).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7e]/g, '_')
+  .replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 80) || 'untitled';
+const badFileName = f => /[^\x20-\x7e]/.test(f);
 const famOf = M => M.type === 'tri' || M.type === 'pent' ? 'koren' : M.type;
 const libAll = () => useFolders() ? libFolder : LIB;
 let lastFileMsg = '';
@@ -39,6 +43,8 @@ async function libLoadFolder() {
   const fs = DESK.fs, dir = libDir(); libFolder = [];
   try { if (!(await fs.exists(dir))) return; const ents = await fs.readdir(dir);
     for (const e of ents) if (e.isFile && /\.json$/i.test(e.name)) { try { const o = JSON.parse(await fs.readFile(dir + '/' + e.name, 'utf8')); if (o && o.kind === 'txdesign-tube' && o.model) libFolder.push({ ...o, file: e.name }); } catch (err) { console.warn('skip', e.name, err); } }
+    // rename files saved under a mangled (non-ASCII) name by earlier versions: write the clean name, move the old one to the Trash
+    for (const t of libFolder) if (badFileName(t.file)) { const clean = safeName(t.name) + '.tube.json'; try { if (!(await fs.exists(dir + '/' + clean))) { const { file, ...o } = t; await writeJSON(dir, clean, o); } if (DESK.shell && DESK.shell.trashItem) await DESK.shell.trashItem(dir + '/' + t.file); t.file = clean; } catch (err) { console.warn('rename', t.file, err); } }
     libFolder.sort((a, b) => a.name.localeCompare(b.name));
   } catch (e) { fileMsg('Cannot read the library folder: ' + e.message); }
 }

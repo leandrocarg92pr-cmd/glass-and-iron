@@ -16,7 +16,7 @@ run() { # name, command; a run fails on a non-zero exit or a page error in its o
 }
 
 echo "== extra tests"
-for t in ro.py boot.py classic.py fresh.py; do run "$t" python3 tests/extra/$t; done
+for t in ro.py boot.py classic.py fresh.py libnames.py; do run "$t" python3 tests/extra/$t; done
 if [ "${1:-}" != "quick" ]; then
   echo "== check suite"
   for f in check*.py; do run "$f" python3 "$f"; done
