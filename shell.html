@@ -34,10 +34,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs,15px)/1.5 Geis
 h1{font-size:clamp(26px,3.4vw,38px);line-height:1.05;margin:0;font-weight:600;letter-spacing:-.01em}
 h2{font-size:17px;margin:0 0 8px;font-weight:600}
 .band{padding:clamp(16px,2.4vw,28px) max(3vw,14px)}
-.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between;border-bottom:1px solid var(--rule)}
-.sub{color:var(--mute);margin:6px 0 0;max-width:62ch}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 28px;align-items:start;border-bottom:1px solid var(--rule)}
+.sub{color:var(--mute);margin:6px 0 0;max-width:96ch}
 .toggles{display:flex;flex-wrap:wrap;gap:10px}
-.topright{display:flex;flex-direction:column;align-items:flex-end;gap:12px;margin-left:auto}
+.topright{display:contents}.top>div:first-child{grid-column:1;grid-row:1}.topright>.credit{grid-column:2;grid-row:1}.topright>.toggles{grid-column:1/-1;grid-row:2}
 .credit{margin:0;text-align:right;font-size:12px;line-height:1.5;color:var(--mute)}.credit .cname{color:var(--ink);font-weight:600}
 .credit a,.linkbtn{color:var(--acct)}
 .refs{margin:6px 0 14px;padding-left:22px}.refs li{margin:0 0 6px;font-size:13px;line-height:1.5}
@@ -67,7 +67,7 @@ sup.cite{color:var(--acct);font-size:.72em;font-weight:600}
 .schem .sup.vg{stroke:var(--c5)}
 .schembox{border:1px solid var(--rule);border-radius:12px;padding:10px 12px;background:var(--panel)}
 h4{margin:14px 0 4px;font-size:13px;letter-spacing:.02em;color:var(--mute);text-transform:uppercase}.linkbtn{background:none;border:0;padding:0;font:inherit;cursor:pointer;text-decoration:underline}
-@media (max-width:760px){.topright{align-items:flex-start;margin-left:0}.credit{text-align:left}}
+@media (max-width:860px){.top{grid-template-columns:minmax(0,1fr)}.topright>.credit{grid-column:1;grid-row:2;text-align:left}.topright>.toggles{grid-row:3}}
 .seg{display:inline-flex;border:1px solid var(--ink);border-radius:8px;overflow:hidden;background:var(--panel)}
 .seg button{font:500 14px Geist,sans-serif;color:var(--ink);background:none;border:0;padding:0 14px;min-height:40px;cursor:pointer;white-space:nowrap}
 .seg button+button{border-left:1px solid var(--ink)}
@@ -95,7 +95,7 @@ input[type=checkbox]{width:20px;min-height:20px;accent-color:var(--acc)}
 .wt input,.wt select{font-size:14px;padding:5px;min-height:36px}
 .wt .n{width:64px;min-width:58px}.wt .id{width:54px;min-width:50px}.wt select{min-width:82px}
 .btn{font:500 14px Geist,sans-serif;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
-.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#121314}:root[data-theme=vintage] .btn.pri{color:#fff}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:0 14px 14px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:14px}
 .card{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px;min-height:0}
@@ -206,7 +206,8 @@ tr.sp-ok td:last-child{color:var(--okt);font-weight:600}tr.sp-warn td:last-child
 .blk>.seg{align-self:flex-start;max-width:100%}
 /* narrow screens: nothing may be cut off, because the page does not scroll sideways */
 @media(max-width:600px){
- .topright{align-items:stretch;width:100%}
+ .seg.ttabs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:100%;gap:1px;background:var(--ink)}
+ .seg.ttabs button{border:0!important;white-space:normal;line-height:1.25;padding:4px 10px;background:var(--panel)}.seg.ttabs button[aria-pressed=true]{background:var(--ink)}.seg.ttabs button:last-child:nth-child(odd){grid-column:1/-1}
  .toggles .seg{max-width:100%}.toggles .seg button{white-space:normal;padding:4px 10px;line-height:1.25}
  .setdlg .sethead .seg{display:grid;grid-template-columns:1fr 1fr;width:100%;order:3}.setdlg .sethead .seg button{white-space:normal;padding:4px 8px;line-height:1.25}
  .setdlg .sethead .seg button+button{border-left:0}.setdlg .sethead .seg button:nth-child(even){border-left:1px solid var(--ink)}.setdlg .sethead .seg button:nth-child(n+3){border-top:1px solid var(--ink)}
