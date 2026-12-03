@@ -255,9 +255,9 @@ function plot(cv, o) {
   xt.forEach(v => { const p = X(v); g.beginPath(); g.moveTo(p, y0); g.lineTo(p, y1); g.stroke(); g.textAlign = 'center'; g.fillText(tickFmt(v), p, y0 + 15); });
   yt.forEach(v => { const p = Y(v); g.beginPath(); g.moveTo(x0, p); g.lineTo(x1, p); g.stroke(); g.textAlign = 'right'; g.fillText(tickFmt(v), x0 - 6, p + 4); });
   if (o.y2) ticks(y2l, y2h, o.y2.log).forEach(v => { g.textAlign = 'left'; g.fillText(tickFmt(v), x1 + 6, Y2(v) + 4); });
-  g.textAlign = 'center'; g.fillText(o.x.label || '', (x0 + x1) / 2, H - 6);
-  g.save(); g.translate(12, (y0 + y1) / 2); g.rotate(-Math.PI / 2); g.fillText(o.y.label || '', 0, 0); g.restore();
-  if (o.y2) { g.save(); g.translate(W - 8, (y0 + y1) / 2); g.rotate(Math.PI / 2); g.fillText(o.y2.label || '', 0, 0); g.restore(); }
+  g.textAlign = 'center'; g.fillText(TR(o.x.label || ''), (x0 + x1) / 2, H - 6);
+  g.save(); g.translate(12, (y0 + y1) / 2); g.rotate(-Math.PI / 2); g.fillText(TR(o.y.label || ''), 0, 0); g.restore();
+  if (o.y2) { g.save(); g.translate(W - 8, (y0 + y1) / 2); g.rotate(Math.PI / 2); g.fillText(TR(o.y2.label || ''), 0, 0); g.restore(); }
   g.save(); g.beginPath(); g.rect(x0, y1, x1 - x0, y0 - y1); g.clip();
   if (o.under) o.under(g, X, Y, Y2, { x0, x1, y0, y1 });
   (o.hl || []).forEach(h => { const yy = (h.axis === 'y2' ? Y2 : Y)(h.y); g.strokeStyle = css(h.c || '--mute'); g.setLineDash([4, 4]); g.beginPath(); g.moveTo(x0, yy); g.lineTo(x1, yy); g.stroke(); g.setLineDash([]); });
@@ -304,6 +304,9 @@ function chart(id, fn) {
 
 // ---------- output ----------
 const tbl = (head, rows) => `<div class="scroll"><table class="res">${head ? `<tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>` : ''}${rows.map(r => `<tr>${r.map((c, i) => `<td class="${i ? 'num' : ''}">${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+{ let q = false; const mark = () => { q = false; document.querySelectorAll('.scroll').forEach(e => { if (e.scrollWidth > e.clientWidth + 1) e.tabIndex = 0; else e.removeAttribute('tabindex'); }); };
+  const ask = () => { if (!q) { q = true; setTimeout(mark, 250); } };
+  new MutationObserver(ask).observe(document.documentElement, { childList: true, subtree: true }); window.addEventListener('resize', ask); }
 const UIK = 'txdesign-ui'; let uiPref = {}; try { uiPref = JSON.parse(localStorage.getItem(UIK) || '{}'); } catch (e) {} uiPref.closed = uiPref.closed || {};
 const saveUI = () => { try { localStorage.setItem(UIK, JSON.stringify(uiPref)); } catch (e) {} };
 // user settings: display, slider ranges, plot scales
@@ -1018,7 +1021,7 @@ function renderTube() {
   let ALL = false; try { ALL = localStorage.getItem('txdesign-test-alltabs') === '1' && ['conn', 'op', 'ana'].includes(tab0); } catch (e) {}
   const tab = ALL ? 'op' : tab0;
   tubeBand.dataset.cid = 'band-tube'; tubeBand.classList.toggle('closed', isClosed('band-tube'));
-  const head = `<div class="thead">${bandHead('band-tube', 'Tube stage')}${t.on ? `<div class="seg" role="tablist" style="flex-wrap:wrap"><button data-ttab="conn" aria-pressed="${tab === 'conn'}">Connection</button><button data-ttab="op" aria-pressed="${tab === 'op'}">Load line and quiescent point</button><button data-ttab="drv" aria-pressed="${tab === 'drv'}">Driver</button><button data-ttab="gain" aria-pressed="${tab === 'gain'}">Voltage gain</button><button data-ttab="fit" aria-pressed="${tab === 'fit'}">Interpolation lab</button><button data-ttab="lib" aria-pressed="${tab === 'lib'}">Tube library (${libAll().length})</button><button data-ttab="ana" aria-pressed="${tab === 'ana'}">Analysis</button></div>` : ''}<label class="chk"><input type="checkbox" id="tOn" ${t.on ? 'checked' : ''}> Use a tube stage</label></div>`;
+  const head = `<div class="thead">${bandHead('band-tube', 'Tube stage')}${t.on ? `<div class="seg" role="group" aria-label="Tube stage views" style="flex-wrap:wrap"><button data-ttab="conn" aria-pressed="${tab === 'conn'}">Connection</button><button data-ttab="op" aria-pressed="${tab === 'op'}">Load line and quiescent point</button><button data-ttab="drv" aria-pressed="${tab === 'drv'}">Driver</button><button data-ttab="gain" aria-pressed="${tab === 'gain'}">Voltage gain</button><button data-ttab="fit" aria-pressed="${tab === 'fit'}">Interpolation lab</button><button data-ttab="lib" aria-pressed="${tab === 'lib'}">Tube library (${libAll().length})</button><button data-ttab="ana" aria-pressed="${tab === 'ana'}">Analysis</button></div>` : ''}<label class="chk"><input type="checkbox" id="tOn" ${t.on ? 'checked' : ''}> Use a tube stage</label></div>`;
   if (!t.on) { tubeBand.innerHTML = head; return; }
   if (tab === 'fit') { tubeBand.innerHTML = head + fitHTML(); fitMount(); return; }
   if (tab === 'lib') { tubeBand.innerHTML = head + `<div id="libBox" style="padding:0 14px 14px">${libHTML()}</div>`; return; }
@@ -1793,7 +1796,7 @@ function renderCore() {
   const ei = S.core === 'EI', a = S.ei.a;
   const sz = ei ? `<label class="blk">Standard scrapless lamination<select id="cSize"><option value="">Custom size</option>${EI_SIZES.map(([n, v]) => `<option value="${v}" ${!S.ei.custom && Math.abs(v - a) < 0.01 ? 'selected' : ''}>${n} (a = ${v} mm)</option>`).join('')}</select></label>
     <label class="chk" style="margin:0 0 8px"><input type="checkbox" id="cCustom" ${S.ei.custom ? 'checked' : ''}> Custom window (otherwise w = a/2, h = 1.5a)</label>` : '';
-  const sl = coreSliders().map(([p, l0, mn, mx, st]) => { const v = getP(p), um = /\s*\(([^)]+)\)$/.exec(l0), u = um ? um[1] : 'ratio', l = um ? l0.slice(0, um.index) : l0; return `<div class="sl"><label for="cs_${p}">${l}</label><div class="slr"><input type="range" id="cs_${p.replace('.', '_')}" data-cp="${p}" min="${mn}" max="${mx}" step="${st}" value="${v}"><input class="sv" id="cn_${p.replace('.', '_')}" data-cp="${p}" inputmode="decimal" autocomplete="off" value="${v}" aria-label="${l} (${u})"><span class="svu">${u}</span></div></div>`; }).join('');
+  const sl = coreSliders().map(([p, l0, mn, mx, st]) => { const v = getP(p), um = /\s*\(([^)]+)\)$/.exec(l0), u = um ? um[1] : 'ratio', l = um ? l0.slice(0, um.index) : l0; return `<div class="sl"><label for="cs_${p.replace('.', '_')}">${l}</label><div class="slr"><input type="range" id="cs_${p.replace('.', '_')}" data-cp="${p}" min="${mn}" max="${mx}" step="${st}" value="${v}"><input class="sv" id="cn_${p.replace('.', '_')}" data-cp="${p}" inputmode="decimal" autocomplete="off" value="${v}" aria-label="${l} (${u})"><span class="svu">${u}</span></div></div>`; }).join('');
   coreBand.dataset.cid = 'band-core'; coreBand.classList.toggle('closed', isClosed('band-core'));
   coreBand.innerHTML = `<div class="thead">${bandHead('band-core', 'Core, bobbin and windings to scale')}<span class="note">Hover or tap a winding section for its details. Sliders here and the Core / Wire boxes below are the same settings.</span></div>
   <div class="tgrid"><div class="tctl">${sz}${sl}</div>
@@ -1858,7 +1861,7 @@ function drawCore(r) {
     const fx0 = L, fy0 = T, px0 = narrow ? L : L + availW + G, py0 = narrow ? T + fh * sc + 46 + T : T;
     // front view: x from centre of the centre leg, y downwards from top of the lamination
     const FX = x => fx0 + (x + a + w) * sc, FY = y => fy0 + (fh - y) * sc;
-    g.fillStyle = ink; g.textAlign = 'left'; g.font = '500 13px Geist, sans-serif'; g.fillText('Front view (lamination)', fx0, fy0 - 28); g.font = '12px Geist, sans-serif';
+    g.fillStyle = ink; g.textAlign = 'left'; g.font = '500 13px Geist, sans-serif'; g.fillText(TR('Front view (lamination)'), fx0, fy0 - 28); g.font = '12px Geist, sans-serif';
     g.globalAlpha = 0.35; g.fillStyle = steel; g.fillRect(FX(-a - w), FY(fh), fw * sc, fh * sc); g.globalAlpha = 1;
     [[-a / 2 - w, -a / 2], [a / 2, a / 2 + w]].forEach(([x1, x2]) => { g.fillStyle = bg; g.fillRect(FX(x1), FY(a / 2 + h), (x2 - x1) * sc, h * sc); });
     g.strokeStyle = ink; g.lineWidth = 1.2; g.strokeRect(FX(-a - w), FY(fh), fw * sc, fh * sc);
@@ -1896,7 +1899,7 @@ function drawCore(r) {
     dimLine(g, FX(-a - w) - 10, FY(0), FX(-a - w) - 10, FY(fh), fx(fh, 1), -1);
     // plan section through the window
     const PX = x => px0 + (x + a + w) * sc, PY = y => py0 + (ph / 2 - y) * sc;
-    g.fillStyle = ink; g.textAlign = 'left'; g.font = '500 13px Geist, sans-serif'; g.fillText('Plan section through the window', px0, py0 - 28); g.font = '12px Geist, sans-serif';
+    g.fillStyle = ink; g.textAlign = 'left'; g.font = '500 13px Geist, sans-serif'; g.fillText(TR('Plan section through the window'), px0, py0 - 28); g.font = '12px Geist, sans-serif';
     [[-a - w, -a / 2 - w], [-a / 2, a / 2], [a / 2 + w, a + w]].forEach(([x1, x2]) => { g.globalAlpha = 0.35; g.fillStyle = steel; g.fillRect(PX(x1), PY(Sd / 2), (x2 - x1) * sc, Sd * sc); g.globalAlpha = 1; g.strokeStyle = ink; g.lineWidth = 1.2; g.strokeRect(PX(x1), PY(Sd / 2), (x2 - x1) * sc, Sd * sc); });
     const ring = (d, fill) => { roundRect(g, PX(-a / 2 - d), PY(Sd / 2 + d), (a + 2 * d) * sc, (Sd + 2 * d) * sc, d * sc); g.fillStyle = fill; g.fill(); };
     ring(build, insC);

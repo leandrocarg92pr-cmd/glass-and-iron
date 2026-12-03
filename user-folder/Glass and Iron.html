@@ -15,17 +15,17 @@
    LAYOUT: toggles and readout strip across the top; inputs column left, live plots and tables right. */
 :root{color-scheme:light dark;
  --bg:light-dark(#e9eaec,#141517);--panel:light-dark(#f6f6f7,#1c1d20);--ink:light-dark(#121314,#e8e9ea);--mute:light-dark(#5d6168,#9a9ea6);
- --rule:light-dark(#cfd1d5,#2e3035);--acc:#ff4f00;--c2:light-dark(#1f5fae,#6aa6ff);--c3:light-dark(#0f8a6a,#3fd0a6);--c4:light-dark(#8a5a00,#e0b050);
+ --rule:light-dark(#cfd1d5,#2e3035);--acc:#ff4f00;--acct:light-dark(#b23800,#ff6a26);--okt:light-dark(#0b6e55,#3fd0a6);--yet:light-dark(#855800,#e3a82f);--rdt:light-dark(#b3261e,#ff8075);--blt:light-dark(#2358ab,#82b2ff);--c2:light-dark(#1f5fae,#6aa6ff);--c3:light-dark(#0f8a6a,#3fd0a6);--c4:light-dark(#8a5a00,#e0b050);
  --c5:light-dark(#9b2c6e,#ef7fbf);--c6:light-dark(#4b5563,#b6bcc6);--bob:light-dark(#b08a4e,#9a7a48);--insu:light-dark(#e3d78c,#8a8048);--warnbg:light-dark(#fff1e8,#2a1a12)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 /* neon: dark ground, glowing pointer colours */
-:root[data-theme=neon]{color-scheme:dark;--bg:#07060f;--panel:#0f0d1d;--ink:#eafcff;--mute:#8f9cc2;--rule:#2a2648;--acc:#ff2bd6;--c2:#00e5ff;--c3:#39ff88;--c4:#ffe14d;--c5:#b45cff;--c6:#7d86a8;--warnbg:#24102a;--bob:#c77dff;--insu:#00b3a4}
+:root[data-theme=neon]{color-scheme:dark;--bg:#07060f;--panel:#0f0d1d;--ink:#eafcff;--mute:#8f9cc2;--rule:#2a2648;--acc:#ff2bd6;--acct:#ff5fe0;--c2:#00e5ff;--c3:#39ff88;--c4:#ffe14d;--c5:#b45cff;--c6:#7d86a8;--warnbg:#24102a;--bob:#c77dff;--insu:#00b3a4}
 :root[data-theme=neon] .ro b,:root[data-theme=neon] h1,:root[data-theme=neon] .sechead h2{text-shadow:0 0 10px rgba(0,229,255,.55),0 0 22px rgba(255,43,214,.25)}
 :root[data-theme=neon] .card,:root[data-theme=neon] details.box,:root[data-theme=neon] .setdlg{box-shadow:0 0 0 1px rgba(0,229,255,.12),0 0 18px -6px rgba(255,43,214,.35)}
 :root[data-theme=neon] .btn.pri{box-shadow:0 0 14px rgba(255,43,214,.6)}
 :root[data-theme=neon] input[type=range]{accent-color:#00e5ff}
 /* vintage: paper, sepia ink, rust pointer, serif headings */
-:root[data-theme=vintage]{color-scheme:light;--bg:#e9dfc8;--panel:#f5edd9;--ink:#2e2216;--mute:#6f5d47;--rule:#cbb996;--acc:#b3471f;--c2:#2f5d7c;--c3:#5f7a33;--c4:#a67312;--c5:#7d3a5f;--c6:#6d6455;--warnbg:#f3dcc4;--bob:#8a6b3e;--insu:#d8c27a}
+:root[data-theme=vintage]{color-scheme:light;--bg:#e9dfc8;--panel:#f5edd9;--ink:#2e2216;--mute:#6f5d47;--rule:#cbb996;--acc:#b3471f;--acct:#8f3716;--okt:#3f5622;--yet:#6e4b00;--rdt:#9a2018;--blt:#25506c;--c2:#2f5d7c;--c3:#5f7a33;--c4:#a67312;--c5:#7d3a5f;--c6:#6d6455;--warnbg:#f3dcc4;--bob:#8a6b3e;--insu:#d8c27a}
 :root[data-theme=vintage] h1,:root[data-theme=vintage] h2,:root[data-theme=vintage] h3,:root[data-theme=vintage] .sechead h2,:root[data-theme=vintage] summary{font-family:Georgia,'Times New Roman',serif;letter-spacing:0}
 :root[data-theme=vintage] .card,:root[data-theme=vintage] details.box{box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),0 1px 0 rgba(60,40,20,.15)}
 :root[data-theme=vintage] .ro b{font-family:'Courier New',monospace;font-weight:600}
@@ -39,9 +39,9 @@ h2{font-size:17px;margin:0 0 8px;font-weight:600}
 .toggles{display:flex;flex-wrap:wrap;gap:10px}
 .topright{display:flex;flex-direction:column;align-items:flex-end;gap:12px;margin-left:auto}
 .credit{margin:0;text-align:right;font-size:12px;line-height:1.5;color:var(--mute)}.credit .cname{color:var(--ink);font-weight:600}
-.credit a,.linkbtn{color:var(--acc)}
+.credit a,.linkbtn{color:var(--acct)}
 .refs{margin:6px 0 14px;padding-left:22px}.refs li{margin:0 0 6px;font-size:13px;line-height:1.5}
-sup.cite{color:var(--acc);font-size:.72em;font-weight:600}
+sup.cite{color:var(--acct);font-size:.72em;font-weight:600}
 .schem{width:100%;height:auto;max-width:780px;display:block;margin:4px auto}
 .schem line,.schem polyline,.schem path,.schem rect,.schem polygon,.schem circle{stroke:var(--ink);stroke-width:1.6;vector-effect:non-scaling-stroke}
 .schem .env{fill:none;stroke:var(--mute);stroke-width:1.6}
@@ -51,7 +51,7 @@ sup.cite{color:var(--acc);font-size:.72em;font-weight:600}
 .schem .jn{fill:var(--ink);stroke:none}
 .schem .arr{fill:var(--ink);stroke:none}
 .schem .res{fill:none;stroke:var(--ink)}
-.gflow{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin:0 0 12px}.gblk{border:1px solid var(--rule);border-radius:8px;padding:8px 10px;min-width:96px;display:flex;flex-direction:column;gap:2px;background:var(--panel)}.gblk b{font-family:'Geist Mono',monospace;font-weight:500}.gblk span{font-size:12px;color:var(--mute)}.garr{display:flex;flex-direction:column;justify-content:center;font-size:12px;color:var(--mute);text-align:center;padding:0 2px}.garr span:first-child{color:var(--acc);font-family:'Geist Mono',monospace}
+.gflow{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin:0 0 12px}.gblk{border:1px solid var(--rule);border-radius:8px;padding:8px 10px;min-width:96px;display:flex;flex-direction:column;gap:2px;background:var(--panel)}.gblk b{font-family:'Geist Mono',monospace;font-weight:500}.gblk span{font-size:12px;color:var(--mute)}.garr{display:flex;flex-direction:column;justify-content:center;font-size:12px;color:var(--mute);text-align:center;padding:0 2px}.garr span:first-child{color:var(--acct);font-family:'Geist Mono',monospace}
 .schem .capp{stroke:var(--ink);stroke-width:2.2}
 .schem .zen{fill:none;stroke:var(--ink);stroke-width:1.6}
 .schem .sup{fill:var(--panel)}
@@ -76,8 +76,8 @@ h4{margin:14px 0 4px;font-size:13px;letter-spacing:.02em;color:var(--mute);text-
 .readout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-bottom:1px solid var(--rule);background:var(--panel)}@media(min-width:720px){.readout{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(min-width:1360px){.readout{grid-template-columns:repeat(8,minmax(0,1fr))}}.readout .ro-fatal{grid-column:1/-1}
 .ro{padding:12px 16px;border-right:1px solid var(--rule)}
 .readout .ro{border-bottom:1px solid var(--rule);margin-bottom:-1px}.ro b{display:block;font:500 clamp(20px,2.4vw,32px)/1.1 'Geist Mono',monospace;white-space:nowrap}@media(min-width:1360px){.ro b{font-size:clamp(20px,1.65vw,30px)}}
-.ro span{color:var(--mute);font-size:13px;display:block}.ro small{display:block;margin-top:3px;font-size:11.5px;line-height:1.3;color:var(--mute);opacity:.85}.ro b sup{font-size:.55em;line-height:0}.ro small sup{font-size:.8em;line-height:0}.ro b{overflow:hidden;text-overflow:ellipsis}
-.ro.bad b{color:var(--acc)}
+.ro span{color:var(--mute);font-size:13px;display:block}.ro small{display:block;margin-top:3px;font-size:11.5px;line-height:1.3;color:var(--mute)}.ro b sup{font-size:.55em;line-height:0}.ro small sup{font-size:.8em;line-height:0}.ro b{overflow:hidden;text-overflow:ellipsis}
+.ro.bad b{color:var(--acct)}
 .main{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:24px;align-items:start}
 @media(max-width:980px){.main{grid-template-columns:minmax(0,1fr)}}
 details.box{background:var(--panel);border:1px solid var(--rule);border-radius:10px;margin-bottom:12px}
@@ -114,7 +114,7 @@ table.res th{color:var(--mute);font-weight:500}
 .note{color:var(--mute);font-size:calc(var(--fs,15px) - 2px)}
 .notes{padding:0 16px 16px;font-size:calc(var(--fs,15px) - 1px)}.notes p{margin:6px 0}.notes code{font:13px 'Geist Mono',monospace}
 textarea{width:100%;min-height:120px;font:13px 'Geist Mono',monospace;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:8px}
-.fatal{color:var(--acc);font-weight:600}
+.fatal{color:var(--acct);font-weight:600}
 [hidden]{display:none!important}
 html{scroll-padding-top:66px}
 .secnav{position:sticky;top:0;z-index:20;display:flex;gap:6px;overflow-x:auto;padding:8px max(3vw,14px);background:var(--bg);border-bottom:1px solid var(--rule);box-shadow:0 6px 12px -10px rgba(0,0,0,.25)}
@@ -178,14 +178,14 @@ input:disabled{opacity:.6}
 table.res.diag td{white-space:normal;text-align:left;vertical-align:top}table.res.diag td:first-child{width:28px}table.res.diag td.num{font-size:calc(var(--fs,15px) - 2px)}
 table.res.diag tr.dgh th{text-align:left;color:var(--ink);font-weight:600;padding-top:12px}
 .dgi{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font:600 12px Geist,sans-serif;color:#fff}
-.dg-blue .dgi{background:#2f6fd0}.dg-green .dgi{background:var(--c3)}.dg-yellow .dgi{background:#d98e04}.dg-red .dgi{background:#d03b2f}.dg-rainbow .dgi{background:conic-gradient(#e33,#f90,#fd0,#3c5,#29f,#83f,#e3c,#e33);color:#fff;text-shadow:0 0 2px #000}table.res.diag tr.dg-rainbow td{background:linear-gradient(90deg,light-dark(#fff0f0,#2a1515),light-dark(#fff8e6,#2a2412),light-dark(#effbf0,#132a17),light-dark(#eef4ff,#131c2a),light-dark(#f6efff,#21132a))}.secnav .dg-btn-rainbow{border:2px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,conic-gradient(#e33,#f90,#fd0,#3c5,#29f,#83f,#e3c,#e33) border-box}
+.dg-blue .dgi{background:#2f6fd0}.dg-green .dgi{background:#0b7d5f}.dg-yellow .dgi{background:#f0a812;color:#1c1300}.dg-red .dgi{background:#d03b2f}.dg-rainbow .dgi{background:conic-gradient(#e33,#f90,#fd0,#3c5,#29f,#83f,#e3c,#e33);color:#fff;text-shadow:0 0 2px #000}table.res.diag tr.dg-rainbow td{background:linear-gradient(90deg,light-dark(#fff0f0,#2a1515),light-dark(#fff8e6,#2a2412),light-dark(#effbf0,#132a17),light-dark(#eef4ff,#131c2a),light-dark(#f6efff,#21132a))}.secnav .dg-btn-rainbow{border:2px solid transparent;background:linear-gradient(var(--bg),var(--bg)) padding-box,conic-gradient(#e33,#f90,#fd0,#3c5,#29f,#83f,#e3c,#e33) border-box}
 .dg-black .dgi{background:#111;color:#ffd84d;box-shadow:inset 0 0 0 1.5px #ffd84d}.dg-info .dgi{background:transparent;color:var(--mute);box-shadow:inset 0 0 0 1.5px var(--mute);font:italic 700 13px Georgia,'Times New Roman',serif}
 table.res.diag tr.dg-black td{background:light-dark(#fde8e6,#2a1210)}
-.dgs{font-size:13px;font-weight:600;padding:3px 10px 3px 4px;border-radius:999px;border:1px solid var(--rule);display:inline-flex;align-items:center;gap:4px}.dgs .dgi{width:18px;height:18px;font-size:11px}.dgs.dg-black{color:inherit}.dgs.dg-red{color:#d03b2f}.dgs.dg-yellow{color:#b07400}.dgs.dg-green{color:var(--c3)}.dgs.dg-blue{color:#2f6fd0}
-.secnav .dg-btn-black{border-color:#111;background:#111;color:#ffd84d}.secnav .dg-btn-red{border-color:#d03b2f;color:#d03b2f}.secnav .dg-btn-yellow{border-color:#d98e04;color:#b07400}.secnav .dg-btn-ok{color:var(--c3)}
+.dgs{font-size:13px;font-weight:600;padding:3px 10px 3px 4px;border-radius:999px;border:1px solid var(--rule);display:inline-flex;align-items:center;gap:4px}.dgs .dgi{width:18px;height:18px;font-size:11px}.dgs.dg-black{color:inherit}.dgs.dg-red{color:var(--rdt)}.dgs.dg-yellow{color:var(--yet)}.dgs.dg-green{color:var(--okt)}.dgs.dg-blue{color:var(--blt)}
+.secnav .dg-btn-black{border-color:#111;background:#111;color:#ffd84d}.secnav .dg-btn-red{border-color:#d03b2f;color:var(--rdt)}.secnav .dg-btn-yellow{border-color:#d98e04;color:var(--yet)}.secnav .dg-btn-ok{color:var(--okt)}
 table.res.trade td:first-child{width:1%;padding-right:10px}table.res.trade td:nth-child(2),table.res.trade th:nth-child(2){text-align:left;white-space:normal;min-width:12em;font-family:inherit}
 table.lib td,table.lib th{text-align:left}table.lib td.num{text-align:right}
-.kicker{margin:0 0 4px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);font-weight:600}
+.kicker{margin:0 0 4px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--acct);font-weight:600}
 .fgrp{grid-column:1/-1;margin:10px 0 0;padding-bottom:3px;font-size:11.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--rule)}
 .fields>.fgrp:first-child{margin-top:0}.tctl .fgrp{margin:14px 0 8px}
 table.sortable th[data-col]{cursor:pointer;user-select:none;white-space:nowrap}table.sortable th[data-col]:hover{color:var(--acc)}
@@ -201,7 +201,21 @@ table.res.fom td,table.res.fom th{text-align:left}table.res.fom td.num{text-alig
 sub.xs{font-size:.74em;line-height:0;vertical-align:-.25em}
 .hlp{outline:2px solid var(--acc);outline-offset:3px;border-radius:6px;background:color-mix(in srgb,var(--acc) 9%,transparent)}
 .hlhost::after{content:' ●';color:var(--acc);font-size:.8em}td.dhl,th.dhl{width:1%;text-align:center!important;white-space:nowrap;font-size:11px;font-weight:500}td.dhl input{width:18px;height:18px;accent-color:var(--acc)}
-tr.sp-ok td:last-child{color:var(--c3);font-weight:600}tr.sp-warn td:last-child{color:#b07400;font-weight:600}tr.sp-bad td:last-child{color:#d03b2f;font-weight:600}
+tr.sp-ok td:last-child{color:var(--okt);font-weight:600}tr.sp-warn td:last-child{color:var(--yet);font-weight:600}tr.sp-bad td:last-child{color:var(--rdt);font-weight:600}
+/* a control in a column keeps its own width */
+.blk>.seg{align-self:flex-start;max-width:100%}
+/* narrow screens: nothing may be cut off, because the page does not scroll sideways */
+@media(max-width:600px){
+ .topright{align-items:stretch;width:100%}
+ .toggles .seg{max-width:100%}.toggles .seg button{white-space:normal;padding:4px 10px;line-height:1.25}
+ .setdlg .sethead .seg{display:grid;grid-template-columns:1fr 1fr;width:100%;order:3}.setdlg .sethead .seg button{white-space:normal;padding:4px 8px;line-height:1.25}
+ .setdlg .sethead .seg button+button{border-left:0}.setdlg .sethead .seg button:nth-child(even){border-left:1px solid var(--ink)}.setdlg .sethead .seg button:nth-child(n+3){border-top:1px solid var(--ink)}
+ table.res.diag,table.res.diag tbody{display:block}
+ table.res.diag tr{display:grid;grid-template-columns:30px 30px minmax(0,1fr);column-gap:4px;border-bottom:1px solid var(--rule);padding:6px 0}
+ table.res.diag td{display:block;border:0;padding:2px 0;width:auto}
+ table.res.diag td:nth-child(n+4){grid-column:3;overflow-wrap:anywhere}
+ table.res.diag tr.dgh{display:block}table.res.diag tr.dgh th{display:inline-block;border:0;padding:4px 0}
+}
 </style>
 </head>
 <body>
@@ -255,7 +269,7 @@ tr.sp-ok td:last-child{color:var(--c3);font-weight:600}tr.sp-warn td:last-child{
 </main>
 <dialog id="setDlg" class="setdlg" aria-labelledby="setTitle">
   <div class="sethead"><h2 id="setTitle">Settings</h2>
-    <div class="seg" role="tablist" id="setTabs"><button data-stab="display">Display</button><button data-stab="sliders">Slider ranges</button><button data-stab="plots">Plot scales</button><button data-stab="files">Files &amp; folders</button></div>
+    <div class="seg" role="group" aria-label="Settings sections" id="setTabs"><button data-stab="display">Display</button><button data-stab="sliders">Slider ranges</button><button data-stab="plots">Plot scales</button><button data-stab="files">Files &amp; folders</button></div>
     <button class="btn" id="setClose" type="button">Close</button></div>
   <div id="setBody" class="setbody"></div>
 </dialog>
@@ -2951,6 +2965,7 @@ Object.assign(I18N.es, {"J_s > 0 and μ_max ≥ μ_i > 1.": "J_s > 0 y μ_max �
 Object.assign(I18N.es, {"Rainbow": "Arcoíris", "Rainbow: nonsensical, an input or a result that cannot be physical": "Arcoíris: sin sentido, una entrada o un resultado que no puede ser físico", "Result that cannot be physical": "Resultado que no puede ser físico", "Check the inputs that feed it; a model pushed far outside its range can return nonsense.": "Revisa las entradas que lo alimentan; un modelo llevado muy fuera de su rango puede devolver disparates.", "Plate efficiency": "Rendimiento de placa"});
 Object.assign(I18N.es, {"No figures: the design cannot be computed (see the message below the header)": "Sin cifras: el diseño no se puede calcular (mira el mensaje bajo la cabecera)", "This replaces the design in that case with the classic one. Continue?": "Esto reemplaza el diseño de ese caso por el clásico. ¿Continuar?", "Load a classic design…": "Cargar un diseño clásico…", "Load a classic design": "Cargar un diseño clásico", "6V6GT push-pull, ≈ 15 W, clean": "6V6GT push-pull, ≈ 15 W, limpio", "Info: not graded, a value to know (such as the hi-pot test voltage)": "Info: sin calificar, un valor a tener en cuenta (como la tensión de prueba de aislamiento)", "Info": "Info"});
 Object.assign(I18N.es, {"Open the last session now? (This run started with the classic design.)": "¿Abrir ahora la última sesión? (Esta vez se empezó con el diseño clásico.)", "Open the last session at start": "Abrir la última sesión al iniciar", "Open the last session when the app starts (off: start with the classic design)": "Abrir la última sesión al iniciar la aplicación (desactivado: empezar con el diseño clásico)", "Loads the classic design for this case when there is one, otherwise the blank template": "Carga el diseño clásico de este caso si lo hay; si no, la plantilla en blanco"});
+Object.assign(I18N.es, {"Tube stage views": "Vistas de la etapa de válvulas", "Settings sections": "Secciones de ajustes", "⟨n⟩ → ⟨n⟩ V rms": "⟨n⟩ → ⟨n⟩ V ef"});
 const I18N_RULES = { es: [
   [/^Sort by (.+)$/, m => 'Ordenar por ' + (i18nLookup(m[1]) ?? m[1])],
   [/^Highlight the inputs for (.+)$/, m => 'Resaltar las entradas de «' + (i18nLookup(m[1]) ?? m[1]) + '»'],
@@ -4179,9 +4194,9 @@ function plot(cv, o) {
   xt.forEach(v => { const p = X(v); g.beginPath(); g.moveTo(p, y0); g.lineTo(p, y1); g.stroke(); g.textAlign = 'center'; g.fillText(tickFmt(v), p, y0 + 15); });
   yt.forEach(v => { const p = Y(v); g.beginPath(); g.moveTo(x0, p); g.lineTo(x1, p); g.stroke(); g.textAlign = 'right'; g.fillText(tickFmt(v), x0 - 6, p + 4); });
   if (o.y2) ticks(y2l, y2h, o.y2.log).forEach(v => { g.textAlign = 'left'; g.fillText(tickFmt(v), x1 + 6, Y2(v) + 4); });
-  g.textAlign = 'center'; g.fillText(o.x.label || '', (x0 + x1) / 2, H - 6);
-  g.save(); g.translate(12, (y0 + y1) / 2); g.rotate(-Math.PI / 2); g.fillText(o.y.label || '', 0, 0); g.restore();
-  if (o.y2) { g.save(); g.translate(W - 8, (y0 + y1) / 2); g.rotate(Math.PI / 2); g.fillText(o.y2.label || '', 0, 0); g.restore(); }
+  g.textAlign = 'center'; g.fillText(TR(o.x.label || ''), (x0 + x1) / 2, H - 6);
+  g.save(); g.translate(12, (y0 + y1) / 2); g.rotate(-Math.PI / 2); g.fillText(TR(o.y.label || ''), 0, 0); g.restore();
+  if (o.y2) { g.save(); g.translate(W - 8, (y0 + y1) / 2); g.rotate(Math.PI / 2); g.fillText(TR(o.y2.label || ''), 0, 0); g.restore(); }
   g.save(); g.beginPath(); g.rect(x0, y1, x1 - x0, y0 - y1); g.clip();
   if (o.under) o.under(g, X, Y, Y2, { x0, x1, y0, y1 });
   (o.hl || []).forEach(h => { const yy = (h.axis === 'y2' ? Y2 : Y)(h.y); g.strokeStyle = css(h.c || '--mute'); g.setLineDash([4, 4]); g.beginPath(); g.moveTo(x0, yy); g.lineTo(x1, yy); g.stroke(); g.setLineDash([]); });
@@ -4228,6 +4243,9 @@ function chart(id, fn) {
 
 // ---------- output ----------
 const tbl = (head, rows) => `<div class="scroll"><table class="res">${head ? `<tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>` : ''}${rows.map(r => `<tr>${r.map((c, i) => `<td class="${i ? 'num' : ''}">${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+{ let q = false; const mark = () => { q = false; document.querySelectorAll('.scroll').forEach(e => { if (e.scrollWidth > e.clientWidth + 1) e.tabIndex = 0; else e.removeAttribute('tabindex'); }); };
+  const ask = () => { if (!q) { q = true; setTimeout(mark, 250); } };
+  new MutationObserver(ask).observe(document.documentElement, { childList: true, subtree: true }); window.addEventListener('resize', ask); }
 const UIK = 'txdesign-ui'; let uiPref = {}; try { uiPref = JSON.parse(localStorage.getItem(UIK) || '{}'); } catch (e) {} uiPref.closed = uiPref.closed || {};
 const saveUI = () => { try { localStorage.setItem(UIK, JSON.stringify(uiPref)); } catch (e) {} };
 // user settings: display, slider ranges, plot scales
@@ -4942,7 +4960,7 @@ function renderTube() {
   let ALL = false; try { ALL = localStorage.getItem('txdesign-test-alltabs') === '1' && ['conn', 'op', 'ana'].includes(tab0); } catch (e) {}
   const tab = ALL ? 'op' : tab0;
   tubeBand.dataset.cid = 'band-tube'; tubeBand.classList.toggle('closed', isClosed('band-tube'));
-  const head = `<div class="thead">${bandHead('band-tube', 'Tube stage')}${t.on ? `<div class="seg" role="tablist" style="flex-wrap:wrap"><button data-ttab="conn" aria-pressed="${tab === 'conn'}">Connection</button><button data-ttab="op" aria-pressed="${tab === 'op'}">Load line and quiescent point</button><button data-ttab="drv" aria-pressed="${tab === 'drv'}">Driver</button><button data-ttab="gain" aria-pressed="${tab === 'gain'}">Voltage gain</button><button data-ttab="fit" aria-pressed="${tab === 'fit'}">Interpolation lab</button><button data-ttab="lib" aria-pressed="${tab === 'lib'}">Tube library (${libAll().length})</button><button data-ttab="ana" aria-pressed="${tab === 'ana'}">Analysis</button></div>` : ''}<label class="chk"><input type="checkbox" id="tOn" ${t.on ? 'checked' : ''}> Use a tube stage</label></div>`;
+  const head = `<div class="thead">${bandHead('band-tube', 'Tube stage')}${t.on ? `<div class="seg" role="group" aria-label="Tube stage views" style="flex-wrap:wrap"><button data-ttab="conn" aria-pressed="${tab === 'conn'}">Connection</button><button data-ttab="op" aria-pressed="${tab === 'op'}">Load line and quiescent point</button><button data-ttab="drv" aria-pressed="${tab === 'drv'}">Driver</button><button data-ttab="gain" aria-pressed="${tab === 'gain'}">Voltage gain</button><button data-ttab="fit" aria-pressed="${tab === 'fit'}">Interpolation lab</button><button data-ttab="lib" aria-pressed="${tab === 'lib'}">Tube library (${libAll().length})</button><button data-ttab="ana" aria-pressed="${tab === 'ana'}">Analysis</button></div>` : ''}<label class="chk"><input type="checkbox" id="tOn" ${t.on ? 'checked' : ''}> Use a tube stage</label></div>`;
   if (!t.on) { tubeBand.innerHTML = head; return; }
   if (tab === 'fit') { tubeBand.innerHTML = head + fitHTML(); fitMount(); return; }
   if (tab === 'lib') { tubeBand.innerHTML = head + `<div id="libBox" style="padding:0 14px 14px">${libHTML()}</div>`; return; }
@@ -5717,7 +5735,7 @@ function renderCore() {
   const ei = S.core === 'EI', a = S.ei.a;
   const sz = ei ? `<label class="blk">Standard scrapless lamination<select id="cSize"><option value="">Custom size</option>${EI_SIZES.map(([n, v]) => `<option value="${v}" ${!S.ei.custom && Math.abs(v - a) < 0.01 ? 'selected' : ''}>${n} (a = ${v} mm)</option>`).join('')}</select></label>
     <label class="chk" style="margin:0 0 8px"><input type="checkbox" id="cCustom" ${S.ei.custom ? 'checked' : ''}> Custom window (otherwise w = a/2, h = 1.5a)</label>` : '';
-  const sl = coreSliders().map(([p, l0, mn, mx, st]) => { const v = getP(p), um = /\s*\(([^)]+)\)$/.exec(l0), u = um ? um[1] : 'ratio', l = um ? l0.slice(0, um.index) : l0; return `<div class="sl"><label for="cs_${p}">${l}</label><div class="slr"><input type="range" id="cs_${p.replace('.', '_')}" data-cp="${p}" min="${mn}" max="${mx}" step="${st}" value="${v}"><input class="sv" id="cn_${p.replace('.', '_')}" data-cp="${p}" inputmode="decimal" autocomplete="off" value="${v}" aria-label="${l} (${u})"><span class="svu">${u}</span></div></div>`; }).join('');
+  const sl = coreSliders().map(([p, l0, mn, mx, st]) => { const v = getP(p), um = /\s*\(([^)]+)\)$/.exec(l0), u = um ? um[1] : 'ratio', l = um ? l0.slice(0, um.index) : l0; return `<div class="sl"><label for="cs_${p.replace('.', '_')}">${l}</label><div class="slr"><input type="range" id="cs_${p.replace('.', '_')}" data-cp="${p}" min="${mn}" max="${mx}" step="${st}" value="${v}"><input class="sv" id="cn_${p.replace('.', '_')}" data-cp="${p}" inputmode="decimal" autocomplete="off" value="${v}" aria-label="${l} (${u})"><span class="svu">${u}</span></div></div>`; }).join('');
   coreBand.dataset.cid = 'band-core'; coreBand.classList.toggle('closed', isClosed('band-core'));
   coreBand.innerHTML = `<div class="thead">${bandHead('band-core', 'Core, bobbin and windings to scale')}<span class="note">Hover or tap a winding section for its details. Sliders here and the Core / Wire boxes below are the same settings.</span></div>
   <div class="tgrid"><div class="tctl">${sz}${sl}</div>
@@ -5782,7 +5800,7 @@ function drawCore(r) {
     const fx0 = L, fy0 = T, px0 = narrow ? L : L + availW + G, py0 = narrow ? T + fh * sc + 46 + T : T;
     // front view: x from centre of the centre leg, y downwards from top of the lamination
     const FX = x => fx0 + (x + a + w) * sc, FY = y => fy0 + (fh - y) * sc;
-    g.fillStyle = ink; g.textAlign = 'left'; g.font = '500 13px Geist, sans-serif'; g.fillText('Front view (lamination)', fx0, fy0 - 28); g.font = '12px Geist, sans-serif';
+    g.fillStyle = ink; g.textAlign = 'left'; g.font = '500 13px Geist, sans-serif'; g.fillText(TR('Front view (lamination)'), fx0, fy0 - 28); g.font = '12px Geist, sans-serif';
     g.globalAlpha = 0.35; g.fillStyle = steel; g.fillRect(FX(-a - w), FY(fh), fw * sc, fh * sc); g.globalAlpha = 1;
     [[-a / 2 - w, -a / 2], [a / 2, a / 2 + w]].forEach(([x1, x2]) => { g.fillStyle = bg; g.fillRect(FX(x1), FY(a / 2 + h), (x2 - x1) * sc, h * sc); });
     g.strokeStyle = ink; g.lineWidth = 1.2; g.strokeRect(FX(-a - w), FY(fh), fw * sc, fh * sc);
@@ -5820,7 +5838,7 @@ function drawCore(r) {
     dimLine(g, FX(-a - w) - 10, FY(0), FX(-a - w) - 10, FY(fh), fx(fh, 1), -1);
     // plan section through the window
     const PX = x => px0 + (x + a + w) * sc, PY = y => py0 + (ph / 2 - y) * sc;
-    g.fillStyle = ink; g.textAlign = 'left'; g.font = '500 13px Geist, sans-serif'; g.fillText('Plan section through the window', px0, py0 - 28); g.font = '12px Geist, sans-serif';
+    g.fillStyle = ink; g.textAlign = 'left'; g.font = '500 13px Geist, sans-serif'; g.fillText(TR('Plan section through the window'), px0, py0 - 28); g.font = '12px Geist, sans-serif';
     [[-a - w, -a / 2 - w], [-a / 2, a / 2], [a / 2 + w, a + w]].forEach(([x1, x2]) => { g.globalAlpha = 0.35; g.fillStyle = steel; g.fillRect(PX(x1), PY(Sd / 2), (x2 - x1) * sc, Sd * sc); g.globalAlpha = 1; g.strokeStyle = ink; g.lineWidth = 1.2; g.strokeRect(PX(x1), PY(Sd / 2), (x2 - x1) * sc, Sd * sc); });
     const ring = (d, fill) => { roundRect(g, PX(-a / 2 - d), PY(Sd / 2 + d), (a + 2 * d) * sc, (Sd + 2 * d) * sc, d * sc); g.fillStyle = fill; g.fill(); };
     ring(build, insC);
@@ -6392,7 +6410,7 @@ function gainHTML() {
   const clip = c.dr && c.dr.outMax < c.dr.need ? `<p class="warns">${TR(`The driver clips before the output stage reaches full drive: about ${fx(c.P * Math.pow(c.dr.outMax / c.dr.need, 2), 1)} W of ${fx(c.P, 1)} W.`)}</p>` : '';
   return `<div class="tgrid sgrid"><div class="tctl"><div class="fields"><label>${TR('Target input sensitivity for full power (V rms)')}<input data-dv="sens" inputmode="decimal" autocomplete="off" value="${d.sens ?? 1}"></label></div>
     <p class="note">${TR('Full power here is the output stage at its maximum drive')}: ${fx(c.P, 1)} W ${TR('into')} ${c.Z} Ω.${c.dr ? '' : ' ' + TR('No driver stage: the input is the output-stage grid.')}</p></div>
-    <div>${flow}${tbl([TR('Stage'), TR('Level at full power'), TR('Gain'), 'dB'], rows)}<p class="note">${TR('Sensitivity')} ${fx(sens, 3)} V rms ${TR('against a target of')} ${fx(tgt, 2)} V rms. ${verdict}</p>${clip}</div></div>`;
+    <div>${flow}${tbl([TR('Stage'), TR('Level at full power'), TR('Gain'), 'dB'], rows)}<p class="note">${TR('Sensitivity')} ${TR(fx(sens, 3) + ' V rms')} ${TR('against a target of')} ${TR(fx(tgt, 2) + ' V rms')}. ${verdict}</p>${clip}</div></div>`;
 }
 
 // ---------- hooks: tabs, events, readouts, diagnostics, response ----------
