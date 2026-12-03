@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build Glass & Iron and run every check. Publishing is done by Claude with the artifact tool (see HOUSE_RULES.md).
+# Build Glass & Iron and run every check. Publishing is done by Claude with the artifact tool (see CLAUDE.md).
 # Usage: ./ship.sh            full run (build, 32 checks, extra tests, Spanish scan)
 #        ./ship.sh quick      build + the fast extra tests only
 set -u
