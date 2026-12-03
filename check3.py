@@ -1,4 +1,4 @@
-import asyncio
+import asyncio, os
 from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
@@ -11,7 +11,7 @@ async def main():
         # drag Q
         q=await pg.evaluate("""()=>{return null}""")
         await pg.click('text=Datasheet curves underneath')
-        await pg.set_input_files('#tImg','/mnt/user-data/uploads/60bede09-image.png'); await pg.wait_for_timeout(1500)
+        await pg.set_input_files('#tImg',os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fittest', 'kt88.png')); await pg.wait_for_timeout(1500)
         print('msg:',await pg.inner_text('#tMsg'))
         await pg.evaluate("document.getElementById('cPlate').scrollIntoView({block:'center'})"); await pg.wait_for_timeout(300); bx=await pg.locator('#cPlate').bounding_box()
         await pg.mouse.click(bx['x']+100,bx['y']+400); await pg.wait_for_timeout(200)

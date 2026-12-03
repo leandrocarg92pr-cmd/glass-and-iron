@@ -1,3 +1,7 @@
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+from serve import app_url
+URL = app_url()
 import asyncio
 from playwright.async_api import async_playwright
 async def main():
@@ -6,7 +10,7 @@ async def main():
         pg.on('pageerror',lambda e: errs.append(str(e)[:300])); pg.on('dialog',lambda d: asyncio.ensure_future(d.accept()))
         st=lambda: pg.evaluate("(()=>{const j=JSON.parse(localStorage.getItem('txdesign-v1')||'null');return j?j.key+' '+j.stores[j.key].tube.key+' Vb'+j.stores[j.key].tube.Vb:'none'})()")
         tube=lambda: pg.evaluate("document.querySelector('#sPreset')?document.querySelector('#sPreset').selectedOptions[0].text:'?'")
-        await pg.goto('file:///home/claude/tx/index.html'); await pg.wait_for_timeout(1500)
+        await pg.goto(URL); await pg.wait_for_timeout(1500)
         print('fresh boot tube:', await tube(), '| stored:', await st())
         await pg.click('header [data-v="SE"]'); await pg.wait_for_timeout(1200)
         print('after SE click stored:', await st())

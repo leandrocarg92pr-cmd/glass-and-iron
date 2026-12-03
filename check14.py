@@ -1,10 +1,14 @@
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tests'))
+from serve import app_url
+URL = app_url()
 import asyncio
 from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(); ctx=await b.new_context(viewport={'width':1500,'height':1100}); pg=await ctx.new_page(); await pg.add_init_script("localStorage.setItem('txdesign-test-alltabs','1')")
         errs=[]; pg.on('pageerror',lambda e: errs.append('PAGEERR '+str(e)))
-        await pg.goto('file:///home/claude/tx/index.html'); await pg.wait_for_timeout(1300)
+        await pg.goto(URL); await pg.wait_for_timeout(1300)
         ro=lambda: pg.inner_text('#readout')
         await pg.click('[data-tog="gapMode"] button[data-v="none"]'); await pg.wait_for_timeout(1000)
         t=(await ro()).replace('\n',' '); print('SE gap None:', t[:200]); print('  gap card present:', await pg.locator('#cGap').count())

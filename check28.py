@@ -1,10 +1,14 @@
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tests'))
+from serve import app_url
+URL = app_url()
 import asyncio
 from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(); pg=await b.new_page(viewport={'width':1440,'height':1000}); await pg.add_init_script("localStorage.setItem('txdesign-test-alltabs','1')")
         errs=[]; pg.on('pageerror',lambda e: errs.append('PAGEERR '+str(e))); pg.on('console', lambda m: m.type=='error' and errs.append('CONSOLE '+m.text))
-        await pg.goto('file:///home/claude/tx/index.html'); await pg.wait_for_timeout(1800)
+        await pg.goto(URL); await pg.wait_for_timeout(1800)
         pressed=lambda: pg.evaluate("[...document.querySelectorAll('[data-tog] button[aria-pressed=true]')].map(b=>b.textContent).join(' | ')")
         T=lambda t: pg.locator('header button', has_text=t).first.click()
         print('start:', await pressed())

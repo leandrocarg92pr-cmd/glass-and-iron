@@ -1,4 +1,4 @@
-import asyncio, glob
+import asyncio, os
 from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
@@ -15,7 +15,8 @@ async def main():
         await pg.click('[data-fam=own]'); await pg.wait_for_timeout(1500); print('own', await rd())
         # library import of SPICE files
         await pg.evaluate("document.querySelector('[data-ttab=lib]').click()"); await pg.wait_for_timeout(500)
-        files=['/tmp/spz/Ayumi_LTspice/EL34.inc','/tmp/spz/Ayumi_LTspice/KT88.inc','/tmp/spz/Ayumi_LTspice/300B.inc','/tmp/spz/Ayumi_LTspice/5U4G.inc','/tmp/spz/Tubemods_koren/Tube.lib','/tmp/spz/spice/6L6GC.INC','/tmp/sptest/mixed.txt']
+        fx=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tests', 'fixtures', 'spice')
+        files=[os.path.join(fx, n) for n in ('EL34.inc','KT88.inc','300B.inc','5U4G.inc','Koren_Tube.lib','6L6GC.INC','mixed.txt')]
         await pg.set_input_files('#libImp', files); await pg.wait_for_timeout(1000)
         print(await pg.locator('.pickbox h3').inner_text()); print((await pg.locator('.pickbox p.note').first.inner_text())[:200])
         await pg.click('[data-pickset=power]'); await pg.wait_for_timeout(300); print(await pg.locator('.pickbox h3').inner_text())
