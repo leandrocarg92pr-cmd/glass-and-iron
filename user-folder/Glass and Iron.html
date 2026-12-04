@@ -172,7 +172,7 @@ input:disabled{opacity:.6}
 .recipes{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.recipes>div{border:1px solid var(--rule);border-radius:8px;padding:8px 12px;background:var(--bg)}
 .compact .band{padding:clamp(10px,1.6vw,18px) max(2vw,10px)}.compact .card{padding:10px}.compact table.res td,.compact table.res th{padding:3px 5px}.compact .fields{gap:5px 10px}.compact .stack{gap:10px}.compact .sechead{padding-top:clamp(16px,2vw,26px)}
 .hide-notes .card .cbody>p.note,.hide-notes .card .cbody>.note{display:none}
-.hide-readout #readout{display:none}
+.hide-readout #readout{display:none}.rooff{display:none}.hide-readout .rooff{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0;padding:8px max(3vw,14px);background:var(--panel);border-bottom:1px solid var(--rule);color:var(--mute);font-size:13px}
 .cards>section.card[data-cid=efficiency]{grid-column:1/-1}
 .effg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:12px}
 table.res.diag td{white-space:normal;text-align:left;vertical-align:top}table.res.diag td:first-child{width:28px}table.res.diag td.num{font-size:calc(var(--fs,15px) - 2px)}
@@ -239,6 +239,7 @@ tr.sp-ok td:last-child{color:var(--okt);font-weight:600}tr.sp-warn td:last-child
   </div>
 </header>
 <section class="readout" id="readout" aria-live="polite"></section>
+<p class="rooff" id="roOff"><span>The readout strip is hidden.</span> <button class="btn" id="roShow" type="button">Show it</button></p>
 <nav class="secnav" aria-label="Sections">
   <a href="#design">Design criteria</a><a href="#construction">Core and windings</a><a href="#analysis">Analysis</a><a href="#docs">Notes and files</a>
   <span class="navsp"></span><button class="btn" id="diagGo" type="button">Diagnostics</button><button class="btn" id="manOpen" type="button">Manual</button><button class="btn" id="setOpen" type="button" aria-haspopup="dialog">Settings</button>
@@ -2173,12 +2174,41 @@ const SI = (v, u = '', p = 3) => {
 const fx = (v, d = 2) => v == null || !isFinite(v) ? '—' : v.toFixed(d);
 const keyOf = (app, topo, core) => app === 'PT' ? `PT-${core}` : `OPT-${topo}-${core}`;
 let stores = {}, key = '', S = null, timer = null, lastDesign = null;
+// a saved design may be incomplete (older version, hand-edited or damaged file): add what is missing from the defaults.
+// Fields that ensureEl / ensureTube migrate by their absence are left to them.
+let healed = [];
+const HEAL_SKIP = { el: ['nMode', 'fLt', 'J', 'fill', 'dTmax', 'leakCorr', 'leakK', 'rating', 'duty', 'od', 'BacPct', 'BpkPct'], mat: ['Blim', 'hyst', 'jaK', 'jaC', 'jaBR'], ei: ['ratio'], tube: ['Vg2ref', 'gstep', 'curves'] };
+const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+function healFill(dst, src, path) {
+  for (const k in src) {
+    const at = path ? path + '.' + k : k;
+    if (dst[k] === undefined) { if ((HEAL_SKIP[path] || []).includes(k)) continue; dst[k] = JSON.parse(JSON.stringify(src[k])); healed.push(at); }
+    else if (isObj(dst[k]) && isObj(src[k])) healFill(dst[k], src[k], at);
+  }
+}
+function healStore(s, k) {
+  if (!isObj(s)) return s;
+  const p = String(k).split('-'), app = s.app === 'OPT' || s.app === 'PT' ? s.app : (p[0] === 'PT' ? 'PT' : 'OPT');
+  const topo = app === 'PT' ? 'SE' : (s.topo === 'SE' || s.topo === 'PP' ? s.topo : (p[1] === 'PP' ? 'PP' : 'SE'));
+  const core = s.core === 'EI' || s.core === 'TOR' ? s.core : (p[p.length - 1] === 'TOR' ? 'TOR' : 'EI');
+  const t = template(app, topo, core), hadW = Array.isArray(s.W);
+  if (s.matKey && MATERIALS[s.matKey]) t.mat = { ...MATERIALS[s.matKey] };
+  if (t.tube && isObj(s.tube)) {
+    const P = TUBE.PRESETS[s.tube.key];
+    if (P) t.tube.model = { ...P }; else if (isObj(s.tube.model)) delete t.tube.model; else if (s.tube.key !== undefined) s.tube.key = t.tube.key;
+  }
+  if (hadW && s.build === undefined) { s.build = s.W.map(w => w.id).join(', '); healed.push('build'); }
+  healFill(s, t, '');
+  return s;
+}
+function healAll(all, cur) { healed = []; Object.keys(all).forEach(k => healStore(all[k], k)); return all[cur]; }
+function healProj(p, s) { const d = { topo: s.app === 'OPT' ? s.topo : 'SE', cores: { OPT: s.app === 'OPT' ? s.core : 'EI', PT: s.app === 'PT' ? s.core : 'EI' } }; return isObj(p) ? { ...d, ...p, cores: { ...d.cores, ...(p.cores || {}) } } : d; }
 
 let proj = null;   // the amplifier: output topology first, then the OPT and the PT designed for it
 // boot: the default classic design, unless Settings asks to reopen the last session. A fresh boot leaves the saved session alone until you change something.
 let bootLast = false; try { bootLast = !!((JSON.parse(localStorage.getItem('txdesign-ui') || '{}').set || {}).bootLast) || localStorage.getItem('txdesign-test-alltabs') === '1'; } catch (e) {}   // the test layout keeps the old boot
 const BOOT_CLASSIC = '6v6pp'; let holdSave = !bootLast;
-if (bootLast) { try { const j = JSON.parse(localStorage.getItem(LS) || 'null'); if (j && j.stores && j.stores[j.key]) { stores = j.stores; key = j.key; proj = j.proj || null; } } catch (e) {} }
+if (bootLast) { try { const j = JSON.parse(localStorage.getItem(LS) || 'null'); if (j && j.stores && j.stores[j.key]) { healAll(j.stores, j.key); stores = j.stores; key = j.key; proj = healProj(j.proj, stores[key]); } } catch (e) {} }
 else { const c = CLASSICS[BOOT_CLASSIC]; key = keyOf(c.app, c.topo, c.core); stores = { [key]: c.make() }; proj = { topo: c.topo, cores: { OPT: c.core, PT: 'EI' } }; }
 ['input', 'change', 'pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, e => { if (e.isTrusted && !(e.target.closest && e.target.closest('#setDlg, .bootLastLbl'))) holdSave = false; }, true));
 if (!S) { if (!stores[key]) { key = keyOf('OPT', 'SE', 'EI'); stores[key] = template('OPT', 'SE', 'EI'); } S = stores[key]; }
@@ -2967,6 +2997,7 @@ Object.assign(I18N.es, {"Rainbow": "Arcoíris", "Rainbow: nonsensical, an input 
 Object.assign(I18N.es, {"No figures: the design cannot be computed (see the message below the header)": "Sin cifras: el diseño no se puede calcular (mira el mensaje bajo la cabecera)", "This replaces the design in that case with the classic one. Continue?": "Esto reemplaza el diseño de ese caso por el clásico. ¿Continuar?", "Load a classic design…": "Cargar un diseño clásico…", "Load a classic design": "Cargar un diseño clásico", "6V6GT push-pull, ≈ 15 W, clean": "6V6GT push-pull, ≈ 15 W, limpio", "Info: not graded, a value to know (such as the hi-pot test voltage)": "Info: sin calificar, un valor a tener en cuenta (como la tensión de prueba de aislamiento)", "Info": "Info"});
 Object.assign(I18N.es, {"Open the last session now? (This run started with the classic design.)": "¿Abrir ahora la última sesión? (Esta vez se empezó con el diseño clásico.)", "Open the last session at start": "Abrir la última sesión al iniciar", "Open the last session when the app starts (off: start with the classic design)": "Abrir la última sesión al iniciar la aplicación (desactivado: empezar con el diseño clásico)", "Loads the classic design for this case when there is one, otherwise the blank template": "Carga el diseño clásico de este caso si lo hay; si no, la plantilla en blanco"});
 Object.assign(I18N.es, {"Tube stage views": "Vistas de la etapa de válvulas", "Settings sections": "Secciones de ajustes", "⟨n⟩ → ⟨n⟩ V rms": "⟨n⟩ → ⟨n⟩ V ef"});
+Object.assign(I18N.es, {"The readout strip is hidden.": "La franja de lectura está oculta.", "Show it": "Mostrarla", "Some saved settings were missing and were filled with the default values:": "Faltaban algunos ajustes guardados y se completaron con los valores por defecto:"});
 const I18N_RULES = { es: [
   [/^Sort by (.+)$/, m => 'Ordenar por ' + (i18nLookup(m[1]) ?? m[1])],
   [/^Highlight the inputs for (.+)$/, m => 'Resaltar las entradas de «' + (i18nLookup(m[1]) ?? m[1]) + '»'],
@@ -3438,7 +3469,7 @@ function sessionObj(name) {
 }
 function sessionLoad(o, name) {
   if (!o || o.kind !== 'txdesign-session' || !o.stores || !o.stores[o.key]) { fileMsg(`${name}: not a session file.`); return; }
-  stores = o.stores; key = o.key; proj = o.proj || { topo: 'SE', cores: { OPT: 'EI', PT: 'EI' } }; S = stores[key];
+  healAll(o.stores, o.key); stores = o.stores; key = o.key; S = stores[key]; proj = healProj(o.proj, S);
   if (o.settings) { uiPref.set = o.settings; saveUI(); applyDisplay(); }
   Object.entries(o.images || {}).forEach(([k, v]) => { try { localStorage.setItem(k, v); } catch (e) {} });
   imgKey = null; fitImgKey = null; tubeImg = null; fitImg = null; tradeRes = null;
@@ -3977,7 +4008,7 @@ document.addEventListener('change', e => { const t = e.target; if (t && (t.id ==
 // a classic complete design replaces its case (asks first), then opens it
 document.addEventListener('change', e => { const t = e.target; if (!t || t.id !== 'classicD' || !t.value) return; const c = CLASSICS[t.value]; t.value = ''; if (!c) return;
   const k = keyOf(c.app, c.topo, c.core); if (stores[k] && !confirm(TR('This replaces the design in that case with the classic one. Continue?'))) return;
-  stores[k] = c.make(); if (c.app === 'OPT') proj.topo = c.topo; switchTo(c.app, c.topo, c.core); syncToggles(); });
+  healed = []; stores[k] = c.make(); if (c.app === 'OPT') proj.topo = c.topo; switchTo(c.app, c.topo, c.core); syncToggles(); });
 
 // ---------- toggles ----------
 document.querySelectorAll('[data-tog]').forEach(g => g.addEventListener('click', e => {
@@ -4147,9 +4178,9 @@ ins.addEventListener('click', e => {
   if (t.id === 'addW') { let n = 1; while (S.W.some(w => w.id === 'A' + n)) n++; const id = 'A' + n; S.W.push({ id, role: 'aux', spec: 'ratio', val: 0.1, d: 0.3, st: 1, par: false, pol: -1, I: '', Idc: '' }); S.build = S.build + ', ' + id; renderInputs(); compute(); }
   else if (t.dataset.del != null) { const i = +t.dataset.del, id = S.W[i].id; if (S.W.length < 2) return; S.W.splice(i, 1); S.build = S.build.split(/[\s,;/]+/).filter(x => x && x !== id).join(', '); renderInputs(); compute(); }
   else if (t.id === 'copyJ') { navigator.clipboard.writeText(JSON.stringify(S, null, 1)).then(() => $('#copyMsg').textContent = 'Copied.', () => { $('#pasteJ').value = JSON.stringify(S, null, 1); $('#copyMsg').textContent = 'Clipboard blocked: the JSON is in the box below.'; }); }
-  else if (t.id === 'resetD') { const cl = classicFor(S.app, S.topo, S.core); stores[key] = cl ? cl.make() : template(S.app, S.topo, S.core); S = stores[key]; renderInputs(); compute(); }
+  else if (t.id === 'resetD') { healed = []; const cl = classicFor(S.app, S.topo, S.core); stores[key] = cl ? cl.make() : template(S.app, S.topo, S.core); S = stores[key]; renderInputs(); compute(); }
   else if (t.id === 'loadJ') {
-    try { let o = JSON.parse($('#pasteJ').value); if (o && o.kind === 'txdesign-design' && o.inputs) o = o.inputs; if (!o || !o.W || !o.el || !['OPT', 'PT'].includes(o.app)) throw 0; const k = keyOf(o.app, o.topo || 'SE', o.core || 'EI'); stores[k] = o; key = k; S = o; renderInputs(); compute(); }
+    try { let o = JSON.parse($('#pasteJ').value); if (o && o.kind === 'txdesign-design' && o.inputs) o = o.inputs; if (!o || !o.W || !o.el || !['OPT', 'PT'].includes(o.app)) throw 0; const k = keyOf(o.app, o.topo || 'SE', o.core || 'EI'); healed = []; healStore(o, k); stores[k] = o; key = k; S = o; renderInputs(); compute(); }
     catch (err) { $('#copyMsg').textContent = 'That text is not a design JSON.'; }
   }
 });
@@ -4599,7 +4630,7 @@ function fatal(msg) { $('#warns').innerHTML = `<li class="fatal">${esc(msg)}</li
 function render(r) {
   { const a = $('#tBac'), b = $('#tBpk'); if (a) a.textContent = '= ' + fx(S.el.Bac, 2) + ' T'; if (b) b.textContent = '= ' + fx(S.el.Bmax, 2) + ' T'; }
   const el = S.el, opt = r.isOPT, q = r.resp;
-  $('#warns').innerHTML = r.warn.map(w => `<li>${esc(w)}</li>`).join('');
+  $('#warns').innerHTML = (healed.length ? `<li>${TR('Some saved settings were missing and were filled with the default values:')} <span data-noi18n>${esc(healed.slice(0, 12).join(', '))}${healed.length > 12 ? ' …' : ''}</span></li>` : '') + r.warn.map(w => `<li>${esc(w)}</li>`).join('');
   // headline figures, each with the relation that makes it meaningful
   const sci = v => { if (!isFinite(v) || v <= 0) return '—'; const e = Math.floor(Math.log10(v)), m = v / 10 ** e; return `${(+m.toPrecision(2))}×10${String(e).replace(/./g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(c)] || '⁻')}`; };
   const mTot = r.massFe + r.massCu, fillP = r.geo.type === 'EI' ? 100 * r.b.build / r.geo.w : 100 * 2 * r.b.build / r.geo.ID, fillL = r.geo.type === 'EI' ? (+el.fill || 85) : 70, dTm = +el.dTmax || 40;
@@ -6240,6 +6271,7 @@ $('#manClose').addEventListener('click', () => $('#manDlg').close());
 $('#manDlg').addEventListener('click', e => { if (e.target.id === 'manDlg') e.target.close(); });
 $('#diagGo').addEventListener('click', () => { const sd = $('#design'); if (sd.classList.contains('closed')) toggleCard(sd, 'sec-design'); const c = document.querySelector('[data-cid="diagnostics"]'); if (!c) return; if (c.classList.contains('closed')) toggleCard(c, 'diagnostics'); c.scrollIntoView({ block: 'start' }); });
 $('#setClose').addEventListener('click', () => $('#setDlg').close());
+$('#roShow').addEventListener('click', () => { SET().readout = true; saveUI(); applyDisplay(); });
 $('#setDlg').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });   // click on the backdrop
 $('#setTabs').addEventListener('click', e => { const b = e.target.closest('[data-stab]'); if (b) { setTab = b.dataset.stab; setRender(); } });
 $('#setBody').addEventListener('change', e => {

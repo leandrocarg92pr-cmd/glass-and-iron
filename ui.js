@@ -12,12 +12,41 @@ const SI = (v, u = '', p = 3) => {
 const fx = (v, d = 2) => v == null || !isFinite(v) ? '—' : v.toFixed(d);
 const keyOf = (app, topo, core) => app === 'PT' ? `PT-${core}` : `OPT-${topo}-${core}`;
 let stores = {}, key = '', S = null, timer = null, lastDesign = null;
+// a saved design may be incomplete (older version, hand-edited or damaged file): add what is missing from the defaults.
+// Fields that ensureEl / ensureTube migrate by their absence are left to them.
+let healed = [];
+const HEAL_SKIP = { el: ['nMode', 'fLt', 'J', 'fill', 'dTmax', 'leakCorr', 'leakK', 'rating', 'duty', 'od', 'BacPct', 'BpkPct'], mat: ['Blim', 'hyst', 'jaK', 'jaC', 'jaBR'], ei: ['ratio'], tube: ['Vg2ref', 'gstep', 'curves'] };
+const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+function healFill(dst, src, path) {
+  for (const k in src) {
+    const at = path ? path + '.' + k : k;
+    if (dst[k] === undefined) { if ((HEAL_SKIP[path] || []).includes(k)) continue; dst[k] = JSON.parse(JSON.stringify(src[k])); healed.push(at); }
+    else if (isObj(dst[k]) && isObj(src[k])) healFill(dst[k], src[k], at);
+  }
+}
+function healStore(s, k) {
+  if (!isObj(s)) return s;
+  const p = String(k).split('-'), app = s.app === 'OPT' || s.app === 'PT' ? s.app : (p[0] === 'PT' ? 'PT' : 'OPT');
+  const topo = app === 'PT' ? 'SE' : (s.topo === 'SE' || s.topo === 'PP' ? s.topo : (p[1] === 'PP' ? 'PP' : 'SE'));
+  const core = s.core === 'EI' || s.core === 'TOR' ? s.core : (p[p.length - 1] === 'TOR' ? 'TOR' : 'EI');
+  const t = template(app, topo, core), hadW = Array.isArray(s.W);
+  if (s.matKey && MATERIALS[s.matKey]) t.mat = { ...MATERIALS[s.matKey] };
+  if (t.tube && isObj(s.tube)) {
+    const P = TUBE.PRESETS[s.tube.key];
+    if (P) t.tube.model = { ...P }; else if (isObj(s.tube.model)) delete t.tube.model; else if (s.tube.key !== undefined) s.tube.key = t.tube.key;
+  }
+  if (hadW && s.build === undefined) { s.build = s.W.map(w => w.id).join(', '); healed.push('build'); }
+  healFill(s, t, '');
+  return s;
+}
+function healAll(all, cur) { healed = []; Object.keys(all).forEach(k => healStore(all[k], k)); return all[cur]; }
+function healProj(p, s) { const d = { topo: s.app === 'OPT' ? s.topo : 'SE', cores: { OPT: s.app === 'OPT' ? s.core : 'EI', PT: s.app === 'PT' ? s.core : 'EI' } }; return isObj(p) ? { ...d, ...p, cores: { ...d.cores, ...(p.cores || {}) } } : d; }
 
 let proj = null;   // the amplifier: output topology first, then the OPT and the PT designed for it
 // boot: the default classic design, unless Settings asks to reopen the last session. A fresh boot leaves the saved session alone until you change something.
 let bootLast = false; try { bootLast = !!((JSON.parse(localStorage.getItem('txdesign-ui') || '{}').set || {}).bootLast) || localStorage.getItem('txdesign-test-alltabs') === '1'; } catch (e) {}   // the test layout keeps the old boot
 const BOOT_CLASSIC = '6v6pp'; let holdSave = !bootLast;
-if (bootLast) { try { const j = JSON.parse(localStorage.getItem(LS) || 'null'); if (j && j.stores && j.stores[j.key]) { stores = j.stores; key = j.key; proj = j.proj || null; } } catch (e) {} }
+if (bootLast) { try { const j = JSON.parse(localStorage.getItem(LS) || 'null'); if (j && j.stores && j.stores[j.key]) { healAll(j.stores, j.key); stores = j.stores; key = j.key; proj = healProj(j.proj, stores[key]); } } catch (e) {} }
 else { const c = CLASSICS[BOOT_CLASSIC]; key = keyOf(c.app, c.topo, c.core); stores = { [key]: c.make() }; proj = { topo: c.topo, cores: { OPT: c.core, PT: 'EI' } }; }
 ['input', 'change', 'pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, e => { if (e.isTrusted && !(e.target.closest && e.target.closest('#setDlg, .bootLastLbl'))) holdSave = false; }, true));
 if (!S) { if (!stores[key]) { key = keyOf('OPT', 'SE', 'EI'); stores[key] = template('OPT', 'SE', 'EI'); } S = stores[key]; }
@@ -37,7 +66,7 @@ document.addEventListener('change', e => { const t = e.target; if (t && (t.id ==
 // a classic complete design replaces its case (asks first), then opens it
 document.addEventListener('change', e => { const t = e.target; if (!t || t.id !== 'classicD' || !t.value) return; const c = CLASSICS[t.value]; t.value = ''; if (!c) return;
   const k = keyOf(c.app, c.topo, c.core); if (stores[k] && !confirm(TR('This replaces the design in that case with the classic one. Continue?'))) return;
-  stores[k] = c.make(); if (c.app === 'OPT') proj.topo = c.topo; switchTo(c.app, c.topo, c.core); syncToggles(); });
+  healed = []; stores[k] = c.make(); if (c.app === 'OPT') proj.topo = c.topo; switchTo(c.app, c.topo, c.core); syncToggles(); });
 
 // ---------- toggles ----------
 document.querySelectorAll('[data-tog]').forEach(g => g.addEventListener('click', e => {
@@ -207,9 +236,9 @@ ins.addEventListener('click', e => {
   if (t.id === 'addW') { let n = 1; while (S.W.some(w => w.id === 'A' + n)) n++; const id = 'A' + n; S.W.push({ id, role: 'aux', spec: 'ratio', val: 0.1, d: 0.3, st: 1, par: false, pol: -1, I: '', Idc: '' }); S.build = S.build + ', ' + id; renderInputs(); compute(); }
   else if (t.dataset.del != null) { const i = +t.dataset.del, id = S.W[i].id; if (S.W.length < 2) return; S.W.splice(i, 1); S.build = S.build.split(/[\s,;/]+/).filter(x => x && x !== id).join(', '); renderInputs(); compute(); }
   else if (t.id === 'copyJ') { navigator.clipboard.writeText(JSON.stringify(S, null, 1)).then(() => $('#copyMsg').textContent = 'Copied.', () => { $('#pasteJ').value = JSON.stringify(S, null, 1); $('#copyMsg').textContent = 'Clipboard blocked: the JSON is in the box below.'; }); }
-  else if (t.id === 'resetD') { const cl = classicFor(S.app, S.topo, S.core); stores[key] = cl ? cl.make() : template(S.app, S.topo, S.core); S = stores[key]; renderInputs(); compute(); }
+  else if (t.id === 'resetD') { healed = []; const cl = classicFor(S.app, S.topo, S.core); stores[key] = cl ? cl.make() : template(S.app, S.topo, S.core); S = stores[key]; renderInputs(); compute(); }
   else if (t.id === 'loadJ') {
-    try { let o = JSON.parse($('#pasteJ').value); if (o && o.kind === 'txdesign-design' && o.inputs) o = o.inputs; if (!o || !o.W || !o.el || !['OPT', 'PT'].includes(o.app)) throw 0; const k = keyOf(o.app, o.topo || 'SE', o.core || 'EI'); stores[k] = o; key = k; S = o; renderInputs(); compute(); }
+    try { let o = JSON.parse($('#pasteJ').value); if (o && o.kind === 'txdesign-design' && o.inputs) o = o.inputs; if (!o || !o.W || !o.el || !['OPT', 'PT'].includes(o.app)) throw 0; const k = keyOf(o.app, o.topo || 'SE', o.core || 'EI'); healed = []; healStore(o, k); stores[k] = o; key = k; S = o; renderInputs(); compute(); }
     catch (err) { $('#copyMsg').textContent = 'That text is not a design JSON.'; }
   }
 });
@@ -659,7 +688,7 @@ function fatal(msg) { $('#warns').innerHTML = `<li class="fatal">${esc(msg)}</li
 function render(r) {
   { const a = $('#tBac'), b = $('#tBpk'); if (a) a.textContent = '= ' + fx(S.el.Bac, 2) + ' T'; if (b) b.textContent = '= ' + fx(S.el.Bmax, 2) + ' T'; }
   const el = S.el, opt = r.isOPT, q = r.resp;
-  $('#warns').innerHTML = r.warn.map(w => `<li>${esc(w)}</li>`).join('');
+  $('#warns').innerHTML = (healed.length ? `<li>${TR('Some saved settings were missing and were filled with the default values:')} <span data-noi18n>${esc(healed.slice(0, 12).join(', '))}${healed.length > 12 ? ' …' : ''}</span></li>` : '') + r.warn.map(w => `<li>${esc(w)}</li>`).join('');
   // headline figures, each with the relation that makes it meaningful
   const sci = v => { if (!isFinite(v) || v <= 0) return '—'; const e = Math.floor(Math.log10(v)), m = v / 10 ** e; return `${(+m.toPrecision(2))}×10${String(e).replace(/./g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(c)] || '⁻')}`; };
   const mTot = r.massFe + r.massCu, fillP = r.geo.type === 'EI' ? 100 * r.b.build / r.geo.w : 100 * 2 * r.b.build / r.geo.ID, fillL = r.geo.type === 'EI' ? (+el.fill || 85) : 70, dTm = +el.dTmax || 40;
@@ -2300,6 +2329,7 @@ $('#manClose').addEventListener('click', () => $('#manDlg').close());
 $('#manDlg').addEventListener('click', e => { if (e.target.id === 'manDlg') e.target.close(); });
 $('#diagGo').addEventListener('click', () => { const sd = $('#design'); if (sd.classList.contains('closed')) toggleCard(sd, 'sec-design'); const c = document.querySelector('[data-cid="diagnostics"]'); if (!c) return; if (c.classList.contains('closed')) toggleCard(c, 'diagnostics'); c.scrollIntoView({ block: 'start' }); });
 $('#setClose').addEventListener('click', () => $('#setDlg').close());
+$('#roShow').addEventListener('click', () => { SET().readout = true; saveUI(); applyDisplay(); });
 $('#setDlg').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.close(); });   // click on the backdrop
 $('#setTabs').addEventListener('click', e => { const b = e.target.closest('[data-stab]'); if (b) { setTab = b.dataset.stab; setRender(); } });
 $('#setBody').addEventListener('change', e => {

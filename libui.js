@@ -148,7 +148,7 @@ function sessionObj(name) {
 }
 function sessionLoad(o, name) {
   if (!o || o.kind !== 'txdesign-session' || !o.stores || !o.stores[o.key]) { fileMsg(`${name}: not a session file.`); return; }
-  stores = o.stores; key = o.key; proj = o.proj || { topo: 'SE', cores: { OPT: 'EI', PT: 'EI' } }; S = stores[key];
+  healAll(o.stores, o.key); stores = o.stores; key = o.key; S = stores[key]; proj = healProj(o.proj, S);
   if (o.settings) { uiPref.set = o.settings; saveUI(); applyDisplay(); }
   Object.entries(o.images || {}).forEach(([k, v]) => { try { localStorage.setItem(k, v); } catch (e) {} });
   imgKey = null; fitImgKey = null; tubeImg = null; fitImg = null; tradeRes = null;

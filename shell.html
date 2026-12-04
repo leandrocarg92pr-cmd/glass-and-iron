@@ -172,7 +172,7 @@ input:disabled{opacity:.6}
 .recipes{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.recipes>div{border:1px solid var(--rule);border-radius:8px;padding:8px 12px;background:var(--bg)}
 .compact .band{padding:clamp(10px,1.6vw,18px) max(2vw,10px)}.compact .card{padding:10px}.compact table.res td,.compact table.res th{padding:3px 5px}.compact .fields{gap:5px 10px}.compact .stack{gap:10px}.compact .sechead{padding-top:clamp(16px,2vw,26px)}
 .hide-notes .card .cbody>p.note,.hide-notes .card .cbody>.note{display:none}
-.hide-readout #readout{display:none}
+.hide-readout #readout{display:none}.rooff{display:none}.hide-readout .rooff{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0;padding:8px max(3vw,14px);background:var(--panel);border-bottom:1px solid var(--rule);color:var(--mute);font-size:13px}
 .cards>section.card[data-cid=efficiency]{grid-column:1/-1}
 .effg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:12px}
 table.res.diag td{white-space:normal;text-align:left;vertical-align:top}table.res.diag td:first-child{width:28px}table.res.diag td.num{font-size:calc(var(--fs,15px) - 2px)}
@@ -239,6 +239,7 @@ tr.sp-ok td:last-child{color:var(--okt);font-weight:600}tr.sp-warn td:last-child
   </div>
 </header>
 <section class="readout" id="readout" aria-live="polite"></section>
+<p class="rooff" id="roOff"><span>The readout strip is hidden.</span> <button class="btn" id="roShow" type="button">Show it</button></p>
 <nav class="secnav" aria-label="Sections">
   <a href="#design">Design criteria</a><a href="#construction">Core and windings</a><a href="#analysis">Analysis</a><a href="#docs">Notes and files</a>
   <span class="navsp"></span><button class="btn" id="diagGo" type="button">Diagnostics</button><button class="btn" id="manOpen" type="button">Manual</button><button class="btn" id="setOpen" type="button" aria-haspopup="dialog">Settings</button>
