@@ -132,20 +132,22 @@ function drvFigHTML() {
 function drawDrv() { drawStage($('#cDrv'), drvRun(), '#dLegend'); }
 function drawStage(cv, r, lgSel) {
   if (!cv || !r) return;
-  const D = r.D, M = D.model, Vmax = Math.ceil(D.Vb * 1.05 / 50) * 50, Q = r.Q;
+  const D = r.D, M = D.model, Vmax = Math.ceil(Math.max(D.Vb, Math.min(TUBE.limitsFor(M).Va, 2 * D.Vb)) * 1.05 / 50) * 50, Q = r.Q;
   const Rdc = D.topo === 'cc' ? D.Ra + D.Rk : D.topo === 'cath' ? 2 * D.Rl + D.Rb : D.Ra + 2 * (D.Rk + D.Rt);
-  const Imax = Math.max(...Q.I) * 1e3 * 3, cut = D.Vb / Math.max(M.mu, 1), step = niceStep(cut / 1.6), grids = [];
+  const L = TUBE.limitsFor(M); let Imax = Math.max(...Q.I) * 1e3 * 3;
+  if (L.Ik > Imax / 1.1 && L.Ik <= 3 * Imax) Imax = L.Ik * 1.15;   // stretch to show the DC rating when it is not far off
+  const cut = D.Vb / Math.max(M.mu, 1), step = niceStep(cut / 1.6), grids = [];
   for (let g = 0; g >= -cut * 1.05 && grids.length < 14; g -= step) grids.push(+g.toFixed(3));
   const vs = Array.from({ length: 121 }, (_, i) => Vmax * i / 120), series = grids.map(g => ({ x: vs, y: vs.map(v => TUBE.currents(M, g, 0, v)[0] * 1e3), c: '--mute', w: 1.1 }));
   // DC load line (plate-to-cathode) and the swing at full drive, first triode
   series.push({ x: [0, D.Vb], y: [D.Vb / Rdc * 1e3, 0], c: '--c2', w: 1.6, dash: 1 });
   const loc = TUBE.drvLocus(D, Q, r.vinNeed, 48);
   if (loc) series.push({ x: loc.v, y: loc.i.map(i => i * 1e3), c: '--acc', w: 2.6 });
-  const Vq = Q.Vp[0] - Q.Vk;
-  plot(cv, { x: { min: 0, max: Vmax, label: 'plate-to-cathode voltage (V)' }, y: { min: 0, max: Math.max(1, Math.ceil(Imax)), label: 'plate current (mA)' }, series,
+  const Vq = Q.Vp[0] - Q.Vk, ymax = Math.max(1, Math.ceil(Imax)), lim = limitLines(M, Vmax, ymax); series.push(...lim.series);
+  plot(cv, { x: { min: 0, max: Vmax, label: 'plate-to-cathode voltage (V)' }, y: { min: 0, max: ymax, label: 'plate current (mA)' }, series,
     pts: [{ x: Vq, y: Q.I[0] * 1e3, c: '--acc', label: 'Q ' + fx(Vq, 0) + ' V, ' + fx(Q.I[0] * 1e3, 2) + ' mA' }],
-    over: (g, X, Y, Y2, b) => { g.font = '11px Geist, sans-serif'; g.textAlign = 'right'; series.slice(0, grids.length).forEach((s, j) => { let i = s.y.length - 1; while (i > 0 && !(s.y[i] < Imax * 0.97)) i--; const yy = Y(s.y[i]) - 4; if (yy > b.y1 + 8 && yy < b.y0 - 2 && s.y[i] > Imax * 0.03) { g.fillStyle = css('--mute'); g.fillText(grids[j] + ' V', Math.min(X(vs[i]), b.x1 - 2), yy); } }); } });
-  const lg = $(lgSel); if (lg) lg.innerHTML = legend([['--mute', TR('Plate curves, V_gk step') + ' ' + step + ' V'], ['--c2', TR('DC load line'), 1], ['--acc', TR(lgSel === '#pLegend' ? 'Swing at full drive' : 'Swing at full drive, first triode')]]).replace('class="legend"', 'style="display:contents"');
+    over: (g, X, Y, Y2, b) => { g.font = '11px Geist, sans-serif'; g.textAlign = 'right'; series.slice(0, grids.length).forEach((s, j) => { let i = s.y.length - 1; while (i > 0 && !(s.y[i] < Imax * 0.97)) i--; const yy = Y(s.y[i]) - 4; if (yy > b.y1 + 8 && yy < b.y0 - 2 && s.y[i] > Imax * 0.03) { g.fillStyle = css('--mute'); g.fillText(grids[j] + ' V', Math.min(X(vs[i]), b.x1 - 2), yy); } }); lim.over(g, X, Y, b); } });
+  const lg = $(lgSel); if (lg) lg.innerHTML = legend([['--mute', TR('Plate curves, V_gk step') + ' ' + step + ' V'], ['--c2', TR('DC load line'), 1], ['--acc', TR(lgSel === '#pLegend' ? 'Swing at full drive' : 'Swing at full drive, first triode')], ...lim.legendItems]).replace('class="legend"', 'style="display:contents"');
 }
 
 // ---------- Preamp tab ----------

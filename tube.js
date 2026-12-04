@@ -641,6 +641,16 @@ const RATINGS = [[/^(EL34|6CA7)/i, 25, 8, 6.3, 1.5], [/^KT88/i, 35, 6, 6.3, 1.6]
   [/^300B/i, 40, 0, 5, 1.2], [/^2A3/i, 15, 0, 2.5, 2.5], [/^45/i, 10, 0, 2.5, 1.5], [/^6B4/i, 15, 0, 6.3, 1], [/^(211|VT4)/i, 75, 0, 10, 3.25], [/^845/i, 75, 0, 10, 3.25], [/^(6C33|6S33)/i, 60, 0, 6.3, 6.6], [/^(6AS7|6080)/i, 13, 0, 6.3, 2.5], [/^PX4/i, 15, 0, 4, 1], [/^PX25/i, 25, 0, 4, 2], [/^(6C4C|6S4S)/i, 15, 0, 6.3, 1],
   [/^(12AX7|ECC83)/i, 1, 0, 6.3, 0.3], [/^(12AT7|ECC81)/i, 2.5, 0, 6.3, 0.3], [/^(12AU7|ECC82)/i, 2.75, 0, 6.3, 0.3], [/^(6SN7|6N8S)/i, 5, 0, 6.3, 0.6], [/^6SL7/i, 1, 0, 6.3, 0.3], [/^ECC99/i, 5, 0, 6.3, 0.8], [/^5687/i, 4.2, 0, 6.3, 0.9], [/^6CG7/i, 4, 0, 6.3, 0.6], [/^(6DJ8|E88CC|6922|ECC88)/i, 1.5, 0, 6.3, 0.365]];
 function ratingsFor(name) { const r = RATINGS.find(([re]) => re.test(name)); return r ? { Pa: r[1], ...(r[2] ? { Pg2: r[2] } : {}), Vh: r[3], Ih: r[4], ratingsFrom: 'built-in table' } : { Pa: 10, Vh: 6.3, Ih: 0.5, ratingsFrom: 'unknown: placeholder 10 W' }; }
+// maximum plate and screen voltage (V) and cathode current, DC and peak (mA), matched on the tube name; 0 = no published
+// value on file. TDSL Personal Edition 1.1 ratings, with datasheets for what it lacks: 6550A (GE; Pa 42 W, the preset),
+// 300B (Western Electric, manual bias), 2A3 (RCA, voltage only), ECC99 (JJ), 12AU7 peak current (GE 12AU7-A)
+const LIMITS = [[/^6550 \(beam\)/i, 660, 440, 190], [/^6550/i, 600, 400, 175], [/^(EL34|6CA7)/i, 800, 500, 150], [/^6L6GC/i, 500, 500], [/^7581/i, 500, 450], [/^7027/i, 600, 500], [/^5881/i, 360, 270], [/^6L6/i, 360, 270],
+  [/^6V6/i, 350, 315, 40], [/^KT88/i, 800, 600, 230], [/^KT66/i, 500, 400], [/^(EL84|6BQ5)/i, 300, 300, 65], [/^6K6/i, 315, 285], [/^(EL36|6CM5)/i, 250, 250, 200], [/^6146/i, 750, 250], [/^807/i, 600, 300],
+  [/^300B/i, 450, 0, 100], [/^2A3/i, 300], [/^6B4/i, 325], [/^(211|VT4)/i, 1250, 0, 175], [/^845/i, 1250, 0, 120], [/^6AS7/i, 250],
+  [/^(12AX7|ECC83)/i, 300, 0, 8], [/^(12AT7|ECC81)/i, 300, 0, 15], [/^(12AU7|ECC82)/i, 300, 0, 20, 60], [/^ECC99/i, 400, 0, 60], [/^5687/i, 300], [/^6SL7/i, 300], [/^6CG7/i, 330], [/^(6DJ8|ECC88)/i, 130]];
+const LIMIT_KEYS = ['Va', 'Vg2', 'Ik', 'Ikp'];
+// a value typed on the model wins over the table
+function limitsFor(M) { const r = LIMITS.find(([re]) => re.test((M && M.name) || '')) || [], out = {}; LIMIT_KEYS.forEach((k, i) => out[k] = M && +M[k] > 0 ? +M[k] : r[i + 1] || 0); return out; }
 // one LTspice/ngspice subcircuit per tube, behavioural sources only; pins A G2 G1 K (pentode) or A G K (triode)
 function spiceSubckt(M, name) {
   const g = v => (+v).toPrecision(8), tri = isTri(M), A = 'V(A,K)', S = tri ? 'V(A,K)' : 'V(G2,K)', G = tri ? 'V(G,K)' : 'V(G1,K)', pos = x => `max(${x},0)`, pw = (x, e) => `pow(max(${x},0)+1e-15,${e})`;
@@ -680,6 +690,6 @@ function spiceSubckt(M, name) {
   out.push(`RAK A K 1G`, '.ENDS'); return out.join('\n');
 }
 
-return { PRESETS, DRV_PRESETS, driver, driverBase, driverAt, drvResp, drvInputR, coupH, preResp, drvQ, drvLocus, prepBias, inputNet, cathSrc, stageResp, currents, state, run, solveBias, simulate, ideal, mono, fitModel, fitFamily, fitStats, extractLin, isTri, sampleModel, convertModel, parseSpice, spiceSubckt };
+return { limitsFor, LIMIT_KEYS, PRESETS, DRV_PRESETS, driver, driverBase, driverAt, drvResp, drvInputR, coupH, preResp, drvQ, drvLocus, prepBias, inputNet, cathSrc, stageResp, currents, state, run, solveBias, simulate, ideal, mono, fitModel, fitFamily, fitStats, extractLin, isTri, sampleModel, convertModel, parseSpice, spiceSubckt };
 })();
 if (typeof module !== 'undefined') module.exports = TUBE;

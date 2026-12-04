@@ -299,13 +299,14 @@ function plot(cv, o) {
   });
   (o.pts || []).forEach(p => { const YY = p.axis === 'y2' ? Y2 : Y; if (!isFinite(p.x) || !isFinite(p.y) || (o.x.log && p.x <= 0)) return; const px = X(p.x), py = YY(p.y); g.fillStyle = css(p.c || '--acc'); g.beginPath(); g.arc(px, py, 4.5, 0, 7); g.fill(); });
   g.restore();
+  const boxes = []; // point labels already drawn, so overlay tags can keep clear of them
   (o.pts || []).forEach(p => {
     if (!p.label) return; const YY = p.axis === 'y2' ? Y2 : Y; if (!isFinite(p.x) || !isFinite(p.y) || (o.x.log && p.x <= 0)) return;
     let px = X(p.x), py = YY(p.y); g.font = '500 12px Geist, sans-serif'; const tw = g.measureText(p.label).width;
     let lx = px + 8, ly = py - 8; if (lx + tw > x1) lx = px - 8 - tw; if (ly < y1 + 12) ly = py + 18;
-    g.fillStyle = css('--panel'); g.fillRect(lx - 3, ly - 12, tw + 6, 16); g.fillStyle = ink; g.textAlign = 'left'; g.fillText(p.label, lx, ly);
+    g.fillStyle = css('--panel'); g.fillRect(lx - 3, ly - 12, tw + 6, 16); g.fillStyle = ink; g.textAlign = 'left'; g.fillText(p.label, lx, ly); boxes.push([lx - 3, ly - 12, lx + tw + 3, ly + 4]);
   });
-  if (o.over) o.over(g, X, Y, Y2, { x0, x1, y0, y1 });
+  if (o.over) o.over(g, X, Y, Y2, { x0, x1, y0, y1, boxes });
   if (o.cursor && cv._cx != null && cv._cx >= x0 && cv._cx <= x1) {
     const px = cv._cx, u = (px - x0) / (x1 - x0), xv = o.x.log ? Math.pow(10, Math.log10(xl) + u * (Math.log10(xh) - Math.log10(xl))) : xl + u * (xh - xl);
     g.strokeStyle = ink; g.lineWidth = 1; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(px, y1); g.lineTo(px, y0); g.stroke(); g.setLineDash([]);
@@ -891,7 +892,7 @@ function effModel(t) {
     const c = TUBE.convertModel(t.model, sel, at); if (c.err) return t.model;
     t.conv = { fam: sel, src, M: c.M, rms: c.rms, max: c.max, at };
   }
-  return { ...t.conv.M, Pa: t.model.Pa, Pg2: t.model.Pg2, Vh: t.model.Vh, Ih: t.model.Ih, name: (t.model.name || '') + ' (' + (CONV_FAMS.find(q => q[0] === sel) || [0, sel])[1] + ' fit)' };
+  return { ...t.conv.M, ...Object.fromEntries(TUBE.LIMIT_KEYS.filter(k => t.model[k] > 0).map(k => [k, t.model[k]])), Pa: t.model.Pa, Pg2: t.model.Pg2, Vh: t.model.Vh, Ih: t.model.Ih, name: (t.model.name || '') + ' (' + (CONV_FAMS.find(q => q[0] === sel) || [0, sel])[1] + ' fit)' };
 }
 function tubeParamsFull(st = S) {
   const S = st, t = S.tube, pp = S.topo === 'PP', tri = TUBE.isTri(t.model);
@@ -916,9 +917,9 @@ function linModel() {
 function tubeParams() { const P = tubeParamsFull(), L = S.tube.lin; return L && L.on ? { ...P, model: linModel() } : P; }
 // datasheet values for the built-in tubes: input capacitance g1 to all but the plate, g1–plate capacitance (pF), and the
 // largest grid-circuit resistance (kΩ) with fixed and with cathode bias. Typical published values: check your own datasheet.
-// and the plate and screen voltage maximums (V)
-const TUBE_DATA = [[/^(EL34|6CA7)/i, 15.2, 1.1, 500, 700, 800, 450], [/^6L6/i, 10, 0.6, 100, 500, 500, 450], [/^6V6/i, 9, 0.7, 100, 500, 350, 285], [/^KT88/i, 16, 1.2, 220, 470, 800, 600], [/^6550/i, 14, 0.85, 50, 250, 680, 440], [/^300B/i, 9, 15, 50, 250, 450, 0], [/^2A3/i, 7.5, 16.5, 50, 500, 300, 0]];
-function tubeData(t) { const nm = (t.model && t.model.name) || ''; const r = TUBE_DATA.find(([re]) => re.test(nm)); return r ? { Cin: r[1], Cga: r[2], RgF: r[3], RgK: r[4], Va: r[5], Vg2: r[6] } : null; }
+// voltage and current maximums live in TUBE.limitsFor
+const TUBE_DATA = [[/^(EL34|6CA7)/i, 15.2, 1.1, 500, 700], [/^6L6/i, 10, 0.6, 100, 500], [/^6V6/i, 9, 0.7, 100, 500], [/^KT88/i, 16, 1.2, 220, 470], [/^6550/i, 14, 0.85, 50, 250], [/^300B/i, 9, 15, 50, 250], [/^2A3/i, 7.5, 16.5, 50, 500]];
+function tubeData(t) { const nm = (t.model && t.model.name) || ''; const r = TUBE_DATA.find(([re]) => re.test(nm)); return r ? { Cin: r[1], Cga: r[2], RgF: r[3], RgK: r[4] } : null; }
 const numOr = (v, d) => v !== '' && v != null && isFinite(+v) && +v >= 0 ? +v : d;
 function stageVals(t) {
   const d = tubeData(t), fixed = (t.bmode || 'fixed') === 'fixed';
@@ -1137,6 +1138,28 @@ function autoAxes() {
   return { V: Math.min(2000, niceCeil(Math.max(VpA, P.Vb * 1.25) * 1.03)), I: Math.min(1.5, niceCeil(Math.max(r.tA.ipk, (r.tF || r.tA).ipk, Math.min(top, r.tA.ipk * 1.5), P.Iq * 2) * 1.1e3) / 1e3) };
 }
 function niceStep(b) { return [0.5, 1, 2, 2.5, 5, 10, 20, 25, 50, 100].find(s => b * 1.6 / s <= 9) || 100; }
+// maximum-rating lines on a load-line plot: V_a vertical, I_k horizontal (solid DC, dashed peak). Axes in V and mA.
+function limitLines(model, Vmax, Imax) {
+  const L = TUBE.limitsFor(model), series = [], tags = [], off = [], names = [];
+  const add = (v, max, text, line, dash, vert) => { if (!(v > 0)) return; if (v > max) { off.push(text); return; } series.push({ ...line, c: '--c3', w: 1.8, dash }); tags.push({ v, text, vert }); names.push(text); };
+  add(L.Va, Vmax, TR(`V_a max ${L.Va} V`), { x: [L.Va, L.Va], y: [0, Imax] }, 0, true);
+  add(L.Ik, Imax, TR(`I_k max DC ${L.Ik} mA`), { x: [0, Vmax], y: [L.Ik, L.Ik] }, 0);
+  add(L.Ikp, Imax, TR(`I_k max peak ${L.Ikp} mA`), { x: [0, Vmax], y: [L.Ikp, L.Ikp] }, 1);
+  // each tag takes the first of a few spots along its line that covers no point label or earlier tag
+  const over = (g, X, Y, b) => {
+    g.font = '500 11px Geist, sans-serif';
+    const used = [...(b.boxes || [])], hit = r => used.some(u => r[0] < u[2] && r[2] > u[0] && r[1] < u[3] && r[3] > u[1]);
+    tags.forEach(t => {
+      const w = g.measureText(t.text).width, h = b.y0 - b.y1, spots = [];
+      if (t.vert) { const xr = X(t.v) + 5, xl = X(t.v) - 5 - w; [0.3, 0.12, 0.55, 0.78].forEach(f => { if (xr + w + 3 <= b.x1) spots.push([xr, b.y1 + f * h]); spots.push([xl, b.y1 + f * h]); }); }
+      else { const above = Y(t.v) - 5, below = Y(t.v) + 13; [b.x1 - w - 6, b.x0 + 8, b.x0 + (b.x1 - b.x0 - w) / 2].forEach(x => [above, below].forEach(y => { if (y - 11 >= b.y1 && y + 4 <= b.y0) spots.push([x, y]); })); }
+      const box = ([x, y]) => [x - 3, y - 11, x + w + 3, y + 4], at = spots.find(p => !hit(box(p))) || spots[0] || [b.x1 - w - 6, b.y1 + 11];
+      used.push(box(at)); g.fillStyle = css('--panel'); g.fillRect(at[0] - 3, at[1] - 11, w + 6, 15); g.fillStyle = css('--ink'); g.textAlign = 'left'; g.fillText(t.text, at[0], at[1]);
+    });
+  };
+  const legendItems = [...(names.length ? [['--c3', TR('Maximum ratings (V_a: DC; I_k solid: DC average, dashed: peak)')]] : []), ...(off.length ? [['--c3', TR('Beyond this scale:') + ' ' + off.join(', '), 1]] : []), ...(!(L.Ik > 0) || !(L.Ikp > 0) ? [['--rule', TR(!(L.Ik > 0) && !(L.Ikp > 0) ? 'No cathode current rating on file' : !(L.Ikp > 0) ? 'No peak cathode current rating on file' : 'No DC cathode current rating on file')]] : [])];
+  return { L, series, over, legendItems };
+}
 function drawPlate() {
   const cv = $('#cPlate'); if (!cv || !tubeRes || !tubeOn()) return;
   // cathode bias lifts the cathode by V_k: the plot is in plate-to-cathode volts, so Q sits at B+ − V_k and datasheet curves stay valid
@@ -1181,6 +1204,7 @@ function drawPlate() {
   if (r.simF && r.simF !== r.sim) { const B = r.simF.A; series.push({ x: [...B.map(a => a.vpk), B[0].vpk], y: [...B.map(a => a.ip * 1e3), B[0].ip * 1e3], c: '--acc', w: 1.5, dash: 1 }); }
   const A = r.sim.A; series.push({ x: [...A.map(a => a.vpk), A[0].vpk], y: [...A.map(a => a.ip * 1e3), A[0].ip * 1e3], c: '--acc', w: 3 });
   const imin = A.reduce((a, b) => b.vg1k > a.vg1k ? b : a);
+  const lim = limitLines(t.model, Vmax, Imax); series.push(...lim.series);
   plateMap = plot(cv, {
     x: { min: 0, max: Vmax, label: kf ? 'plate-to-cathode voltage (V)' : 'plate voltage to ground (V)' }, y: { min: 0, max: Imax, label: 'plate current (mA)' }, series,
     pts: [{ x: P.Vb, y: P.Iq * 1e3, c: '--acc', label: 'Q ' + fx(P.Vb, 0) + ' V, ' + fx(P.Iq * 1e3, 0) + ' mA' }, { x: imin.vpk, y: imin.ip * 1e3, c: '--c4', label: TR(`V_g1k ${fx(Math.abs(imin.vg1k) < 0.05 ? 0 : imin.vg1k, 1)} V here (${fx(imin.vpk, 0)} V, ${fx(imin.ip * 1e3, 0)} mA)`) }],
@@ -1197,9 +1221,10 @@ function drawPlate() {
     over: (g, X, Y, Y2, b) => {
       g.font = '11px Geist, sans-serif'; g.textAlign = 'right';
       fam.forEach(f => { let i = f.y.length - 1; while (i > 0 && !(f.y[i] < Imax * 0.97)) i--; const xx = Math.min(X(Vs[i]), b.x1 - 2), yy = Y(f.y[i]) - 4; if (yy > b.y1 + 8 && yy < b.y0 - 2 && f.y[i] > Imax * 0.02) { g.fillStyle = css('--mute'); g.fillText(f.g + ' V', xx, yy); } });
+      lim.over(g, X, Y, b);
     }
   });
-  $('#tLegend').innerHTML = legend([['--mute', sheet ? `${tri ? 'Plate curves' : mode === 'vs' ? 'Static curves at the screen supply' : 'Static curves at the datasheet screen voltage'}, V_g1k step ${step} V${tri ? '' : `, V_g2 = ${fx(Vg2r, 0)} V${mode === 'vs' && t.sameVs ? ' (= B+)' : ''}`}` : `This connection at B+ = ${P.Vb} V${tri ? '' : ({ pent: `, screens at V_s = ${fx(P.Vs, 0)} V`, ul: `, screens on the ${fx(100 * P.x, 0)} % tap`, wind: `, screens on their own winding (k = ${fx(100 * P.x, 0)} %, V_s = ${fx(P.Vs, 0)} V)`, tri: ', triode-connected' })[g2Mode(t)]}, V_g1 to ground, step ${step} V`], ['--ink', `Static curve through Q, this connection (${Vk > 0 ? 'V_g1k = −' + fx(Vk, 1) : fx(r.bias, 1)} V)`], ['--c4', 'V_g1k = 0 with this connection: the A1 / A2 boundary'], ...(!sheet && fb && !tri ? [['--rule', `Static curves at V_g2 = ${fx(VsSup, 0)} V`]] : []), ...(M.type === 'lin' ? [['--c6', M.Rk > 0 ? `Knee line i_p = v_pk / ${SI(M.Rk, 'Ω')} (low-voltage V_g1k = 0 limit)` : 'No knee line']] : []), ['--c5', `P_a = ${M.Pa} W`], ['--c2', pp ? 'Ideal class A → class B load line' : 'Ideal load line'], ['--acc', 'Actual locus at this drive, one tube, full cycle (dashed: at maximum drive)']]).replace('class="legend"', 'style="display:contents"');
+  $('#tLegend').innerHTML = legend([['--mute', sheet ? `${tri ? 'Plate curves' : mode === 'vs' ? 'Static curves at the screen supply' : 'Static curves at the datasheet screen voltage'}, V_g1k step ${step} V${tri ? '' : `, V_g2 = ${fx(Vg2r, 0)} V${mode === 'vs' && t.sameVs ? ' (= B+)' : ''}`}` : `This connection at B+ = ${P.Vb} V${tri ? '' : ({ pent: `, screens at V_s = ${fx(P.Vs, 0)} V`, ul: `, screens on the ${fx(100 * P.x, 0)} % tap`, wind: `, screens on their own winding (k = ${fx(100 * P.x, 0)} %, V_s = ${fx(P.Vs, 0)} V)`, tri: ', triode-connected' })[g2Mode(t)]}, V_g1 to ground, step ${step} V`], ['--ink', `Static curve through Q, this connection (${Vk > 0 ? 'V_g1k = −' + fx(Vk, 1) : fx(r.bias, 1)} V)`], ['--c4', 'V_g1k = 0 with this connection: the A1 / A2 boundary'], ...(!sheet && fb && !tri ? [['--rule', `Static curves at V_g2 = ${fx(VsSup, 0)} V`]] : []), ...(M.type === 'lin' ? [['--c6', M.Rk > 0 ? `Knee line i_p = v_pk / ${SI(M.Rk, 'Ω')} (low-voltage V_g1k = 0 limit)` : 'No knee line']] : []), ['--c5', `P_a = ${M.Pa} W`], ['--c2', pp ? 'Ideal class A → class B load line' : 'Ideal load line'], ['--acc', 'Actual locus at this drive, one tube, full cycle (dashed: at maximum drive)'], ...lim.legendItems]).replace('class="legend"', 'style="display:contents"');
 }
 function gainSummary() {
   const c = gainChain(); if (!c) return ''; const sens = c.vin / Math.SQRT2, tgt = +(S.tube.drv && S.tube.drv.sens) || 1, m = 20 * Math.log10(tgt / sens);
@@ -1226,6 +1251,13 @@ function syncLinFields() {
   document.querySelectorAll('[data-tl]').forEach(i => { if (i === document.activeElement) return; const k = i.dataset.tl, v = k === 'mu' ? L.gm * L.rp : +L[k] / +(i.dataset.sc || 1); i.value = isFinite(v) ? +v.toPrecision(k === 'k2' ? 3 : 4) : ''; });
   const dis = document.querySelectorAll('.linbox input[disabled]'); if (dis[0]) dis[0].value = L.form === 'nort' ? +(L.gm * L.rp).toPrecision(4) : +(L.gm * 1e3).toPrecision(4);
 }
+// cathode current (plate + screen) of one tube over the cycle, beside its ratings
+function cathodeRows(r) {
+  const L = TUBE.limitsFor(S.tube.model), ik = s => s.A.map(a => (a.ip + (a.ig2 || 0)) * 1e3), avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+  const A = ik(r.sim), F = ik(r.simF || r.sim);
+  return [[L.Ik ? `Cathode current, average (DC rating ${L.Ik} mA)` : 'Cathode current, average', fx(avg(A), 0) + ' mA', fx(avg(F), 0) + ' mA'],
+    [L.Ikp ? `Cathode current, peak (rating ${L.Ikp} mA)` : 'Cathode current, peak', fx(Math.max(...A), 0) + ' mA', fx(Math.max(...F), 0) + ' mA']];
+}
 function updateTubeView() {
   if (!tubeOn()) return;
   syncLinFields();
@@ -1247,7 +1279,7 @@ function updateTubeView() {
       ['Highest V_g1k reached', fx(Math.max(...r.sim.A.map(a => a.vg1k)), 2) + ' V', fx(Math.max(...r.simF.A.map(a => a.vg1k)), 2) + ' V'], ...(r.bp && r.bp.bm !== 'fixed' ? [['Cathode voltage V_k (bias −V_k)', fx(r.bp.VkA, 1) + ' V', fx(r.bp.VkF, 1) + ' V']] : [['Grid bias, to ground', fx(r.bias, 1) + ' V', '']])]) +
     biasTable(r) + (drvOn() ? preTable(preOn() ? (drvRun() || {}).pre : null) + drvTable(drvRun()) + gainSummary() : '') +
     T2('Plate and screen', [['Plate dissipation (idle ' + fx(r.q.ip * r.q.vpk, 1) + ' W)', fx(r.tA.Pa, 1) + ' W', fx(tF.Pa, 1) + ' W'], ...(tri ? [] : [['Screen dissipation', fx(r.tA.Pg2, 2) + ' W', fx(tF.Pg2, 2) + ' W']]),
-      ['Peak plate current', fx(r.tA.ipk * 1e3, 0) + ' mA', fx(tF.ipk * 1e3, 0) + ' mA'], ['Lowest plate voltage', fx(r.tA.vmin, 0) + ' V', fx(tF.vmin, 0) + ' V'], ['Conduction per tube', `${fx(r.tA.cond, 0)}° ${cls(r.tA)}`, `${fx(tF.cond, 0)}° ${cls(tF)}`]]) +
+      ['Peak plate current', fx(r.tA.ipk * 1e3, 0) + ' mA', fx(tF.ipk * 1e3, 0) + ' mA'], ...cathodeRows(r), ['Lowest plate voltage', fx(r.tA.vmin, 0) + ' V', fx(tF.vmin, 0) + ' V'], ['Conduction per tube', `${fx(r.tA.cond, 0)}° ${cls(r.tA)}`, `${fx(tF.cond, 0)}° ${cls(tF)}`]]) +
     T('Load', [[(pp ? 'Z_aa' : 'Z_a') + ' / V_p,max', `${SI(P.Raa, 'Ω')} / ${fx(VpA, 0)} V`], ['Turns ratio for ' + Z + ' Ω', fx(Math.sqrt(P.Raa / Z), 2) + ' : 1'],
       ['Straight-line output / dissipation per tube', `${SI(r.id.Pout, 'W')} / ${fx(r.id.Pd, 1)} W`], ...(pp ? [['Class-A share of the swing', fx(100 * r.id.classA, 0) + ' %'], ['α = v̂/V_q,  λ = I_q Z_aa / 2V_q', `${fx(r.id.alpha, 3)},  ${fx(r.id.lambda, 3)}`]] : [])]) +
     T('What the transformer sees (small signal at Q)', [['g_m / r_p / μ (g1 to plate)', `${fx(r.ss.gm * 1e3, 2)} mA/V / ${SI(r.ss.rp, 'Ω')} / ${fx(r.ss.mu, 1)}`],
@@ -1270,6 +1302,7 @@ function schemCtlHTML() {
   const sl = sliders().filter(q => SCH_KEYS.includes(q[0])).map(([k, l, mn, mx, st, sc, u]) => { const val = (t[k] ?? 0) / sc;
     return `<div class="sl"><label for="ss_${k}">${l}</label><div class="slr"><input type="range" id="ss_${k}" data-sk="${k}" min="${mn}" max="${mx}" step="${st}" value="${val}"><input class="sv" id="sn_${k}" data-sk="${k}" inputmode="decimal" autocomplete="off" value="${+val.toPrecision(5)}" aria-label="${l}"><span class="u">${u}</span></div></div>`; }).join('');
   const mp = (k, l) => `<label>${l}<input data-tm="${k}" inputmode="decimal" autocomplete="off" value="${t.model[k]}"></label>`;
+  const lim = TUBE.limitsFor(t.model), ml = (k, l) => `<label>${l}<input data-tm="${k}" inputmode="decimal" autocomplete="off" value="${lim[k] || ''}" placeholder="—"></label>`;
   // a field of the bias part or the input network; auto fields show what the design uses as the placeholder
   const f = (k, l, ph) => `<label>${l}<input data-sb="${k}" inputmode="decimal" autocomplete="off" value="${t[k] ?? ''}"${ph != null ? ` placeholder="${ph}" data-auto="${k}"` : ''}></label>`;
   const autoRk = r && r.bp && r.bp.Rk ? fx(r.bp.Rk, 0) : '', autoVz = r && r.bp && r.bp.bm === 'zener' ? fx(r.bp.Vk, 1) : '';
@@ -1283,7 +1316,8 @@ function schemCtlHTML() {
     <label class="blk">Tube<select id="sPreset">${tubeOptsHTML(t)}</select></label>
     <details><summary>${TR('Model and ratings')}: ${esc(FAM_NAME[famOf(t.model)] || t.model.type)}</summary><div class="fields">
       ${famOf(t.model) === 'koren' ? `${mp('mu', 'μ')}${mp('ex', 'Exponent')}${mp('kg1', 'k_G1')}${tri ? '' : mp('kg2', 'k_G2')}${mp('kp', 'k_P')}${mp('kvb', 'k_VB')}` : `<p class="note full" style="margin:0">${famDescribe(t.model)} Refit it in the interpolation lab to change it.</p>`}
-      ${mp('Pa', 'Plate rating (W)')}${tri ? '' : mp('Pg2', 'Screen rating (W)')}${mp('Vh', 'Heater (V)')}${mp('Ih', 'Heater current (A)')}
+      ${mp('Pa', 'Plate rating (W)')}${tri ? '' : mp('Pg2', 'Screen rating (W)')}${ml('Va', 'Plate voltage max (V)')}${tri ? '' : ml('Vg2', 'Screen voltage max (V)')}${ml('Ik', 'Cathode current max, DC (mA)')}${ml('Ikp', 'Cathode current max, peak (mA)')}${mp('Vh', 'Heater (V)')}${mp('Ih', 'Heater current (A)')}
+      <p class="note full" style="margin:0">${TR('Blank maximums: no published value on file. The others come from TDSL and manufacturer datasheets; check your own tube’s.')}</p>
     </div></details>
     ${linUI(t, tri)}
     <h4 class="fgrp">Screen and windings</h4>
@@ -1374,7 +1408,7 @@ tubeBand.addEventListener('input', e => {
     if (k === 'Iq') { if (t.bmode === 'cath') t.Rk = ''; else if (t.bmode === 'zener') t.Vz = ''; }
     if (isAx(k)) { drawPlate(); save(); } else quickTube();
   }
-  else if (tg.dataset.tm) { const n = parseFloat(tg.value); if (!isFinite(n) || n <= 0) return; t.model[tg.dataset.tm] = n; t.key = 'custom'; const ps = $('#tPreset') || $('#sPreset'); if (ps) ps.value = 'custom'; quickTube(); }
+  else if (tg.dataset.tm) { const n = parseFloat(tg.value), k = tg.dataset.tm; if (TUBE.LIMIT_KEYS.includes(k) && tg.value.trim() === '') delete t.model[k]; else if (!isFinite(n) || n <= 0) return; else t.model[k] = n; t.key = 'custom'; const ps = $('#tPreset') || $('#sPreset'); if (ps) ps.value = 'custom'; quickTube(); }
   else if (tg.dataset.tt) { const n = parseFloat(tg.value); if (!isFinite(n)) return; t[tg.dataset.tt] = n * +tg.dataset.sc; if (tg.dataset.tt === 'Vg2ref' && n > 0) { if (t.fit) t.fit.vg2 = n; t.vg2Linked = true; } quickTube(); }
   else if (tg.dataset.tl) {
     const n = parseFloat(tg.value), k = tg.dataset.tl, L = t.lin; if (!isFinite(n)) return;
@@ -1670,7 +1704,7 @@ const LAB_NOTE = {
 const labName = f => (LAB_FAMS.find(q => q[0] === f) || [0, f])[1].replace(/ \(.*\)$/, '');
 function labFinish(M0, F, fam) {
   // ratings from the tube now in use; μ (for grid steps and cutoff) estimated where the family has none
-  const M = { ...M0 }, cur = S.tube.model; ['Pa', 'Pg2', 'Vh', 'Ih'].forEach(k => { if (M[k] == null && cur[k] != null) M[k] = cur[k]; });
+  const M = { ...M0 }, cur = S.tube.model; ['Pa', 'Pg2', 'Vh', 'Ih', ...TUBE.LIMIT_KEYS].forEach(k => { if (M[k] == null && cur[k] != null) M[k] = cur[k]; });
   M.fam = fam;
   if (!(M.mu > 0)) {
     const tri = TUBE.isTri(M), vp = +F.Vp0 || 250, vg2 = F.vg2 === 'P' ? vp : (+F.vg2 || 250), g0 = +F.Vg0 || -10, I = (g, v2, p) => TUBE.currents(M, g, v2, p)[0];
@@ -1775,7 +1809,7 @@ tubeBand.addEventListener('click', e => {
   else if (b.dataset.cmpUse) { const r = fitCmp && fitCmp.rows.find(q => q.fam === b.dataset.cmpUse); if (r && !r.err) { F.model = r.fam; F.fitted = r.M; fitRes = r; renderTube(); save(); } }
   else if (b.dataset.cmpLib) { const r = fitCmp && fitCmp.rows.find(q => q.fam === b.dataset.cmpLib); if (r && !r.err) { const nm = (($('#fLibName') || {}).value || '').trim() || 'Fitted'; libSave(tubeEntry(nm + ' · ' + labName(r.fam), '', r.M)); } }
   else if (b.id === 'fLib') { if (F.fitted) { const nm = (($('#fLibName') || {}).value || '').trim() || 'Fitted'; libSave(tubeEntry(nm, '', F.fitted)); } }
-  else if (b.id === 'fUse') { const t = S.tube, f = F.fitted, keep = {}; ['Pa', 'Pg2', 'Vh', 'Ih'].forEach(k => { if (t.model[k] != null) keep[k] = t.model[k]; }); t.model = { ...keep, ...f, name: f.name || 'Fitted' }; t.key = 'custom'; t.tab = 'op'; linMemo = ''; renderTube(); quickTube(); }
+  else if (b.id === 'fUse') { const t = S.tube, f = F.fitted, keep = {}; ['Pa', 'Pg2', 'Vh', 'Ih', ...TUBE.LIMIT_KEYS].forEach(k => { if (t.model[k] != null) keep[k] = t.model[k]; }); t.model = { ...keep, ...f, name: f.name || 'Fitted' }; t.key = 'custom'; t.tab = 'op'; linMemo = ''; renderTube(); quickTube(); }
 });
 function fitXY(e) { const rc = $('#cFit').getBoundingClientRect(); return [e.clientX - rc.left, e.clientY - rc.top]; }
 tubeBand.addEventListener('pointerdown', e => {
@@ -2167,12 +2201,12 @@ function diagnostics(r) {
     chk('Response', 'R_ac / R_dc at 20 kHz', rr, fx(rr, 2) + ' ×', [1.2, 1.5, 3], ' ×', true, null, 'Thinner wire in more strands, fewer layers per section.');
   }
   // tube
-  if (opt && tubeRes && S.tube && S.tube.on) { const t = tubeRes, Pa = t.P.model.Pa, tri = TUBE.isTri(t.P.model), PB = [60, 70, 85], dsv = tubeData(S.tube);
+  if (opt && tubeRes && S.tube && S.tube.on) { const t = tubeRes, Pa = t.P.model.Pa, tri = TUBE.isTri(t.P.model), PB = [60, 70, 85], dsv = TUBE.limitsFor(S.tube.model);
     chk('Tube stage', 'Plate dissipation at maximum drive', 100 * t.tF.Pa / Pa, `${fx(t.tF.Pa, 1)} W of ${Pa} W`, PB, ' %', true, 100, 'Lower idle current or B+.', '% of the rating');
     chk('Tube stage', 'Plate dissipation idle', 100 * t.q.ip * t.q.vpk / Pa, `${fx(t.q.ip * t.q.vpk, 1)} W of ${Pa} W`, PB, ' %', true, 100, 'Lower idle current.', '% of the rating');
     if (!tri && t.P.model.Pg2 > 0) { const Pg = Math.max(t.tA.Pg2, t.tF.Pg2); chk('Tube stage', 'Screen dissipation', 100 * Pg / t.P.model.Pg2, `${fx(Pg, 2)} W of ${t.P.model.Pg2} W`, PB, ' %', true, 100, 'A screen resistor, lower screen voltage, or less drive into the knee.', '% of the rating'); }
-    if (dsv && dsv.Va > 0) { const Vpk0 = t.P.Vb - (t.Vk || 0); chk('Tube stage', 'Plate voltage against the rating', 100 * Vpk0 / dsv.Va, `${fx(Vpk0, 0)} V of ${dsv.Va} V`, [80, 92, 100], ' %', true, 100, 'Lower B+.', 'idle plate-to-cathode voltage against the datasheet maximum'); }
-    if (dsv && dsv.Vg2 > 0 && !tri) { const md = g2Mode(S.tube), Vs = md === 'pent' || md === 'wind' ? (S.tube.sameVs ? t.P.Vb : t.P.Vs) : t.P.Vb, Vsk = Vs - (t.Vk || 0); if (md !== 'tri') chk('Tube stage', 'Screen voltage against the rating', 100 * Vsk / dsv.Vg2, `${fx(Vsk, 0)} V of ${dsv.Vg2} V`, [80, 92, 100], ' %', true, 100, 'A lower screen supply, or a separate screen winding with less voltage.', 'idle screen-to-cathode voltage against the datasheet maximum'); }
+    if (dsv.Va > 0) { const Vpk0 = t.P.Vb - (t.Vk || 0); chk('Tube stage', 'Plate voltage against the rating', 100 * Vpk0 / dsv.Va, `${fx(Vpk0, 0)} V of ${dsv.Va} V`, [80, 92, 100], ' %', true, 100, 'Lower B+.', 'idle plate-to-cathode voltage against the datasheet maximum'); }
+    if (dsv.Vg2 > 0 && !tri) { const md = g2Mode(S.tube), Vs = md === 'pent' || md === 'wind' ? (S.tube.sameVs ? t.P.Vb : t.P.Vs) : t.P.Vb, Vsk = Vs - (t.Vk || 0); if (md !== 'tri') chk('Tube stage', 'Screen voltage against the rating', 100 * Vsk / dsv.Vg2, `${fx(Vsk, 0)} V of ${dsv.Vg2} V`, [80, 92, 100], ' %', true, 100, 'A lower screen supply, or a separate screen winding with less voltage.', 'idle screen-to-cathode voltage against the datasheet maximum'); }
     // bias part and input network
     const b = t.bp || { bm: 'fixed' }, n = stageNet(t), v = n.v, sc = stageCurve(t);
     if (b.bm !== 'fixed') {
