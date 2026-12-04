@@ -6,6 +6,7 @@ import { translate } from "@/lib/i18n";
 import { useComputed, useOutcome, useSession } from "@/lib/store/session";
 import { DiagnosticsCard, FrequencyCards, HierarchyCard, MagneticsCards, ParasiticsCards, WindingsTableCard, WindingWindowCard } from "./cards";
 import { BuildInputs, SpecInputs } from "./inputs/design-inputs";
+import { Footer } from "./layout/footer";
 import { Header } from "./layout/header";
 import { Readout } from "./layout/readout";
 import { CardGroup, Section } from "./layout/section";
@@ -56,12 +57,12 @@ export default function Workstation() {
   const { S, proj, out } = useComputed();
   const ok = out && out.fatal === null ? out : null;
   return (
-    <div className="min-h-full bg-bg text-[15px] leading-normal text-ink">
+    <div className="flex min-h-dvh flex-col bg-bg text-[15px] leading-normal text-ink">
       <Header />
       <Readout />
       <SectionNav onSettings={() => setSettingsOpen(true)} />
-      <main>
-        <Section id="design" title="Design criteria" lead="What the transformer has to do. The tube's operating point sets load, power and source resistance; the targets set turns, flux and bandwidth.">
+      <main className="flex-1">
+        <Section id="design" step={1} title="Design criteria" lead="What the transformer has to do. The tube's operating point sets load, power and source resistance; the targets set turns, flux and bandwidth.">
           <div className="grid gap-3.5">
             <SpecInputs />
             <Warnings />
@@ -73,7 +74,7 @@ export default function Workstation() {
             )}
           </div>
         </Section>
-        <Section id="construction" title="Core and windings" lead="How it is built: core size and stack, material, bobbin, winding order and wire.">
+        <Section id="construction" step={2} title="Core and windings" lead="How it is built: core size and stack, material, bobbin, winding order and wire.">
           <div className="grid grid-cols-[minmax(0,460px)_minmax(0,1fr)] items-start gap-6 max-[980px]:grid-cols-1">
             <BuildInputs />
             <div className="grid content-start gap-3.5">
@@ -86,7 +87,7 @@ export default function Workstation() {
             </div>
           </div>
         </Section>
-        <Section id="analysis" title="Analysis" lead="What the design does: response and distortion, the magnetic circuit, parasitics, losses and heat.">
+        <Section id="analysis" step={3} title="Analysis" lead="What the design does: response and distortion, the magnetic circuit, parasitics, losses and heat.">
           {ok && (
             <>
               <CardGroup id="sub-freq" title={ok.r.isOPT ? "Frequency response and distortion" : "Regulation"}><FrequencyCards S={S} out={ok} /></CardGroup>
@@ -96,6 +97,7 @@ export default function Workstation() {
           )}
         </Section>
       </main>
+      <Footer />
       <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
     </div>
   );

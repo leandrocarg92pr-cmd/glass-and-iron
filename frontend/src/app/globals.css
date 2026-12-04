@@ -7,6 +7,7 @@
 @theme inline {
   --color-bg: var(--bg);
   --color-panel: var(--panel);
+  --color-band: var(--band);
   --color-ink: var(--ink);
   --color-mute: var(--mute);
   --color-rule: var(--rule);
@@ -72,6 +73,8 @@
   --c5: light-dark(#9b2c6e, #ef7fbf);
   --c6: light-dark(#4b5563, #b6bcc6);
   --warnbg: light-dark(#fff1e8, #2a1a12);
+  /* alternate section band: a step away from --bg, on the side away from --panel so cards keep their edge */
+  --band: light-dark(#dddee2, #0d0e10);
 
   /* shadcn tokens on the legacy palette */
   --background: var(--bg);

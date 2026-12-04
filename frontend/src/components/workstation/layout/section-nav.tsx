@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { DiagLevel, Diagnostic } from "@/lib/domain";
 import { useOutcome } from "@/lib/store/session";
@@ -11,6 +12,7 @@ const SECTIONS = [
   ["construction", "Core and windings"],
   ["analysis", "Analysis"],
 ] as const;
+const IDS = SECTIONS.map(([id]) => id);
 
 const TONE = {
   rainbow: "border-2 border-transparent [background:linear-gradient(var(--bg),var(--bg))_padding-box,conic-gradient(#e33,#f90,#fd0,#3c5,#29f,#83f,#e3c,#e33)_border-box]",
@@ -27,15 +29,45 @@ function diagSummary(diag: readonly Diagnostic[]) {
   return { parts: found.map((l) => `${n[l]} ${MARK[l]}`), tone: (found[0] ?? "ok") as keyof typeof TONE };
 }
 
+/** The section being read: the last one whose top has passed a line just under the sticky bar (the last section
+ *  once the page is scrolled to the end). Checked once per frame while scrolling. */
+function useActiveSection(ids: readonly string[]) {
+  const [active, setActive] = useState<string | null>(null);
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const end = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      let cur: string | null = null;
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el && (end || el.getBoundingClientRect().top <= 120)) cur = id;
+      }
+      setActive(cur);
+    };
+    const onScroll = () => (frame ||= requestAnimationFrame(update));
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [ids]);
+  return active;
+}
+
 /** The sticky section bar: section links, the Diagnostics summary button and Settings. */
 export function SectionNav({ onSettings }: { onSettings: () => void }) {
   const t = useT(), diag = useOutcome()?.diag ?? [];
   const { parts, tone } = diagSummary(diag);
-  const pill = "h-10 flex-none rounded-full";
+  const pill = "h-10 flex-none rounded-full", active = useActiveSection(IDS);
   return (
-    <nav aria-label={t("Sections")} className="sticky top-0 z-20 flex gap-1.5 overflow-x-auto border-b border-rule bg-bg px-page py-2 shadow-[0_6px_12px_-10px_rgba(0,0,0,.25)]">
+    <nav aria-label={t("Sections")} className="sticky top-0 z-20 flex gap-1.5 overflow-x-auto border-b border-rule bg-bg/85 px-page py-2 backdrop-blur-md">
       {SECTIONS.map(([id, label]) => (
-        <Button key={id} variant="outline" className={cn(pill, "bg-panel px-4")} render={<a href={`#${id}`} />} nativeButton={false}>
+        <Button key={id} variant={active === id ? "default" : "outline"} render={<a href={`#${id}`} aria-current={active === id ? "location" : undefined} />}
+          nativeButton={false} className={cn(pill, "px-4")}>
           <T>{label}</T>
         </Button>
       ))}
