@@ -162,24 +162,28 @@ const SCHEM = (() => {
     const rail = (x0, x1) => parts.push(wire([[x0, BR], [x1, BR]]), supply(x1, BR, 'B+ ' + o.Vb + ' V', 'bp'));
     if (o.topo === 'cc') {
       const T = tube(250, 150, 40, { label: o.label });
-      parts.push(T.svg, inArrow(40, T.T.g1[1], TR('Input')), wire([[74, T.T.g1[1]], T.T.g1]));
+      if (o.fromPre) parts.push(T.svg, inArrow(10, T.T.g1[1], ''), lbl(8, T.T.g1[1] - 20, TR('from preamp'), 'sm'), wire([[44, T.T.g1[1]], [84, T.T.g1[1]]]), capH(84, T.T.g1[1]), wire([[90, T.T.g1[1]], T.T.g1]), lbl(104, T.T.g1[1] + 24, `C_c ${o.fromPre.Cc}`, 'sm end'), lbl(110, T.T.g1[1] + 48, `R_g ${o.fromPre.Rg}`, 'sm end'));
+      else parts.push(T.svg, inArrow(40, T.T.g1[1], TR('Input')), wire([[74, T.T.g1[1]], T.T.g1]));
       const xg = 120; parts.push(dot([xg, T.T.g1[1]])); vR(xg, T.T.g1[1], T.T.g1[1] + 60, ''); parts.push(gnd(xg, T.T.g1[1] + 60));
       const po = plate(T, `R_a ${o.Ra}`, true); rail(T.T.p[0], 440);
-      capOut(po, TR('to the output grid'));
+      if (o.next) { const x = po[0], y = po[1], xr = x + 90; parts.push(dot(po), wire([po, [x + 40, y]]), capH(x + 40, y), wire([[x + 46, y], [x + 124, y]]), `<polygon points="${x + 124},${y - 4} ${x + 132},${y} ${x + 124},${y + 4}" class="arr"/>`, lbl(x + 18, y - 18, `C_c ${o.next.Cc}`, 'sm'), lbl(x + 138, y + 4, TR('to the driver input'), 'sm'), dot([xr, y])); vR(xr, y, y + 58, `R_g ${o.next.Rg}`); parts.push(gnd(xr, y + 58)); }
+      else capOut(po, TR('to the output grid'));
       const ky = T.T.k[1]; parts.push(dot([T.T.k[0], ky])); vR(T.T.k[0], ky, ky + 52, `R_k ${o.Rk}`, true); parts.push(gnd(T.T.k[0], ky + 52));
       if (o.Ck) { const xc = T.T.k[0] + 40; parts.push(wire([[T.T.k[0], ky], [xc, ky], [xc, ky + 23]]), capV(xc, ky + 23), wire([[xc, ky + 29], [xc, ky + 52], [T.T.k[0], ky + 52]]), lbl(xc + 14, ky + 30, `C_k ${o.Ck}`, 'sm')); }
     } else if (o.topo === 'cath') {
       const T = tube(230, 140, 40, { label: o.label });
-      parts.push(T.svg, inArrow(30, T.T.g1[1], TR('Input')), wire([[64, T.T.g1[1]], [84, T.T.g1[1]]]), capH(84, T.T.g1[1]), wire([[90, T.T.g1[1]], T.T.g1]));
+      if (o.fromPre) parts.push(lbl(8, T.T.g1[1] - 20, TR('from preamp'), 'sm'), lbl(8, T.T.g1[1] + 26, `C_c ${o.fromPre.Cc}`, 'sm'));
+      parts.push(T.svg, inArrow(30, T.T.g1[1], o.fromPre ? '' : TR('Input')), wire([[64, T.T.g1[1]], [84, T.T.g1[1]]]), capH(84, T.T.g1[1]), wire([[90, T.T.g1[1]], T.T.g1]));
       const po = plate(T, `R_L ${o.Rl}`, true); rail(T.T.p[0], 440);
       capOut(po, TR('to grid A'));
       const ky = T.T.k[1]; capOut([T.T.k[0], ky + 4], TR('to grid B'));
       parts.push(wire([T.T.k, [T.T.k[0], ky + 4]])); vR(T.T.k[0], ky + 4, ky + 40, `R_b ${o.Rb}`); const tap = [T.T.k[0], ky + 40]; parts.push(dot(tap));
       vR(T.T.k[0], ky + 40, ky + 100, `R_L ${o.Rl}`); parts.push(gnd(T.T.k[0], ky + 100));
-      const xg = 120; parts.push(dot([xg, T.T.g1[1]])); vR(xg, T.T.g1[1], tap[1], 'R_g'); parts.push(wire([[xg, tap[1]], tap]));
+      const xg = 120; parts.push(dot([xg, T.T.g1[1]])); vR(xg, T.T.g1[1], tap[1], o.fromPre ? `R_g ${o.fromPre.Rg}` : 'R_g'); parts.push(wire([[xg, tap[1]], tap]));
     } else {
       const A = tube(190, 150, 36, { label: o.label + ' 1' }), B = tube(370, 150, 36, { label: o.label + ' 2' }), ky = A.T.k[1] + 16;
-      parts.push(A.svg, B.svg, inArrow(20, A.T.g1[1], TR('Input')), wire([[54, A.T.g1[1]], [70, A.T.g1[1]]]), capH(70, A.T.g1[1]), wire([[76, A.T.g1[1]], A.T.g1]));
+      if (o.fromPre) parts.push(lbl(8, A.T.g1[1] - 20, TR('from preamp'), 'sm'), lbl(8, A.T.g1[1] + 24, `C_c ${o.fromPre.Cc}`, 'sm'), lbl(92, A.T.g1[1] + 56, `R_g ${o.fromPre.Rg}`, 'sm end'));
+      parts.push(A.svg, B.svg, inArrow(20, A.T.g1[1], o.fromPre ? '' : TR('Input')), wire([[54, A.T.g1[1]], [70, A.T.g1[1]]]), capH(70, A.T.g1[1]), wire([[76, A.T.g1[1]], A.T.g1]));
       const pA = plate(A, `R_a1 ${o.Ra}`, true), pB = plate(B, `R_a2 ${o.Ra2}`, true); rail(A.T.p[0], 470); parts.push(dot([B.T.p[0], BR]));
       capOut(pA, ''); capOut(pB, '');
       parts.push(lbl(pA[0] + 30, pA[1] - 12, TR('to grid A'), 'sm'), lbl(pB[0] + 30, pB[1] - 12, TR('to grid B'), 'sm'));
@@ -191,7 +195,7 @@ const SCHEM = (() => {
       if (o.inMode === 'diff') parts.push(wire([[xg2, B.T.g1[1]], [xg2 - 30, B.T.g1[1]]]), `<polygon points="${xg2 - 30},${B.T.g1[1] - 4} ${xg2 - 22},${B.T.g1[1]} ${xg2 - 30},${B.T.g1[1] + 4}" class="arr"/>`, lbl(xg2 - 52, B.T.g1[1] - 8, TR('Input −'), 'sm'));
       else { const xc = xg2 - 30; parts.push(wire([[xg2, B.T.g1[1]], [xc, B.T.g1[1]], [xc, B.T.g1[1] + 22]]), capV(xc, B.T.g1[1] + 22), wire([[xc, B.T.g1[1] + 28], [xc, B.T.g1[1] + 40]]), gnd(xc, B.T.g1[1] + 40)); }
     }
-    return `<svg viewBox="0 0 ${W} ${H}" class="schem" role="img" aria-label="${TR('Driver stage')}">${parts.join('')}</svg>`;
+    return `<svg viewBox="0 0 ${W} ${H}" class="schem" role="img" aria-label="${o.title || TR('Driver stage')}">${parts.join('')}</svg>`;
   }
   return { draw, driver };
 })();

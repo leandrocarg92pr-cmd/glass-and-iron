@@ -330,7 +330,7 @@ function drvSmall(D, Q, f) {
   const vk = RT * (a1 * s1.mu + a2 * s2.mu * v2) / (1 + RT * ((s1.mu + 1) * a1 + (s2.mu + 1) * a2));
   const i1 = a1 * (s1.mu - (s1.mu + 1) * vk), i2 = a2 * (s2.mu * v2 - (s2.mu + 1) * vk);
   const Zkk1 = par(RT, (s2.rp + R2) / (s2.mu + 1)), Zkk2 = par(RT, (s1.rp + R1) / (s1.mu + 1));
-  return { s: [s1, s2], A: [cplx(-i1 * R1), cplx(-i2 * R2)], Zout: [par(D.Ra, s1.rp + (s1.mu + 1) * Zkk1), par(D.Ra2, s2.rp + (s2.mu + 1) * Zkk2)] };
+  return { s: [s1, s2], A: [cplx(-i1 * R1), cplx(-i2 * R2)], vk, Zout: [par(D.Ra, s1.rp + (s1.mu + 1) * Zkk1), par(D.Ra2, s2.rp + (s2.mu + 1) * Zkk2)] };
 }
 // one instant of the large-signal circuit: coupling capacitors hold the DC, AC loads are R ∥ R_gn; returns grid-to-cathode
 // voltages, currents and the output deviations
@@ -382,9 +382,20 @@ function driver(D, need) { const B = driverBase(D); return { ...B, ...driverAt(D
 // driver frequency response: its own cathode bypass (common cathode) and the input pole from the source resistance and the
 // driver's Miller capacitance; normalised to 1 kHz
 function drvResp(D, r, fr) {
-  const g = f => cab(drvSmall(D, r.Q, f).A[0]), g0 = g(1000), A = r.gains[0], Cin = ((D.model.Cgk || 0) + (D.model.Cga || 0) * (1 + (D.topo === 'cc' || D.topo === 'ltp' ? A : 0))) * 1e-12;
-  return fr.map(f => { const w = 2 * Math.PI * f, pole = cdv(cplx(1), cplx(1, w * (D.Rs || 0) * Cin)); return cmu(cplx(g(f) / g0), pole); });
+  const g = f => drvSmall(D, r.Q, f).A[0], g0 = g(1000), A = r.gains[0], Cin = ((D.model.Cgk || 0) + (D.model.Cga || 0) * (1 + (D.topo === 'cc' || D.topo === 'ltp' ? A : 0))) * 1e-12;
+  return fr.map(f => { const w = 2 * Math.PI * f, pole = cdv(cplx(1), cplx(1, w * (D.Rs || 0) * Cin)); return cmu(cdv(g(f), g0), pole); });
 }
+// the resistance a driver's grid leak R_g presents to the stage before it: in a long-tailed pair or a cathodyne the leak
+// returns to a point that follows the input, which bootstraps it
+function drvInputR(D, Q, Rg) {
+  if (D.topo === 'cc') return Rg;
+  const s = drvSmall(D, Q, 1000), k = D.topo === 'cath' ? s.A[1].r * D.Rl / (D.Rl + D.Rb) : s.vk * D.Rt / (D.Rk + D.Rt);
+  return Rg / Math.max(0.05, 1 - k);
+}
+// coupling capacitor C between a source resistance Zo and a load R: complex transfer relative to the capacitor shorted
+const coupH = (C, Zo, R, f) => { const x = 2 * Math.PI * f * C * (Zo + R); return cdv(cplx(0, x), cplx(1, x)); };
+// preamp response: its own cathode bypass and input pole, then the coupling capacitor into the driver; relative to 1 kHz
+function preResp(D, r, fr) { const m = cab(coupH(D.Cc, r.ss.Zout[0], D.Rgn, 1000)), own = drvResp(D, r, fr); return fr.map((f, i) => cmu(own[i], cdv(coupH(D.Cc, r.ss.Zout[0], D.Rgn, f), cplx(m)))); }
 // ---------- digitized curves: interpolation and fitting ----------
 function mono(xs, ys) {
   // monotone cubic (Fritsch–Carlson); xs ascending
@@ -669,6 +680,6 @@ function spiceSubckt(M, name) {
   out.push(`RAK A K 1G`, '.ENDS'); return out.join('\n');
 }
 
-return { PRESETS, DRV_PRESETS, driver, driverBase, driverAt, drvResp, drvQ, drvLocus, prepBias, inputNet, cathSrc, stageResp, currents, state, run, solveBias, simulate, ideal, mono, fitModel, fitFamily, fitStats, extractLin, isTri, sampleModel, convertModel, parseSpice, spiceSubckt };
+return { PRESETS, DRV_PRESETS, driver, driverBase, driverAt, drvResp, drvInputR, coupH, preResp, drvQ, drvLocus, prepBias, inputNet, cathSrc, stageResp, currents, state, run, solveBias, simulate, ideal, mono, fitModel, fitFamily, fitStats, extractLin, isTri, sampleModel, convertModel, parseSpice, spiceSubckt };
 })();
 if (typeof module !== 'undefined') module.exports = TUBE;

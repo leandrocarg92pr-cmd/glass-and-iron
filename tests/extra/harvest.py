@@ -54,6 +54,10 @@ async def main():
                 await safe(pg.evaluate(f"document.querySelector('[data-ttab=ana]').click()")); await snap(f'{topo} ana {bm}')
                 await safe(pg.evaluate(f"document.querySelector('[data-ttab=op]').click()")); await snap(f'{topo} op {bm}')
                 await safe(pg.evaluate("document.querySelector('[data-ttab=conn]').click()"))
+            # preamp: its tab off and on, both preset tubes; it stays on for the driver, gain and diagnostics views
+            await safe(pg.evaluate("document.querySelector('[data-ttab=pre]').click()")); await snap(f'{topo} pre')
+            await safe(pg.evaluate("(()=>{const c=document.querySelector('#pOn'); if(c&&!c.checked)c.click()})()")); await snap(f'{topo} pre on')
+            await safe(pg.select_option('#pTube','12AT7')); await snap(f'{topo} pre 12AT7')
             await safe(pg.evaluate("document.querySelector('[data-ttab=drv]').click()")); await snap(f'{topo} drv')
             for tp in (['ltp','cath'] if topo=='PP' else ['cc']):
                 await safe(pg.select_option('#dTopo', tp)); await snap(f'{topo} drv {tp}')

@@ -725,7 +725,7 @@ function render(r) {
   if (opt && q) {
     const rpp = respParts(q), rvw = rpp && rpp.st ? respView() : 'tx', f3 = (a, b) => `${a ? SI(a, 'Hz') : '< 1 Hz'} / ${b ? SI(b, 'Hz') : '> 2 MHz'}`;
     const rsel = rpp && rpp.st ? `<div class="row" style="padding:0 0 8px"><div class="seg" role="group" aria-label="Response of"><button data-rview="tx" aria-pressed="${rvw === 'tx'}">Transformer</button><button data-rview="st" aria-pressed="${rvw === 'st'}">Tube stage</button><button data-rview="all" aria-pressed="${rvw === 'all'}">Combined</button></div></div>` : '';
-    const rtab = rpp && rpp.st ? tbl(['', 'Low / high −3 dB'], [['Transformer', f3(rpp.tx.fL, rpp.tx.fH)], [drvOn() ? 'Tube stages (driver, input network, cathode part)' : 'Tube stage (input network, cathode part)', f3(rpp.st.fL, rpp.st.fH)], ['Combined', f3(rpp.all.fL, rpp.all.fH)]]) +
+    const rtab = rpp && rpp.st ? tbl(['', 'Low / high −3 dB'], [['Transformer', f3(rpp.tx.fL, rpp.tx.fH)], [preOn() ? 'Tube stages (preamp, driver, input network, cathode part)' : drvOn() ? 'Tube stages (driver, input network, cathode part)' : 'Tube stage (input network, cathode part)', f3(rpp.st.fL, rpp.st.fH)], ['Combined', f3(rpp.all.fL, rpp.all.fH)]]) +
       `<p class="note">${rpp.coupled ? TR('Combined is coupled: the transformer is driven through the source impedance the cathode network adds below its bypass corner, then the input network is applied.') : TR('Combined multiplies the two responses; turn on “Feed the transformer” to couple the cathode network to the transformer.')}</p>` : '';
     out.push(card('Frequency response, small signal', rsel + `<div class="fig"><canvas id="cResp" role="img" aria-label="Frequency response"></canvas></div>${legend(rvw === 'all' ? [['--acc', 'Combined (dB)'], ['--c3', 'Transformer', 1], ['--c6', 'Tube stage', 1], ['--c2', 'Phase (°)', 1]] : [['--acc', 'Gain (dB)'], ['--c2', 'Phase (°)', 1]])}` + rtab +
       tbl(null, [['Low / high −3 dB', `${q.fL ? SI(q.fL, 'Hz') : '< 1 Hz'} / ${q.fH ? SI(q.fH, 'Hz') : '> 2 MHz'}`], ['HF peaking above midband', fx(q.peak, 2) + ' dB'], ['Output impedance at the speaker', SI(q.Zout, 'Ω') + `  (DF ${fx(q.DF, 1)})`],
@@ -880,7 +880,7 @@ function ensureTube() {
   const d0 = { bmode: 'fixed', Rk: '', Ck: 100, kshare: 'shared', Vz: '', rz: 5, Cz: 0, Prate: 5, Rd: 10, Cc: 0.1, Rg: 100, Rgs: 1000, Cin: '', Cga: '', RgMax: '' };
   Object.keys(d0).forEach(k => { if (t[k] == null) t[k] = d0[k]; });
   if (!t.tab) t.tab = 'conn';
-  if (typeof ensureDrv === 'function') ensureDrv();
+  if (typeof ensureDrv === 'function') { ensureDrv(); ensurePre(); }
   if (!t.curvesV2) { t.curves = t.curves === 'conn' ? 'conn' : 'vs'; t.curvesV2 = true; }
   if (t.fit && +t.fit.vg2 > 0 && !t.vg2Linked) { t.Vg2ref = +t.fit.vg2; t.vg2Linked = true; }
 }
@@ -950,7 +950,11 @@ function cross3(fr, mag) {
   return { fL: go(-1), fH: go(1), peak: Math.max(...mag.slice(i1k)) - mag[i1k] };
 }
 function stageCurve(r, fr = RESP_FR) {
-  const o = stageNet(r), dr = drvOn() ? drvRun() : null, Hd = dr ? TUBE.drvResp(dr.D, dr, fr) : null;
+  const o = stageNet(r), dr = drvOn() ? drvRun() : null;
+  // the stages ahead of the output stage: driver, and the preamp with its coupling into the driver
+  const cm = (a, b) => ({ r: a.r * b.r - a.i * b.i, i: a.r * b.i + a.i * b.r });
+  let Hd = dr ? TUBE.drvResp(dr.D, dr, fr) : null;
+  if (dr && dr.pre) { const Hp = TUBE.preResp(dr.pre.D, dr.pre, fr); Hd = Hd.map((h, i) => cm(h, Hp[i])); }
   const H0 = TUBE.stageResp(o, fr), H = Hd ? H0.map((h, i) => ({ r: h.r * Hd[i].r - h.i * Hd[i].i, i: h.r * Hd[i].i + h.i * Hd[i].r })) : H0, i1k = fr.findIndex(f => f >= 1000), m0 = 20 * Math.log10(Math.hypot(H[i1k].r, H[i1k].i));
   const mag = H.map(h => 20 * Math.log10(Math.max(1e-30, Math.hypot(h.r, h.i))) - m0), ph = H.map(h => Math.atan2(h.i, h.r) * 180 / Math.PI);
   const Hi = fr.map((f, i) => { const h = TUBE.inputNet(o, f); return Hd ? { r: h.r * Hd[i].r - h.i * Hd[i].i, i: h.r * Hd[i].i + h.i * Hd[i].r } : h; }), m1 = 20 * Math.log10(Math.hypot(Hi[i1k].r, Hi[i1k].i));
@@ -1045,17 +1049,18 @@ function renderTube() {
   if (S.app !== 'OPT') { tubeBand.hidden = true; return; }
   tubeBand.hidden = false; loadImg();
   const t = S.tube, pp = S.topo === 'PP', tri = TUBE.isTri(t.model);
-  const tab0 = ['conn', 'op', 'drv', 'gain', 'fit', 'lib', 'ana'].includes(t.tab) ? t.tab : 'conn';
+  const tab0 = ['conn', 'op', 'pre', 'drv', 'gain', 'fit', 'lib', 'ana'].includes(t.tab) ? t.tab : 'conn';
   // test layout (set only by the automated checks): Connection, Load line and Analysis rendered together
   let ALL = false; try { ALL = localStorage.getItem('txdesign-test-alltabs') === '1' && ['conn', 'op', 'ana'].includes(tab0); } catch (e) {}
   const tab = ALL ? 'op' : tab0;
   tubeBand.dataset.cid = 'band-tube'; tubeBand.classList.toggle('closed', isClosed('band-tube'));
-  const head = `<div class="thead">${bandHead('band-tube', 'Tube stage')}${t.on ? `<div class="seg ttabs" role="group" aria-label="Tube stage views" style="flex-wrap:wrap"><button data-ttab="conn" aria-pressed="${tab === 'conn'}">Connection</button><button data-ttab="op" aria-pressed="${tab === 'op'}">Load line and quiescent point</button><button data-ttab="drv" aria-pressed="${tab === 'drv'}">Driver</button><button data-ttab="gain" aria-pressed="${tab === 'gain'}">Voltage gain</button><button data-ttab="fit" aria-pressed="${tab === 'fit'}">Interpolation lab</button><button data-ttab="lib" aria-pressed="${tab === 'lib'}">Tube library (${libAll().length})</button><button data-ttab="ana" aria-pressed="${tab === 'ana'}">Analysis</button></div>` : ''}<label class="chk"><input type="checkbox" id="tOn" ${t.on ? 'checked' : ''}> Use a tube stage</label></div>`;
+  const head = `<div class="thead">${bandHead('band-tube', 'Tube stage')}${t.on ? `<div class="seg ttabs" role="group" aria-label="Tube stage views" style="flex-wrap:wrap"><button data-ttab="conn" aria-pressed="${tab === 'conn'}">Connection</button><button data-ttab="op" aria-pressed="${tab === 'op'}">Load line and quiescent point</button><button data-ttab="pre" aria-pressed="${tab === 'pre'}">Preamp</button><button data-ttab="drv" aria-pressed="${tab === 'drv'}">Driver</button><button data-ttab="gain" aria-pressed="${tab === 'gain'}">Voltage gain</button><button data-ttab="fit" aria-pressed="${tab === 'fit'}">Interpolation lab</button><button data-ttab="lib" aria-pressed="${tab === 'lib'}">Tube library (${libAll().length})</button><button data-ttab="ana" aria-pressed="${tab === 'ana'}">Analysis</button></div>` : ''}<label class="chk"><input type="checkbox" id="tOn" ${t.on ? 'checked' : ''}> Use a tube stage</label></div>`;
   if (!t.on) { tubeBand.innerHTML = head; return; }
   if (tab === 'fit') { tubeBand.innerHTML = head + fitHTML(); fitMount(); return; }
   if (tab === 'lib') { tubeBand.innerHTML = head + `<div id="libBox" style="padding:0 14px 14px">${libHTML()}</div>`; return; }
   if (tab === 'conn') { tubeBand.innerHTML = head + `<div class="tgrid sgrid"><div id="schemCtl">${schemCtlHTML()}</div><div id="schemFig">${schemFigHTML()}</div></div>`; tubeBand.dataset.skey = schemKey(); return; }
   if (tab === 'ana') { tubeBand.innerHTML = head + `<div class="tgrid tgop"><div class="tread" id="tRead"></div></div>`; if (tubeRes) updateTubeView(); return; }
+  if (tab === 'pre') { ensureDrv(); ensurePre(); tubeBand.innerHTML = head + preTabHTML(); drawPre(); return; }
   if (tab === 'drv') { ensureDrv(); tubeBand.innerHTML = head + drvTabHTML(); drawDrv(); return; }
   if (tab === 'gain') { ensureDrv(); tubeBand.innerHTML = head + `<div id="gainBox">${gainHTML()}</div>`; return; }
   const pOpts = tubeOptsHTML(t);
@@ -1251,7 +1256,7 @@ function updateTubeView() {
     T2('Power and distortion', [['Output power (fundamental)', SI(r.P1, 'W'), SI(r.P1max, 'W')], ['THD, no global feedback', fx(r.thd, 2) + ' %', fx(r.thdF, 2) + ' %'], ['H2 / H3 / H5 (%)', `${h(2)} / ${h(3)} / ${h(5)}`, `${hF(2)} / ${hF(3)} / ${hF(5)}`], ['Efficiency, plate + screen supply', fx(r.eff, 0) + ' %', fx(r.effF, 0) + ' %']]) +
     T2('Grid drive', [['Drive per grid, peak', fx(r.Vd, 2) + ' V', fx(r.Vf, 2) + ' V'], ['Against the grid-current onset (' + fx(r.Vmax, 1) + ' V)', rel(r.Vd), rel(r.Vf)],
       ['Highest V_g1k reached', fx(Math.max(...r.sim.A.map(a => a.vg1k)), 2) + ' V', fx(Math.max(...r.simF.A.map(a => a.vg1k)), 2) + ' V'], ...(r.bp && r.bp.bm !== 'fixed' ? [['Cathode voltage V_k (bias −V_k)', fx(r.bp.VkA, 1) + ' V', fx(r.bp.VkF, 1) + ' V']] : [['Grid bias, to ground', fx(r.bias, 1) + ' V', '']])]) +
-    biasTable(r) + (drvOn() ? drvTable(drvRun()) + gainSummary() : '') +
+    biasTable(r) + (drvOn() ? preTable(preOn() ? (drvRun() || {}).pre : null) + drvTable(drvRun()) + gainSummary() : '') +
     T2('Plate and screen', [['Plate dissipation (idle ' + fx(r.q.ip * r.q.vpk, 1) + ' W)', fx(r.tA.Pa, 1) + ' W', fx(tF.Pa, 1) + ' W'], ...(tri ? [] : [['Screen dissipation', fx(r.tA.Pg2, 2) + ' W', fx(tF.Pg2, 2) + ' W']]),
       ['Peak plate current', fx(r.tA.ipk * 1e3, 0) + ' mA', fx(tF.ipk * 1e3, 0) + ' mA'], ['Lowest plate voltage', fx(r.tA.vmin, 0) + ' V', fx(tF.vmin, 0) + ' V'], ['Conduction per tube', `${fx(r.tA.cond, 0)}° ${cls(r.tA)}`, `${fx(tF.cond, 0)}° ${cls(tF)}`]]) +
     T('Load', [[(pp ? 'Z_aa' : 'Z_a') + ' / V_p,max', `${SI(P.Raa, 'Ω')} / ${fx(VpA, 0)} V`], ['Turns ratio for ' + Z + ' Ω', fx(Math.sqrt(P.Raa / Z), 2) + ' : 1'],
@@ -2196,6 +2201,13 @@ function diagnostics(r) {
       chk('Response', 'Combined low −3 dB', rp.all.fL ? rp.all.fL / el.f : 0, rp.all.fL ? `${SI(rp.all.fL, 'Hz')} (${fx(rp.all.fL / el.f, 2)} × f_pw)` : '< 1 Hz', [0.35, 0.5, 1], ' × f_pw', true, null, 'Whichever corner is highest: the transformer, the coupling capacitor or the cathode bypass.');
       chk('Response', 'Combined high −3 dB', rp.all.fH ? rp.all.fH / 1e3 : 2000, rp.all.fH ? SI(rp.all.fH, 'Hz') : '> 2 MHz', [30, 20, 10], ' kHz', false, null, 'Whichever corner is lowest: transformer leakage and capacitance, or the grid stopper with the Miller capacitance.', '10 kHz is enough for guitar'); } }
     if (drvOn()) { const dr = drvRun(); if (dr) {
+      const pr = dr.pre; if (pr) {
+        const ph = 20 * Math.log10(pr.outMax / Math.max(pr.need, 1e-9)), pm = 100 * pr.Pa[0] / pr.D.model.Pa, pt = pr.thd[0] || 0;
+        chk('Preamp', 'Preamp headroom', ph, `${fx(pr.outMax, 1)} V pk for ${fx(pr.need, 2)} V pk (${fx(ph, 1)} dB)`, [6, 3, 0], ' dB', false, null, 'More preamp B+, a larger plate load, or a cathode resistor that centres the operating point.', 'above the input the driver needs');
+        chk('Preamp', 'Preamp plate dissipation', pm, `${fx(pr.Pa[0], 2)} W of ${pr.D.model.Pa} W`, PB, ' %', true, 100, 'A larger plate load or cathode resistor (less current).', '% of the rating');
+        chk('Preamp', 'Preamp distortion at full drive', pt, fx(pt, 3) + ' %', [0.5, 1, 3], ' %', true, null, 'Leave R_k unbypassed (local feedback), raise B+, or move the operating point away from grid current and cutoff.', 'guitar amps tolerate more');
+        if (pr.Q.Vk > 25 && pr.D.model.Vhk > 0) chk('Preamp', 'Preamp heater–cathode voltage', 100 * pr.Q.Vk / pr.D.model.Vhk, `${fx(pr.Q.Vk, 0)} V of ${pr.D.model.Vhk} V`, [60, 80, 95], ' %', true, 100, 'Elevate the heater supply (a DC offset on the heater winding) or use a tube with a higher rating.', '% of the datasheet heater–cathode maximum');
+      }
       const h = 20 * Math.log10(dr.outMax / Math.max(dr.need, 1e-9)), Pm = 100 * Math.max(...dr.Pa) / dr.D.model.Pa, th = Math.max(...dr.thd, 0);
       chk('Driver', 'Driver headroom', h, `${fx(dr.outMax, 1)} V pk for ${fx(dr.need, 1)} V pk (${fx(h, 1)} dB)`, [6, 3, 0], ' dB', false, null, 'More driver B+, a larger plate load, a higher-current operating point, or a topology with more swing (long-tailed pair rather than cathodyne).', 'above the drive the output stage needs');
       chk('Driver', 'Driver plate dissipation', Pm, `${dr.Pa.map(p => fx(p, 2)).join(' / ')} W of ${dr.D.model.Pa} W`, PB, ' %', true, 100, 'A larger plate load or cathode resistor (less current).', '% of the rating');
@@ -2203,7 +2215,7 @@ function diagnostics(r) {
       if (dr.nOut === 2) { const dv = 100 * Math.abs(1 - dr.balance); chk('Driver', 'Driver balance', dv, `${fx(dr.balance, 3)} (${fx(dv, 1)} %)`, [1, 2, 5], ' %', true, null, dr.D.topo === 'ltp' ? 'Raise R_a2 a little against R_a1, or a larger tail resistor (or a current-source tail).' : 'Equal plate and cathode loads; the cathodyne stays balanced only while both outputs see the same load.'); }
       if (dr.Q.Vk > 25 && dr.D.model.Vhk > 0) chk('Driver', 'Driver heater–cathode voltage', 100 * dr.Q.Vk / dr.D.model.Vhk, `${fx(dr.Q.Vk, 0)} V of ${dr.D.model.Vhk} V`, [60, 80, 95], ' %', true, 100, 'Elevate the heater supply (a DC offset on the heater winding) or use a tube with a higher rating.', '% of the datasheet heater–cathode maximum');
       const c = gainChain(); if (c) { const sens = c.vin / Math.SQRT2, tgt = +(S.tube.drv.sens) || 1, mg = 20 * Math.log10(tgt / sens);
-        chk('Driver', 'Input sensitivity', mg, `${fx(sens, 3)} V rms for full power (target ${fx(tgt, 2)} V)`, [6, 0, -6], ' dB', false, null, mg >= 0 ? `${fx(mg, 1)} dB to spare for global feedback.` : `Add about ${fx(-mg, 1)} dB of gain: a gain stage before the driver, or a higher-μ driver.`, 'margin against the target'); }
+        chk('Driver', 'Input sensitivity', mg, `${fx(sens, 3)} V rms for full power (target ${fx(tgt, 2)} V)`, [6, 0, -6], ' dB', false, null, mg >= 0 ? `${fx(mg, 1)} dB to spare for global feedback.` : `Add about ${fx(-mg, 1)} dB of gain: a preamp stage, more preamp gain, or a higher-μ driver.`, 'margin against the target'); }
     } }
     if (t.a2F) add('Tube stage', 'yellow', 'Maximum drive past grid-current onset', `${fx(t.Vf - t.Vmax, 1)} V (${fx(20 * Math.log10(t.Vf / t.Vmax), 1)} dB) past the onset`, 'class A1 unless the driver supplies grid current', 'Lower the maximum drive, or design the driver for grid current (cathode follower, low-impedance drive); the model ignores grid current.'); }
   return D;

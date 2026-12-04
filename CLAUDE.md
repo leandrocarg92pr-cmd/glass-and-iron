@@ -32,7 +32,7 @@ I18N (i18n.js), SCHEM (schem.js), LIBUI (libui.js), FOM (fomui.js), SPICEUI (spi
 5. Commit and push; copy the changed source files to the folder on Leandro's computer.
 
 ## Tests
-- `check*.py` (32): set `localStorage['txdesign-test-alltabs']='1'`, which shows the Connection, Load line and Analysis tabs together and keeps the old boot (blank single-ended design).
+- `check*.py` (33): set `localStorage['txdesign-test-alltabs']='1'`, which shows the Connection, Load line and Analysis tabs together and keeps the old boot (blank single-ended design).
 - `tests/extra/`: readout tiles, boot and reset, classic design (no warnings), fresh load in both languages, diagnostics, startup guard, Spanish harvest (`harvest.py`), the tuning harness (`tune.py '<json patch>'` prints every non-green check for a patched push-pull design), engine regression and driver tests. They write to `/tmp/fr`.
 - Sample files live in the repo (`tests/fixtures/`, `fittest/`); a check must not read uploads or hand-made files in `/tmp`. Checks that reload the page use `tests/serve.py` (a local web server): headless Chromium sometimes loses saved storage when reloading a `file://` page.
 - `check31.py` needs `ngspice` installed.
