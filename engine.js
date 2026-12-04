@@ -32,10 +32,9 @@ function HofB(B, m) {
 // amplitude permeability (secant on the normal curve)
 function muAmp(Bp, m) { return Bp < 1e-6 ? m.mui : Bp / (MU0 * HofB(Bp, m)); }
 // incremental permeability under DC bias (empirical, see notes)
-function muDelta(Bdc, Bac, m) {
-  const Hdc = HofB(Bdc, m), Jdc = Jof(Hdc, m);
-  const mrev = 1 + (m.mui - 1) * Math.max(0, 1 - (Jdc / m.Js) ** 2);
-  const ma = muAmp(Bac, m);
+function muDelta(Bdc, Bac, m) { return muDeltaH(HofB(Bdc, m), muAmp(Bac, m), m); }
+function muDeltaH(Hdc, ma, m) {
+  const Jdc = Jof(Hdc, m), mrev = 1 + (m.mui - 1) * Math.max(0, 1 - (Jdc / m.Js) ** 2);
   return mrev + Math.max(0, ma - m.mui) * Math.exp(-Math.abs(Hdc) / m.Hr);
 }
 // lamination eddy currents: mu_eff/mu = tanh(k)/k, k=(1+j) d/(2 delta)
@@ -232,20 +231,22 @@ function capacitance(b, W, geo, s, Vp, Np, out1 = -1) {
 
 // ---------- magnetic operating point ----------
 const fringe = (lg, geo) => { const t = lg / 2; if (t <= 0) return 1; return Math.max(1, 1 + t / Math.sqrt(geo.Ac) * Math.log(2 * geo.G / t)); };
-function solveBdc(Fdc, lg, geo, m) {
+function solveBdc(Fdc, lg, geo, m) { const H = solveHdc(Fdc, lg, geo, m); return H ? BofH(H, m) : 0; }
+function solveHdc(Fdc, lg, geo, m) {
   // solve in H (H·l_c + B(H)·l_g/(μ0 F_f) = |F|), so each step is one direct B(H) and no inner inversion
   const F = Math.abs(Fdc); if (F < 1e-12) return 0;
   const Ff = fringe(lg, geo), k = lg / (MU0 * Ff), fn = H => H * geo.lc + BofH(H, m) * k - F;
   let lo = 0, hi = F / geo.lc;
   for (let i = 0; i < 60; i++) { const mid = 0.5 * (lo + hi); if (fn(mid) < 0) lo = mid; else hi = mid; }
-  return BofH(0.5 * (lo + hi), m);
+  return 0.5 * (lo + hi);
 }
 function inductance(Np, mu, lg, geo) { const Ff = fringe(lg, geo); return Np * Np / (geo.lc / (MU0 * mu * geo.Ac) + lg / (MU0 * Ff * geo.Ac)); }
 function gapScan(Np, Fdc, Bac, geo, m, lgMin, n = 120) {
   const out = [], a = Math.log(Math.max(lgMin, 5e-6)), z = Math.log(6e-3);
   const gl = []; if (lgMin < 5e-6) gl.push(lgMin); for (let i = 0; i <= n; i++) gl.push(Math.exp(a + (z - a) * i / n));
+  const ma = muAmp(Bac, m);   // the same at every gap
   for (const lg of gl) {
-    const Bdc = solveBdc(Fdc, lg, geo, m), mu = muDelta(Bdc, Bac, m);
+    const H = solveHdc(Fdc, lg, geo, m), Bdc = H ? BofH(H, m) : 0, mu = muDeltaH(H, ma, m);
     out.push({ lg, Bdc, Bpk: Bdc + Bac, mu, L: inductance(Np, mu, lg, geo) });
   }
   return out;
@@ -590,7 +591,8 @@ function respond(s, res) {
   const Req = 1 / (1 / (Rsrc + kcu * Rp0) + 1 / (Rs0 + RL));
   const thd = (V, f) => { const Ba = V * SQ2 / (2 * PI * f * Np * geo.Ac); const wv = imWave(Np, res.Bdc, Ba, res.lg, geo, m, 64); const hs = wv.harm.slice(1); return 100 * Req * Math.sqrt(hs.reduce((a, v) => a + v * v, 0)) / (V * SQ2); };
   const tf = [], tFull = [], tLow = [];
-  for (let i = 0; i <= 24; i++) { const f = Math.pow(10, 1 + 1.4 * i / 24); tf.push(f); tFull.push(thd(res.Vp, f)); tLow.push(thd(Vr, f)); }
+  // (searches set _lite: they only need the figures, not the THD curve)
+  for (let i = 0; i <= (s._lite ? -1 : 24); i++) { const f = Math.pow(10, 1 + 1.4 * i / 24); tf.push(f); tFull.push(thd(res.Vp, f)); tLow.push(thd(Vr, f)); }
   return { fr, mag, ph, magX: kS ? magX : null, phX: kS ? phX : null, rp, rs, va: va.map(v => v / va[i1k]), fL: cross(-1), fH: cross(1), fHdc: cross(1, magDC), kcu, Lresp: Np * Np / (geo.lc / (MU0 * geo.Ac * mur) + res.Rgap), peak, Zout, DF: ZL / Zout, Raa_seen, ins, Rp0, Rs0, RL, mur, Rhx, tf, tFull, tLow, thdOp: thd(res.Vp, el.f), Req };
 }
 
@@ -630,6 +632,6 @@ function design(s) {
   return res;
 }
 
-return { design, overdrive, fluxLimits, thdLevel, BofH, HofB, Jof, muAmp, muDelta, coreLossWkg, lamFactor, MU0, jaRun, jaParams, coreH, loopEnergy, loopLaw };
+return { design, respond, geometry, overdrive, fluxLimits, thdLevel, BofH, HofB, Jof, muAmp, muDelta, coreLossWkg, lamFactor, MU0, jaRun, jaParams, coreH, loopEnergy, loopLaw };
 })();
 if (typeof module !== 'undefined') module.exports = TX;

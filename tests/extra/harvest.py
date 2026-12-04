@@ -79,8 +79,15 @@ async def main():
         await safe(pg.set_input_files('#spLog', ['/tmp/c_ppul_ac.log','/tmp/c_ppul_tran.log'])); await snap('spice')
         # core comparison
         await safe(pg.click('#tradeRun')); await pg.wait_for_timeout(15000); await snap('trade')
+        # combined search: a normal run, one nothing can meet (closest designs and their misses), a response goal
+        optw = "!document.querySelector('#oRun').disabled && document.querySelector('#optBox .osum')"
+        async def orun(tag):
+            await safe(pg.click('#oRun')); await safe(pg.wait_for_function(optw, timeout=120000)); await snap(tag)
+        await orun('opt'); await safe(pg.click('[data-ouse="0"]')); await snap('opt use')
+        await safe(pg.fill('input[data-ov="eff"]','99.5')); await snap('opt stale'); await orun('opt none')
+        await safe(pg.fill('input[data-ov="eff"]','90')); await safe(pg.click('#oUndo'))
         # power transformer
-        await tog('PT'); await snap('PT EI'); await tog('TOR'); await snap('PT TOR'); await tog('EI'); await tog('OPT')
+        await tog('PT'); await snap('PT EI'); await orun('opt PT'); await tog('TOR'); await snap('PT TOR'); await tog('EI'); await tog('OPT')
         # settings tabs
         await pg.click('#setOpen')
         for st in ['display','sliders','plots','files']: await safe(pg.click(f'[data-stab={st}]')); await snap(f'set {st}')

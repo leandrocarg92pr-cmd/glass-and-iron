@@ -218,6 +218,16 @@ tr.sp-ok td:last-child{color:var(--okt);font-weight:600}tr.sp-warn td:last-child
  table.res.diag td:nth-child(n+4){grid-column:3;overflow-wrap:anywhere}
  table.res.diag tr.dgh{display:block}table.res.diag tr.dgh th{display:inline-block;border:0;padding:4px 0}
 }
+
+/* optimization */
+table.res.olim td{text-align:left;vertical-align:middle}table.res.olim tr.off td{color:var(--mute)}table.res.olim td.num{text-align:right}
+table.res.olim{width:auto;min-width:min(100%,46em)}.olim input[data-ov]{width:6.5em;min-height:36px;display:inline-block}.olim select{min-height:36px;width:auto}.olim .chk,.oax .chk{display:inline-flex;flex-direction:row;align-items:center;gap:8px;min-height:36px;margin:0;color:var(--ink)}.olim tr.off .chk{color:var(--mute)}.olim input[type=checkbox],.oax input[type=checkbox]{margin:0;flex:none}.ov{white-space:nowrap}.ou{margin-left:6px;color:var(--mute)}
+.ook,.obad{position:relative;font-weight:700}.ook{color:var(--okt)}.obad{color:var(--rdt)}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ogoal{padding:10px 0 0;gap:8px;flex-wrap:wrap;align-items:center}.ogoal select{min-height:36px;width:auto;display:inline-block}.ogoal label{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;align-items:center}
+.ospace{padding-top:12px}.ospace h3{margin:0 0 6px;font-size:1em}.oax{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;min-height:40px}.oax>.chk{min-width:13em}.oax input[data-otxt]{width:10em;min-height:36px;display:inline-block}table.res.ores td:has(.obuild){text-align:left}
+.osum{font-weight:600;margin:12px 0 4px}table.res.ores .obuild{font-size:.9em}table.res.ores .omiss{display:block;min-width:16em;white-space:normal;text-align:left;color:var(--rdt)}table.res.olims{margin-top:10px}
+.onow{display:none}
+@media(max-width:600px){table.res.olim,table.res.olim tbody{display:block;width:100%;min-width:0}table.res.olim tr{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--rule)}table.res.olim tr:first-child{display:none}table.res.olim td{border:0;padding:0;white-space:nowrap}table.res.olim td:first-child{grid-area:1/1/2/3;white-space:normal}table.res.olim td.num{grid-area:1/3;justify-self:end}table.res.olim td:nth-child(2){grid-area:2/1}table.res.olim td.ov{grid-area:2/2/3/4}.olim input[data-ov]{width:5em}.onow{display:inline;color:var(--mute)}.ou{margin-left:4px}.oax>.chk{min-width:100%}}
 </style>
 </head>
 <body>
@@ -242,7 +252,7 @@ tr.sp-ok td:last-child{color:var(--okt);font-weight:600}tr.sp-warn td:last-child
 <section class="readout" id="readout" aria-live="polite"></section>
 <p class="rooff" id="roOff"><span>The readout strip is hidden.</span> <button class="btn" id="roShow" type="button">Show it</button></p>
 <nav class="secnav" aria-label="Sections">
-  <a href="#design">Design criteria</a><a href="#construction">Core and windings</a><a href="#analysis">Analysis</a><a href="#docs">Notes and files</a>
+  <a href="#design">Design criteria</a><a href="#construction">Core and windings</a><a href="#optimize">Optimization</a><a href="#analysis">Analysis</a><a href="#docs">Notes and files</a>
   <span class="navsp"></span><button class="btn" id="diagGo" type="button">Diagnostics</button><button class="btn" id="manOpen" type="button">Manual</button><button class="btn" id="setOpen" type="button" aria-haspopup="dialog">Settings</button>
 </nav>
 <main id="out">
@@ -256,6 +266,10 @@ tr.sp-ok td:last-child{color:var(--okt);font-weight:600}tr.sp-warn td:last-child
     <div class="sechead"><h2><button class="ctog" data-card="sec-construction" aria-expanded="true"><span class="chev" aria-hidden="true">▾</span>Core and windings</button></h2><p>How it is built: core size and stack, material, bobbin, winding order and wire.</p></div>
     <section class="band tubeband" id="coreBand"></section>
     <div class="band grid2"><div id="buildInputs"></div><div class="stack" id="grpBuild"></div></div>
+  </section>
+  <section id="optimize" class="sec" data-cid="sec-optimize">
+    <div class="sechead"><h2><button class="ctog" data-card="sec-optimize" aria-expanded="true"><span class="chev" aria-hidden="true">▾</span>Optimization</button></h2><p>Search cores, materials and winding builds for a design that meets your limits.</p></div>
+    <div class="band stack"><div class="stack" id="grpOpt"></div></div>
   </section>
   <section id="analysis" class="sec" data-cid="sec-analysis">
     <div class="sechead"><h2><button class="ctog" data-card="sec-analysis" aria-expanded="true"><span class="chev" aria-hidden="true">▾</span>Analysis</button></h2><p>What the design does: response and distortion, the magnetic circuit, parasitics, losses and heat.</p></div>

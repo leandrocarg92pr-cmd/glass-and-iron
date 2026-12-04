@@ -516,8 +516,7 @@ function hierHTML(r) {
   if (opt && h.NL && h.bind === 'flux') note = `The flux limit sets the turns, so L_p and f_L come out as a by-product. The f_L rule alone would need ${h.NL} turns. It takes over only if you raise the lowest full-power frequency from ${el.f} Hz to ${fx(el.f * h.NB / h.NL, 0)} Hz, or allow B_ac of ${fx(el.Bac * h.NB / h.NL, 2)} T instead of ${el.Bac} T${el.Bac * h.NB / h.NL > 1.7 ? ' (more than the steel can take)' : ''}. That is the real trade: fewer turns give less copper loss and leakage, at the cost of full power at the lowest frequencies.`;
   else if (opt && h.bind === 'fL') note = `The f_L target sets the turns; the flux limit alone would allow ${h.NB}.`;
   return tbl(null, rows).replace('class="res"', 'class="res wrap"') + (note ? `<p class="note">${note}</p>` : '') +
-    `<div id="tradeMats">${tradeMatsUI()}</div>` + `<div class="row" style="padding:8px 0 0"><button class="btn pri" id="sizeW">Find the lightest core</button><button class="btn pri" id="sizeV">Find the smallest core</button><span class="note" id="sizeMsg">Both search every ticked material, ${S.core === 'EI' ? 'standard EI size and stack (' + tradeStacks().join(', ') + ' × a)' : 'toroid size'}, design each as specified (full power down to ${el.f} Hz, flux at ${el.BacPct} % / ${el.BpkPct} % of the material's B_lim), keep those under ${el.fill} % fill and ${el.dTmax} °C, and apply the lightest (core + copper) or the smallest (outside volume, winding included). They use the same search as the comparison below and mark their picks in its table.</span></div>` +
-    (opt ? `<div class="row" style="padding:8px 0 0"><button class="btn" id="tradeRun">Compare cores and materials</button><span class="note" id="tradeMsg">For each material, size and stack, winds as many turns as the window (${el.fill} %) and ΔT (${el.dTmax} °C) allow, and finds the lowest frequency it can then carry at full ${r.guitar ? 'guitar' : 'sine'} power within that material's B_ac. Weight against bass: pick the compromise.</span></div><div id="tradeBox">${tradeHTML()}</div>` : '');
+    `<div class="row" style="padding:8px 0 0"><button class="btn" id="goOpt" type="button">Search for a better core or build</button><span class="note">in the Optimization section</span></div>`;
 }
 // ---------- core trade-off explorer: weight against the lowest full-power frequency ----------
 let tradeRes = null, tradeBusy = false, tradeShowAll = false;
@@ -561,11 +560,7 @@ function tradeRun(done) {
   if (tradeBusy) return; tradeBusy = true;
   const base = JSON.parse(JSON.stringify(S)); base._noResp = true; base._noWave = true;
   const mats = tradeMatsFor().filter(k => !tradePick || tradePick.has(k)), Js0 = +S.mat.Js, el = S.el;
-  const sizes = [];
-  if (S.core === 'EI') { for (const [name, a] of EI_SIZES) for (const k of tradeStacks()) sizes.push({ name, label: `${name} × ${+(k * a).toFixed(1)}`, a, S: +(k * a).toFixed(1) });
-    if (!S.ei.custom && !sizes.some(c => Math.abs(c.a - S.ei.a) < 0.05 && Math.abs(c.S - S.ei.S) < 0.05)) sizes.push({ name: 'EI-' + Math.round(3 * S.ei.a), label: `EI-${Math.round(3 * S.ei.a)} × ${S.ei.S}`, a: S.ei.a, S: S.ei.S });
-    sizes.sort((p, q) => p.a * p.S - q.a * q.S); }
-  else { const t0 = S.tor, rID = t0.ID / t0.OD, rH = t0.HT / t0.OD; for (let OD = 50; OD <= 260; OD += 10) { const tor = { ...t0, OD, ID: Math.round(OD * rID), HT: Math.round(OD * rH) }; sizes.push({ name: OD + ' mm', label: `${OD}/${tor.ID} × ${tor.HT}`, tor }); } }
+  const sizes = coreSizes();
   const jobs = []; mats.forEach(mk => sizes.forEach(c => jobs.push({ mk, c })));
   tradeMiss = null; const out = [], key = tradeKey(), Rpar = el.Rsrc * el.Raa / (el.Rsrc + el.Raa), small = {}; let i = 0;
   const step = () => {
@@ -667,14 +662,8 @@ function boxOf(r) {
 let tradeMiss = null;   // the closest core that fails the specification, and why
 function nearMiss(sp, c, mk) { if (!tradeMiss || sp.worst < tradeMiss.worst) tradeMiss = { worst: sp.worst, why: sp.why.map(w => w.t), label: c.label, mk }; }
 function specEval(s) {
-  const fillL = (+s.el.fill || 85) / 100, dTm = +s.el.dTmax || 40;
   let r; try { r = TX.design(JSON.parse(JSON.stringify(s))); } catch (e) { return null; } if (!r || r.fatal) return null;
-  const fillX = r.geo.type === 'EI' ? r.b.build / (fillL * r.geo.w) : (0.7 * r.geo.ID / 2) / Math.max(1e-9, r.b.build) <= 0 ? 9 : r.b.build / (0.35 * r.geo.ID);
-  const why = [];
-  if (fillX > 1) why.push({ x: fillX, t: r.geo.type === 'EI' ? `the winding fills ${fx(100 * r.b.build / r.geo.w, 0)} % of the window (limit ${fx(fillL * 100, 0)} %)` : `the winding leaves a hole of ${fx(100 * (r.geo.ID - 2 * r.b.build) / r.geo.ID, 0)} % of the ID (minimum 30 %)` });
-  if (r.Bpk > s.el.Bmax * 1.001) why.push({ x: r.Bpk / s.el.Bmax, t: `peak flux ${fx(r.Bpk, 2)} T is over ${fx(s.el.Bmax, 2)} T` });
-  if (r.dT > dTm) why.push({ x: r.dT / dTm, t: `ΔT ${fx(r.dT, 0)} °C is over ${fx(dTm, 0)} °C` });
-  const bx = boxOf(r); return { ok: !why.length, why, worst: why.reduce((a, w) => Math.max(a, w.x), 1), r, mass: r.massFe + r.massCu, vol: bx.vol, dims: bx.dims, N: r.Np, dT: r.dT, eff: r.eff };
+  const why = buildCheck(s, r), bx = boxOf(r); return { ok: !why.length, why, worst: why.reduce((a, w) => Math.max(a, w.x), 1), r, mass: r.massFe + r.massCu, vol: bx.vol, dims: bx.dims, N: r.Np, dT: r.dT, eff: r.eff };
 }
 $('#out').addEventListener('click', e => {
   if (e.target.id === 'sizeW' || e.target.id === 'sizeV') { sizeBy(e.target.id === 'sizeW' ? 'w' : 'v'); }
@@ -684,7 +673,7 @@ $('#out').addEventListener('click', e => {
   if (e.target.dataset && e.target.dataset.tmat) { tradePick = tradePick || new Set(tradeMatsFor()); if (e.target.checked) tradePick.add(e.target.dataset.tmat); else tradePick.delete(e.target.dataset.tmat); return; }
   if (e.target.id === 'tradeAll') { tradeShowAll = !tradeShowAll; const box = $('#tradeBox'); if (box) { box.innerHTML = tradeHTML(); tradeDraw(); } }
 });
-function fatal(msg) { $('#warns').innerHTML = `<li class="fatal">${esc(msg)}</li>`; ['#grpSpec', '#grpBuild', '#grpFreq', '#grpMag', '#grpPar'].forEach(q => $(q).innerHTML = ''); $('#readout').innerHTML = `<div class="ro bad ro-fatal"><b>—</b><span>${esc(TR('No figures: the design cannot be computed (see the message below the header)'))}</span></div>`; charts.clear(); }
+function fatal(msg) { $('#warns').innerHTML = `<li class="fatal">${esc(msg)}</li>`; ['#grpSpec', '#grpBuild', '#grpOpt', '#grpFreq', '#grpMag', '#grpPar'].forEach(q => $(q).innerHTML = ''); $('#readout').innerHTML = `<div class="ro bad ro-fatal"><b>—</b><span>${esc(TR('No figures: the design cannot be computed (see the message below the header)'))}</span></div>`; charts.clear(); }
 function render(r) {
   { const a = $('#tBac'), b = $('#tBpk'); if (a) a.textContent = '= ' + fx(S.el.Bac, 2) + ' T'; if (b) b.textContent = '= ' + fx(S.el.Bmax, 2) + ' T'; }
   const el = S.el, opt = r.isOPT, q = r.resp;
@@ -772,7 +761,7 @@ function render(r) {
   const route = id => /^(design-hierarchy|diagnostics|figures-of-merit)/.test(id) ? 'spec' : /^(winding-window|windings)/.test(id) ? 'build'
     : /^(frequency-response|distortion|copper-skin|secondary-voltages)/.test(id) ? 'freq' : /^(leakage|capacitance|losses|efficiency)/.test(id) ? 'par' : 'mag';
   out.forEach(hh => { const m = /data-cid="([^"]+)"/.exec(hh); grp[route(m ? m[1] : '')].push(hh); });
-  $('#grpSpec').innerHTML = grp.spec.join(''); $('#grpBuild').innerHTML = grp.build.join('');
+  $('#grpSpec').innerHTML = grp.spec.join(''); $('#grpBuild').innerHTML = grp.build.join(''); renderOpt(r);
   $('#grpFreq').innerHTML = grp.freq.join(''); $('#grpMag').innerHTML = grp.mag.join(''); $('#grpPar').innerHTML = grp.par.join('');
   $('#hFreq').textContent = r.isOPT ? 'Frequency response and distortion' : 'Regulation';
   drawCore(r);
@@ -2368,13 +2357,15 @@ applyDisplay();
 {
   const links = [...document.querySelectorAll('.secnav a')];
   const io = new IntersectionObserver(ents => ents.forEach(en => { if (en.isIntersecting) links.forEach(a => a.setAttribute('aria-current', String(a.getAttribute('href') === '#' + en.target.id))); }), { rootMargin: '-40% 0px -55% 0px' });
-  ['design', 'construction', 'analysis', 'docs'].forEach(id => io.observe(document.getElementById(id)));
+  ['design', 'construction', 'optimize', 'analysis', 'docs'].forEach(id => io.observe(document.getElementById(id)));
 }
 // sections and analysis groups open and close like cards; their state is the person's own choice (not the all-cards setting)
 function applySecState() { document.querySelectorAll('.sec[data-cid], .subgrp[data-cid]').forEach(n => { const c = !!uiPref.closed[n.dataset.cid]; n.classList.toggle('closed', c); const b = n.querySelector('.ctog'); if (b) { b.setAttribute('aria-expanded', String(!c)); const ch = b.querySelector('.chev'); if (ch) ch.textContent = c ? '▸' : '▾'; } }); }
 /*DRVUI*/
+/*OPTUI*/
+$('#out').addEventListener('click', e => { if (e.target.id === 'goOpt') { const s = $('#optimize'); if (s.classList.contains('closed')) toggleCard(s, 'sec-optimize'); s.scrollIntoView({ block: 'start' }); const h = s.querySelector('.ctog'); if (h) h.focus({ preventScroll: true }); } });
 applySecState();
 document.querySelectorAll('.secnav a').forEach(a => a.addEventListener('click', () => { const n = document.querySelector(a.getAttribute('href')); if (n && n.classList.contains('closed')) toggleCard(n, n.dataset.cid); }));
 renderInputs(); compute();
-if (/^#(design|construction|analysis|docs)$/.test(location.hash)) { const n = document.getElementById(location.hash.slice(1)); if (n) setTimeout(() => n.scrollIntoView(), 50); }
+if (/^#(design|construction|optimize|analysis|docs)$/.test(location.hash)) { const n = document.getElementById(location.hash.slice(1)); if (n) setTimeout(() => n.scrollIntoView(), 50); }
 }

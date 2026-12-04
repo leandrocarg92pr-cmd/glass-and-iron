@@ -14,7 +14,8 @@ const MANUAL_HTML = `
 <li><b>Specification</b> (Specification and material card): output power, load, speaker load, lowest full-power frequency f<sub>pw</sub>, rating (guitar or sine), f<sub>L</sub> target.</li>
 <li><b>Material</b>: J<sub>s</sub>, permeability, loss and your usable flux limit B<sub>lim</sub>. The AC flux and the peak flux are set as percentages of B<sub>lim</sub>, so changing material keeps the same margin.</li>
 <li><b>Turns</b>: the larger of the flux rule and the f<sub>L</sub> rule. For push-pull output transformers the flux rule almost always wins.</li>
-<li><b>Core</b>: "Find the lightest core" or "Find the smallest core" (outside volume), across the ticked materials, sizes and stacks, designed as specified; or "Compare cores and materials" (weight or volume against bass, with losses, efficiency, inductance and low-level THD).</li>
+<li><b>Core</b>: in the <b>Optimization</b> section, "Find the lightest core" or "Find the smallest core" (outside volume), across the ticked materials, sizes and stacks, designed as specified; or "Compare cores and materials" (weight or volume against bass, with losses, efficiency, inductance and low-level THD).</li>
+<li><b>Combined search</b> (same section): tick the limits the design must meet (weight, volume, efficiency, temperature rise, the −3 dB corners, HF peaking, insertion loss, damping factor, inductances, THD; for power transformers regulation and no-load current), set each as at most or at least, and choose the one figure to make lowest or highest. One button then tries core material, size and stack, interleaving (build orders with different numbers of sections), flux density and current density; untick whatever must stay as it is. Window fill, peak flux and ΔT<sub>max</sub> are always enforced. "Use" applies a row, and the design before it can be restored. If nothing meets every limit, the closest designs are listed with what each misses, and a table shows how many designs met each limit and the best value seen, which tells you which limit to relax. For a bandwidth window, tick both −3 dB rows and set their directions.</li>
 <li><b>Diagnostics</b>: the card at the top of the design section (button in the section bar) grades the result against good practice and flags inputs that make no sense.</li>
 <li><b>Gap</b> (single-ended): Auto gives the most inductance that keeps B<sub>dc</sub> + B<sub>ac</sub> under the peak limit.</li>
 <li><b>Wire and build</b>: wire from current density J, layers and sections from the build order, interleaving for leakage.</li>
@@ -70,7 +71,7 @@ const MANUAL_HTML = `
 <li>B<sub>ac</sub> at 65–75 % of B<sub>lim</sub>; peak 95 %.</li>
 <li>Rating depth 12 dB and a realistic duty; J 3–3.5 A/mm² if ΔT stays under the limit.</li>
 <li>Grain-oriented steel; stack 1.5–2 a; fill 85 %.</li>
-<li>Run "Compare cores and materials" and pick the knee of the curve.</li></ul></div>
+<li>Run "Compare cores and materials" (Optimization section) and pick the knee of the curve.</li></ul></div>
 <div><b>Most bass</b><ul>
 <li>Lower f<sub>pw</sub>, keep B<sub>ac</sub> moderate, and accept the weight (∝ f<sup>−3/4</sup>).</li>
 <li>Lower the source resistance: UL tap, cathode winding, triode.</li>

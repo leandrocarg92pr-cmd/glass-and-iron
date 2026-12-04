@@ -5,7 +5,7 @@ async def main():
         b=await p.chromium.launch(); pg=await b.new_page(viewport={'width':1500,'height':1100}); await pg.add_init_script("localStorage.setItem('txdesign-test-alltabs','1')")
         errs=[]; pg.on('pageerror',lambda e: errs.append('PAGEERR '+str(e)))
         await pg.goto('file:///home/claude/tx/index.html'); await pg.wait_for_timeout(1500)
-        hier=lambda: pg.locator('section.card', has=pg.locator('#sizeW')).inner_text()
+        hier=lambda: pg.locator('section.card[data-cid=design-hierarchy]').inner_text()
         print('SE:', (await hier()).replace('\n',' | ')[:900]); print()
         await pg.click('[data-tog="topo"] button[data-v="PP"]'); await pg.wait_for_timeout(1500)
         print('PP:', (await hier()).replace('\n',' | ')[:1100]); print()

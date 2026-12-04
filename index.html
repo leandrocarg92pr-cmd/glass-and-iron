@@ -218,6 +218,16 @@ tr.sp-ok td:last-child{color:var(--okt);font-weight:600}tr.sp-warn td:last-child
  table.res.diag td:nth-child(n+4){grid-column:3;overflow-wrap:anywhere}
  table.res.diag tr.dgh{display:block}table.res.diag tr.dgh th{display:inline-block;border:0;padding:4px 0}
 }
+
+/* optimization */
+table.res.olim td{text-align:left;vertical-align:middle}table.res.olim tr.off td{color:var(--mute)}table.res.olim td.num{text-align:right}
+table.res.olim{width:auto;min-width:min(100%,46em)}.olim input[data-ov]{width:6.5em;min-height:36px;display:inline-block}.olim select{min-height:36px;width:auto}.olim .chk,.oax .chk{display:inline-flex;flex-direction:row;align-items:center;gap:8px;min-height:36px;margin:0;color:var(--ink)}.olim tr.off .chk{color:var(--mute)}.olim input[type=checkbox],.oax input[type=checkbox]{margin:0;flex:none}.ov{white-space:nowrap}.ou{margin-left:6px;color:var(--mute)}
+.ook,.obad{position:relative;font-weight:700}.ook{color:var(--okt)}.obad{color:var(--rdt)}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ogoal{padding:10px 0 0;gap:8px;flex-wrap:wrap;align-items:center}.ogoal select{min-height:36px;width:auto;display:inline-block}.ogoal label{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;align-items:center}
+.ospace{padding-top:12px}.ospace h3{margin:0 0 6px;font-size:1em}.oax{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;min-height:40px}.oax>.chk{min-width:13em}.oax input[data-otxt]{width:10em;min-height:36px;display:inline-block}table.res.ores td:has(.obuild){text-align:left}
+.osum{font-weight:600;margin:12px 0 4px}table.res.ores .obuild{font-size:.9em}table.res.ores .omiss{display:block;min-width:16em;white-space:normal;text-align:left;color:var(--rdt)}table.res.olims{margin-top:10px}
+.onow{display:none}
+@media(max-width:600px){table.res.olim,table.res.olim tbody{display:block;width:100%;min-width:0}table.res.olim tr{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--rule)}table.res.olim tr:first-child{display:none}table.res.olim td{border:0;padding:0;white-space:nowrap}table.res.olim td:first-child{grid-area:1/1/2/3;white-space:normal}table.res.olim td.num{grid-area:1/3;justify-self:end}table.res.olim td:nth-child(2){grid-area:2/1}table.res.olim td.ov{grid-area:2/2/3/4}.olim input[data-ov]{width:5em}.onow{display:inline;color:var(--mute)}.ou{margin-left:4px}.oax>.chk{min-width:100%}}
 </style>
 </head>
 <body>
@@ -242,7 +252,7 @@ tr.sp-ok td:last-child{color:var(--okt);font-weight:600}tr.sp-warn td:last-child
 <section class="readout" id="readout" aria-live="polite"></section>
 <p class="rooff" id="roOff"><span>The readout strip is hidden.</span> <button class="btn" id="roShow" type="button">Show it</button></p>
 <nav class="secnav" aria-label="Sections">
-  <a href="#design">Design criteria</a><a href="#construction">Core and windings</a><a href="#analysis">Analysis</a><a href="#docs">Notes and files</a>
+  <a href="#design">Design criteria</a><a href="#construction">Core and windings</a><a href="#optimize">Optimization</a><a href="#analysis">Analysis</a><a href="#docs">Notes and files</a>
   <span class="navsp"></span><button class="btn" id="diagGo" type="button">Diagnostics</button><button class="btn" id="manOpen" type="button">Manual</button><button class="btn" id="setOpen" type="button" aria-haspopup="dialog">Settings</button>
 </nav>
 <main id="out">
@@ -256,6 +266,10 @@ tr.sp-ok td:last-child{color:var(--okt);font-weight:600}tr.sp-warn td:last-child
     <div class="sechead"><h2><button class="ctog" data-card="sec-construction" aria-expanded="true"><span class="chev" aria-hidden="true">▾</span>Core and windings</button></h2><p>How it is built: core size and stack, material, bobbin, winding order and wire.</p></div>
     <section class="band tubeband" id="coreBand"></section>
     <div class="band grid2"><div id="buildInputs"></div><div class="stack" id="grpBuild"></div></div>
+  </section>
+  <section id="optimize" class="sec" data-cid="sec-optimize">
+    <div class="sechead"><h2><button class="ctog" data-card="sec-optimize" aria-expanded="true"><span class="chev" aria-hidden="true">▾</span>Optimization</button></h2><p>Search cores, materials and winding builds for a design that meets your limits.</p></div>
+    <div class="band stack"><div class="stack" id="grpOpt"></div></div>
   </section>
   <section id="analysis" class="sec" data-cid="sec-analysis">
     <div class="sechead"><h2><button class="ctog" data-card="sec-analysis" aria-expanded="true"><span class="chev" aria-hidden="true">▾</span>Analysis</button></h2><p>What the design does: response and distortion, the magnetic circuit, parasitics, losses and heat.</p></div>
@@ -347,10 +361,9 @@ function HofB(B, m) {
 // amplitude permeability (secant on the normal curve)
 function muAmp(Bp, m) { return Bp < 1e-6 ? m.mui : Bp / (MU0 * HofB(Bp, m)); }
 // incremental permeability under DC bias (empirical, see notes)
-function muDelta(Bdc, Bac, m) {
-  const Hdc = HofB(Bdc, m), Jdc = Jof(Hdc, m);
-  const mrev = 1 + (m.mui - 1) * Math.max(0, 1 - (Jdc / m.Js) ** 2);
-  const ma = muAmp(Bac, m);
+function muDelta(Bdc, Bac, m) { return muDeltaH(HofB(Bdc, m), muAmp(Bac, m), m); }
+function muDeltaH(Hdc, ma, m) {
+  const Jdc = Jof(Hdc, m), mrev = 1 + (m.mui - 1) * Math.max(0, 1 - (Jdc / m.Js) ** 2);
   return mrev + Math.max(0, ma - m.mui) * Math.exp(-Math.abs(Hdc) / m.Hr);
 }
 // lamination eddy currents: mu_eff/mu = tanh(k)/k, k=(1+j) d/(2 delta)
@@ -547,20 +560,22 @@ function capacitance(b, W, geo, s, Vp, Np, out1 = -1) {
 
 // ---------- magnetic operating point ----------
 const fringe = (lg, geo) => { const t = lg / 2; if (t <= 0) return 1; return Math.max(1, 1 + t / Math.sqrt(geo.Ac) * Math.log(2 * geo.G / t)); };
-function solveBdc(Fdc, lg, geo, m) {
+function solveBdc(Fdc, lg, geo, m) { const H = solveHdc(Fdc, lg, geo, m); return H ? BofH(H, m) : 0; }
+function solveHdc(Fdc, lg, geo, m) {
   // solve in H (H·l_c + B(H)·l_g/(μ0 F_f) = |F|), so each step is one direct B(H) and no inner inversion
   const F = Math.abs(Fdc); if (F < 1e-12) return 0;
   const Ff = fringe(lg, geo), k = lg / (MU0 * Ff), fn = H => H * geo.lc + BofH(H, m) * k - F;
   let lo = 0, hi = F / geo.lc;
   for (let i = 0; i < 60; i++) { const mid = 0.5 * (lo + hi); if (fn(mid) < 0) lo = mid; else hi = mid; }
-  return BofH(0.5 * (lo + hi), m);
+  return 0.5 * (lo + hi);
 }
 function inductance(Np, mu, lg, geo) { const Ff = fringe(lg, geo); return Np * Np / (geo.lc / (MU0 * mu * geo.Ac) + lg / (MU0 * Ff * geo.Ac)); }
 function gapScan(Np, Fdc, Bac, geo, m, lgMin, n = 120) {
   const out = [], a = Math.log(Math.max(lgMin, 5e-6)), z = Math.log(6e-3);
   const gl = []; if (lgMin < 5e-6) gl.push(lgMin); for (let i = 0; i <= n; i++) gl.push(Math.exp(a + (z - a) * i / n));
+  const ma = muAmp(Bac, m);   // the same at every gap
   for (const lg of gl) {
-    const Bdc = solveBdc(Fdc, lg, geo, m), mu = muDelta(Bdc, Bac, m);
+    const H = solveHdc(Fdc, lg, geo, m), Bdc = H ? BofH(H, m) : 0, mu = muDeltaH(H, ma, m);
     out.push({ lg, Bdc, Bpk: Bdc + Bac, mu, L: inductance(Np, mu, lg, geo) });
   }
   return out;
@@ -905,7 +920,8 @@ function respond(s, res) {
   const Req = 1 / (1 / (Rsrc + kcu * Rp0) + 1 / (Rs0 + RL));
   const thd = (V, f) => { const Ba = V * SQ2 / (2 * PI * f * Np * geo.Ac); const wv = imWave(Np, res.Bdc, Ba, res.lg, geo, m, 64); const hs = wv.harm.slice(1); return 100 * Req * Math.sqrt(hs.reduce((a, v) => a + v * v, 0)) / (V * SQ2); };
   const tf = [], tFull = [], tLow = [];
-  for (let i = 0; i <= 24; i++) { const f = Math.pow(10, 1 + 1.4 * i / 24); tf.push(f); tFull.push(thd(res.Vp, f)); tLow.push(thd(Vr, f)); }
+  // (searches set _lite: they only need the figures, not the THD curve)
+  for (let i = 0; i <= (s._lite ? -1 : 24); i++) { const f = Math.pow(10, 1 + 1.4 * i / 24); tf.push(f); tFull.push(thd(res.Vp, f)); tLow.push(thd(Vr, f)); }
   return { fr, mag, ph, magX: kS ? magX : null, phX: kS ? phX : null, rp, rs, va: va.map(v => v / va[i1k]), fL: cross(-1), fH: cross(1), fHdc: cross(1, magDC), kcu, Lresp: Np * Np / (geo.lc / (MU0 * geo.Ac * mur) + res.Rgap), peak, Zout, DF: ZL / Zout, Raa_seen, ins, Rp0, Rs0, RL, mur, Rhx, tf, tFull, tLow, thdOp: thd(res.Vp, el.f), Req };
 }
 
@@ -945,7 +961,7 @@ function design(s) {
   return res;
 }
 
-return { design, overdrive, fluxLimits, thdLevel, BofH, HofB, Jof, muAmp, muDelta, coreLossWkg, lamFactor, MU0, jaRun, jaParams, coreH, loopEnergy, loopLaw };
+return { design, respond, geometry, overdrive, fluxLimits, thdLevel, BofH, HofB, Jof, muAmp, muDelta, coreLossWkg, lamFactor, MU0, jaRun, jaParams, coreH, loopEnergy, loopLaw };
 })();
 if (typeof module !== 'undefined') module.exports = TX;
 
@@ -1720,7 +1736,8 @@ const MANUAL_HTML = `
 <li><b>Specification</b> (Specification and material card): output power, load, speaker load, lowest full-power frequency f<sub>pw</sub>, rating (guitar or sine), f<sub>L</sub> target.</li>
 <li><b>Material</b>: J<sub>s</sub>, permeability, loss and your usable flux limit B<sub>lim</sub>. The AC flux and the peak flux are set as percentages of B<sub>lim</sub>, so changing material keeps the same margin.</li>
 <li><b>Turns</b>: the larger of the flux rule and the f<sub>L</sub> rule. For push-pull output transformers the flux rule almost always wins.</li>
-<li><b>Core</b>: "Find the lightest core" or "Find the smallest core" (outside volume), across the ticked materials, sizes and stacks, designed as specified; or "Compare cores and materials" (weight or volume against bass, with losses, efficiency, inductance and low-level THD).</li>
+<li><b>Core</b>: in the <b>Optimization</b> section, "Find the lightest core" or "Find the smallest core" (outside volume), across the ticked materials, sizes and stacks, designed as specified; or "Compare cores and materials" (weight or volume against bass, with losses, efficiency, inductance and low-level THD).</li>
+<li><b>Combined search</b> (same section): tick the limits the design must meet (weight, volume, efficiency, temperature rise, the −3 dB corners, HF peaking, insertion loss, damping factor, inductances, THD; for power transformers regulation and no-load current), set each as at most or at least, and choose the one figure to make lowest or highest. One button then tries core material, size and stack, interleaving (build orders with different numbers of sections), flux density and current density; untick whatever must stay as it is. Window fill, peak flux and ΔT<sub>max</sub> are always enforced. "Use" applies a row, and the design before it can be restored. If nothing meets every limit, the closest designs are listed with what each misses, and a table shows how many designs met each limit and the best value seen, which tells you which limit to relax. For a bandwidth window, tick both −3 dB rows and set their directions.</li>
 <li><b>Diagnostics</b>: the card at the top of the design section (button in the section bar) grades the result against good practice and flags inputs that make no sense.</li>
 <li><b>Gap</b> (single-ended): Auto gives the most inductance that keeps B<sub>dc</sub> + B<sub>ac</sub> under the peak limit.</li>
 <li><b>Wire and build</b>: wire from current density J, layers and sections from the build order, interleaving for leakage.</li>
@@ -1776,7 +1793,7 @@ const MANUAL_HTML = `
 <li>B<sub>ac</sub> at 65–75 % of B<sub>lim</sub>; peak 95 %.</li>
 <li>Rating depth 12 dB and a realistic duty; J 3–3.5 A/mm² if ΔT stays under the limit.</li>
 <li>Grain-oriented steel; stack 1.5–2 a; fill 85 %.</li>
-<li>Run "Compare cores and materials" and pick the knee of the curve.</li></ul></div>
+<li>Run "Compare cores and materials" (Optimization section) and pick the knee of the curve.</li></ul></div>
 <div><b>Most bass</b><ul>
 <li>Lower f<sub>pw</sub>, keep B<sub>ac</sub> moderate, and accept the weight (∝ f<sup>−3/4</sup>).</li>
 <li>Lower the source resistance: UL tap, cathode winding, triode.</li>
@@ -1960,7 +1977,8 @@ const MANUAL_HTML_ES = `
 <li><b>Especificación</b> (tarjeta Especificación y material): potencia de salida, carga, impedancia de altavoz, frecuencia mínima a plena potencia f_pw, régimen (guitarra o senoidal), objetivo f_L.</li>
 <li><b>Material</b>: J_s, permeabilidad, pérdidas y tu límite de flujo utilizable B_lim. El flujo de CA y el flujo pico se fijan como porcentajes de B_lim, así que cambiar de material mantiene el mismo margen.</li>
 <li><b>Espiras</b>: el mayor entre la regla de flujo y la regla de f_L. Para transformadores de salida push-pull casi siempre gana la regla de flujo.</li>
-<li><b>Núcleo</b>: «Buscar el núcleo más liviano» o «Buscar el más pequeño» (volumen exterior), entre los materiales, tamaños y apilados marcados, diseñados como se especifica; o «Comparar núcleos y materiales» (peso o volumen frente a graves, con pérdidas, rendimiento, inductancia y DAT a bajo nivel).</li>
+<li><b>Núcleo</b>: en la sección <b>Optimización</b>, «Buscar el núcleo más liviano» o «Buscar el más pequeño» (volumen exterior), entre los materiales, tamaños y apilados marcados, diseñados como se especifica; o «Comparar núcleos y materiales» (peso o volumen frente a graves, con pérdidas, rendimiento, inductancia y DAT a bajo nivel).</li>
+<li><b>Búsqueda combinada</b> (misma sección): marca los límites que el diseño debe cumplir (peso, volumen, rendimiento, aumento de temperatura, las frecuencias a −3 dB, pico de AF, pérdida de inserción, factor de amortiguamiento, inductancias, DAT; en transformadores de alimentación, regulación y corriente en vacío), fija cada uno como máximo o mínimo y elige la única magnitud que quieres hacer mínima o máxima. Un solo botón prueba material, tamaño y apilado, intercalado (órdenes de bobinado con distinto número de secciones), densidad de flujo y densidad de corriente; desmarca lo que deba quedar como está. El llenado de ventana, el flujo pico y ΔT<sub>max</sub> se exigen siempre. «Usar» aplica una fila, y se puede recuperar el diseño anterior. Si nada cumple todos los límites, se listan los diseños más cercanos con lo que le falta a cada uno, y una tabla muestra cuántos diseños cumplieron cada límite y el mejor valor visto, lo que indica qué límite relajar. Para una ventana de ancho de banda, marca las dos filas de −3 dB y ajusta sus sentidos.</li>
 <li><b>Diagnóstico</b>: la tarjeta al inicio de la sección de diseño (botón en la barra de sección) califica el resultado frente a la buena práctica y señala entradas sin sentido.</li>
 <li><b>Entrehierro</b> (single-ended): Auto da la mayor inductancia que mantiene B_dc + B_ac bajo el límite pico.</li>
 <li><b>Hilo y construcción</b>: hilo según densidad de corriente J, capas y secciones según el orden de bobinado, entrelazado para reducir la inductancia dispersa.</li>
@@ -2011,7 +2029,7 @@ const MANUAL_HTML_ES = `
 
 <h3 data-sec="man-recipes">4 · Recetas de optimización</h3>
 <p><b>El núcleo más liviano para el trabajo.</b></p>
-<ul><li>Sube f_pw a la nota más grave que necesites a plena potencia (82 Hz en afinación estándar).</li><li>B_ac al 65–75 % de B_lim; pico al 95 %.</li><li>Profundidad de régimen 12 dB y un ciclo de trabajo realista; J 3–3,5 A/mm² si ΔT lo permite.</li><li>Acero de grano orientado; apilado 1,5–2 a; llenado 85 %.</li><li>Ejecuta «Comparar núcleos y materiales» y elige el codo de la curva.</li></ul>
+<ul><li>Sube f_pw a la nota más grave que necesites a plena potencia (82 Hz en afinación estándar).</li><li>B_ac al 65–75 % de B_lim; pico al 95 %.</li><li>Profundidad de régimen 12 dB y un ciclo de trabajo realista; J 3–3,5 A/mm² si ΔT lo permite.</li><li>Acero de grano orientado; apilado 1,5–2 a; llenado 85 %.</li><li>Ejecuta «Comparar núcleos y materiales» (sección Optimización) y elige el codo de la curva.</li></ul>
 <p><b>Más graves.</b></p>
 <ul><li>Baja f_pw, mantén B_ac moderado y acepta el peso (∝ f^(−3/4)).</li><li>Baja la resistencia de fuente: toma UL, bobinado de cátodo, triodo.</li><li>Single-ended: más margen de pico deja que Auto cierre el entrehierro para más L.</li></ul>
 <p><b>Mayor ancho de banda.</b></p>
@@ -3014,6 +3032,114 @@ Object.assign(I18N.es, {"Open the last session now? (This run started with the c
 Object.assign(I18N.es, {"Tube stage views": "Vistas de la etapa de válvulas", "Settings sections": "Secciones de ajustes", "⟨n⟩ → ⟨n⟩ V rms": "⟨n⟩ → ⟨n⟩ V ef"});
 Object.assign(I18N.es, {"The readout strip is hidden.": "La franja de lectura está oculta.", "Show it": "Mostrarla", "Some saved settings were missing and were filled with the default values:": "Faltaban algunos ajustes guardados y se completaron con los valores por defecto:"});
 Object.assign(I18N.es, {"Preamp": "Preamplificador", "Use a preamp stage": "Usar etapa preamplificadora", "An optional common-cathode triode ahead of the driver, coupled into the driver grid through C_c.": "Un triodo opcional en cátodo común antes del excitador, acoplado a la rejilla del excitador mediante C_c.", "It needs the driver stage: switch that on in the Driver tab.": "Necesita la etapa excitadora: actívala en la pestaña Excitador.", "Preamp tube": "Válvula del preamplificador", "Preamp supply B+ (V)": "Alimentación del preamplificador B+ (V)", "Coupling into the driver C_c (µF)": "Acoplamiento al excitador C_c (µF)", "Driver grid leak R_g (kΩ)": "Resistencia de rejilla del excitador R_g (kΩ)", "Source resistance into the preamp (kΩ)": "Resistencia de fuente hacia el preamplificador (kΩ)", "Cathode bias: the idle current through R_k sets the grid voltage. Leaving C_k at 0 trades gain for lower distortion. Blank capacitances and the heater–cathode limit use typical datasheet values.": "Polarización por cátodo: la corriente de reposo en R_k fija la tensión de rejilla. Dejar C_k en 0 cambia ganancia por menos distorsión. Las capacitancias vacías y el límite filamento–cátodo usan valores típicos de hoja de datos.", "μ / r_p at Q": "μ / r_p en Q", "Gain into the driver": "Ganancia hacia el excitador", "Driver input resistance it drives": "Resistencia de entrada del excitador que alimenta", "Coupling corner into the driver": "Esquina del acoplamiento al excitador", "Drive the driver needs": "Excitación que necesita el excitador", "Largest clean input": "Mayor entrada limpia", "Preamp stage": "Etapa preamplificadora", "No preamp stage: the signal goes straight into the driver.": "Sin etapa preamplificadora: la señal va directa al excitador.", "The preamp could not be solved with these values.": "El preamplificador no tiene solución con estos valores.", "Preamp load line": "Recta de carga del preamplificador", "from the Preamp tab": "desde la pestaña Preamplificador", "the preamp drives one grid": "el preamplificador excita una sola rejilla", "Swing at full drive": "Excursión a excitación plena", "from preamp": "del preamplificador", "to the driver input": "a la entrada del excitador", "The preamp clips before the output stage reaches full drive.": "El preamplificador recorta antes de que la etapa de salida llegue a excitación plena.", "Tube stages (preamp, driver, input network, cathode part)": "Etapas de válvulas (preamplificador, excitador, red de entrada, elemento de cátodo)", "⟨n⟩ dB more gain than the target needs: available as global negative feedback (feedback factor ⟨n⟩), or to be taken up by a volume control.": "⟨n⟩ dB más de ganancia de la que pide el objetivo: disponible como realimentación negativa global (factor de realimentación ⟨n⟩), o para absorber con un control de volumen.", "⟨n⟩ dB short of the target: add a preamp stage (or a higher-μ driver) with at least ⟨n⟩ × more gain.": "Faltan ⟨n⟩ dB para el objetivo: agrega una etapa preamplificadora (o un excitador de μ mayor) con al menos ⟨n⟩ × más de ganancia.", "Preamp headroom": "Margen del preamplificador", "≥ ⟨n⟩ dB above the input the driver needs": "≥ ⟨n⟩ dB por encima de la entrada que necesita el excitador", "above the input the driver needs": "por encima de la entrada que necesita el excitador", "More preamp B+, a larger plate load, or a cathode resistor that centres the operating point.": "Más B+ en el preamplificador, una carga de placa mayor, o una resistencia de cátodo que centre el punto de operación.", "Preamp plate dissipation": "Disipación de placa del preamplificador", "Preamp distortion at full drive": "Distorsión del preamplificador a excitación plena", "Leave R_k unbypassed (local feedback), raise B+, or move the operating point away from grid current and cutoff.": "Deja R_k sin desacoplar (realimentación local), sube B+, o aleja el punto de operación de la corriente de rejilla y del corte.", "Preamp heater–cathode voltage": "Tensión filamento–cátodo del preamplificador", "Add about ⟨n⟩ dB of gain: a preamp stage, more preamp gain, or a higher-μ driver.": "Agrega unos ⟨n⟩ dB de ganancia: una etapa preamplificadora, más ganancia en ella, o un excitador de μ mayor.", "The largest output the preamp triode gives before it draws grid current or cuts off, against the input the driver needs at full power.": "La mayor salida que da el triodo preamplificador antes de tomar corriente de rejilla o cortarse, frente a la entrada que necesita el excitador a plena potencia.", "Plate current × plate-to-cathode voltage of the preamp triode at idle.": "Corriente de placa × tensión placa-cátodo del triodo preamplificador en reposo.", "Harmonics of the preamp output at the level that drives the output stage to its maximum.": "Armónicos de la salida del preamplificador al nivel que lleva la etapa de salida a su máximo.", "The preamp cathode against the datasheet heater–cathode limit.": "El cátodo del preamplificador frente al límite filamento–cátodo de la hoja de datos.", "Input voltage for full power through the preamp, driver, output stage and transformer, against your target.": "Tensión de entrada para plena potencia a través del preamplificador, el excitador, la etapa de salida y el transformador, frente a tu objetivo.", "Preamp supply B+": "B+ del preamplificador", "Cathode resistor": "Resistencia de cátodo", "Preamp gain": "Ganancia del preamplificador"});
+// Optimization section
+Object.assign(I18N.es, {
+"Optimization": "Optimización",
+"Search cores, materials and winding builds for a design that meets your limits.": "Busca núcleos, materiales y órdenes de bobinado hasta dar con un diseño que cumpla tus límites.",
+"Search for a better core or build": "Buscar un núcleo o bobinado mejor",
+"in the Optimization section": "en la sección Optimización",
+"Core search": "Búsqueda de núcleo",
+"Combined search": "Búsqueda combinada",
+"Tick what the design must meet, choose what to aim for, and run one search over every combination. Every design must also fit the window (⟨n⟩ % fill) and stay within the peak flux and ΔT limits (⟨n⟩ °C).": "Marca lo que el diseño debe cumplir, elige qué buscar y ejecuta una sola búsqueda sobre todas las combinaciones. Además, todo diseño debe caber en la ventana (⟨n⟩ % de llenado) y respetar los límites de flujo pico y de ΔT (⟨n⟩ °C).",
+"Must meet": "Debe cumplir",
+"Direction": "Sentido",
+"Limit": "Límite",
+"This design": "Este diseño",
+"≤ at most": "≤ como máximo",
+"≥ at least": "≥ como mínimo",
+"now": "ahora",
+"meets": "cumple",
+"misses": "no cumple",
+"needs": "pide",
+"saturates": "satura",
+"Outside volume": "Volumen exterior",
+"Damping factor": "Factor de amortiguamiento",
+"Primary inductance L_p": "Inductancia del primario L_p",
+"Leakage inductance L_l": "Inductancia de dispersión L_l",
+"THD at full power": "DAT a plena potencia",
+"THD at low level": "DAT a bajo nivel",
+"Worst regulation": "Peor regulación",
+"No-load current": "Corriente en vacío",
+"Among the designs that meet every ticked limit, prefer the": "Entre los diseños que cumplen todos los límites marcados, preferir el valor",
+"lowest": "más bajo",
+"highest": "más alto",
+"Figure to optimise": "Magnitud a optimizar",
+"What the search may change": "Lo que la búsqueda puede cambiar",
+"the materials ticked in Core search above": "los materiales marcados arriba en Búsqueda de núcleo",
+"standard EI sizes × stacks": "tamaños EI estándar × apilados",
+"toroid sizes ⟨n⟩ to ⟨n⟩ mm": "toroides de ⟨n⟩ a ⟨n⟩ mm",
+"Interleaving": "Intercalado",
+"⟨n⟩ build orders": "⟨n⟩ órdenes de bobinado",
+"output transformers only": "solo transformadores de salida",
+"not with auxiliary windings: their place in the build matters": "no con bobinados auxiliares: su lugar en el bobinado importa",
+"needs a primary and an output winding": "requiere un primario y un bobinado de salida",
+"Flux density": "Densidad de flujo",
+"Current density": "Densidad de corriente",
+"Flux values, percent of B_lim": "Valores de flujo, porcentaje de B_lim",
+"Current density values, A per square millimetre": "Valores de densidad de corriente, A por milímetro cuadrado",
+"B_ac, % of B_lim": "B_ac, % de B_lim",
+"B peak, % of B_lim": "B pico, % de B_lim",
+"turns are typed by hand, so flux cannot vary": "las espiras se escriben a mano, así que el flujo no puede variar",
+"wire sizes are typed by hand": "los diámetros de hilo se escriben a mano",
+"Run combined search": "Ejecutar búsqueda combinada",
+"Stop": "Detener",
+"Restore the design from before Use": "Recuperar el diseño anterior a Usar",
+"Up to ⟨n⟩ designs: ⟨n⟩ materials × ⟨n⟩ cores × ⟨n⟩ build orders × ⟨n⟩ flux values × ⟨n⟩ current densities.": "Hasta ⟨n⟩ diseños: ⟨n⟩ materiales × ⟨n⟩ núcleos × ⟨n⟩ órdenes de bobinado × ⟨n⟩ valores de flujo × ⟨n⟩ densidades de corriente.",
+"Searching… core ⟨n⟩ of ⟨n⟩, ⟨n⟩ designs tried, ⟨n⟩ meet the limits.": "Buscando… núcleo ⟨n⟩ de ⟨n⟩, ⟨n⟩ diseños probados, ⟨n⟩ cumplen los límites.",
+"⟨n⟩ designs meet every ticked limit. One row per core and material, best first:": "⟨n⟩ diseños cumplen todos los límites marcados. Una fila por núcleo y material, el mejor primero:",
+"highest first": "de mayor a menor",
+"lowest first": "de menor a mayor",
+"No design meets every ticked limit at once. These come closest; each lists what it misses. Relax a limit, or widen what may change.": "Ningún diseño cumple a la vez todos los límites marcados. Estos son los que más se acercan; cada uno indica lo que le falta. Relaja un límite o amplía lo que puede cambiar.",
+"No design tried fits the window and stays within the flux and temperature limits. Tick more materials or core sizes, or lower the flux percentages.": "Ningún diseño probado cabe en la ventana y respeta los límites de flujo y temperatura. Marca más materiales o tamaños de núcleo, o baja los porcentajes de flujo.",
+"⟨n⟩ designs tried in ⟨n⟩ s, ⟨n⟩ of them fit.": "⟨n⟩ diseños probados en ⟨n⟩ s; ⟨n⟩ caben.",
+"The search stopped early: every core left is already too big to enter the list.": "La búsqueda terminó antes: todos los núcleos restantes ya son demasiado grandes para entrar en la lista.",
+"Stopped by you before the end.": "Detenida por ti antes del final.",
+"Settings or limits changed since this search; run it again.": "Los ajustes o los límites cambiaron desde esta búsqueda; ejecútala otra vez.",
+"<b>Settings or limits changed since this search; run it again.</b>": "<b>Los ajustes o los límites cambiaron desde esta búsqueda; ejecútala otra vez.</b>",
+"Build order, core outward": "Orden de bobinado, desde el núcleo",
+"What it misses": "Lo que no cumple",
+"Met by": "Lo cumplen",
+"Best seen": "Mejor visto",
+"⟨n⟩ of ⟨n⟩ checked": "⟨n⟩ de ⟨n⟩ revisados",
+"not reached": "no se llegó",
+"Response and distortion figures are worked out only for designs that already pass the other limits.": "La respuesta y la distorsión se calculan solo para los diseños que ya cumplen los demás límites.",
+"Now showing this design:": "Ahora se muestra este diseño:",
+"the winding fills ⟨n⟩ % of the window (limit ⟨n⟩ %)": "el bobinado llena el ⟨n⟩ % de la ventana (límite ⟨n⟩ %)",
+"the winding leaves a hole of ⟨n⟩ % of the ID (minimum ⟨n⟩ %)": "el bobinado deja un hueco del ⟨n⟩ % del diámetro interior (mínimo ⟨n⟩ %)",
+"peak flux ⟨n⟩ T is over ⟨n⟩ T": "el flujo pico de ⟨n⟩ T supera ⟨n⟩ T",
+"ΔT ⟨n⟩ °C is over ⟨n⟩ °C": "ΔT de ⟨n⟩ °C supera ⟨n⟩ °C",
+"Weight: at least or at most": "Peso: como máximo o como mínimo",
+"Weight: limit": "Peso: límite",
+"Outside volume: at least or at most": "Volumen exterior: como máximo o como mínimo",
+"Outside volume: limit": "Volumen exterior: límite",
+"Efficiency: at least or at most": "Rendimiento: como máximo o como mínimo",
+"Efficiency: limit": "Rendimiento: límite",
+"Temperature rise: at least or at most": "Aumento de temperatura: como máximo o como mínimo",
+"Temperature rise: limit": "Aumento de temperatura: límite",
+"Low −3 dB: at least or at most": "−3 dB bajo: como máximo o como mínimo",
+"Low −3 dB: limit": "−3 dB bajo: límite",
+"High −3 dB: at least or at most": "−3 dB alto: como máximo o como mínimo",
+"High −3 dB: limit": "−3 dB alto: límite",
+"HF peaking above midband: at least or at most": "Pico de AF sobre la banda media: como máximo o como mínimo",
+"HF peaking above midband: limit": "Pico de AF sobre la banda media: límite",
+"Copper insertion loss: at least or at most": "Pérdida de inserción del cobre: como máximo o como mínimo",
+"Copper insertion loss: limit": "Pérdida de inserción del cobre: límite",
+"Damping factor: at least or at most": "Factor de amortiguamiento: como máximo o como mínimo",
+"Damping factor: limit": "Factor de amortiguamiento: límite",
+"Primary inductance L_p: at least or at most": "Inductancia del primario L_p: como máximo o como mínimo",
+"Primary inductance L_p: limit": "Inductancia del primario L_p: límite",
+"Leakage inductance L_l: at least or at most": "Inductancia de dispersión L_l: como máximo o como mínimo",
+"Leakage inductance L_l: limit": "Inductancia de dispersión L_l: límite",
+"THD at full power: at least or at most": "DAT a plena potencia: como máximo o como mínimo",
+"THD at full power: limit": "DAT a plena potencia: límite",
+"THD at low level: at least or at most": "DAT a bajo nivel: como máximo o como mínimo",
+"THD at low level: limit": "DAT a bajo nivel: límite",
+"Worst regulation: at least or at most": "Peor regulación: como máximo o como mínimo",
+"Worst regulation: limit": "Peor regulación: límite",
+"No-load current: at least or at most": "Corriente en vacío: como máximo o como mínimo",
+"No-load current: limit": "Corriente en vacío: límite"
+});
+Object.assign(I18N.es, {"Settings changed since this comparison; run it again.": "Los ajustes cambiaron desde esta comparación; ejecútala otra vez."});
 const I18N_RULES = { es: [
   [/^Sort by (.+)$/, m => 'Ordenar por ' + (i18nLookup(m[1]) ?? m[1])],
   [/^Highlight the inputs for (.+)$/, m => 'Resaltar las entradas de «' + (i18nLookup(m[1]) ?? m[1]) + '»'],
@@ -4486,8 +4612,7 @@ function hierHTML(r) {
   if (opt && h.NL && h.bind === 'flux') note = `The flux limit sets the turns, so L_p and f_L come out as a by-product. The f_L rule alone would need ${h.NL} turns. It takes over only if you raise the lowest full-power frequency from ${el.f} Hz to ${fx(el.f * h.NB / h.NL, 0)} Hz, or allow B_ac of ${fx(el.Bac * h.NB / h.NL, 2)} T instead of ${el.Bac} T${el.Bac * h.NB / h.NL > 1.7 ? ' (more than the steel can take)' : ''}. That is the real trade: fewer turns give less copper loss and leakage, at the cost of full power at the lowest frequencies.`;
   else if (opt && h.bind === 'fL') note = `The f_L target sets the turns; the flux limit alone would allow ${h.NB}.`;
   return tbl(null, rows).replace('class="res"', 'class="res wrap"') + (note ? `<p class="note">${note}</p>` : '') +
-    `<div id="tradeMats">${tradeMatsUI()}</div>` + `<div class="row" style="padding:8px 0 0"><button class="btn pri" id="sizeW">Find the lightest core</button><button class="btn pri" id="sizeV">Find the smallest core</button><span class="note" id="sizeMsg">Both search every ticked material, ${S.core === 'EI' ? 'standard EI size and stack (' + tradeStacks().join(', ') + ' × a)' : 'toroid size'}, design each as specified (full power down to ${el.f} Hz, flux at ${el.BacPct} % / ${el.BpkPct} % of the material's B_lim), keep those under ${el.fill} % fill and ${el.dTmax} °C, and apply the lightest (core + copper) or the smallest (outside volume, winding included). They use the same search as the comparison below and mark their picks in its table.</span></div>` +
-    (opt ? `<div class="row" style="padding:8px 0 0"><button class="btn" id="tradeRun">Compare cores and materials</button><span class="note" id="tradeMsg">For each material, size and stack, winds as many turns as the window (${el.fill} %) and ΔT (${el.dTmax} °C) allow, and finds the lowest frequency it can then carry at full ${r.guitar ? 'guitar' : 'sine'} power within that material's B_ac. Weight against bass: pick the compromise.</span></div><div id="tradeBox">${tradeHTML()}</div>` : '');
+    `<div class="row" style="padding:8px 0 0"><button class="btn" id="goOpt" type="button">Search for a better core or build</button><span class="note">in the Optimization section</span></div>`;
 }
 // ---------- core trade-off explorer: weight against the lowest full-power frequency ----------
 let tradeRes = null, tradeBusy = false, tradeShowAll = false;
@@ -4531,11 +4656,7 @@ function tradeRun(done) {
   if (tradeBusy) return; tradeBusy = true;
   const base = JSON.parse(JSON.stringify(S)); base._noResp = true; base._noWave = true;
   const mats = tradeMatsFor().filter(k => !tradePick || tradePick.has(k)), Js0 = +S.mat.Js, el = S.el;
-  const sizes = [];
-  if (S.core === 'EI') { for (const [name, a] of EI_SIZES) for (const k of tradeStacks()) sizes.push({ name, label: `${name} × ${+(k * a).toFixed(1)}`, a, S: +(k * a).toFixed(1) });
-    if (!S.ei.custom && !sizes.some(c => Math.abs(c.a - S.ei.a) < 0.05 && Math.abs(c.S - S.ei.S) < 0.05)) sizes.push({ name: 'EI-' + Math.round(3 * S.ei.a), label: `EI-${Math.round(3 * S.ei.a)} × ${S.ei.S}`, a: S.ei.a, S: S.ei.S });
-    sizes.sort((p, q) => p.a * p.S - q.a * q.S); }
-  else { const t0 = S.tor, rID = t0.ID / t0.OD, rH = t0.HT / t0.OD; for (let OD = 50; OD <= 260; OD += 10) { const tor = { ...t0, OD, ID: Math.round(OD * rID), HT: Math.round(OD * rH) }; sizes.push({ name: OD + ' mm', label: `${OD}/${tor.ID} × ${tor.HT}`, tor }); } }
+  const sizes = coreSizes();
   const jobs = []; mats.forEach(mk => sizes.forEach(c => jobs.push({ mk, c })));
   tradeMiss = null; const out = [], key = tradeKey(), Rpar = el.Rsrc * el.Raa / (el.Rsrc + el.Raa), small = {}; let i = 0;
   const step = () => {
@@ -4637,14 +4758,8 @@ function boxOf(r) {
 let tradeMiss = null;   // the closest core that fails the specification, and why
 function nearMiss(sp, c, mk) { if (!tradeMiss || sp.worst < tradeMiss.worst) tradeMiss = { worst: sp.worst, why: sp.why.map(w => w.t), label: c.label, mk }; }
 function specEval(s) {
-  const fillL = (+s.el.fill || 85) / 100, dTm = +s.el.dTmax || 40;
   let r; try { r = TX.design(JSON.parse(JSON.stringify(s))); } catch (e) { return null; } if (!r || r.fatal) return null;
-  const fillX = r.geo.type === 'EI' ? r.b.build / (fillL * r.geo.w) : (0.7 * r.geo.ID / 2) / Math.max(1e-9, r.b.build) <= 0 ? 9 : r.b.build / (0.35 * r.geo.ID);
-  const why = [];
-  if (fillX > 1) why.push({ x: fillX, t: r.geo.type === 'EI' ? `the winding fills ${fx(100 * r.b.build / r.geo.w, 0)} % of the window (limit ${fx(fillL * 100, 0)} %)` : `the winding leaves a hole of ${fx(100 * (r.geo.ID - 2 * r.b.build) / r.geo.ID, 0)} % of the ID (minimum 30 %)` });
-  if (r.Bpk > s.el.Bmax * 1.001) why.push({ x: r.Bpk / s.el.Bmax, t: `peak flux ${fx(r.Bpk, 2)} T is over ${fx(s.el.Bmax, 2)} T` });
-  if (r.dT > dTm) why.push({ x: r.dT / dTm, t: `ΔT ${fx(r.dT, 0)} °C is over ${fx(dTm, 0)} °C` });
-  const bx = boxOf(r); return { ok: !why.length, why, worst: why.reduce((a, w) => Math.max(a, w.x), 1), r, mass: r.massFe + r.massCu, vol: bx.vol, dims: bx.dims, N: r.Np, dT: r.dT, eff: r.eff };
+  const why = buildCheck(s, r), bx = boxOf(r); return { ok: !why.length, why, worst: why.reduce((a, w) => Math.max(a, w.x), 1), r, mass: r.massFe + r.massCu, vol: bx.vol, dims: bx.dims, N: r.Np, dT: r.dT, eff: r.eff };
 }
 $('#out').addEventListener('click', e => {
   if (e.target.id === 'sizeW' || e.target.id === 'sizeV') { sizeBy(e.target.id === 'sizeW' ? 'w' : 'v'); }
@@ -4654,7 +4769,7 @@ $('#out').addEventListener('click', e => {
   if (e.target.dataset && e.target.dataset.tmat) { tradePick = tradePick || new Set(tradeMatsFor()); if (e.target.checked) tradePick.add(e.target.dataset.tmat); else tradePick.delete(e.target.dataset.tmat); return; }
   if (e.target.id === 'tradeAll') { tradeShowAll = !tradeShowAll; const box = $('#tradeBox'); if (box) { box.innerHTML = tradeHTML(); tradeDraw(); } }
 });
-function fatal(msg) { $('#warns').innerHTML = `<li class="fatal">${esc(msg)}</li>`; ['#grpSpec', '#grpBuild', '#grpFreq', '#grpMag', '#grpPar'].forEach(q => $(q).innerHTML = ''); $('#readout').innerHTML = `<div class="ro bad ro-fatal"><b>—</b><span>${esc(TR('No figures: the design cannot be computed (see the message below the header)'))}</span></div>`; charts.clear(); }
+function fatal(msg) { $('#warns').innerHTML = `<li class="fatal">${esc(msg)}</li>`; ['#grpSpec', '#grpBuild', '#grpOpt', '#grpFreq', '#grpMag', '#grpPar'].forEach(q => $(q).innerHTML = ''); $('#readout').innerHTML = `<div class="ro bad ro-fatal"><b>—</b><span>${esc(TR('No figures: the design cannot be computed (see the message below the header)'))}</span></div>`; charts.clear(); }
 function render(r) {
   { const a = $('#tBac'), b = $('#tBpk'); if (a) a.textContent = '= ' + fx(S.el.Bac, 2) + ' T'; if (b) b.textContent = '= ' + fx(S.el.Bmax, 2) + ' T'; }
   const el = S.el, opt = r.isOPT, q = r.resp;
@@ -4742,7 +4857,7 @@ function render(r) {
   const route = id => /^(design-hierarchy|diagnostics|figures-of-merit)/.test(id) ? 'spec' : /^(winding-window|windings)/.test(id) ? 'build'
     : /^(frequency-response|distortion|copper-skin|secondary-voltages)/.test(id) ? 'freq' : /^(leakage|capacitance|losses|efficiency)/.test(id) ? 'par' : 'mag';
   out.forEach(hh => { const m = /data-cid="([^"]+)"/.exec(hh); grp[route(m ? m[1] : '')].push(hh); });
-  $('#grpSpec').innerHTML = grp.spec.join(''); $('#grpBuild').innerHTML = grp.build.join('');
+  $('#grpSpec').innerHTML = grp.spec.join(''); $('#grpBuild').innerHTML = grp.build.join(''); renderOpt(r);
   $('#grpFreq').innerHTML = grp.freq.join(''); $('#grpMag').innerHTML = grp.mag.join(''); $('#grpPar').innerHTML = grp.par.join('');
   $('#hFreq').textContent = r.isOPT ? 'Frequency response and distortion' : 'Regulation';
   drawCore(r);
@@ -6338,7 +6453,7 @@ applyDisplay();
 {
   const links = [...document.querySelectorAll('.secnav a')];
   const io = new IntersectionObserver(ents => ents.forEach(en => { if (en.isIntersecting) links.forEach(a => a.setAttribute('aria-current', String(a.getAttribute('href') === '#' + en.target.id))); }), { rootMargin: '-40% 0px -55% 0px' });
-  ['design', 'construction', 'analysis', 'docs'].forEach(id => io.observe(document.getElementById(id)));
+  ['design', 'construction', 'optimize', 'analysis', 'docs'].forEach(id => io.observe(document.getElementById(id)));
 }
 // sections and analysis groups open and close like cards; their state is the person's own choice (not the all-cards setting)
 function applySecState() { document.querySelectorAll('.sec[data-cid], .subgrp[data-cid]').forEach(n => { const c = !!uiPref.closed[n.dataset.cid]; n.classList.toggle('closed', c); const b = n.querySelector('.ctog'); if (b) { b.setAttribute('aria-expanded', String(!c)); const ch = b.querySelector('.chev'); if (ch) ch.textContent = c ? '▸' : '▾'; } }); }
@@ -6613,10 +6728,285 @@ tubeBand.addEventListener('click', e => {
 });
 { const uT = updateTubeView; updateTubeView = function () { uT(); drvRefresh(false); preRefresh(false); }; }
 
+// ---------- Optimization section: the core searches and the combined search ----------
+function coreSearchHTML(r) {
+  const el = S.el, opt = r.isOPT;
+  return `<div id="tradeMats">${tradeMatsUI()}</div>` + `<div class="row" style="padding:8px 0 0"><button class="btn pri" id="sizeW">Find the lightest core</button><button class="btn pri" id="sizeV">Find the smallest core</button><span class="note" id="sizeMsg">Both search every ticked material, ${S.core === 'EI' ? 'standard EI size and stack (' + tradeStacks().join(', ') + ' × a)' : 'toroid size'}, design each as specified (full power down to ${el.f} Hz, flux at ${el.BacPct} % / ${el.BpkPct} % of the material's B_lim), keep those under ${el.fill} % fill and ${el.dTmax} °C, and apply the lightest (core + copper) or the smallest (outside volume, winding included). They use the same search as the comparison below and mark their picks in its table.</span></div>` +
+    (opt ? `<div class="row" style="padding:8px 0 0"><button class="btn" id="tradeRun">Compare cores and materials</button><span class="note" id="tradeMsg">For each material, size and stack, winds as many turns as the window (${el.fill} %) and ΔT (${el.dTmax} °C) allow, and finds the lowest frequency it can then carry at full ${r.guitar ? 'guitar' : 'sine'} power within that material's B_ac. Weight against bass: pick the compromise.</span></div><div id="tradeBox">${tradeHTML()}</div>` : '');
+}
+// every figure a search can limit or aim at; `late` ones need the frequency response or a B–H run, so they are computed only for designs that pass the cheap ones
+const OPT_M = [
+  { k: 'mass', n: 'Weight', u: 'kg', op: '<=', d: 2, def: v => Math.ceil(v * 10) / 10, get: r => r.massFe + r.massCu },
+  { k: 'vol', n: 'Outside volume', u: 'cm³', op: '<=', d: 0, def: v => Math.ceil(v / 10) * 10, get: r => boxOf(r).vol },
+  { k: 'eff', n: 'Efficiency', u: '%', op: '>=', d: 1, on: true, def: (v, s) => s.app === 'OPT' ? 90 : 85, get: r => r.eff },
+  { k: 'dT', n: 'Temperature rise', u: '°C', op: '<=', d: 0, def: (v, s) => +s.el.dTmax || 40, get: r => r.dT },
+  { k: 'fL', n: 'Low −3 dB', u: 'Hz', app: 'OPT', op: '<=', d: 1, late: 1, def: (v, s) => +s.el.fLt || +s.el.f, get: r => r.resp.fL || 0.99 },
+  { k: 'fH', n: 'High −3 dB', u: 'kHz', app: 'OPT', op: '>=', d: 1, on: true, late: 1, def: () => 20, get: r => (r.resp.fH || 2e6) / 1000 },
+  { k: 'peak', n: 'HF peaking above midband', u: 'dB', app: 'OPT', op: '<=', d: 2, late: 1, def: () => 1, get: r => Math.max(0, r.resp.peak) },
+  { k: 'ins', n: 'Copper insertion loss', u: 'dB', app: 'OPT', op: '<=', d: 2, late: 1, def: () => 0.5, get: r => -r.resp.ins },
+  { k: 'DF', n: 'Damping factor', u: '', app: 'OPT', op: '>=', d: 3, late: 1, def: v => +(0.9 * v).toPrecision(2), get: r => r.resp.DF },
+  { k: 'Lp', n: 'Primary inductance L_p', u: 'H', app: 'OPT', op: '>=', d: 1, def: v => +v.toPrecision(2), get: r => r.Lm },
+  { k: 'Ll', n: 'Leakage inductance L_l', u: 'mH', app: 'OPT', op: '<=', d: 2, def: v => +v.toPrecision(2), get: r => r.Ll * 1000 },
+  { k: 'thdP', n: 'THD at full power', u: '%', app: 'OPT', op: '<=', d: 2, late: 1, def: () => 3, get: r => r.resp.thdOp },
+  { k: 'thdS', n: 'THD at low level', u: '%', app: 'OPT', op: '<=', d: 3, late: 1, def: () => 0.5, get: (r, s) => { const P = tradePw()[0], Ba = Math.sqrt(P * s.el.Raa) * Math.SQRT2 / (2 * Math.PI * s.el.f * r.Np * r.geo.Ac); return r.Bdc + Ba > s.el.Bmax ? Infinity : TX.thdLevel(r, s, P, s.el.f); } },
+  { k: 'reg', n: 'Worst regulation', u: '%', app: 'PT', op: '<=', d: 1, def: () => 10, get: r => Math.max(...r.reg.filter(Boolean).map(g => g.reg)) },
+  { k: 'i0', n: 'No-load current', u: 'mA', app: 'PT', op: '<=', d: 1, def: v => Math.ceil(v), get: r => 1000 * Math.hypot(r.wave.rms, r.Pcore / r.Vp) }
+];
+const optLow = n => /^.[A-Z0-9]/.test(n) ? n : n[0].toLowerCase() + n.slice(1);
+const optMetrics = () => OPT_M.filter(m => !m.app || m.app === S.app);
+const optFmt = (m, v) => v == null || Number.isNaN(v) ? '—' : v === Infinity ? TR('saturates') : m.k === 'fL' && v < 1 ? '< 1' : m.k === 'fH' && v >= 2000 ? '> 2000' : v >= 1e5 ? v.toExponential(2) : fx(v, v >= 100 ? 0 : m.d);
+const optU = (m, v) => optFmt(m, v) + (m.u && v !== Infinity && v != null ? ' ' + m.u : '');
+const optMet = (op, v, need) => op === '>=' ? v >= need * (1 - 1e-9) : v <= need * (1 + 1e-9);
+const optOver = (op, v, need) => optMet(op, v, need) ? 0 : !isFinite(v) ? 10 : Math.abs(v - need) / Math.max(Math.abs(need), 1e-9);
+function optVal(m, r, s) { try { return m.get(r, s); } catch (e) { return NaN; } }
+function ensureOpt(r) {
+  const o = S.opt || (S.opt = {});
+  if (!o.lim) o.lim = {};
+  if (!o.ax) o.ax = { mat: true, size: true, il: true, flux: true, J: true };
+  optMetrics().forEach(m => { if (o.lim[m.k]) return; let cur = NaN; if (r && (!m.late || r.resp)) cur = optVal(m, r, S); let v = m.def(isFinite(cur) ? cur : 1, S); if (!isFinite(v)) v = 1; o.lim[m.k] = { on: !!m.on, op: m.op, v }; });
+  if (!optMetrics().some(m => m.k === o.goal)) { o.goal = 'mass'; o.dir = 'min'; }
+  if (o.dir !== 'max') o.dir = 'min';
+  return o;
+}
+const optList = (txt, lo, hi) => [...new Set(String(txt).split(/[\s,;]+/).map(Number).filter(v => v >= lo && v <= hi))].sort((a, b) => a - b);
+const optFluxDef = () => { const p = Math.round(+S.el.BacPct), top = +S.el.BpkPct || 100; return [Math.round(0.75 * p), p, Math.round(1.25 * p)].filter(v => v > 0 && v <= top).join(', '); };
+const optJDef = () => [...new Set([2, +S.el.J || 2.5, 3.5])].sort((a, b) => a - b).join(', ');
+// build orders to try: the primary parts in turn (and mirrored), the output windings kept together, alternating from the core outward
+function ilVariants() {
+  const cur = String(S.build).split(/[\s,;/]+/).filter(Boolean);
+  const pri = S.W.filter(w => w.role === 'pri').map(w => w.id), out = S.W.filter(w => w.role === 'out').map(w => w.id), m = pri.length;
+  const why = S.app !== 'OPT' ? 'output transformers only' : S.W.some(w => w.role !== 'pri' && w.role !== 'out') ? 'not with auxiliary windings: their place in the build matters' : !m || !out.length ? 'needs a primary and an output winding' : '';
+  const list = [cur.join(', ')];
+  if (!why) {
+    const counts = m === 1 ? [1, 2, 3, 4] : m === 2 ? [2, 4, 6] : [m, 2 * m];
+    counts.forEach(nP => {
+      const orders = [Array.from({ length: nP }, (_, i) => pri[i % m])];
+      if (m > 1 && nP >= 2 * m) orders.push(Array.from({ length: nP }, (_, i) => pri[Math.floor(i / m) % 2 ? m - 1 - i % m : i % m]));
+      orders.forEach(seq => [nP - 1, nP, nP + 1].forEach(nS => {
+        if (nS < 1) return; const b = [];
+        if (nS > nP) b.push(...out);
+        seq.forEach((p, i) => { b.push(p); const used = i + (nS > nP ? 1 : 0); if (used < nS) b.push(...out); });
+        list.push(b.join(', '));
+      }));
+    });
+  }
+  const n = b => b.split(', ').length;
+  return { why, list: [...new Set(list)].sort((a, b) => n(a) - n(b)) };
+}
+function coreSizes() {
+  const sizes = [];
+  if (S.core === 'EI') { for (const [name, a] of EI_SIZES) for (const k of tradeStacks()) sizes.push({ name, label: `${name} × ${+(k * a).toFixed(1)}`, a, S: +(k * a).toFixed(1) });
+    if (!S.ei.custom && !sizes.some(c => Math.abs(c.a - S.ei.a) < 0.05 && Math.abs(c.S - S.ei.S) < 0.05)) sizes.push({ name: 'EI-' + Math.round(3 * S.ei.a), label: `EI-${Math.round(3 * S.ei.a)} × ${S.ei.S}`, a: S.ei.a, S: S.ei.S });
+    sizes.sort((p, q) => p.a * p.S - q.a * q.S); }
+  else { const t0 = S.tor, rID = t0.ID / t0.OD, rH = t0.HT / t0.OD; for (let OD = 50; OD <= 260; OD += 10) { const tor = { ...t0, OD, ID: Math.round(OD * rID), HT: Math.round(OD * rH) }; sizes.push({ name: OD + ' mm', label: `${OD}/${tor.ID} × ${tor.HT}`, tor }); } }
+  return sizes;
+}
+const optCurCore = () => S.core === 'EI' ? { label: `${S.ei.custom ? 'custom EI' : 'EI-' + Math.round(3 * S.ei.a)} × ${S.ei.S}`, a: S.ei.a, S: S.ei.S, keep: true } : { label: `${S.tor.OD}/${S.tor.ID} × ${S.tor.HT}`, tor: { ...S.tor }, keep: true };
+// what the search will walk through, from the ticked axes
+function optSpace() {
+  const o = S.opt, ax = o.ax, el = S.el;
+  const mats = ax.mat ? tradeMatsFor().filter(k => !tradePick || tradePick.has(k)) : [S.matKey];
+  const cores = ax.size ? coreSizes() : [optCurCore()];
+  const il = ilVariants(), builds = ax.il && !il.why ? il.list : [String(S.build)];
+  const manual = el.nMode === 'manual';
+  let flux = ax.flux && !manual ? optList(o.flux === undefined || o.flux === '' ? optFluxDef() : o.flux, 1, +el.BpkPct || 100) : [];
+  if (!flux.length) flux = [+el.BacPct];
+  let J = ax.J && el.wireAuto ? optList(o.J === undefined || o.J === '' ? optJDef() : o.J, 0.3, 20) : [];
+  if (!J.length) J = [+el.J];
+  return { mats, cores, builds, flux, J, ilWhy: il.why, manual, n: mats.length * cores.length * builds.length * flux.length * J.length };
+}
+// one candidate design (without the response, which is added only where needed)
+function optDesign(base, p) {
+  const s = JSON.parse(base);
+  if (p.mk !== s.matKey && MATERIALS[p.mk]) { s.mat = { ...MATERIALS[p.mk] }; s.matKey = p.mk; }
+  if (!p.c.keep) { if (p.c.tor) s.tor = { ...p.c.tor }; else { s.ei.a = p.c.a; s.ei.S = p.c.S; s.ei.custom = false; } }
+  s.build = p.build; s.el.BacPct = p.flux; s.el.J = p.J;
+  let r; try { r = TX.design(s); } catch (e) { return null; }
+  return r && !r.fatal ? { s, r } : null;
+}
+function optResp(d) { if (d.s.app === 'OPT' && !d.r.resp) { d.s._lite = true; try { d.r.resp = TX.respond(d.s, d.r); } catch (e) { d.r.resp = null; } } return d; }
+// build rules every candidate must keep: window fill, peak flux, temperature rise
+function buildCheck(s, r) {
+  const fillL = (+s.el.fill || 85) / 100, dTm = +s.el.dTmax || 40;
+  const fillX = r.geo.type === 'EI' ? r.b.build / (fillL * r.geo.w) : r.b.build / (0.35 * r.geo.ID);
+  const why = [];
+  if (fillX > 1) why.push({ x: fillX, k: 'fill', t: r.geo.type === 'EI' ? `the winding fills ${fx(100 * r.b.build / r.geo.w, 0)} % of the window (limit ${fx(fillL * 100, 0)} %)` : `the winding leaves a hole of ${fx(100 * (r.geo.ID - 2 * r.b.build) / r.geo.ID, 0)} % of the ID (minimum 30 %)` });
+  if (r.Bpk > s.el.Bmax * 1.001) why.push({ x: r.Bpk / s.el.Bmax, k: 'B', t: `peak flux ${fx(r.Bpk, 2)} T is over ${fx(s.el.Bmax, 2)} T` });
+  if (r.dT > dTm) why.push({ x: r.dT / dTm, k: 'dT', t: `ΔT ${fx(r.dT, 0)} °C is over ${fx(dTm, 0)} °C` });
+  return why;
+}
+let optRes = null, optBusy = false, optStop = false, optPrev = null;
+const OPT_KEEP = 12;
+const optKey = () => { const { opt, ...d } = S; const { Bac, Bmax, ...el } = d.el; return JSON.stringify({ ...d, el }); };
+const optAsk = () => JSON.stringify([S.opt.lim, S.opt.goal, S.opt.dir, S.opt.ax, S.opt.flux, S.opt.J, tradePick ? [...tradePick].sort() : null]);
+function optRun(done) {
+  if (optBusy) return;
+  const o = ensureOpt(lastDesign), M = optMetrics(), lim = M.filter(m => o.lim[m.k].on && isFinite(+o.lim[m.k].v)).map(m => ({ m, op: o.lim[m.k].op, v: +o.lim[m.k].v }));
+  const goal = M.find(m => m.k === o.goal), sign = o.dir === 'max' ? -1 : 1, sp = optSpace();
+  const baseS = JSON.parse(JSON.stringify(S)); delete baseS.opt; baseS._noResp = true; baseS._noWave = true;
+  const base = JSON.stringify(baseS), appOPT = S.app === 'OPT';
+  const lateNeeded = lim.some(l => l.m.late) || goal.late, needResp = appOPT && (lim.some(l => l.m.late && l.m.k !== 'thdS') || (goal.late && goal.k !== 'thdS'));
+  const jobs = []; sp.mats.forEach(mk => sp.cores.forEach(c => jobs.push({ mk, c, lb: 0 })));
+  // for the lightest or smallest, take the cores from the smallest up and stop once a bare core is already beyond the twelfth best
+  const bounded = o.dir === 'min' && (goal.k === 'mass' || goal.k === 'vol');
+  if (bounded) { jobs.forEach(j => { const s = JSON.parse(base); if (MATERIALS[j.mk] && j.mk !== s.matKey) { s.mat = { ...MATERIALS[j.mk] }; s.matKey = j.mk; } if (!j.c.keep) { if (j.c.tor) s.tor = { ...j.c.tor }; else { s.ei.a = j.c.a; s.ei.S = j.c.S; s.ei.custom = false; } }
+      try { const g = TX.geometry(s); j.lb = goal.k === 'mass' ? g.vol * s.mat.dens : boxOf({ geo: g, b: { build: 0 } }).vol; } catch (e) { j.lb = 0; } }); jobs.sort((a, b) => a.lb - b.lb); }
+  const pass = new Map(), near = new Map(), stat = lim.map(l => ({ met: 0, n: 0, best: null }));
+  let tried = 0, fits = 0, nPass = 0, ji = 0, cut = false;
+  const note = (map, key, rec, better) => { const old = map.get(key); if (!old || better(rec, old)) map.set(key, rec); };
+  const byGoal = (a, b) => sign * (a.g - b.g) || a.mass - b.mass, byScore = (a, b) => a.score - b.score || a.mass - b.mass;
+  // score a candidate against the limits; `late` figures are looked at only when asked
+  function judge(d, why, withLate) {
+    const vals = {}, miss = why.map(w => ({ t: w.t })); let score = why.reduce((a, w) => a + (w.x - 1) + 0.05, 0);
+    lim.forEach((l, i) => { if (l.m.late && !withLate) return; const v = optVal(l.m, d.r, d.s); vals[l.m.k] = v; const over = Number.isNaN(v) ? 10 : optOver(l.op, v, l.v);
+      if (over > 0) { score += over + 0.05; miss.push({ k: l.m.k, v, op: l.op, need: l.v }); } });
+    return { vals, miss, score };
+  }
+  const tally = (d, withLate) => lim.forEach((l, i) => { if (!!l.m.late !== withLate) return; const v = optVal(l.m, d.r, d.s); if (Number.isNaN(v)) return; const q = stat[i]; q.n++; if (optMet(l.op, v, l.v)) q.met++; if (q.best == null || (l.op === '>=' ? v > q.best : v < q.best)) q.best = v; });
+  function* walk() {
+    for (ji = 0; ji < jobs.length; ji++) {
+      const j = jobs[ji];
+      if (bounded && pass.size >= OPT_KEEP) { const w = [...pass.values()].sort(byGoal)[OPT_KEEP - 1]; if (j.lb > w.g) { cut = true; return; } }
+      for (const flux of sp.flux) for (const J of sp.J) for (let vi = 0; vi < sp.builds.length; vi++) {
+        const p = { mk: j.mk, c: j.c, flux, J, build: sp.builds[vi] }, d = optDesign(base, p); tried++; yield;
+        if (!d) { if (!vi) break; continue; }
+        const why = buildCheck(d.s, d.r);
+        // more sections only add insulation: if the leanest build overfills the window, or the flux is over, the others will too
+        const hopeless = !vi && why.some(w => w.k === 'B' || (w.k === 'fill' && w.x > 1.1) || (w.k === 'dT' && w.x > 1.3));
+        const key = j.c.label + '|' + j.mk, mass = d.r.massFe + d.r.massCu;
+        if (!why.length) { fits++; tally(d, false); }
+        let q = judge(d, why, false);
+        if (!why.length && !q.miss.length) {
+          if (needResp) optResp(d);
+          if (lateNeeded) { tally(d, true); q = judge(d, why, true); }
+          if (!q.miss.length) { const g = optVal(goal, appOPT && goal.late ? optResp(d).r : d.r, d.s); if (!Number.isNaN(g)) { nPass++; note(pass, key, { ...p, g, mass, score: 0 }, (a, b) => byGoal(a, b) < 0); } }
+        }
+        if (q.miss.length && !pass.size) note(near, key, { ...p, mass, score: q.score }, (a, b) => byScore(a, b) < 0);
+        if (hopeless) break;
+      }
+    }
+  }
+  const it = walk(); optBusy = true; optStop = false; optRes = null; optShow();
+  const key = optKey(), ask = optAsk(), t00 = performance.now();
+  const finish = () => {
+    const full = (p) => { const d = optDesign(base, p); if (!d) return null; optResp(d); const q = judge(d, buildCheck(d.s, d.r), true); const vals = {}; M.forEach(m => vals[m.k] = optVal(m, d.r, d.s)); return { ...p, vals, miss: q.miss, score: q.score, N: d.r.Np, g: vals[goal.k], mass: d.r.massFe + d.r.massCu }; };
+    const top = [...pass.values()].sort(byGoal).slice(0, OPT_KEEP).map(full).filter(Boolean);
+    const miss = top.length ? [] : [...near.values()].sort(byScore).slice(0, 40).map(full).filter(Boolean).sort(byScore).slice(0, 8);
+    optRes = { key, ask, top, miss, lim: lim.map((l, i) => ({ k: l.m.k, op: l.op, v: l.v, ...stat[i] })), goal: goal.k, dir: o.dir, tried, fits, nPass, cut, stopped: optStop, secs: (performance.now() - t00) / 1000, core: S.core, app: S.app, varied: { il: sp.builds.length > 1, flux: sp.flux.length > 1, J: sp.J.length > 1 } };
+    optBusy = false; optShow(); if (done) done();
+  };
+  const step = () => {
+    const t0 = performance.now(); let end = false;
+    while (!end && !optStop && performance.now() - t0 < 40) end = it.next().done;
+    if (S.app !== baseS.app || S.core !== baseS.core || S.topo !== baseS.topo) { optBusy = false; optShow(); return; }   // the design in view changed: drop the search
+    const m = $('#optMsg'); if (m) m.textContent = `Searching… core ${Math.min(ji + 1, jobs.length)} of ${jobs.length}, ${tried} designs tried, ${nPass} meet the limits.`;
+    if (end || optStop) return finish();
+    setTimeout(step, 0);
+  };
+  setTimeout(step, 0);
+}
+// a miss is kept as figures, and worded when shown, so it follows the language
+const optMissText = (x, M) => { if (x.t) return TR(x.t); const m = M.find(q => q.k === x.k); return `${TR(m.n)} ${optU(m, x.v)} (${TR('needs')} ${x.op === '>=' ? '≥' : '≤'} ${x.need}${m.u ? ' ' + m.u : ''})`; };
+const optSay = (...parts) => parts.filter(Boolean).map(t => TR(t)).join(' ');
+function optResultsHTML() {
+  const R = optRes; if (!R || R.core !== S.core || R.app !== S.app) return '';
+  const M = optMetrics(), by = k => M.find(m => m.k === k), goal = by(R.goal);
+  const stale = R.key !== optKey() || R.ask !== optAsk();
+  const cols = [...new Set([R.goal, ...R.lim.map(l => l.k), 'mass', 'eff', 'dT', ...(S.app === 'OPT' ? ['fL', 'fH'] : [])])].map(by).filter(Boolean);
+  const list = R.top.length ? R.top : R.miss, none = !R.top.length;
+  const head = ['', 'Core × stack (mm)', 'Material', ...(S.app === 'OPT' ? ['Build order, core outward'] : []), 'B %', 'J A/mm²', 'Turns', ...(none ? ['What it misses'] : []), ...cols.map(m => `<span data-noi18n>${TR(m.n)}${m.u ? ' (' + m.u + ')' : ''}</span>`)];
+  const rows = list.map((p, i) => [`<button class="btn" data-ouse="${i}">Use</button>`, `<b data-noi18n>${esc(p.c.label)}</b>`, esc(MAT_SHORT[p.mk] || p.mk), ...(S.app === 'OPT' ? [`<span class="obuild" data-noi18n>${esc(p.build)}</span>`] : []), fx(p.flux, 0), String(p.J), String(p.N),
+    ...(none ? [`<span class="omiss" data-noi18n>${p.miss.map(x => esc(optMissText(x, M))).join('<br>')}</span>`] : []),
+    ...cols.map(m => { const l = R.lim.find(x => x.k === m.k), v = p.vals[m.k], ok = !l || optMet(l.op, v, l.v); return `${m.k === R.goal ? '<b>' : ''}${ok ? '' : '✗ '}${optFmt(m, v)}${m.k === R.goal ? '</b>' : ''}`; })]);
+  const lims = R.lim.length ? tbl(['Limit', 'Met by', 'Best seen'], R.lim.map(l => { const m = by(l.k); return [`<span data-noi18n>${esc(TR(m.n))} ${l.op === '>=' ? '≥' : '≤'} ${l.v}${m.u ? ' ' + m.u : ''}</span>`, l.n ? `${l.met} of ${l.n} checked` : 'not reached', l.best == null ? '—' : optU(m, l.best)]; })).replace('class="res"', 'class="res olims"') : '';
+  const sum = R.top.length
+    ? `${optSay(`${R.nPass} designs meet every ticked limit. One row per core and material, best first:`)} ${esc(TR(goal.n))}, ${TR(R.dir === 'max' ? 'highest first' : 'lowest first')}.`
+    : optSay(R.fits ? 'No design meets every ticked limit at once. These come closest; each lists what it misses. Relax a limit, or widen what may change.' : 'No design tried fits the window and stays within the flux and temperature limits. Tick more materials or core sizes, or lower the flux percentages.');
+  return (stale ? '<p class="note"><b>Settings or limits changed since this search; run it again.</b></p>' : '') +
+    `<p class="osum" role="status" data-noi18n>${sum}</p><p class="note" data-noi18n>${optSay(`${R.tried} designs tried in ${fx(R.secs, 1)} s, ${R.fits} of them fit.`, R.cut ? 'The search stopped early: every core left is already too big to enter the list.' : '', R.stopped ? 'Stopped by you before the end.' : '')}</p>` +
+    (rows.length ? tbl(head, rows).replace('class="res"', 'class="res trade ores"') : '') +
+    lims + (R.lim.some(l => by(l.k).late) ? '<p class="note">Response and distortion figures are worked out only for designs that already pass the other limits.</p>' : '');
+}
+function optCurHTML(m) {
+  const r = lastDesign, l = S.opt.lim[m.k]; if (!r || (m.late && S.app === 'OPT' && !r.resp)) return '—';
+  const v = optVal(m, r, S), ok = !l.on || optMet(l.op, v, +l.v);
+  return `${optU(m, v)}${l.on ? ok ? ' <span class="ook">✓<span class="vh"> meets</span></span>' : ' <span class="obad">✗<span class="vh"> misses</span></span>' : ''}`;
+}
+function optCountText() { const sp = optSpace(); return `Up to ${sp.n} designs: ${sp.mats.length} materials × ${sp.cores.length} cores × ${sp.builds.length} build orders × ${sp.flux.length} flux values × ${sp.J.length} current densities.`; }
+function combinedHTML(r) {
+  const o = ensureOpt(r), el = S.el, M = optMetrics(), sp = optSpace();
+  const rows = M.map(m => { const l = o.lim[m.k]; return `<tr class="${l.on ? '' : 'off'}"><td><label class="chk"><input type="checkbox" data-olim="${m.k}" ${l.on ? 'checked' : ''}><span>${m.n}</span></label></td>` +
+    `<td><select data-oop="${m.k}" aria-label="${m.n}: at least or at most"><option value="<=" ${l.op === '<=' ? 'selected' : ''}>≤ at most</option><option value=">=" ${l.op === '>=' ? 'selected' : ''}>≥ at least</option></select></td>` +
+    `<td class="ov"><input data-ov="${m.k}" inputmode="decimal" autocomplete="off" value="${esc(l.v)}" aria-label="${m.n}: limit"><span class="ou">${m.u}</span></td>` +
+    `<td class="num"><span class="onow">now </span><span data-ocur="${m.k}">${optCurHTML(m)}</span></td></tr>`; }).join('');
+  const goal = `<div class="row ogoal"><label>Among the designs that meet every ticked limit, prefer the <select id="oDir"><option value="min" ${o.dir === 'min' ? 'selected' : ''}>lowest</option><option value="max" ${o.dir === 'max' ? 'selected' : ''}>highest</option></select></label><select id="oGoal" aria-label="Figure to optimise">${M.map(m => `<option value="${m.k}" ${o.goal === m.k ? 'selected' : ''}>${m.n}</option>`).join('')}</select></div>`;
+  const axis = (k, label, extra = '', dis = '') => `<div class="oax"><label class="chk"><input type="checkbox" data-oax="${k}" ${o.ax[k] && !dis ? 'checked' : ''} ${dis ? 'disabled' : ''}><span>${label}</span></label>${extra}${dis ? `<span class="note">${dis}</span>` : ''}</div>`;
+  const space = `<div class="ospace" role="group" aria-label="What the search may change"><h3>What the search may change</h3>` +
+    axis('mat', 'Core material', '<span class="note">the materials ticked in Core search above</span>') +
+    axis('size', 'Core size and stack', S.core === 'EI' ? `<span class="note" data-noi18n>${TR('standard EI sizes × stacks')} ${tradeStacks().join(', ')}</span>` : '<span class="note">toroid sizes 50 to 260 mm</span>') +
+    (S.app === 'OPT' ? axis('il', 'Interleaving', sp.ilWhy ? '' : `<span class="note">${ilVariants().list.length} build orders</span>`, sp.ilWhy) : '') +
+    axis('flux', 'Flux density', `<input data-otxt="flux" aria-label="Flux values, percent of B_lim" value="${esc(o.flux === undefined || o.flux === '' ? optFluxDef() : o.flux)}" autocomplete="off"><span class="note">${S.app === 'OPT' ? 'B_ac' : 'B peak'}, % of B_lim</span>`, sp.manual ? 'turns are typed by hand, so flux cannot vary' : '') +
+    axis('J', 'Current density', `<input data-otxt="J" aria-label="Current density values, A per square millimetre" value="${esc(o.J === undefined || o.J === '' ? optJDef() : o.J)}" autocomplete="off"><span class="note">A/mm²</span>`, el.wireAuto ? '' : 'wire sizes are typed by hand') + `</div>`;
+  return `<p class="note">Tick what the design must meet, choose what to aim for, and run one search over every combination. Every design must also fit the window (${el.fill} % fill) and stay within the peak flux and ΔT limits (${el.dTmax} °C).</p>` +
+    `<div class="scroll"><table class="res olim"><tr><th>Must meet</th><th>Direction</th><th>Limit</th><th>This design</th></tr>${rows}</table></div>` + goal + space +
+    `<div class="row" style="padding:10px 0 0"><button class="btn pri" id="oRun">Run combined search</button><button class="btn" id="oStop" hidden>Stop</button>${optPrev && optPrev.core === S.core && optPrev.app === S.app ? '<button class="btn" id="oUndo">Restore the design from before Use</button>' : ''}<span class="note" id="optMsg">${optCountText()}</span></div><div id="optBox">${optResultsHTML()}</div>`;
+}
+function optShow() {
+  const box = $('#optBox'); if (box) box.innerHTML = optResultsHTML();
+  const run = $('#oRun'), stop = $('#oStop'); if (run) run.disabled = optBusy; if (stop) stop.hidden = !optBusy;
+  const m = $('#optMsg'); if (m && !optBusy) m.textContent = optCountText();
+}
+function renderOpt(r) {
+  const el = $('#grpOpt'); if (!el) return;
+  el.innerHTML = card('Core search', coreSearchHTML(r)) + card('Combined search', combinedHTML(r));
+  if (optBusy) optShow();
+}
+function optUse(i) {
+  const p = optRes && (optRes.top.length ? optRes.top : optRes.miss)[i]; if (!p) return;
+  optPrev = { app: S.app, core: S.core, v: JSON.stringify({ matKey: S.matKey, mat: S.mat, ei: S.ei, tor: S.tor, build: S.build, flux: S.el.BacPct, J: S.el.J }) };
+  const fresh = optRes.key === optKey();
+  if (p.mk !== S.matKey) setMaterial(p.mk);
+  if (!p.c.keep) { if (S.core === 'EI') { S.ei.a = p.c.a; S.ei.S = p.c.S; S.ei.custom = false; } else S.tor = { ...p.c.tor }; }
+  S.build = p.build; S.el.BacPct = p.flux; if (S.el.wireAuto) S.el.J = p.J; syncLimits();
+  if (fresh) optRes.key = optKey();
+  renderInputs(); compute();
+  const m = $('#optMsg'); if (m) m.innerHTML = `<span data-noi18n>${esc(TR('Now showing this design:'))} ${esc(p.c.label)}, ${esc(TR(MAT_SHORT[p.mk] || p.mk))}.</span>`;
+}
+function optUndo() {
+  if (!optPrev || optPrev.core !== S.core || optPrev.app !== S.app) return; const v = JSON.parse(optPrev.v);
+  S.matKey = v.matKey; S.mat = v.mat; S.ei = v.ei; S.tor = v.tor; S.build = v.build; S.el.BacPct = v.flux; S.el.J = v.J; syncLimits(); optPrev = null; renderInputs(); compute();
+}
+function optRefresh() {   // limits and axes edited: keep the fields (and the focus), refresh what depends on them
+  optMetrics().forEach(m => { const c = document.querySelector(`[data-ocur="${m.k}"]`); if (c) { c.innerHTML = optCurHTML(m); const tr = c.closest('tr'); if (tr) tr.classList.toggle('off', !S.opt.lim[m.k].on); } });
+  optShow(); save();
+}
+$('#grpOpt').addEventListener('input', e => {
+  const t = e.target, d = t.dataset;
+  if (d.ov) { const n = parseFloat(String(t.value).replace(',', '.')); S.opt.lim[d.ov].v = isFinite(n) ? n : ''; optRefresh(); }
+  else if (d.otxt) { S.opt[d.otxt] = t.value; optRefresh(); }
+});
+$('#grpOpt').addEventListener('change', e => {
+  const t = e.target, d = t.dataset;
+  if (d.olim) S.opt.lim[d.olim].on = t.checked;
+  else if (d.oop) S.opt.lim[d.oop].op = t.value;
+  else if (d.oax) S.opt.ax[d.oax] = t.checked;
+  else if (t.id === 'oGoal') { S.opt.goal = t.value; const m = optMetrics().find(x => x.k === t.value); S.opt.dir = m && m.op === '>=' ? 'max' : 'min'; $('#oDir').value = S.opt.dir; }
+  else if (t.id === 'oDir') S.opt.dir = t.value;
+  else if (!d.tmat) return;
+  optRefresh();
+});
+$('#grpOpt').addEventListener('click', e => {
+  if (e.target.id === 'oRun') optRun();
+  if (e.target.id === 'oStop') optStop = true;
+  if (e.target.id === 'oUndo') optUndo();
+  const u = e.target.closest && e.target.closest('[data-ouse]'); if (u) optUse(+u.dataset.ouse);
+});
+
+$('#out').addEventListener('click', e => { if (e.target.id === 'goOpt') { const s = $('#optimize'); if (s.classList.contains('closed')) toggleCard(s, 'sec-optimize'); s.scrollIntoView({ block: 'start' }); const h = s.querySelector('.ctog'); if (h) h.focus({ preventScroll: true }); } });
 applySecState();
 document.querySelectorAll('.secnav a').forEach(a => a.addEventListener('click', () => { const n = document.querySelector(a.getAttribute('href')); if (n && n.classList.contains('closed')) toggleCard(n, n.dataset.cid); }));
 renderInputs(); compute();
-if (/^#(design|construction|analysis|docs)$/.test(location.hash)) { const n = document.getElementById(location.hash.slice(1)); if (n) setTimeout(() => n.scrollIntoView(), 50); }
+if (/^#(design|construction|optimize|analysis|docs)$/.test(location.hash)) { const n = document.getElementById(location.hash.slice(1)); if (n) setTimeout(() => n.scrollIntoView(), 50); }
 }
 
 </script>

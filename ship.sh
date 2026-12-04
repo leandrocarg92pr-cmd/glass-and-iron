@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build Glass & Iron and run every check. Publishing is done by Claude with the artifact tool (see CLAUDE.md).
-# Usage: ./ship.sh            full run (build, 33 checks, extra tests, Spanish scan)
+# Usage: ./ship.sh            full run (build, 34 checks, extra tests, Spanish scan)
 #        ./ship.sh quick      build + the fast extra tests only
 set -u
 cd "$(dirname "$0")"
