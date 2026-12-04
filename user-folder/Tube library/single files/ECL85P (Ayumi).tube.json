@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S5yl3cj",
  "name": "ECL85P (Ayumi)",
- "notes": "Ayumi SPICE model from ECL85P.inc; ratings: unknown: placeholder 10 W; heater from table; ECL85P",
+ "notes": "Ayumi SPICE model from ECL85P.inc; ratings: unknown: placeholder 10 W; heater from table; ECL85P; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "pent",
@@ -28,7 +28,8 @@
   "Vh": 6.3,
   "Ih": 0.875,
   "ratingsFrom": "unknown: placeholder 10 W; heater from table",
-  "name": "ECL85P (Ayumi)"
+  "name": "ECL85P (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -41,6 +42,7 @@
    "G1-K": 5.1e-12,
    "G1-G2": 3.3999999999999996e-12,
    "A-K": 7.099999999999999e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

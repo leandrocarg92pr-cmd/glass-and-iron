@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S7fv7us",
  "name": "12BH7A (Child–Langmuir)",
- "notes": "Child–Langmuir SPICE model from 12BH7A.INC; ratings: TDSL and datasheet table",
+ "notes": "Child–Langmuir SPICE model from 12BH7A.INC; ratings: TDSL and datasheet table; 12BH7A Triode PSpice Model 9/96, Rev. 1.0 (fp)",
  "family": "cl",
  "fam": "cl",
  "base": "tri",
@@ -16,7 +16,8 @@
   "Vh": 6.3,
   "Ih": 0.6,
   "ratingsFrom": "TDSL and datasheet table",
-  "name": "12BH7A (Child–Langmuir)"
+  "name": "12BH7A (Child–Langmuir)",
+  "notice": "12BH7A Triode PSpice Model 9/96, Rev. 1.0 (fp)"
  },
  "fit": null,
  "image": null,
@@ -28,6 +29,7 @@
    "G-K": 3.2e-12,
    "G-P": 2.6000000000000002e-12,
    "P-K": 5e-13
-  }
+  },
+  "notice": "12BH7A Triode PSpice Model 9/96, Rev. 1.0 (fp)"
  }
 }

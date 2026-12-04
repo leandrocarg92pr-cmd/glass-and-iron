@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S5u403w",
  "name": "ECC35 (Ayumi)",
- "notes": "Ayumi SPICE model from ECC35.inc; ratings: unknown: placeholder 10 W; ECC35",
+ "notes": "Ayumi SPICE model from ECC35.inc; ratings: unknown: placeholder 10 W; ECC35; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -25,7 +25,8 @@
   "Vh": 6.3,
   "Ih": 0.5,
   "ratingsFrom": "unknown: placeholder 10 W",
-  "name": "ECC35 (Ayumi)"
+  "name": "ECC35 (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -37,6 +38,7 @@
    "G-A": 3e-12,
    "G-K": 3e-12,
    "A-K": 1.3000000000000001e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

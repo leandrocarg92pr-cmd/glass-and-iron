@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S57orc2",
  "name": "71A (Ayumi)",
- "notes": "Ayumi SPICE model from 71A.inc; ratings: unknown: placeholder 10 W; 71A",
+ "notes": "Ayumi SPICE model from 71A.inc; ratings: unknown: placeholder 10 W; 71A; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -25,7 +25,8 @@
   "Vh": 6.3,
   "Ih": 0.5,
   "ratingsFrom": "unknown: placeholder 10 W",
-  "name": "71A (Ayumi)"
+  "name": "71A (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -37,6 +38,7 @@
    "G-A": 7.5e-12,
    "G-K": 3.2e-12,
    "A-K": 2.8999999999999998e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

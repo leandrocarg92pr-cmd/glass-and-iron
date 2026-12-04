@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S1y63jh",
  "name": "6AN8PT (Ayumi)",
- "notes": "Ayumi SPICE model from 6AN8PT.inc; ratings: TDSL and datasheet table; 6AN8PT",
+ "notes": "Ayumi SPICE model from 6AN8PT.inc; ratings: TDSL and datasheet table; 6AN8PT; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -26,7 +26,8 @@
   "Ih": 0.45,
   "ratingsFrom": "TDSL and datasheet table",
   "name": "6AN8PT (Ayumi)",
-  "Pg2": 0.55
+  "Pg2": 0.55,
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -38,6 +39,7 @@
    "G-A": 2.7999999999999998e-12,
    "G-K": 4.2e-12,
    "A-K": 2.4e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

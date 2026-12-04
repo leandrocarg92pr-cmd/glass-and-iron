@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S20j9ev",
  "name": "6AQ8 (Ayumi)",
- "notes": "Ayumi SPICE model from 6AQ8.inc; ratings: unknown: placeholder 10 W; heater from table; 6AQ8",
+ "notes": "Ayumi SPICE model from 6AQ8.inc; ratings: unknown: placeholder 10 W; heater from table; 6AQ8; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -25,7 +25,8 @@
   "Vh": 6.3,
   "Ih": 0.435,
   "ratingsFrom": "unknown: placeholder 10 W; heater from table",
-  "name": "6AQ8 (Ayumi)"
+  "name": "6AQ8 (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -37,6 +38,7 @@
    "G-A": 1.5e-12,
    "G-K": 3.1e-12,
    "A-K": 1.2e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

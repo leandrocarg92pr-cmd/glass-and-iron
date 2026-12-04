@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S56wi82",
  "name": "6W6T (Ayumi)",
- "notes": "Ayumi SPICE model from 6W6T.inc; ratings: built-in table; 6W6T",
+ "notes": "Ayumi SPICE model from 6W6T.inc; ratings: built-in table; 6W6T; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -26,7 +26,8 @@
   "Ih": 1.2,
   "ratingsFrom": "built-in table",
   "name": "6W6T (Ayumi)",
-  "Pg2": 1.25
+  "Pg2": 1.25,
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -38,6 +39,7 @@
    "G-A": 6.5e-12,
    "G-K": 8.6e-12,
    "A-K": 8.2e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

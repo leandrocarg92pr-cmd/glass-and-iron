@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S5v3zc5",
  "name": "ECC84 (Ayumi)",
- "notes": "Ayumi SPICE model from ECC84.inc; ratings: unknown: placeholder 10 W; heater from table; ECC84",
+ "notes": "Ayumi SPICE model from ECC84.inc; ratings: unknown: placeholder 10 W; heater from table; ECC84; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -25,7 +25,8 @@
   "Vh": 6.3,
   "Ih": 0.335,
   "ratingsFrom": "unknown: placeholder 10 W; heater from table",
-  "name": "ECC84 (Ayumi)"
+  "name": "ECC84 (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -37,6 +38,7 @@
    "G-A": 2.3e-12,
    "G-K": 4.7e-12,
    "A-K": 4e-13
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

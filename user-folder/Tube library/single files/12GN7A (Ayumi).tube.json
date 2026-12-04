@@ -3,7 +3,7 @@
  "v": 1,
  "id": "Sbgfxs",
  "name": "12GN7A (Ayumi)",
- "notes": "Ayumi SPICE model from 12GN7A.inc; ratings: TDSL and datasheet table; 12GN7A",
+ "notes": "Ayumi SPICE model from 12GN7A.inc; ratings: TDSL and datasheet table; 12GN7A; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "pent",
@@ -29,7 +29,8 @@
   "Ih": 0.3,
   "ratingsFrom": "TDSL and datasheet table",
   "name": "12GN7A (Ayumi)",
-  "Pg2": 1.5
+  "Pg2": 1.5,
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -42,6 +43,7 @@
    "G1-K": 1.0400000000000001e-11,
    "G1-G2": 7e-12,
    "A-K": 3.9e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

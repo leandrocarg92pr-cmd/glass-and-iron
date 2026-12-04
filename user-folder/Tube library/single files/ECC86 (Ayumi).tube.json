@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S5wqg1w",
  "name": "ECC86 (Ayumi)",
- "notes": "Ayumi SPICE model from ECC86.inc; ratings: unknown: placeholder 10 W; ECC86",
+ "notes": "Ayumi SPICE model from ECC86.inc; ratings: unknown: placeholder 10 W; ECC86; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -25,7 +25,8 @@
   "Vh": 6.3,
   "Ih": 0.5,
   "ratingsFrom": "unknown: placeholder 10 W",
-  "name": "ECC86 (Ayumi)"
+  "name": "ECC86 (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -37,6 +38,7 @@
    "G-A": 1.3000000000000001e-12,
    "G-K": 3e-12,
    "A-K": 1.8e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

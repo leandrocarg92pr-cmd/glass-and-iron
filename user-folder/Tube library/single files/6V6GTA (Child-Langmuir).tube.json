@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S7k9yo1",
  "name": "6V6GTA (Child–Langmuir)",
- "notes": "Child–Langmuir SPICE model from 6V6GTA.INC; ratings: built-in table",
+ "notes": "Child–Langmuir SPICE model from 6V6GTA.INC; ratings: built-in table; 6V6GTA Beam Power Tube PSpice Model 8/96, Rev. 1.0 (fp)",
  "family": "cl",
  "fam": "cl",
  "base": "pent",
@@ -20,7 +20,8 @@
   "Ih": 0.45,
   "ratingsFrom": "built-in table",
   "name": "6V6GTA (Child–Langmuir)",
-  "Pg2": 2.2
+  "Pg2": 2.2,
+  "notice": "6V6GTA Beam Power Tube PSpice Model 8/96, Rev. 1.0 (fp)"
  },
  "fit": null,
  "image": null,
@@ -33,6 +34,7 @@
    "G-S": 4.5e-12,
    "G-P": 6.999999999999999e-13,
    "P-K": 7.5e-12
-  }
+  },
+  "notice": "6V6GTA Beam Power Tube PSpice Model 8/96, Rev. 1.0 (fp)"
  }
 }

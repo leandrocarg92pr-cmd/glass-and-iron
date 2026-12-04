@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S7ct0tu",
  "name": "KT88 (Koren)",
- "notes": "Koren SPICE model from Tube.lib; ratings: built-in table",
+ "notes": "Koren SPICE model from Tube.lib; ratings: built-in table; This library was developed by Norman Koren.",
  "family": "koren",
  "fam": "koren",
  "base": "pent",
@@ -21,7 +21,8 @@
   "Ih": 1.6,
   "ratingsFrom": "built-in table",
   "name": "KT88 (Koren)",
-  "Pg2": 6
+  "Pg2": 6,
+  "notice": "This library was developed by Norman Koren."
  },
  "fit": null,
  "image": null,
@@ -29,6 +30,7 @@
  "spice": {
   "file": "Tube.lib",
   "subckt": "KT88",
-  "caps": {}
+  "caps": {},
+  "notice": "This library was developed by Norman Koren."
  }
 }

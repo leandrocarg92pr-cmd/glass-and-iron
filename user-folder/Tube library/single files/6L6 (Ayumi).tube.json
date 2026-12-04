@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S7o7f5e",
  "name": "6L6 (Ayumi)",
- "notes": "Ayumi SPICE model from 6L6.inc; ratings: built-in table; 6L6",
+ "notes": "Ayumi SPICE model from 6L6.inc; ratings: built-in table; 6L6; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "pent",
@@ -29,7 +29,8 @@
   "Ih": 0.9,
   "ratingsFrom": "built-in table",
   "name": "6L6 (Ayumi)",
-  "Pg2": 2.5
+  "Pg2": 2.5,
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -42,6 +43,7 @@
    "G1-K": 5.7e-12,
    "G1-G2": 3.8e-12,
    "A-K": 5.9e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

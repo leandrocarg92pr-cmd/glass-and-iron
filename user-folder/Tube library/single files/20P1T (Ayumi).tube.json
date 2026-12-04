@@ -3,7 +3,7 @@
  "v": 1,
  "id": "Shi3s9",
  "name": "20P1T (Ayumi)",
- "notes": "Ayumi SPICE model from 20P1T.inc; ratings: TDSL and datasheet table; 20P1T",
+ "notes": "Ayumi SPICE model from 20P1T.inc; ratings: TDSL and datasheet table; 20P1T; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -26,7 +26,8 @@
   "Ih": 0.2,
   "ratingsFrom": "TDSL and datasheet table",
   "name": "20P1T (Ayumi)",
-  "Pg2": 5
+  "Pg2": 5,
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -38,6 +39,7 @@
    "G-A": 9.5e-12,
    "G-K": 1.35e-11,
    "A-K": 1.05e-11
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

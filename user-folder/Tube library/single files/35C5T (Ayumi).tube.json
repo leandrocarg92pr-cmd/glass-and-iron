@@ -3,7 +3,7 @@
  "v": 1,
  "id": "Svsbhq",
  "name": "35C5T (Ayumi)",
- "notes": "Ayumi SPICE model from 35C5T.inc; ratings: TDSL and datasheet table; 35C5T",
+ "notes": "Ayumi SPICE model from 35C5T.inc; ratings: TDSL and datasheet table; 35C5T; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -26,7 +26,8 @@
   "Ih": 0.15,
   "ratingsFrom": "TDSL and datasheet table",
   "name": "35C5T (Ayumi)",
-  "Pg2": 1.1
+  "Pg2": 1.1,
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -38,6 +39,7 @@
    "G-A": 5.2000000000000005e-12,
    "G-K": 6.9e-12,
    "A-K": 8.4e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

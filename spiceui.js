@@ -12,7 +12,7 @@ function spiceNetlist(kind) {
   const sp = spiceState(), r = lastDesign, tr = tubeRes, P = tr.P, pp = S.topo === 'PP', M = P.model, tri = TUBE.isTri(M), md = tri ? 'tube-triode' : g2Mode(S.tube);
   const g = v => +(+v).toPrecision(6), notes = [];
   let sub = TUBE.spiceSubckt(M, 'PWR_TUBE');
-  if (!sub) { const c = TUBE.convertModel(M, 'koren', { Vmax: +S.tube.axV || 600, Vs: P.Vs || P.Vb, Imax: +S.tube.axI || 0.3 }); sub = TUBE.spiceSubckt(c.M, 'PWR_TUBE'); notes.push(`The ${FAM_NAME[famOf(M)] || M.type} model has no closed form; exported as its Koren fit (RMS ${fx(c.rms * 1e3, 1)} mA).`); }
+  if (!sub) { const c = TUBE.convertModel(M, 'koren', { Vmax: +S.tube.axV || 600, Vs: P.Vs || P.Vb, Imax: +S.tube.axI || 0.3 }); sub = TUBE.spiceSubckt({ ...c.M, notice: M.notice }, 'PWR_TUBE'); notes.push(`The ${FAM_NAME[famOf(M)] || M.type} model has no closed form; exported as its Koren fit (RMS ${fx(c.rms * 1e3, 1)} mA).`); }
   const rowOf = id => r.rows.find(q => q.id === id) || {}, W = S.W, out = W.find(w => w.role === 'out') || W.find(w => w.role !== 'pri');
   const Ns = rowOf(out.id).N || 1, RL = +out.val || 8, Rs = rowOf(out.id).Rdc || 0.01;
   const Rp = Math.max(0.01, W.filter(w => w.role === 'pri').reduce((a, w) => a + (rowOf(w.id).Rdc || 0), 0)), Np = r.Np;

@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S5j3dof",
  "name": "8417T (Ayumi)",
- "notes": "Ayumi SPICE model from 8417T.inc; ratings: TDSL and datasheet table; 8417T",
+ "notes": "Ayumi SPICE model from 8417T.inc; ratings: TDSL and datasheet table; 8417T; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -26,7 +26,8 @@
   "Ih": 1.6,
   "ratingsFrom": "TDSL and datasheet table",
   "name": "8417T (Ayumi)",
-  "Pg2": 5
+  "Pg2": 5,
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -38,6 +39,7 @@
    "G-A": 9.4e-12,
    "G-K": 1.2699999999999999e-11,
    "A-K": 8.1e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

@@ -185,7 +185,7 @@ table.res.diag tr.dg-black td{background:light-dark(#fde8e6,#2a1210)}
 .dgs{font-size:13px;font-weight:600;padding:3px 10px 3px 4px;border-radius:999px;border:1px solid var(--rule);display:inline-flex;align-items:center;gap:4px}.dgs .dgi{width:18px;height:18px;font-size:11px}.dgs.dg-black{color:inherit}.dgs.dg-red{color:var(--rdt)}.dgs.dg-yellow{color:var(--yet)}.dgs.dg-green{color:var(--okt)}.dgs.dg-blue{color:var(--blt)}
 .secnav .dg-btn-black{border-color:#111;background:#111;color:#ffd84d}.secnav .dg-btn-red{border-color:#d03b2f;color:var(--rdt)}.secnav .dg-btn-yellow{border-color:#d98e04;color:var(--yet)}.secnav .dg-btn-ok{color:var(--okt)}
 table.res.trade td:first-child{width:1%;padding-right:10px}table.res.trade td:nth-child(2),table.res.trade th:nth-child(2){text-align:left;white-space:normal;min-width:12em;font-family:inherit}
-table.lib td,table.lib th{text-align:left}table.lib td.num{text-align:right}
+table.lib td,table.lib th{text-align:left}table.lib td.num{text-align:right}table.lib td:nth-child(2){white-space:normal;min-width:18em}
 .kicker{margin:0 0 4px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--acct);font-weight:600}
 .fgrp{grid-column:1/-1;margin:10px 0 0;padding-bottom:3px;font-size:11.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--rule)}
 .fields>.fgrp:first-child{margin-top:0}.tctl .fgrp{margin:14px 0 8px}
@@ -1534,7 +1534,7 @@ function sampleModel(M, o = {}) {
 }
 function convertModel(M, fam, o = {}) {
   const base = isTri(M) ? 'tri' : 'pent', pts = sampleModel(M, o), r = fitFamily(fam, base, pts, { ...M, mu: M.mu > 0 ? M.mu : 10 }, []);
-  if (r.err) return r; const out = { ...r.M, Pa: M.Pa, Pg2: M.Pg2, Vh: M.Vh, Ih: M.Ih, name: M.name }; return { M: out, rms: r.rms, max: r.max, n: pts.length };
+  if (r.err) return r; const out = { ...r.M, Pa: M.Pa, Pg2: M.Pg2, Vh: M.Vh, Ih: M.Ih, name: M.name, ...(M.notice ? { notice: M.notice } : {}) }; return { M: out, rms: r.rms, max: r.max, n: pts.length };
 }
 function fitFamily(fam, base, pts, start, traces) {
   if (fam === 'ayumi') return fitAyumi(base, pts, start);
@@ -1592,17 +1592,20 @@ function spClassify(c) {
   if (T.some(l => /uramp\(V\(P,K\)\s*\*\s*ln/i.test(l))) return { why: 'extended Koren form with extra constants (not one of the supported families)' };
   return { why: 'formulation not recognised' };
 }
+// the authors' copyright and credit lines in a SPICE file's comments; they travel with the model (model.notice)
+const NOTICE = /copyright|all rights reserved|©|developed by|\brev\.\s*[\d.]+\s*\(\w+\)/i;
+const noticeLine = l => l.replace(/^\s*\*+/, '').replace(/\s+/g, ' ').replace(/\s*\*+\s*$/, '').trim();
 function parseSpice(text, file = '') {
   const raw = String(text).replace(/\r/g, '').split('\n').map(l => /^\s*\*/.test(l) ? l : l.replace(/\s;.*$/, '').replace(/;\s.*$/, '')), L = [];
   for (const l of raw) { if (/^\s*\+/.test(l) && L.length && !/^\s*\*/.test(L[L.length - 1])) L[L.length - 1] += ' ' + l.replace(/^\s*\+/, ''); else L.push(l); }
-  const tubes = [], skipped = []; let cur = null, note = '';
+  const tubes = [], skipped = []; let cur = null, note = '', mine = [], preamble = null; // mine: notices since the last subcircuit; preamble: those heading the file
   for (const r of L) {
     const l = r.replace(/\s;.*$/, '').replace(/^\s+/, '').trim(); if (!l) continue;
-    if (l.startsWith('*')) { const m = /(?:model|Type)\s*:\s*(.+)$/i.exec(l); if (m && !cur) note = m[1].trim(); continue; }
-    if (/^\.subckt\s/i.test(l)) { const t = l.split(/\s+/), pi = t.findIndex(x => /^params:?$/i.test(x)); cur = { name: t[1].replace(/\.$/, ''), nodes: t.slice(2, pi < 0 ? undefined : pi).filter(x => !/=/.test(x)), params: spParams(pi < 0 ? l.split(/\s+/).slice(2).filter(x => /=/.test(x)).join(' ') : t.slice(pi + 1).join(' '), {}), lines: [], caps: {} }; continue; }
+    if (l.startsWith('*')) { if (NOTICE.test(l)) { const t = noticeLine(l); if (t && !mine.includes(t)) mine.push(t); } const m = /(?:model|Type)\s*:\s*(.+)$/i.exec(l); if (m && !cur) note = m[1].trim(); continue; }
+    if (/^\.subckt\s/i.test(l)) { if (preamble === null) preamble = mine.slice(); const t = l.split(/\s+/), pi = t.findIndex(x => /^params:?$/i.test(x)); cur = { name: t[1].replace(/\.$/, ''), nodes: t.slice(2, pi < 0 ? undefined : pi).filter(x => !/=/.test(x)), params: spParams(pi < 0 ? l.split(/\s+/).slice(2).filter(x => /=/.test(x)).join(' ') : t.slice(pi + 1).join(' '), {}), lines: [], caps: {} }; continue; }
     if (/^\.ends/i.test(l)) {
-      if (cur) { const k = spClassify(cur); if (k.model) { const M = { ...k.model, ...ratingsFor(cur.name) }; tubes.push({ name: cur.name, family: k.family, base: isTri(M) ? 'tri' : 'pent', model: M, caps: cur.caps, file, note: [note, k.warn].filter(Boolean).join('; ') }); } else skipped.push({ name: cur.name, file, why: k.why }); }
-      cur = null; note = ''; continue;
+      if (cur) { const k = spClassify(cur); if (k.model) { const nt = (mine.length ? mine : preamble || []).join('; '), M = { ...k.model, ...ratingsFor(cur.name), ...(nt ? { notice: nt } : {}) }; tubes.push({ ...(nt ? { notice: nt } : {}), name: cur.name, family: k.family, base: isTri(M) ? 'tri' : 'pent', model: M, caps: cur.caps, file, note: [note, k.warn].filter(Boolean).join('; ') }); } else skipped.push({ name: cur.name, file, why: k.why }); }
+      cur = null; note = ''; mine = []; continue;
     }
     if (!cur) continue;
     if (/^\.?param\s/i.test(l)) { spParams(l, cur.params); continue; }
@@ -1790,7 +1793,7 @@ function limitsFor(M) {
 // one LTspice/ngspice subcircuit per tube, behavioural sources only; pins A G2 G1 K (pentode) or A G K (triode)
 function spiceSubckt(M, name) {
   const g = v => (+v).toPrecision(8), tri = isTri(M), A = 'V(A,K)', S = tri ? 'V(A,K)' : 'V(G2,K)', G = tri ? 'V(G,K)' : 'V(G1,K)', pos = x => `max(${x},0)`, pw = (x, e) => `pow(max(${x},0)+1e-15,${e})`;
-  const head = `.SUBCKT ${name} ${tri ? 'A G K' : 'A G2 G1 K'}`, out = [head]; const B = (n, expr) => out.push(`B${n} ${n} 0 V=${expr}`, `R${n} ${n} 0 1G`);
+  const head = `.SUBCKT ${name} ${tri ? 'A G K' : 'A G2 G1 K'}`, out = [...(M.notice ? [`* Source model: ${String(M.notice).replace(/[\r\n]+/g, ' ')}`] : []), head]; const B = (n, expr) => out.push(`B${n} ${n} 0 V=${expr}`, `R${n} ${n} 0 1G`);
   const t = M.type;
   if (t === 'tri' || t === 'pent') {
     const vo = M.vo ? `+${g(M.vo)}` : '';
@@ -3758,7 +3761,7 @@ let impPick = null, libQ = '';
 function spiceEntry(x) {
   const fam = x.family === 'koren' ? 'koren' : x.family;
   const nm = `${x.name} (${FAM_NAME[fam] || fam})`;
-  return { kind: 'txdesign-tube', v: 1, id: 'T' + Math.random().toString(36).slice(2, 10), name: nm, notes: `${FAM_NAME[fam] || fam} SPICE model from ${x.file}${x.model.ratingsFrom ? '; ratings: ' + x.model.ratingsFrom : ''}${x.note ? '; ' + x.note : ''}`, family: fam, fam, base: x.base, model: { ...x.model, name: nm }, fit: null, image: null, saved: new Date().toISOString(), spice: { file: x.file, subckt: x.name, caps: x.caps } };
+  return { kind: 'txdesign-tube', v: 1, id: 'T' + Math.random().toString(36).slice(2, 10), name: nm, notes: `${FAM_NAME[fam] || fam} SPICE model from ${x.file}${x.model.ratingsFrom ? '; ratings: ' + x.model.ratingsFrom : ''}${x.note ? '; ' + x.note : ''}${x.notice ? '; ' + x.notice : ''}`, family: fam, fam, base: x.base, model: { ...x.model, name: nm }, fit: null, image: null, saved: new Date().toISOString(), spice: { file: x.file, subckt: x.name, caps: x.caps, ...(x.notice ? { notice: x.notice } : {}) } };
 }
 const isPower = e => (e.model.Pa || 0) >= 8 && !/placeholder/.test(e.model.ratingsFrom || '');
 function pickHTML() {
@@ -3859,10 +3862,10 @@ document.addEventListener('change', async e => {
     // tube files (JSON) and SPICE model files (.inc .lib .txt .cir .mod) go to a picker first
     const got = [], skipped = [];
     await Promise.all([...t.files].map(f => new Promise(res => { const r = new FileReader(); r.onload = () => {
-      const txt = String(r.result); let o = null; try { o = JSON.parse(txt); } catch (e) {}
+      let txt; try { txt = new TextDecoder('utf-8', { fatal: true }).decode(r.result); } catch (e) { txt = new TextDecoder('latin1').decode(r.result); } let o = null; try { o = JSON.parse(txt); } catch (e) {}
       if (o && o.kind === 'txdesign-tube' && o.model) got.push(o); else if (o && o.kind === 'txdesign-tubelib' && Array.isArray(o.tubes)) got.push(...o.tubes.filter(x => x && x.model));
       else if (!o) { const p = TUBE.parseSpice(txt, f.name); p.tubes.forEach(x => got.push(spiceEntry(x))); skipped.push(...p.skipped); }
-      else fileMsg(`${f.name}: not a tube file.`); res(); }; r.readAsText(f, 'latin1'); })));
+      else fileMsg(`${f.name}: not a tube file.`); res(); }; r.readAsArrayBuffer(f); })));
     const seen = new Set(), have = new Set(libAll().map(e => e.name));
     impPick = { list: got.filter(e => { const k = e.name + '|' + (e.family || ''); if (seen.has(k)) return false; seen.add(k); return true; }).map(e => ({ e, on: !have.has(e.name) })), skipped, q: '' };
     t.value = ''; refreshFilesUI();
@@ -4211,7 +4214,7 @@ function spiceNetlist(kind) {
   const sp = spiceState(), r = lastDesign, tr = tubeRes, P = tr.P, pp = S.topo === 'PP', M = P.model, tri = TUBE.isTri(M), md = tri ? 'tube-triode' : g2Mode(S.tube);
   const g = v => +(+v).toPrecision(6), notes = [];
   let sub = TUBE.spiceSubckt(M, 'PWR_TUBE');
-  if (!sub) { const c = TUBE.convertModel(M, 'koren', { Vmax: +S.tube.axV || 600, Vs: P.Vs || P.Vb, Imax: +S.tube.axI || 0.3 }); sub = TUBE.spiceSubckt(c.M, 'PWR_TUBE'); notes.push(`The ${FAM_NAME[famOf(M)] || M.type} model has no closed form; exported as its Koren fit (RMS ${fx(c.rms * 1e3, 1)} mA).`); }
+  if (!sub) { const c = TUBE.convertModel(M, 'koren', { Vmax: +S.tube.axV || 600, Vs: P.Vs || P.Vb, Imax: +S.tube.axI || 0.3 }); sub = TUBE.spiceSubckt({ ...c.M, notice: M.notice }, 'PWR_TUBE'); notes.push(`The ${FAM_NAME[famOf(M)] || M.type} model has no closed form; exported as its Koren fit (RMS ${fx(c.rms * 1e3, 1)} mA).`); }
   const rowOf = id => r.rows.find(q => q.id === id) || {}, W = S.W, out = W.find(w => w.role === 'out') || W.find(w => w.role !== 'pri');
   const Ns = rowOf(out.id).N || 1, RL = +out.val || 8, Rs = rowOf(out.id).Rdc || 0.01;
   const Rp = Math.max(0.01, W.filter(w => w.role === 'pri').reduce((a, w) => a + (rowOf(w.id).Rdc || 0), 0)), Np = r.Np;
@@ -5183,7 +5186,7 @@ function effModel(t) {
     const c = TUBE.convertModel(t.model, sel, at); if (c.err) return t.model;
     t.conv = { fam: sel, src, M: c.M, rms: c.rms, max: c.max, at };
   }
-  return { ...t.conv.M, ...Object.fromEntries(TUBE.LIMIT_KEYS.filter(k => t.model[k] > 0).map(k => [k, t.model[k]])), Pa: t.model.Pa, Pg2: t.model.Pg2, Vh: t.model.Vh, Ih: t.model.Ih, name: (t.model.name || '') + ' (' + (CONV_FAMS.find(q => q[0] === sel) || [0, sel])[1] + ' fit)' };
+  return { ...t.conv.M, ...Object.fromEntries(TUBE.LIMIT_KEYS.filter(k => t.model[k] > 0).map(k => [k, t.model[k]])), Pa: t.model.Pa, Pg2: t.model.Pg2, Vh: t.model.Vh, Ih: t.model.Ih, ...(t.model.notice ? { notice: t.model.notice } : {}), name: (t.model.name || '') + ' (' + (CONV_FAMS.find(q => q[0] === sel) || [0, sel])[1] + ' fit)' };
 }
 function tubeParamsFull(st = S) {
   const S = st, t = S.tube, pp = S.topo === 'PP', tri = TUBE.isTri(t.model);

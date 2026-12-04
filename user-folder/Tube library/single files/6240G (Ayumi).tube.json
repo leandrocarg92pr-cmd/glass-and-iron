@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S1htoci",
  "name": "6240G (Ayumi)",
- "notes": "Ayumi SPICE model from 6240G.inc; ratings: unknown: placeholder 10 W; 6240G",
+ "notes": "Ayumi SPICE model from 6240G.inc; ratings: unknown: placeholder 10 W; 6240G; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -25,7 +25,8 @@
   "Vh": 6.3,
   "Ih": 0.5,
   "ratingsFrom": "unknown: placeholder 10 W",
-  "name": "6240G (Ayumi)"
+  "name": "6240G (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -37,6 +38,7 @@
    "G-A": 2.6000000000000002e-12,
    "G-K": 3.2e-12,
    "A-K": 1.2e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

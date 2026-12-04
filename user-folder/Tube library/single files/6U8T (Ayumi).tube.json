@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S522ktm",
  "name": "6U8T (Ayumi)",
- "notes": "Ayumi SPICE model from 6U8T.inc; ratings: TDSL and datasheet table; 6U8T",
+ "notes": "Ayumi SPICE model from 6U8T.inc; ratings: TDSL and datasheet table; 6U8T; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -25,7 +25,8 @@
   "Vh": 6.3,
   "Ih": 0.45,
   "ratingsFrom": "TDSL and datasheet table",
-  "name": "6U8T (Ayumi)"
+  "name": "6U8T (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -37,6 +38,7 @@
    "G-A": 1.8e-12,
    "G-K": 2.7999999999999998e-12,
    "A-K": 2e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

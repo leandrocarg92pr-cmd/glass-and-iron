@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S7dnhp0",
  "name": "12AT7 (Child–Langmuir)",
- "notes": "Child–Langmuir SPICE model from 12AT7.INC; ratings: built-in table",
+ "notes": "Child–Langmuir SPICE model from 12AT7.INC; ratings: built-in table; 12AT7 Triode PSpice Model 8/96, Rev. 1.0 (fp)",
  "family": "cl",
  "fam": "cl",
  "base": "tri",
@@ -16,7 +16,8 @@
   "Vh": 6.3,
   "Ih": 0.3,
   "ratingsFrom": "built-in table",
-  "name": "12AT7 (Child–Langmuir)"
+  "name": "12AT7 (Child–Langmuir)",
+  "notice": "12AT7 Triode PSpice Model 8/96, Rev. 1.0 (fp)"
  },
  "fit": null,
  "image": null,
@@ -28,6 +29,7 @@
    "G-K": 2.2000000000000003e-12,
    "G-P": 1.5e-12,
    "P-K": 5e-13
-  }
+  },
+  "notice": "12AT7 Triode PSpice Model 8/96, Rev. 1.0 (fp)"
  }
 }

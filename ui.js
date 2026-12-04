@@ -892,7 +892,7 @@ function effModel(t) {
     const c = TUBE.convertModel(t.model, sel, at); if (c.err) return t.model;
     t.conv = { fam: sel, src, M: c.M, rms: c.rms, max: c.max, at };
   }
-  return { ...t.conv.M, ...Object.fromEntries(TUBE.LIMIT_KEYS.filter(k => t.model[k] > 0).map(k => [k, t.model[k]])), Pa: t.model.Pa, Pg2: t.model.Pg2, Vh: t.model.Vh, Ih: t.model.Ih, name: (t.model.name || '') + ' (' + (CONV_FAMS.find(q => q[0] === sel) || [0, sel])[1] + ' fit)' };
+  return { ...t.conv.M, ...Object.fromEntries(TUBE.LIMIT_KEYS.filter(k => t.model[k] > 0).map(k => [k, t.model[k]])), Pa: t.model.Pa, Pg2: t.model.Pg2, Vh: t.model.Vh, Ih: t.model.Ih, ...(t.model.notice ? { notice: t.model.notice } : {}), name: (t.model.name || '') + ' (' + (CONV_FAMS.find(q => q[0] === sel) || [0, sel])[1] + ' fit)' };
 }
 function tubeParamsFull(st = S) {
   const S = st, t = S.tube, pp = S.topo === 'PP', tri = TUBE.isTri(t.model);

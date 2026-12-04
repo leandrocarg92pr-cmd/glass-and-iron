@@ -3,7 +3,7 @@
  "v": 1,
  "id": "Ss03p6",
  "name": "350BT (Ayumi)",
- "notes": "Ayumi SPICE model from 350BT.inc; ratings: unknown: placeholder 10 W; 350BT",
+ "notes": "Ayumi SPICE model from 350BT.inc; ratings: unknown: placeholder 10 W; 350BT; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -25,7 +25,8 @@
   "Vh": 6.3,
   "Ih": 0.5,
   "ratingsFrom": "unknown: placeholder 10 W",
-  "name": "350BT (Ayumi)"
+  "name": "350BT (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -37,6 +38,7 @@
    "G-A": 6.7e-12,
    "G-K": 9.300000000000001e-12,
    "A-K": 7.5e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S5nawzy",
  "name": "DA30 (Ayumi)",
- "notes": "Ayumi SPICE model from DA30.inc; ratings: unknown: placeholder 10 W; heater from table; DA30",
+ "notes": "Ayumi SPICE model from DA30.inc; ratings: unknown: placeholder 10 W; heater from table; DA30; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -25,7 +25,8 @@
   "Vh": 4,
   "Ih": 2,
   "ratingsFrom": "unknown: placeholder 10 W; heater from table",
-  "name": "DA30 (Ayumi)"
+  "name": "DA30 (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -37,6 +38,7 @@
    "G-A": 1.3e-11,
    "G-K": 1e-11,
    "A-K": 6.5e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

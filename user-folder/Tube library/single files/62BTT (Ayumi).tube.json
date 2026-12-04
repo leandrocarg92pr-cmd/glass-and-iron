@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S1lw9t5",
  "name": "62BTT (Ayumi)",
- "notes": "Ayumi SPICE model from 62BTT.inc; ratings: unknown: placeholder 10 W; 62BTT",
+ "notes": "Ayumi SPICE model from 62BTT.inc; ratings: unknown: placeholder 10 W; 62BTT; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -25,7 +25,8 @@
   "Vh": 6.3,
   "Ih": 0.5,
   "ratingsFrom": "unknown: placeholder 10 W",
-  "name": "62BTT (Ayumi)"
+  "name": "62BTT (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -37,6 +38,7 @@
    "G-A": 9.5e-12,
    "G-K": 1.35e-11,
    "A-K": 1.05e-11
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

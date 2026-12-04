@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S1mxlk1",
  "name": "6336 (Ayumi)",
- "notes": "Ayumi SPICE model from 6336.inc; ratings: TDSL and datasheet table; 6336",
+ "notes": "Ayumi SPICE model from 6336.inc; ratings: TDSL and datasheet table; 6336; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -25,7 +25,8 @@
   "Vh": 6.3,
   "Ih": 5,
   "ratingsFrom": "TDSL and datasheet table",
-  "name": "6336 (Ayumi)"
+  "name": "6336 (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -37,6 +38,7 @@
    "G-A": 1.6e-11,
    "G-K": 1.4e-11,
    "A-K": 5e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

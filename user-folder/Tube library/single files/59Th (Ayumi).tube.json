@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S1add1a",
  "name": "59Th (Ayumi)",
- "notes": "Ayumi SPICE model from 59Th.inc; ratings: unknown: placeholder 10 W; 59Th",
+ "notes": "Ayumi SPICE model from 59Th.inc; ratings: unknown: placeholder 10 W; 59Th; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -25,7 +25,8 @@
   "Vh": 6.3,
   "Ih": 0.5,
   "ratingsFrom": "unknown: placeholder 10 W",
-  "name": "59Th (Ayumi)"
+  "name": "59Th (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -37,6 +38,7 @@
    "G-A": 4e-12,
    "G-K": 4e-12,
    "A-K": 4e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

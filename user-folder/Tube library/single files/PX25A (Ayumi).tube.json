@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S6phb5e",
  "name": "PX25A (Ayumi)",
- "notes": "Ayumi SPICE model from PX25A.inc; ratings: built-in table; PX25A",
+ "notes": "Ayumi SPICE model from PX25A.inc; ratings: built-in table; PX25A; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -25,7 +25,8 @@
   "Vh": 4,
   "Ih": 2,
   "ratingsFrom": "built-in table",
-  "name": "PX25A (Ayumi)"
+  "name": "PX25A (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -37,6 +38,7 @@
    "G-A": 1.48e-11,
    "G-K": 1.14e-11,
    "A-K": 8.3e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S24nf15",
  "name": "6BL8P (Ayumi)",
- "notes": "Ayumi SPICE model from 6BL8P.inc; ratings: unknown: placeholder 10 W; 6BL8P",
+ "notes": "Ayumi SPICE model from 6BL8P.inc; ratings: unknown: placeholder 10 W; 6BL8P; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "pent",
@@ -28,7 +28,8 @@
   "Vh": 6.3,
   "Ih": 0.5,
   "ratingsFrom": "unknown: placeholder 10 W",
-  "name": "6BL8P (Ayumi)"
+  "name": "6BL8P (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -41,6 +42,7 @@
    "G1-K": 3.1e-12,
    "G1-G2": 2.1e-12,
    "A-K": 3.3999999999999996e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

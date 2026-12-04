@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S3kbold",
  "name": "6GB8T (Ayumi)",
- "notes": "Ayumi SPICE model from 6GB8T.inc; ratings: unknown: placeholder 10 W; 6GB8T",
+ "notes": "Ayumi SPICE model from 6GB8T.inc; ratings: unknown: placeholder 10 W; 6GB8T; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -25,7 +25,8 @@
   "Vh": 6.3,
   "Ih": 0.5,
   "ratingsFrom": "unknown: placeholder 10 W",
-  "name": "6GB8T (Ayumi)"
+  "name": "6GB8T (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -37,6 +38,7 @@
    "G-A": 1.0800000000000001e-11,
    "G-K": 1.34e-11,
    "A-K": 1.63e-11
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

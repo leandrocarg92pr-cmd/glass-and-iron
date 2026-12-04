@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S757zw0",
  "name": "6AN8P (Koren)",
- "notes": "Koren SPICE model from Tube.lib; ratings: TDSL and datasheet table",
+ "notes": "Koren SPICE model from Tube.lib; ratings: TDSL and datasheet table; This library was developed by Norman Koren.",
  "family": "koren",
  "fam": "koren",
  "base": "pent",
@@ -21,7 +21,8 @@
   "Ih": 0.45,
   "ratingsFrom": "TDSL and datasheet table",
   "name": "6AN8P (Koren)",
-  "Pg2": 0.55
+  "Pg2": 0.55,
+  "notice": "This library was developed by Norman Koren."
  },
  "fit": null,
  "image": null,
@@ -29,6 +30,7 @@
  "spice": {
   "file": "Tube.lib",
   "subckt": "6AN8P",
-  "caps": {}
+  "caps": {},
+  "notice": "This library was developed by Norman Koren."
  }
 }

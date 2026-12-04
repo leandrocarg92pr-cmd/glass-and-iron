@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S7hgzel",
  "name": "6L6GC (Child–Langmuir)",
- "notes": "Child–Langmuir SPICE model from 6L6GC.INC; ratings: built-in table",
+ "notes": "Child–Langmuir SPICE model from 6L6GC.INC; ratings: built-in table; 6L6GC Beam Power Tube PSpice Model 8/96, Rev. 1.0 (fp)",
  "family": "cl",
  "fam": "cl",
  "base": "pent",
@@ -20,7 +20,8 @@
   "Ih": 0.9,
   "ratingsFrom": "built-in table",
   "name": "6L6GC (Child–Langmuir)",
-  "Pg2": 5
+  "Pg2": 5,
+  "notice": "6L6GC Beam Power Tube PSpice Model 8/96, Rev. 1.0 (fp)"
  },
  "fit": null,
  "image": null,
@@ -33,6 +34,7 @@
    "G-S": 5e-12,
    "G-P": 6e-13,
    "P-K": 6.5e-12
-  }
+  },
+  "notice": "6L6GC Beam Power Tube PSpice Model 8/96, Rev. 1.0 (fp)"
  }
 }

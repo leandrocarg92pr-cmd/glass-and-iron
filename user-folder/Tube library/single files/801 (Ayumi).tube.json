@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S5exgmo",
  "name": "801 (Ayumi)",
- "notes": "Ayumi SPICE model from 801.inc; ratings: TDSL and datasheet table; heater assumed; 801",
+ "notes": "Ayumi SPICE model from 801.inc; ratings: TDSL and datasheet table; heater assumed; 801; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -25,7 +25,8 @@
   "Vh": 7.5,
   "Ih": 0.5,
   "ratingsFrom": "TDSL and datasheet table; heater assumed",
-  "name": "801 (Ayumi)"
+  "name": "801 (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -37,6 +38,7 @@
    "G-A": 6e-12,
    "G-K": 4.5e-12,
    "A-K": 1.5e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

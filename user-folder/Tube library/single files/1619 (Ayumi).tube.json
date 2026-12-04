@@ -3,7 +3,7 @@
  "v": 1,
  "id": "Sepfw4",
  "name": "1619 (Ayumi)",
- "notes": "Ayumi SPICE model from 1619.inc; ratings: unknown: placeholder 10 W; 1619",
+ "notes": "Ayumi SPICE model from 1619.inc; ratings: unknown: placeholder 10 W; 1619; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "pent",
@@ -28,7 +28,8 @@
   "Vh": 6.3,
   "Ih": 0.5,
   "ratingsFrom": "unknown: placeholder 10 W",
-  "name": "1619 (Ayumi)"
+  "name": "1619 (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -41,6 +42,7 @@
    "G1-K": 6.0999999999999995e-12,
    "G1-G2": 4.1e-12,
    "A-K": 1.2199999999999999e-11
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S48lv4p",
  "name": "6KM6T (Ayumi)",
- "notes": "Ayumi SPICE model from 6KM6T.inc; ratings: unknown: placeholder 10 W; 6KM6T",
+ "notes": "Ayumi SPICE model from 6KM6T.inc; ratings: unknown: placeholder 10 W; 6KM6T; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -25,7 +25,8 @@
   "Vh": 6.3,
   "Ih": 0.5,
   "ratingsFrom": "unknown: placeholder 10 W",
-  "name": "6KM6T (Ayumi)"
+  "name": "6KM6T (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -37,6 +38,7 @@
    "G-A": 9.6e-12,
    "G-K": 1.2599999999999999e-11,
    "A-K": 7.9e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S71r3de",
  "name": "EL34 (Koren)",
- "notes": "Koren SPICE model from Tube.lib; ratings: built-in table",
+ "notes": "Koren SPICE model from Tube.lib; ratings: built-in table; This library was developed by Norman Koren.",
  "family": "koren",
  "fam": "koren",
  "base": "pent",
@@ -21,7 +21,8 @@
   "Ih": 1.5,
   "ratingsFrom": "built-in table",
   "name": "EL34 (Koren)",
-  "Pg2": 8
+  "Pg2": 8,
+  "notice": "This library was developed by Norman Koren."
  },
  "fit": null,
  "image": null,
@@ -29,6 +30,7 @@
  "spice": {
   "file": "Tube.lib",
   "subckt": "EL34",
-  "caps": {}
+  "caps": {},
+  "notice": "This library was developed by Norman Koren."
  }
 }

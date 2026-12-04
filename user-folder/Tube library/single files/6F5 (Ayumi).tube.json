@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S3cvoro",
  "name": "6F5 (Ayumi)",
- "notes": "Ayumi SPICE model from 6F5.inc; ratings: unknown: placeholder 10 W; 6F5",
+ "notes": "Ayumi SPICE model from 6F5.inc; ratings: unknown: placeholder 10 W; 6F5; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -25,7 +25,8 @@
   "Vh": 6.3,
   "Ih": 0.5,
   "ratingsFrom": "unknown: placeholder 10 W",
-  "name": "6F5 (Ayumi)"
+  "name": "6F5 (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -37,6 +38,7 @@
    "G-A": 2e-12,
    "G-K": 6e-12,
    "A-K": 1.2e-11
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

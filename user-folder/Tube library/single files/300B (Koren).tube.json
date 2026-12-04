@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S77vt26",
  "name": "300B (Koren)",
- "notes": "Koren SPICE model from Tube.lib; ratings: built-in table",
+ "notes": "Koren SPICE model from Tube.lib; ratings: built-in table; This library was developed by Norman Koren.",
  "family": "koren",
  "fam": "koren",
  "base": "tri",
@@ -19,7 +19,8 @@
   "Vh": 5,
   "Ih": 1.2,
   "ratingsFrom": "built-in table",
-  "name": "300B (Koren)"
+  "name": "300B (Koren)",
+  "notice": "This library was developed by Norman Koren."
  },
  "fit": null,
  "image": null,
@@ -27,6 +28,7 @@
  "spice": {
   "file": "Tube.lib",
   "subckt": "300B",
-  "caps": {}
+  "caps": {},
+  "notice": "This library was developed by Norman Koren."
  }
 }

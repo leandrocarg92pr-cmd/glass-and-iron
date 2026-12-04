@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S6eneiv",
  "name": "KT33CT (Ayumi)",
- "notes": "Ayumi SPICE model from KT33CT.inc; ratings: built-in table; KT33CT",
+ "notes": "Ayumi SPICE model from KT33CT.inc; ratings: built-in table; KT33CT; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -26,7 +26,8 @@
   "Ih": 0.3,
   "ratingsFrom": "built-in table",
   "name": "KT33CT (Ayumi)",
-  "Pg2": 2.5
+  "Pg2": 2.5,
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -38,6 +39,7 @@
    "G-A": 8.4e-12,
    "G-K": 1.0800000000000001e-11,
    "A-K": 1.0900000000000001e-11
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

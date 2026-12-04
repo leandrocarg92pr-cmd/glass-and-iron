@@ -3,7 +3,7 @@
  "v": 1,
  "id": "Sc00xe",
  "name": "12GN7AT (Ayumi)",
- "notes": "Ayumi SPICE model from 12GN7AT.inc; ratings: TDSL and datasheet table; 12GN7AT",
+ "notes": "Ayumi SPICE model from 12GN7AT.inc; ratings: TDSL and datasheet table; 12GN7AT; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -26,7 +26,8 @@
   "Ih": 0.3,
   "ratingsFrom": "TDSL and datasheet table",
   "name": "12GN7AT (Ayumi)",
-  "Pg2": 1.5
+  "Pg2": 1.5,
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -38,6 +39,7 @@
    "G-A": 7.099999999999999e-12,
    "G-K": 1.0400000000000001e-11,
    "A-K": 3.9e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

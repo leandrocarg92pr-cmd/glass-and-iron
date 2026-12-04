@@ -3,7 +3,7 @@
  "v": 1,
  "id": "Siffn7",
  "name": "211 (Ayumi)",
- "notes": "Ayumi SPICE model from 211.inc; ratings: built-in table; 211",
+ "notes": "Ayumi SPICE model from 211.inc; ratings: built-in table; 211; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -25,7 +25,8 @@
   "Vh": 10,
   "Ih": 3.25,
   "ratingsFrom": "built-in table",
-  "name": "211 (Ayumi)"
+  "name": "211 (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -37,6 +38,7 @@
    "G-A": 1.4e-11,
    "G-K": 5.4000000000000004e-12,
    "A-K": 4.8e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S4yi2da",
  "name": "6SN7 (Ayumi)",
- "notes": "Ayumi SPICE model from 6SN7.inc; ratings: built-in table; 6SN7",
+ "notes": "Ayumi SPICE model from 6SN7.inc; ratings: built-in table; 6SN7; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -25,7 +25,8 @@
   "Vh": 6.3,
   "Ih": 0.6,
   "ratingsFrom": "built-in table",
-  "name": "6SN7 (Ayumi)"
+  "name": "6SN7 (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -37,6 +38,7 @@
    "G-A": 4e-12,
    "G-K": 3e-12,
    "A-K": 1.2e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

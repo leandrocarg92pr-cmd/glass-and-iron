@@ -28,6 +28,8 @@ transformadores de salida y de alimentación. Autor: Leandro Cargnelutti (leandr
 2. Pulsa **Importar archivos de válvula o SPICE** y elige `Tube library/tube-library.json`.
 3. Confirma con el botón que agrega las 276 (o desmarca antes las que no quieras).
 
+Las notas de cada válvula terminan con la línea de copyright o de crédito de su autor. Consérvala si compartes válvulas.
+
 La biblioteca queda guardada en el navegador. Si borras los datos del sitio, se pierde.
 
 ## Revisa los valores máximos de las válvulas

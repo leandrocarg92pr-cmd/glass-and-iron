@@ -28,6 +28,8 @@ By Leandro Cargnelutti (leandrocarg92pr@gmail.com).
 2. Press **Import tube or SPICE files** and choose `Tube library/tube-library.json`.
 3. Press **Add 276 to the library** (or untick what you do not want first).
 
+Each entry's notes end with its author's copyright or credit line. Keep it when you share entries.
+
 The browser keeps the library. Clearing the browser's site data erases it.
 
 ## Check the tube ratings

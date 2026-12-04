@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S2jbpts",
  "name": "6C33CB (Ayumi)",
- "notes": "Ayumi SPICE model from 6C33CB.inc; ratings: built-in table; 6C33CB",
+ "notes": "Ayumi SPICE model from 6C33CB.inc; ratings: built-in table; 6C33CB; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -25,7 +25,8 @@
   "Vh": 6.3,
   "Ih": 6.6,
   "ratingsFrom": "built-in table",
-  "name": "6C33CB (Ayumi)"
+  "name": "6C33CB (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -37,6 +38,7 @@
    "G-A": 3.0999999999999996e-11,
    "G-K": 3e-11,
    "A-K": 1.05e-11
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

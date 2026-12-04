@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S3if4iv",
  "name": "6GB5T (Ayumi)",
- "notes": "Ayumi SPICE model from 6GB5T.inc; ratings: TDSL and datasheet table; 6GB5T",
+ "notes": "Ayumi SPICE model from 6GB5T.inc; ratings: TDSL and datasheet table; 6GB5T; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -26,7 +26,8 @@
   "Ih": 1.38,
   "ratingsFrom": "TDSL and datasheet table",
   "name": "6GB5T (Ayumi)",
-  "Pg2": 6
+  "Pg2": 6,
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -38,6 +39,7 @@
    "G-A": 1.0400000000000001e-11,
    "G-K": 1.29e-11,
    "A-K": 9.4e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S5shm2a",
  "name": "EC86 (Ayumi)",
- "notes": "Ayumi SPICE model from EC86.inc; ratings: unknown: placeholder 10 W; heater from table; EC86",
+ "notes": "Ayumi SPICE model from EC86.inc; ratings: unknown: placeholder 10 W; heater from table; EC86; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -25,7 +25,8 @@
   "Vh": 6.3,
   "Ih": 0.175,
   "ratingsFrom": "unknown: placeholder 10 W; heater from table",
-  "name": "EC86 (Ayumi)"
+  "name": "EC86 (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -37,6 +38,7 @@
    "G-A": 2.2000000000000003e-12,
    "G-K": 3.5e-12,
    "A-K": 2e-13
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

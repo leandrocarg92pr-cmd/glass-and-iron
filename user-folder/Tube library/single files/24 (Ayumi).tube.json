@@ -3,7 +3,7 @@
  "v": 1,
  "id": "Sjws25",
  "name": "24 (Ayumi)",
- "notes": "Ayumi SPICE model from 24.inc; ratings: unknown: placeholder 10 W; heater from table; 24",
+ "notes": "Ayumi SPICE model from 24.inc; ratings: unknown: placeholder 10 W; heater from table; 24; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "pent",
@@ -28,7 +28,8 @@
   "Vh": 2.5,
   "Ih": 1.75,
   "ratingsFrom": "unknown: placeholder 10 W; heater from table",
-  "name": "24 (Ayumi)"
+  "name": "24 (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -41,6 +42,7 @@
    "G1-K": 3.2e-12,
    "G1-G2": 2.1e-12,
    "A-K": 1.05e-11
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S768ntc",
  "name": "2A3 (Koren)",
- "notes": "Koren SPICE model from Tube.lib; ratings: built-in table",
+ "notes": "Koren SPICE model from Tube.lib; ratings: built-in table; This library was developed by Norman Koren.",
  "family": "koren",
  "fam": "koren",
  "base": "tri",
@@ -19,7 +19,8 @@
   "Vh": 2.5,
   "Ih": 2.5,
   "ratingsFrom": "built-in table",
-  "name": "2A3 (Koren)"
+  "name": "2A3 (Koren)",
+  "notice": "This library was developed by Norman Koren."
  },
  "fit": null,
  "image": null,
@@ -27,6 +28,7 @@
  "spice": {
   "file": "Tube.lib",
   "subckt": "2A3",
-  "caps": {}
+  "caps": {},
+  "notice": "This library was developed by Norman Koren."
  }
 }

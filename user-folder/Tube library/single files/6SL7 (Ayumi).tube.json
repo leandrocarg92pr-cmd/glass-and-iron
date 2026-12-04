@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S4x8ti1",
  "name": "6SL7 (Ayumi)",
- "notes": "Ayumi SPICE model from 6SL7.inc; ratings: built-in table; 6SL7",
+ "notes": "Ayumi SPICE model from 6SL7.inc; ratings: built-in table; 6SL7; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -25,7 +25,8 @@
   "Vh": 6.3,
   "Ih": 0.3,
   "ratingsFrom": "built-in table",
-  "name": "6SL7 (Ayumi)"
+  "name": "6SL7 (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -37,6 +38,7 @@
    "G-A": 2.7999999999999998e-12,
    "G-K": 3.3999999999999996e-12,
    "A-K": 3.8e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

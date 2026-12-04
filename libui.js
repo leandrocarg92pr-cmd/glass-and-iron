@@ -107,7 +107,7 @@ let impPick = null, libQ = '';
 function spiceEntry(x) {
   const fam = x.family === 'koren' ? 'koren' : x.family;
   const nm = `${x.name} (${FAM_NAME[fam] || fam})`;
-  return { kind: 'txdesign-tube', v: 1, id: 'T' + Math.random().toString(36).slice(2, 10), name: nm, notes: `${FAM_NAME[fam] || fam} SPICE model from ${x.file}${x.model.ratingsFrom ? '; ratings: ' + x.model.ratingsFrom : ''}${x.note ? '; ' + x.note : ''}`, family: fam, fam, base: x.base, model: { ...x.model, name: nm }, fit: null, image: null, saved: new Date().toISOString(), spice: { file: x.file, subckt: x.name, caps: x.caps } };
+  return { kind: 'txdesign-tube', v: 1, id: 'T' + Math.random().toString(36).slice(2, 10), name: nm, notes: `${FAM_NAME[fam] || fam} SPICE model from ${x.file}${x.model.ratingsFrom ? '; ratings: ' + x.model.ratingsFrom : ''}${x.note ? '; ' + x.note : ''}${x.notice ? '; ' + x.notice : ''}`, family: fam, fam, base: x.base, model: { ...x.model, name: nm }, fit: null, image: null, saved: new Date().toISOString(), spice: { file: x.file, subckt: x.name, caps: x.caps, ...(x.notice ? { notice: x.notice } : {}) } };
 }
 const isPower = e => (e.model.Pa || 0) >= 8 && !/placeholder/.test(e.model.ratingsFrom || '');
 function pickHTML() {
@@ -208,10 +208,10 @@ document.addEventListener('change', async e => {
     // tube files (JSON) and SPICE model files (.inc .lib .txt .cir .mod) go to a picker first
     const got = [], skipped = [];
     await Promise.all([...t.files].map(f => new Promise(res => { const r = new FileReader(); r.onload = () => {
-      const txt = String(r.result); let o = null; try { o = JSON.parse(txt); } catch (e) {}
+      let txt; try { txt = new TextDecoder('utf-8', { fatal: true }).decode(r.result); } catch (e) { txt = new TextDecoder('latin1').decode(r.result); } let o = null; try { o = JSON.parse(txt); } catch (e) {}
       if (o && o.kind === 'txdesign-tube' && o.model) got.push(o); else if (o && o.kind === 'txdesign-tubelib' && Array.isArray(o.tubes)) got.push(...o.tubes.filter(x => x && x.model));
       else if (!o) { const p = TUBE.parseSpice(txt, f.name); p.tubes.forEach(x => got.push(spiceEntry(x))); skipped.push(...p.skipped); }
-      else fileMsg(`${f.name}: not a tube file.`); res(); }; r.readAsText(f, 'latin1'); })));
+      else fileMsg(`${f.name}: not a tube file.`); res(); }; r.readAsArrayBuffer(f); })));
     const seen = new Set(), have = new Set(libAll().map(e => e.name));
     impPick = { list: got.filter(e => { const k = e.name + '|' + (e.family || ''); if (seen.has(k)) return false; seen.add(k); return true; }).map(e => ({ e, on: !have.has(e.name) })), skipped, q: '' };
     t.value = ''; refreshFilesUI();

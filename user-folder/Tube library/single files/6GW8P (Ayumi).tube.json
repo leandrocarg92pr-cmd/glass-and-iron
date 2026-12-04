@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S3lbbp2",
  "name": "6GW8P (Ayumi)",
- "notes": "Ayumi SPICE model from 6GW8P.inc; ratings: unknown: placeholder 10 W; heater from table; 6GW8P",
+ "notes": "Ayumi SPICE model from 6GW8P.inc; ratings: unknown: placeholder 10 W; heater from table; 6GW8P; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "pent",
@@ -28,7 +28,8 @@
   "Vh": 6.3,
   "Ih": 0.66,
   "ratingsFrom": "unknown: placeholder 10 W; heater from table",
-  "name": "6GW8P (Ayumi)"
+  "name": "6GW8P (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -41,6 +42,7 @@
    "G1-K": 5.7999999999999995e-12,
    "G1-G2": 3.8e-12,
    "A-K": 7.6e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S49y3o",
  "name": "12AU7 (Ayumi)",
- "notes": "Ayumi SPICE model from 12AU7.inc; ratings: built-in table; 12AU7",
+ "notes": "Ayumi SPICE model from 12AU7.inc; ratings: built-in table; 12AU7; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -25,7 +25,8 @@
   "Vh": 6.3,
   "Ih": 0.3,
   "ratingsFrom": "built-in table",
-  "name": "12AU7 (Ayumi)"
+  "name": "12AU7 (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -37,6 +38,7 @@
    "G-A": 1.5e-12,
    "G-K": 1.6e-12,
    "A-K": 4e-13
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

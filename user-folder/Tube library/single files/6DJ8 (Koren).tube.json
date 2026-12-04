@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S7a0e3l",
  "name": "6DJ8 (Koren)",
- "notes": "Koren SPICE model from Tube.lib; ratings: built-in table",
+ "notes": "Koren SPICE model from Tube.lib; ratings: built-in table; This library was developed by Norman Koren.",
  "family": "koren",
  "fam": "koren",
  "base": "tri",
@@ -19,7 +19,8 @@
   "Vh": 6.3,
   "Ih": 0.365,
   "ratingsFrom": "built-in table",
-  "name": "6DJ8 (Koren)"
+  "name": "6DJ8 (Koren)",
+  "notice": "This library was developed by Norman Koren."
  },
  "fit": null,
  "image": null,
@@ -27,6 +28,7 @@
  "spice": {
   "file": "Tube.lib",
   "subckt": "6DJ8",
-  "caps": {}
+  "caps": {},
+  "notice": "This library was developed by Norman Koren."
  }
 }

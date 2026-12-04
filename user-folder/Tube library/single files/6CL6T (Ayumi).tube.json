@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S2x5umh",
  "name": "6CL6T (Ayumi)",
- "notes": "Ayumi SPICE model from 6CL6T.inc; ratings: unknown: placeholder 10 W; heater from table; 6CL6T",
+ "notes": "Ayumi SPICE model from 6CL6T.inc; ratings: unknown: placeholder 10 W; heater from table; 6CL6T; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -25,7 +25,8 @@
   "Vh": 6.3,
   "Ih": 0.65,
   "ratingsFrom": "unknown: placeholder 10 W; heater from table",
-  "name": "6CL6T (Ayumi)"
+  "name": "6CL6T (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -37,6 +38,7 @@
    "G-A": 4.5e-12,
    "G-K": 6.5e-12,
    "A-K": 5.4000000000000004e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

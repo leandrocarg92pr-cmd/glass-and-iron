@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S3o7st2",
  "name": "6GY5T (Ayumi)",
- "notes": "Ayumi SPICE model from 6GY5T.inc; ratings: TDSL and datasheet table; 6GY5T",
+ "notes": "Ayumi SPICE model from 6GY5T.inc; ratings: TDSL and datasheet table; 6GY5T; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -26,7 +26,8 @@
   "Ih": 1.5,
   "ratingsFrom": "TDSL and datasheet table",
   "name": "6GY5T (Ayumi)",
-  "Pg2": 3.5
+  "Pg2": 3.5,
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -38,6 +39,7 @@
    "G-A": 9.1e-12,
    "G-K": 1.29e-11,
    "A-K": 8.5e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

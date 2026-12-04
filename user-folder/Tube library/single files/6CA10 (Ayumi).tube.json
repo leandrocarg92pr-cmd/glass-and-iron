@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S2n41o7",
  "name": "6CA10 (Ayumi)",
- "notes": "Ayumi SPICE model from 6CA10.inc; ratings: unknown: placeholder 10 W; 6CA10",
+ "notes": "Ayumi SPICE model from 6CA10.inc; ratings: unknown: placeholder 10 W; 6CA10; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -25,7 +25,8 @@
   "Vh": 6.3,
   "Ih": 0.5,
   "ratingsFrom": "unknown: placeholder 10 W",
-  "name": "6CA10 (Ayumi)"
+  "name": "6CA10 (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -37,6 +38,7 @@
    "G-A": 1.6e-11,
    "G-K": 2.4e-11,
    "A-K": 1.6e-11
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

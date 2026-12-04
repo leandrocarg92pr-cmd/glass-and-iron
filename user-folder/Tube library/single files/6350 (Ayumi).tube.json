@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S1n7rdm",
  "name": "6350 (Ayumi)",
- "notes": "Ayumi SPICE model from 6350.inc; ratings: TDSL and datasheet table; 6350",
+ "notes": "Ayumi SPICE model from 6350.inc; ratings: TDSL and datasheet table; 6350; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -25,7 +25,8 @@
   "Vh": 6.3,
   "Ih": 0.6,
   "ratingsFrom": "TDSL and datasheet table",
-  "name": "6350 (Ayumi)"
+  "name": "6350 (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -37,6 +38,7 @@
    "G-A": 3.2e-12,
    "G-K": 3.6e-12,
    "A-K": 6e-13
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

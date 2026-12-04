@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S1jbr68",
  "name": "6267T (Ayumi)",
- "notes": "Ayumi SPICE model from 6267T.inc; ratings: TDSL and datasheet table; 6267T",
+ "notes": "Ayumi SPICE model from 6267T.inc; ratings: TDSL and datasheet table; 6267T; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -26,7 +26,8 @@
   "Ih": 0.2,
   "ratingsFrom": "TDSL and datasheet table",
   "name": "6267T (Ayumi)",
-  "Pg2": 0.2
+  "Pg2": 0.2,
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -38,6 +39,7 @@
    "G-A": 1.6e-12,
    "G-K": 2.3e-12,
    "A-K": 5.3e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

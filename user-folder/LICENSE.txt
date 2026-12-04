@@ -15,7 +15,13 @@ Designs you create with the app are yours. Nothing here is a warranty.
 Tube library (third-party models, NOT covered by the licence above)
 The entries are model parameters imported from SPICE files by their authors, among them
 Ayumi Nakabayashi (Ayumi models) and Norman Koren (Koren models), plus Child-Langmuir
-(Leach/Rydel form) models. Each entry names its source file in its notes. The rights of the
-original authors apply. See the manual's References.
+(Leach/Rydel form) models. Each entry names its source file in its notes and carries that
+file's copyright or credit line. Keep those lines when you copy or
+convert entries. The rights of the original authors apply. See the
+manual's References.
+
+- Ayumi models: Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.
+- Koren models: This library was developed by Norman Koren.
+- Child-Langmuir models: PSpice models marked "Rev. 1.0 (fp)", 8/96 and 9/96.
 
 Built with the help of Claude (Anthropic).

@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S7g2rvi",
  "name": "6DJ8 (Child–Langmuir)",
- "notes": "Child–Langmuir SPICE model from 6DJ8.INC; ratings: built-in table",
+ "notes": "Child–Langmuir SPICE model from 6DJ8.INC; ratings: built-in table; 6DJ8 Triode PSpice Model 9/96, Rev. 1.0 (fp)",
  "family": "cl",
  "fam": "cl",
  "base": "tri",
@@ -16,7 +16,8 @@
   "Vh": 6.3,
   "Ih": 0.365,
   "ratingsFrom": "built-in table",
-  "name": "6DJ8 (Child–Langmuir)"
+  "name": "6DJ8 (Child–Langmuir)",
+  "notice": "6DJ8 Triode PSpice Model 9/96, Rev. 1.0 (fp)"
  },
  "fit": null,
  "image": null,
@@ -28,6 +29,7 @@
    "G-K": 3.1e-12,
    "G-P": 1.3999999999999999e-12,
    "P-K": 1.8e-13
-  }
+  },
+  "notice": "6DJ8 Triode PSpice Model 9/96, Rev. 1.0 (fp)"
  }
 }

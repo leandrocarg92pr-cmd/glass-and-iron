@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S7nd9z8",
  "name": "WE300B (Child–Langmuir)",
- "notes": "Child–Langmuir SPICE model from WE300B.INC; ratings: built-in table",
+ "notes": "Child–Langmuir SPICE model from WE300B.INC; ratings: built-in table; WE300B Triode PSpice Model 8/96, Rev. 1.0 (fp)",
  "family": "cl",
  "fam": "cl",
  "base": "tri",
@@ -16,7 +16,8 @@
   "Vh": 5,
   "Ih": 1.2,
   "ratingsFrom": "built-in table",
-  "name": "WE300B (Child–Langmuir)"
+  "name": "WE300B (Child–Langmuir)",
+  "notice": "WE300B Triode PSpice Model 8/96, Rev. 1.0 (fp)"
  },
  "fit": null,
  "image": null,
@@ -28,6 +29,7 @@
    "G-K": 9e-12,
    "G-P": 1.5e-11,
    "P-K": 4.3e-12
-  }
+  },
+  "notice": "WE300B Triode PSpice Model 8/96, Rev. 1.0 (fp)"
  }
 }

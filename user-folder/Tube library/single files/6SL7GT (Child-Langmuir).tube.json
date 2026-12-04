@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S7iyp5o",
  "name": "6SL7GT (Child–Langmuir)",
- "notes": "Child–Langmuir SPICE model from 6SL7GT.INC; ratings: built-in table",
+ "notes": "Child–Langmuir SPICE model from 6SL7GT.INC; ratings: built-in table; 6SL7GT Triode PSpice Model 8/96, Rev. 1.0 (fp)",
  "family": "cl",
  "fam": "cl",
  "base": "tri",
@@ -16,7 +16,8 @@
   "Vh": 6.3,
   "Ih": 0.3,
   "ratingsFrom": "built-in table",
-  "name": "6SL7GT (Child–Langmuir)"
+  "name": "6SL7GT (Child–Langmuir)",
+  "notice": "6SL7GT Triode PSpice Model 8/96, Rev. 1.0 (fp)"
  },
  "fit": null,
  "image": null,
@@ -28,6 +29,7 @@
    "G-K": 3.2e-12,
    "G-P": 2.7999999999999998e-12,
    "P-K": 3.5e-12
-  }
+  },
+  "notice": "6SL7GT Triode PSpice Model 8/96, Rev. 1.0 (fp)"
  }
 }

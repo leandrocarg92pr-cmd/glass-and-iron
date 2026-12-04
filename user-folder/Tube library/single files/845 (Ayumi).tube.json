@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S5klt94",
  "name": "845 (Ayumi)",
- "notes": "Ayumi SPICE model from 845.inc; ratings: built-in table; 845",
+ "notes": "Ayumi SPICE model from 845.inc; ratings: built-in table; 845; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -25,7 +25,8 @@
   "Vh": 10,
   "Ih": 3.25,
   "ratingsFrom": "built-in table",
-  "name": "845 (Ayumi)"
+  "name": "845 (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -37,6 +38,7 @@
    "G-A": 1.35e-11,
    "G-K": 6e-12,
    "A-K": 6.5e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

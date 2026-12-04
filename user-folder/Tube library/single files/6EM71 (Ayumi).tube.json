@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S39zm3i",
  "name": "6EM71 (Ayumi)",
- "notes": "Ayumi SPICE model from 6EM71.inc; ratings: TDSL and datasheet table; 6EM71",
+ "notes": "Ayumi SPICE model from 6EM71.inc; ratings: TDSL and datasheet table; 6EM71; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -25,7 +25,8 @@
   "Vh": 6.3,
   "Ih": 0.925,
   "ratingsFrom": "TDSL and datasheet table",
-  "name": "6EM71 (Ayumi)"
+  "name": "6EM71 (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -37,6 +38,7 @@
    "G-A": 4.8e-12,
    "G-K": 2.2000000000000003e-12,
    "A-K": 6e-13
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

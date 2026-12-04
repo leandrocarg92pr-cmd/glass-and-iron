@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S1r3ca0",
  "name": "6900 (Ayumi)",
- "notes": "Ayumi SPICE model from 6900.inc; ratings: unknown: placeholder 10 W; 6900",
+ "notes": "Ayumi SPICE model from 6900.inc; ratings: unknown: placeholder 10 W; 6900; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -25,7 +25,8 @@
   "Vh": 6.3,
   "Ih": 0.5,
   "ratingsFrom": "unknown: placeholder 10 W",
-  "name": "6900 (Ayumi)"
+  "name": "6900 (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -37,6 +38,7 @@
    "G-A": 5.2000000000000005e-12,
    "G-K": 8e-12,
    "A-K": 1e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

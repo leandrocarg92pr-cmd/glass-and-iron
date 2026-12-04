@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S2fki5s",
  "name": "6BR7 (Ayumi)",
- "notes": "Ayumi SPICE model from 6BR7.inc; ratings: unknown: placeholder 10 W; heater from table; 6BR7",
+ "notes": "Ayumi SPICE model from 6BR7.inc; ratings: unknown: placeholder 10 W; heater from table; 6BR7; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "pent",
@@ -28,7 +28,8 @@
   "Vh": 6.3,
   "Ih": 0.15,
   "ratingsFrom": "unknown: placeholder 10 W; heater from table",
-  "name": "6BR7 (Ayumi)"
+  "name": "6BR7 (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -41,6 +42,7 @@
    "G1-K": 2.4e-12,
    "G1-G2": 1.6e-12,
    "A-K": 4e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

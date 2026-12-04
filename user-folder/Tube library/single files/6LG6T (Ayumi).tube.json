@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S4if1ll",
  "name": "6LG6T (Ayumi)",
- "notes": "Ayumi SPICE model from 6LG6T.inc; ratings: TDSL and datasheet table; 6LG6T",
+ "notes": "Ayumi SPICE model from 6LG6T.inc; ratings: TDSL and datasheet table; 6LG6T; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -26,7 +26,8 @@
   "Ih": 2,
   "ratingsFrom": "TDSL and datasheet table",
   "name": "6LG6T (Ayumi)",
-  "Pg2": 5
+  "Pg2": 5,
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -38,6 +39,7 @@
    "G-A": 1.05e-11,
    "G-K": 1.45e-11,
    "A-K": 1.2199999999999999e-11
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

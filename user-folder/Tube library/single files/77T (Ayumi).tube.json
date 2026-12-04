@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S5dweh9",
  "name": "77T (Ayumi)",
- "notes": "Ayumi SPICE model from 77T.inc; ratings: TDSL and datasheet table; 77T",
+ "notes": "Ayumi SPICE model from 77T.inc; ratings: TDSL and datasheet table; 77T; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -26,7 +26,8 @@
   "Ih": 0.3,
   "ratingsFrom": "TDSL and datasheet table",
   "name": "77T (Ayumi)",
-  "Pg2": 0.1
+  "Pg2": 0.1,
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -38,6 +39,7 @@
    "G-A": 1.9e-12,
    "G-K": 2.7999999999999998e-12,
    "A-K": 1.0999999999999999e-11
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

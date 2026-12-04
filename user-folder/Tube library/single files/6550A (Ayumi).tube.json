@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S1pgqn3",
  "name": "6550A (Ayumi)",
- "notes": "Ayumi SPICE model from 6550A.inc; ratings: built-in table; 6550A",
+ "notes": "Ayumi SPICE model from 6550A.inc; ratings: built-in table; 6550A; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "pent",
@@ -29,7 +29,8 @@
   "Ih": 1.6,
   "ratingsFrom": "built-in table",
   "name": "6550A (Ayumi)",
-  "Pg2": 6
+  "Pg2": 6,
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -42,6 +43,7 @@
    "G1-K": 8.6e-12,
    "G1-G2": 5.7e-12,
    "A-K": 9.2e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

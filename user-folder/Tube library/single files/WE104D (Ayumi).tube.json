@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S6ulqd6",
  "name": "WE104D (Ayumi)",
- "notes": "Ayumi SPICE model from WE104D.inc; ratings: unknown: placeholder 10 W; WE104D",
+ "notes": "Ayumi SPICE model from WE104D.inc; ratings: unknown: placeholder 10 W; WE104D; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -25,7 +25,8 @@
   "Vh": 6.3,
   "Ih": 0.5,
   "ratingsFrom": "unknown: placeholder 10 W",
-  "name": "WE104D (Ayumi)"
+  "name": "WE104D (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -37,6 +38,7 @@
    "G-A": 4.9000000000000005e-12,
    "G-K": 4.1e-12,
    "A-K": 3.3999999999999996e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S7b3vcy",
  "name": "6L6GC (Koren)",
- "notes": "Koren SPICE model from Tube.lib; ratings: built-in table",
+ "notes": "Koren SPICE model from Tube.lib; ratings: built-in table; This library was developed by Norman Koren.",
  "family": "koren",
  "fam": "koren",
  "base": "pent",
@@ -21,7 +21,8 @@
   "Ih": 0.9,
   "ratingsFrom": "built-in table",
   "name": "6L6GC (Koren)",
-  "Pg2": 5
+  "Pg2": 5,
+  "notice": "This library was developed by Norman Koren."
  },
  "fit": null,
  "image": null,
@@ -29,6 +30,7 @@
  "spice": {
   "file": "Tube.lib",
   "subckt": "6L6GC",
-  "caps": {}
+  "caps": {},
+  "notice": "This library was developed by Norman Koren."
  }
 }

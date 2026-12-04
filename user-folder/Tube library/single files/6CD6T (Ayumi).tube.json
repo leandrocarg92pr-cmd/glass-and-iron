@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S2t52g3",
  "name": "6CD6T (Ayumi)",
- "notes": "Ayumi SPICE model from 6CD6T.inc; ratings: TDSL and datasheet table; 6CD6T",
+ "notes": "Ayumi SPICE model from 6CD6T.inc; ratings: TDSL and datasheet table; 6CD6T; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -26,7 +26,8 @@
   "Ih": 2.5,
   "ratingsFrom": "TDSL and datasheet table",
   "name": "6CD6T (Ayumi)",
-  "Pg2": 3
+  "Pg2": 3,
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -38,6 +39,7 @@
    "G-A": 9.5e-12,
    "G-K": 1.2599999999999999e-11,
    "A-K": 7.5e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

@@ -565,7 +565,7 @@ function sampleModel(M, o = {}) {
 }
 function convertModel(M, fam, o = {}) {
   const base = isTri(M) ? 'tri' : 'pent', pts = sampleModel(M, o), r = fitFamily(fam, base, pts, { ...M, mu: M.mu > 0 ? M.mu : 10 }, []);
-  if (r.err) return r; const out = { ...r.M, Pa: M.Pa, Pg2: M.Pg2, Vh: M.Vh, Ih: M.Ih, name: M.name }; return { M: out, rms: r.rms, max: r.max, n: pts.length };
+  if (r.err) return r; const out = { ...r.M, Pa: M.Pa, Pg2: M.Pg2, Vh: M.Vh, Ih: M.Ih, name: M.name, ...(M.notice ? { notice: M.notice } : {}) }; return { M: out, rms: r.rms, max: r.max, n: pts.length };
 }
 function fitFamily(fam, base, pts, start, traces) {
   if (fam === 'ayumi') return fitAyumi(base, pts, start);
@@ -623,17 +623,20 @@ function spClassify(c) {
   if (T.some(l => /uramp\(V\(P,K\)\s*\*\s*ln/i.test(l))) return { why: 'extended Koren form with extra constants (not one of the supported families)' };
   return { why: 'formulation not recognised' };
 }
+// the authors' copyright and credit lines in a SPICE file's comments; they travel with the model (model.notice)
+const NOTICE = /copyright|all rights reserved|©|developed by|\brev\.\s*[\d.]+\s*\(\w+\)/i;
+const noticeLine = l => l.replace(/^\s*\*+/, '').replace(/\s+/g, ' ').replace(/\s*\*+\s*$/, '').trim();
 function parseSpice(text, file = '') {
   const raw = String(text).replace(/\r/g, '').split('\n').map(l => /^\s*\*/.test(l) ? l : l.replace(/\s;.*$/, '').replace(/;\s.*$/, '')), L = [];
   for (const l of raw) { if (/^\s*\+/.test(l) && L.length && !/^\s*\*/.test(L[L.length - 1])) L[L.length - 1] += ' ' + l.replace(/^\s*\+/, ''); else L.push(l); }
-  const tubes = [], skipped = []; let cur = null, note = '';
+  const tubes = [], skipped = []; let cur = null, note = '', mine = [], preamble = null; // mine: notices since the last subcircuit; preamble: those heading the file
   for (const r of L) {
     const l = r.replace(/\s;.*$/, '').replace(/^\s+/, '').trim(); if (!l) continue;
-    if (l.startsWith('*')) { const m = /(?:model|Type)\s*:\s*(.+)$/i.exec(l); if (m && !cur) note = m[1].trim(); continue; }
-    if (/^\.subckt\s/i.test(l)) { const t = l.split(/\s+/), pi = t.findIndex(x => /^params:?$/i.test(x)); cur = { name: t[1].replace(/\.$/, ''), nodes: t.slice(2, pi < 0 ? undefined : pi).filter(x => !/=/.test(x)), params: spParams(pi < 0 ? l.split(/\s+/).slice(2).filter(x => /=/.test(x)).join(' ') : t.slice(pi + 1).join(' '), {}), lines: [], caps: {} }; continue; }
+    if (l.startsWith('*')) { if (NOTICE.test(l)) { const t = noticeLine(l); if (t && !mine.includes(t)) mine.push(t); } const m = /(?:model|Type)\s*:\s*(.+)$/i.exec(l); if (m && !cur) note = m[1].trim(); continue; }
+    if (/^\.subckt\s/i.test(l)) { if (preamble === null) preamble = mine.slice(); const t = l.split(/\s+/), pi = t.findIndex(x => /^params:?$/i.test(x)); cur = { name: t[1].replace(/\.$/, ''), nodes: t.slice(2, pi < 0 ? undefined : pi).filter(x => !/=/.test(x)), params: spParams(pi < 0 ? l.split(/\s+/).slice(2).filter(x => /=/.test(x)).join(' ') : t.slice(pi + 1).join(' '), {}), lines: [], caps: {} }; continue; }
     if (/^\.ends/i.test(l)) {
-      if (cur) { const k = spClassify(cur); if (k.model) { const M = { ...k.model, ...ratingsFor(cur.name) }; tubes.push({ name: cur.name, family: k.family, base: isTri(M) ? 'tri' : 'pent', model: M, caps: cur.caps, file, note: [note, k.warn].filter(Boolean).join('; ') }); } else skipped.push({ name: cur.name, file, why: k.why }); }
-      cur = null; note = ''; continue;
+      if (cur) { const k = spClassify(cur); if (k.model) { const nt = (mine.length ? mine : preamble || []).join('; '), M = { ...k.model, ...ratingsFor(cur.name), ...(nt ? { notice: nt } : {}) }; tubes.push({ ...(nt ? { notice: nt } : {}), name: cur.name, family: k.family, base: isTri(M) ? 'tri' : 'pent', model: M, caps: cur.caps, file, note: [note, k.warn].filter(Boolean).join('; ') }); } else skipped.push({ name: cur.name, file, why: k.why }); }
+      cur = null; note = ''; mine = []; continue;
     }
     if (!cur) continue;
     if (/^\.?param\s/i.test(l)) { spParams(l, cur.params); continue; }
@@ -821,7 +824,7 @@ function limitsFor(M) {
 // one LTspice/ngspice subcircuit per tube, behavioural sources only; pins A G2 G1 K (pentode) or A G K (triode)
 function spiceSubckt(M, name) {
   const g = v => (+v).toPrecision(8), tri = isTri(M), A = 'V(A,K)', S = tri ? 'V(A,K)' : 'V(G2,K)', G = tri ? 'V(G,K)' : 'V(G1,K)', pos = x => `max(${x},0)`, pw = (x, e) => `pow(max(${x},0)+1e-15,${e})`;
-  const head = `.SUBCKT ${name} ${tri ? 'A G K' : 'A G2 G1 K'}`, out = [head]; const B = (n, expr) => out.push(`B${n} ${n} 0 V=${expr}`, `R${n} ${n} 0 1G`);
+  const head = `.SUBCKT ${name} ${tri ? 'A G K' : 'A G2 G1 K'}`, out = [...(M.notice ? [`* Source model: ${String(M.notice).replace(/[\r\n]+/g, ' ')}`] : []), head]; const B = (n, expr) => out.push(`B${n} ${n} 0 V=${expr}`, `R${n} ${n} 0 1G`);
   const t = M.type;
   if (t === 'tri' || t === 'pent') {
     const vo = M.vo ? `+${g(M.vo)}` : '';

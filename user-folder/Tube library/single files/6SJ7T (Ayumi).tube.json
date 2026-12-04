@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S4wu1qm",
  "name": "6SJ7T (Ayumi)",
- "notes": "Ayumi SPICE model from 6SJ7T.inc; ratings: TDSL and datasheet table; 6SJ7T",
+ "notes": "Ayumi SPICE model from 6SJ7T.inc; ratings: TDSL and datasheet table; 6SJ7T; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -25,7 +25,8 @@
   "Vh": 6.3,
   "Ih": 0.3,
   "ratingsFrom": "TDSL and datasheet table",
-  "name": "6SJ7T (Ayumi)"
+  "name": "6SJ7T (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -37,6 +38,7 @@
    "G-A": 2.4e-12,
    "G-K": 3.6e-12,
    "A-K": 7e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

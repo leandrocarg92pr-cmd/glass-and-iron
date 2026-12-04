@@ -3,7 +3,7 @@
  "v": 1,
  "id": "Sn2peu",
  "name": "2A3 (Ayumi)",
- "notes": "Ayumi SPICE model from 2A3.inc; ratings: built-in table; 2A3",
+ "notes": "Ayumi SPICE model from 2A3.inc; ratings: built-in table; 2A3; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -25,7 +25,8 @@
   "Vh": 2.5,
   "Ih": 2.5,
   "ratingsFrom": "built-in table",
-  "name": "2A3 (Ayumi)"
+  "name": "2A3 (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -37,6 +38,7 @@
    "G-A": 1.65e-11,
    "G-K": 7.5e-12,
    "A-K": 5.4999999999999996e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

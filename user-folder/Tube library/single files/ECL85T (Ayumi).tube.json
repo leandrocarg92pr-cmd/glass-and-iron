@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S60mn63",
  "name": "ECL85T (Ayumi)",
- "notes": "Ayumi SPICE model from ECL85T.inc; ratings: unknown: placeholder 10 W; heater from table; ECL85T",
+ "notes": "Ayumi SPICE model from ECL85T.inc; ratings: unknown: placeholder 10 W; heater from table; ECL85T; Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -25,7 +25,8 @@
   "Vh": 6.3,
   "Ih": 0.875,
   "ratingsFrom": "unknown: placeholder 10 W; heater from table",
-  "name": "ECL85T (Ayumi)"
+  "name": "ECL85T (Ayumi)",
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  },
  "fit": null,
  "image": null,
@@ -37,6 +38,7 @@
    "G-A": 4e-12,
    "G-K": 2.7000000000000002e-12,
    "A-K": 4e-12
-  }
+  },
+  "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
  }
 }

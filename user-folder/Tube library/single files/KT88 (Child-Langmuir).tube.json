@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S7md7o9",
  "name": "KT88 (Child–Langmuir)",
- "notes": "Child–Langmuir SPICE model from KT88.INC; ratings: built-in table",
+ "notes": "Child–Langmuir SPICE model from KT88.INC; ratings: built-in table; KT88 Beam Power Tube PSpice Model 8/96, Rev. 1.0 (fp)",
  "family": "cl",
  "fam": "cl",
  "base": "pent",
@@ -20,7 +20,8 @@
   "Ih": 1.6,
   "ratingsFrom": "built-in table",
   "name": "KT88 (Child–Langmuir)",
-  "Pg2": 6
+  "Pg2": 6,
+  "notice": "KT88 Beam Power Tube PSpice Model 8/96, Rev. 1.0 (fp)"
  },
  "fit": null,
  "image": null,
@@ -33,6 +34,7 @@
    "G-S": 8e-12,
    "G-P": 1.2e-12,
    "P-K": 1.2e-11
-  }
+  },
+  "notice": "KT88 Beam Power Tube PSpice Model 8/96, Rev. 1.0 (fp)"
  }
 }
