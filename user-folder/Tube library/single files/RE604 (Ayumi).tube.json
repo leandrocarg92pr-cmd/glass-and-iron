@@ -3,7 +3,7 @@
  "v": 1,
  "id": "S6tyasj",
  "name": "RE604 (Ayumi)",
- "notes": "Ayumi SPICE model from RE604.inc; ratings: unknown: placeholder 10 W; RE604",
+ "notes": "Ayumi SPICE model from RE604.inc; ratings: TDSL and datasheet table; heater assumed; RE604",
  "family": "ayumi",
  "fam": "ayumi",
  "base": "tri",
@@ -24,7 +24,7 @@
   "Pa": 10,
   "Vh": 6.3,
   "Ih": 0.5,
-  "ratingsFrom": "unknown: placeholder 10 W",
+  "ratingsFrom": "TDSL and datasheet table; heater assumed",
   "name": "RE604 (Ayumi)"
  },
  "fit": null,

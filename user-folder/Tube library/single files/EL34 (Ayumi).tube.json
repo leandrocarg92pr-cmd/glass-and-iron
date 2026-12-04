@@ -25,11 +25,11 @@
   "Y3": 0.12382586,
   "EA": 1250,
   "Pa": 25,
-  "Pg2": 8,
   "Vh": 6.3,
   "Ih": 1.5,
   "ratingsFrom": "built-in table",
-  "name": "EL34 (Ayumi)"
+  "name": "EL34 (Ayumi)",
+  "Pg2": 8
  },
  "fit": null,
  "image": null,

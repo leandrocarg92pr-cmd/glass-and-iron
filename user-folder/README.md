@@ -32,9 +32,9 @@ The browser keeps the library. Clearing the browser's site data erases it.
 
 ## Check the tube ratings
 
-SPICE files carry no ratings. **212 of the 276 tubes have a 10 W placeholder** instead of their real ratings
-(marked "placeholder" in the tube's notes). Take plate and screen ratings and heater data from the datasheet
-before trusting any diagnostic for those tubes. Check the other tubes against the datasheet too.
+SPICE files carry no ratings. Most ratings and heater data come from TDSL and datasheets, but **113 of the 276 tubes
+still have a 10 W placeholder** instead of their real plate rating (marked "placeholder" in the tube's notes). Take
+the ratings from the datasheet before trusting any diagnostic for those tubes. Check the other tubes against the datasheet too.
 
 ## Save your work
 

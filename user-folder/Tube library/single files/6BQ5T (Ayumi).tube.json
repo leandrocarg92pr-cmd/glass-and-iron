@@ -22,11 +22,11 @@
   "Kg": 0.0020400177,
   "Kd": 0.0023468355,
   "Pa": 12,
-  "Pg2": 2,
   "Vh": 6.3,
   "Ih": 0.76,
   "ratingsFrom": "built-in table",
-  "name": "6BQ5T (Ayumi)"
+  "name": "6BQ5T (Ayumi)",
+  "Pg2": 2
  },
  "fit": null,
  "image": null,

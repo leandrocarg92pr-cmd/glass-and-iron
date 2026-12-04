@@ -1139,10 +1139,13 @@ function autoAxes() {
 }
 function niceStep(b) { return [0.5, 1, 2, 2.5, 5, 10, 20, 25, 50, 100].find(s => b * 1.6 / s <= 9) || 100; }
 // maximum-rating lines on a load-line plot: V_a vertical, I_k horizontal (solid DC, dashed peak). Axes in V and mA.
-function limitLines(model, Vmax, Imax) {
-  const L = TUBE.limitsFor(model), series = [], tags = [], off = [], names = [];
+// a pentode strapped as a triode has its screen on the plate: the lower voltage maximum applies
+const strapped = (L, strap) => strap && L.Vg2 > 0 && !(L.Va > 0 && L.Va < L.Vg2) ? { ...L, Va: L.Vg2 } : L;
+function limitLines(model, Vmax, Imax, strap) {
+  const L = strapped(TUBE.limitsFor(model), strap), series = [], tags = [], off = [], names = [];
   const add = (v, max, text, line, dash, vert) => { if (!(v > 0)) return; if (v > max) { off.push(text); return; } series.push({ ...line, c: '--c3', w: 1.8, dash }); tags.push({ v, text, vert }); names.push(text); };
   add(L.Va, Vmax, TR(`V_a max ${L.Va} V`), { x: [L.Va, L.Va], y: [0, Imax] }, 0, true);
+  add(L.Vap, Vmax, TR(`V_a max peak ${L.Vap} V`), { x: [L.Vap, L.Vap], y: [0, Imax] }, 1, true);
   add(L.Ik, Imax, TR(`I_k max DC ${L.Ik} mA`), { x: [0, Vmax], y: [L.Ik, L.Ik] }, 0);
   add(L.Ikp, Imax, TR(`I_k max peak ${L.Ikp} mA`), { x: [0, Vmax], y: [L.Ikp, L.Ikp] }, 1);
   // each tag takes the first of a few spots along its line that covers no point label or earlier tag
@@ -1157,7 +1160,7 @@ function limitLines(model, Vmax, Imax) {
       used.push(box(at)); g.fillStyle = css('--panel'); g.fillRect(at[0] - 3, at[1] - 11, w + 6, 15); g.fillStyle = css('--ink'); g.textAlign = 'left'; g.fillText(t.text, at[0], at[1]);
     });
   };
-  const legendItems = [...(names.length ? [['--c3', TR('Maximum ratings (V_a: DC; I_k solid: DC average, dashed: peak)')]] : []), ...(off.length ? [['--c3', TR('Beyond this scale:') + ' ' + off.join(', '), 1]] : []), ...(!(L.Ik > 0) || !(L.Ikp > 0) ? [['--rule', TR(!(L.Ik > 0) && !(L.Ikp > 0) ? 'No cathode current rating on file' : !(L.Ikp > 0) ? 'No peak cathode current rating on file' : 'No DC cathode current rating on file')]] : [])];
+  const legendItems = [...(names.length ? [['--c3', TR('Maximum ratings (solid: DC, dashed: peak)')]] : []), ...(off.length ? [['--c3', TR('Beyond this scale:') + ' ' + off.join(', '), 1]] : []), ...(!(L.Ik > 0) || !(L.Ikp > 0) ? [['--rule', TR(!(L.Ik > 0) && !(L.Ikp > 0) ? 'No cathode current rating on file' : !(L.Ikp > 0) ? 'No peak cathode current rating on file' : 'No DC cathode current rating on file')]] : [])];
   return { L, series, over, legendItems };
 }
 function drawPlate() {
@@ -1204,7 +1207,7 @@ function drawPlate() {
   if (r.simF && r.simF !== r.sim) { const B = r.simF.A; series.push({ x: [...B.map(a => a.vpk), B[0].vpk], y: [...B.map(a => a.ip * 1e3), B[0].ip * 1e3], c: '--acc', w: 1.5, dash: 1 }); }
   const A = r.sim.A; series.push({ x: [...A.map(a => a.vpk), A[0].vpk], y: [...A.map(a => a.ip * 1e3), A[0].ip * 1e3], c: '--acc', w: 3 });
   const imin = A.reduce((a, b) => b.vg1k > a.vg1k ? b : a);
-  const lim = limitLines(t.model, Vmax, Imax); series.push(...lim.series);
+  const lim = limitLines(t.model, Vmax, Imax, !TUBE.isTri(t.model) && g2Mode(t) === 'tri'); series.push(...lim.series);
   plateMap = plot(cv, {
     x: { min: 0, max: Vmax, label: kf ? 'plate-to-cathode voltage (V)' : 'plate voltage to ground (V)' }, y: { min: 0, max: Imax, label: 'plate current (mA)' }, series,
     pts: [{ x: P.Vb, y: P.Iq * 1e3, c: '--acc', label: 'Q ' + fx(P.Vb, 0) + ' V, ' + fx(P.Iq * 1e3, 0) + ' mA' }, { x: imin.vpk, y: imin.ip * 1e3, c: '--c4', label: TR(`V_g1k ${fx(Math.abs(imin.vg1k) < 0.05 ? 0 : imin.vg1k, 1)} V here (${fx(imin.vpk, 0)} V, ${fx(imin.ip * 1e3, 0)} mA)`) }],
@@ -1279,7 +1282,7 @@ function updateTubeView() {
       ['Highest V_g1k reached', fx(Math.max(...r.sim.A.map(a => a.vg1k)), 2) + ' V', fx(Math.max(...r.simF.A.map(a => a.vg1k)), 2) + ' V'], ...(r.bp && r.bp.bm !== 'fixed' ? [['Cathode voltage V_k (bias −V_k)', fx(r.bp.VkA, 1) + ' V', fx(r.bp.VkF, 1) + ' V']] : [['Grid bias, to ground', fx(r.bias, 1) + ' V', '']])]) +
     biasTable(r) + (drvOn() ? preTable(preOn() ? (drvRun() || {}).pre : null) + drvTable(drvRun()) + gainSummary() : '') +
     T2('Plate and screen', [['Plate dissipation (idle ' + fx(r.q.ip * r.q.vpk, 1) + ' W)', fx(r.tA.Pa, 1) + ' W', fx(tF.Pa, 1) + ' W'], ...(tri ? [] : [['Screen dissipation', fx(r.tA.Pg2, 2) + ' W', fx(tF.Pg2, 2) + ' W']]),
-      ['Peak plate current', fx(r.tA.ipk * 1e3, 0) + ' mA', fx(tF.ipk * 1e3, 0) + ' mA'], ...cathodeRows(r), ['Lowest plate voltage', fx(r.tA.vmin, 0) + ' V', fx(tF.vmin, 0) + ' V'], ['Conduction per tube', `${fx(r.tA.cond, 0)}° ${cls(r.tA)}`, `${fx(tF.cond, 0)}° ${cls(tF)}`]]) +
+      ['Peak plate current', fx(r.tA.ipk * 1e3, 0) + ' mA', fx(tF.ipk * 1e3, 0) + ' mA'], ...cathodeRows(r), [(v => v ? `Highest plate-to-cathode voltage (peak rating ${v} V)` : 'Highest plate-to-cathode voltage')(TUBE.limitsFor(S.tube.model).Vap), fx(Math.max(...r.sim.A.map(a => a.vpk)), 0) + ' V', fx(Math.max(...(r.simF || r.sim).A.map(a => a.vpk)), 0) + ' V'], ['Lowest plate voltage', fx(r.tA.vmin, 0) + ' V', fx(tF.vmin, 0) + ' V'], ['Conduction per tube', `${fx(r.tA.cond, 0)}° ${cls(r.tA)}`, `${fx(tF.cond, 0)}° ${cls(tF)}`]]) +
     T('Load', [[(pp ? 'Z_aa' : 'Z_a') + ' / V_p,max', `${SI(P.Raa, 'Ω')} / ${fx(VpA, 0)} V`], ['Turns ratio for ' + Z + ' Ω', fx(Math.sqrt(P.Raa / Z), 2) + ' : 1'],
       ['Straight-line output / dissipation per tube', `${SI(r.id.Pout, 'W')} / ${fx(r.id.Pd, 1)} W`], ...(pp ? [['Class-A share of the swing', fx(100 * r.id.classA, 0) + ' %'], ['α = v̂/V_q,  λ = I_q Z_aa / 2V_q', `${fx(r.id.alpha, 3)},  ${fx(r.id.lambda, 3)}`]] : [])]) +
     T('What the transformer sees (small signal at Q)', [['g_m / r_p / μ (g1 to plate)', `${fx(r.ss.gm * 1e3, 2)} mA/V / ${SI(r.ss.rp, 'Ω')} / ${fx(r.ss.mu, 1)}`],
@@ -1316,7 +1319,7 @@ function schemCtlHTML() {
     <label class="blk">Tube<select id="sPreset">${tubeOptsHTML(t)}</select></label>
     <details><summary>${TR('Model and ratings')}: ${esc(FAM_NAME[famOf(t.model)] || t.model.type)}</summary><div class="fields">
       ${famOf(t.model) === 'koren' ? `${mp('mu', 'μ')}${mp('ex', 'Exponent')}${mp('kg1', 'k_G1')}${tri ? '' : mp('kg2', 'k_G2')}${mp('kp', 'k_P')}${mp('kvb', 'k_VB')}` : `<p class="note full" style="margin:0">${famDescribe(t.model)} Refit it in the interpolation lab to change it.</p>`}
-      ${mp('Pa', 'Plate rating (W)')}${tri ? '' : mp('Pg2', 'Screen rating (W)')}${ml('Va', 'Plate voltage max (V)')}${tri ? '' : ml('Vg2', 'Screen voltage max (V)')}${ml('Ik', 'Cathode current max, DC (mA)')}${ml('Ikp', 'Cathode current max, peak (mA)')}${mp('Vh', 'Heater (V)')}${mp('Ih', 'Heater current (A)')}
+      ${mp('Pa', 'Plate rating (W)')}${tri ? '' : mp('Pg2', 'Screen rating (W)')}${ml('Va', 'Plate voltage max, DC (V)')}${ml('Vap', 'Plate voltage max, peak (V)')}${tri ? '' : ml('Vg2', 'Screen voltage max (V)')}${ml('Ik', 'Cathode current max, DC (mA)')}${ml('Ikp', 'Cathode current max, peak (mA)')}${mp('Vh', 'Heater (V)')}${mp('Ih', 'Heater current (A)')}
       <p class="note full" style="margin:0">${TR('Blank maximums: no published value on file. The others come from TDSL and manufacturer datasheets; check your own tube’s.')}</p>
     </div></details>
     ${linUI(t, tri)}
@@ -2200,12 +2203,27 @@ function diagnostics(r) {
     const i20 = q.fr.findIndex(f => f >= 2e4), rr = i20 > 0 ? Math.max(q.rp[i20], q.rs[i20]) : 1;
     chk('Response', 'R_ac / R_dc at 20 kHz', rr, fx(rr, 2) + ' ×', [1.2, 1.5, 3], ' ×', true, null, 'Thinner wire in more strands, fewer layers per section.');
   }
+  // plate voltage and cathode current of one stage against its maximum ratings, DC and peak; a missing rating is said, not guessed
+  const ratingChecks = (grp, nm, L, v) => {
+    const one = (name, x, max, shown, unit, fix, note) => {
+      if (max > 0) chk(grp, name, 100 * x / max, `${shown} of ${max} ${unit}`, [80, 92, 100], ' %', true, 100, fix, note);
+      else add(grp, 'info', name, shown, 'no rating on file', 'If your datasheet gives one, enter it in the Connection tab.');
+    };
+    one(nm[0], v.Vq, L.Va, `${fx(v.Vq, 0)} V`, 'V', 'Lower B+.', 'idle plate-to-cathode voltage against the datasheet maximum');
+    if (L.Vap > 0) one(nm[1], v.Vpk, L.Vap, `${fx(v.Vpk, 0)} V`, 'V', 'Lower B+, less drive, or a smaller plate load.', 'highest plate-to-cathode voltage at full drive against the published peak rating');
+    else add(grp, 'info', nm[1], `${fx(v.Vpk, 0)} V`, 'no peak rating on file', 'Datasheets for audio use rarely give one; enter it in the Connection tab if yours does.');
+    const dc = Math.max(v.Iq, v.Iavg) * 1e3, d = v.Iq * 1e3 > 20 ? 0 : 1;
+    one(nm[2], dc, L.Ik, `${fx(dc, d)} mA`, 'mA', 'Lower idle current, less drive, or a larger load.', 'the larger of the idle and full-drive average cathode current');
+    one(nm[3], v.Ipk * 1e3, L.Ikp, `${fx(v.Ipk * 1e3, d)} mA`, 'mA', 'Less drive or a larger load.', 'highest instantaneous cathode current at full drive');
+  };
   // tube
   if (opt && tubeRes && S.tube && S.tube.on) { const t = tubeRes, Pa = t.P.model.Pa, tri = TUBE.isTri(t.P.model), PB = [60, 70, 85], dsv = TUBE.limitsFor(S.tube.model);
     chk('Tube stage', 'Plate dissipation at maximum drive', 100 * t.tF.Pa / Pa, `${fx(t.tF.Pa, 1)} W of ${Pa} W`, PB, ' %', true, 100, 'Lower idle current or B+.', '% of the rating');
     chk('Tube stage', 'Plate dissipation idle', 100 * t.q.ip * t.q.vpk / Pa, `${fx(t.q.ip * t.q.vpk, 1)} W of ${Pa} W`, PB, ' %', true, 100, 'Lower idle current.', '% of the rating');
     if (!tri && t.P.model.Pg2 > 0) { const Pg = Math.max(t.tA.Pg2, t.tF.Pg2); chk('Tube stage', 'Screen dissipation', 100 * Pg / t.P.model.Pg2, `${fx(Pg, 2)} W of ${t.P.model.Pg2} W`, PB, ' %', true, 100, 'A screen resistor, lower screen voltage, or less drive into the knee.', '% of the rating'); }
-    if (dsv.Va > 0) { const Vpk0 = t.P.Vb - (t.Vk || 0); chk('Tube stage', 'Plate voltage against the rating', 100 * Vpk0 / dsv.Va, `${fx(Vpk0, 0)} V of ${dsv.Va} V`, [80, 92, 100], ' %', true, 100, 'Lower B+.', 'idle plate-to-cathode voltage against the datasheet maximum'); }
+    const strap = !tri && g2Mode(S.tube) === 'tri', L = strapped(dsv, strap), ik = a => (a.ip + (a.ig2 || 0)), A = t.simF.A;
+    ratingChecks('Tube stage', ['Plate voltage against the rating', 'Peak plate voltage against the rating', 'Cathode current against the DC rating', 'Peak cathode current against the rating'], L,
+      { Vq: t.P.Vb - (t.Vk || 0), Vpk: Math.max(...A.map(a => a.vpk)), Iq: ik(t.q), Iavg: A.reduce((p, a) => p + ik(a), 0) / A.length, Ipk: Math.max(...A.map(ik)) });
     if (dsv.Vg2 > 0 && !tri) { const md = g2Mode(S.tube), Vs = md === 'pent' || md === 'wind' ? (S.tube.sameVs ? t.P.Vb : t.P.Vs) : t.P.Vb, Vsk = Vs - (t.Vk || 0); if (md !== 'tri') chk('Tube stage', 'Screen voltage against the rating', 100 * Vsk / dsv.Vg2, `${fx(Vsk, 0)} V of ${dsv.Vg2} V`, [80, 92, 100], ' %', true, 100, 'A lower screen supply, or a separate screen winding with less voltage.', 'idle screen-to-cathode voltage against the datasheet maximum'); }
     // bias part and input network
     const b = t.bp || { bm: 'fixed' }, n = stageNet(t), v = n.v, sc = stageCurve(t);
@@ -2227,12 +2245,14 @@ function diagnostics(r) {
       const pr = dr.pre; if (pr) {
         const ph = 20 * Math.log10(pr.outMax / Math.max(pr.need, 1e-9)), pm = 100 * pr.Pa[0] / pr.D.model.Pa, pt = pr.thd[0] || 0;
         chk('Preamp', 'Preamp headroom', ph, `${fx(pr.outMax, 1)} V pk for ${fx(pr.need, 2)} V pk (${fx(ph, 1)} dB)`, [6, 3, 0], ' dB', false, null, 'More preamp B+, a larger plate load, or a cathode resistor that centres the operating point.', 'above the input the driver needs');
+        ratingChecks('Preamp', ['Preamp plate voltage against the rating', 'Preamp peak plate voltage against the rating', 'Preamp cathode current against the DC rating', 'Preamp peak cathode current against the rating'], TUBE.limitsFor(pr.D.model), TUBE.drvStress(pr.D, pr.Q, pr.vinNeed));
         chk('Preamp', 'Preamp plate dissipation', pm, `${fx(pr.Pa[0], 2)} W of ${pr.D.model.Pa} W`, PB, ' %', true, 100, 'A larger plate load or cathode resistor (less current).', '% of the rating');
         chk('Preamp', 'Preamp distortion at full drive', pt, fx(pt, 3) + ' %', [0.5, 1, 3], ' %', true, null, 'Leave R_k unbypassed (local feedback), raise B+, or move the operating point away from grid current and cutoff.', 'guitar amps tolerate more');
         if (pr.Q.Vk > 25 && pr.D.model.Vhk > 0) chk('Preamp', 'Preamp heater–cathode voltage', 100 * pr.Q.Vk / pr.D.model.Vhk, `${fx(pr.Q.Vk, 0)} V of ${pr.D.model.Vhk} V`, [60, 80, 95], ' %', true, 100, 'Elevate the heater supply (a DC offset on the heater winding) or use a tube with a higher rating.', '% of the datasheet heater–cathode maximum');
       }
       const h = 20 * Math.log10(dr.outMax / Math.max(dr.need, 1e-9)), Pm = 100 * Math.max(...dr.Pa) / dr.D.model.Pa, th = Math.max(...dr.thd, 0);
       chk('Driver', 'Driver headroom', h, `${fx(dr.outMax, 1)} V pk for ${fx(dr.need, 1)} V pk (${fx(h, 1)} dB)`, [6, 3, 0], ' dB', false, null, 'More driver B+, a larger plate load, a higher-current operating point, or a topology with more swing (long-tailed pair rather than cathodyne).', 'above the drive the output stage needs');
+      ratingChecks('Driver', ['Driver plate voltage against the rating', 'Driver peak plate voltage against the rating', 'Driver cathode current against the DC rating', 'Driver peak cathode current against the rating'], TUBE.limitsFor(dr.D.model), TUBE.drvStress(dr.D, dr.Q, dr.vinNeed));
       chk('Driver', 'Driver plate dissipation', Pm, `${dr.Pa.map(p => fx(p, 2)).join(' / ')} W of ${dr.D.model.Pa} W`, PB, ' %', true, 100, 'A larger plate load or cathode resistor (less current).', '% of the rating');
       chk('Driver', 'Driver distortion at full drive', th, fx(th, 2) + ' %', [0.5, 1, 3], ' %', true, null, 'More headroom (higher B+), local feedback (unbypassed R_k), or a more linear tube.', 'guitar amps tolerate more');
       if (dr.nOut === 2) { const dv = 100 * Math.abs(1 - dr.balance); chk('Driver', 'Driver balance', dv, `${fx(dr.balance, 3)} (${fx(dv, 1)} %)`, [1, 2, 5], ' %', true, null, dr.D.topo === 'ltp' ? 'Raise R_a2 a little against R_a1, or a larger tail resistor (or a current-source tail).' : 'Equal plate and cathode loads; the cathodyne stays balanced only while both outputs see the same load.'); }

@@ -16,11 +16,11 @@
   "Vk": 60,
   "alpha": 0.94,
   "Pa": 30,
-  "Pg2": 5,
   "Vh": 6.3,
   "Ih": 0.9,
   "ratingsFrom": "built-in table",
-  "name": "6L6GC (Child–Langmuir)"
+  "name": "6L6GC (Child–Langmuir)",
+  "Pg2": 5
  },
  "fit": null,
  "image": null,

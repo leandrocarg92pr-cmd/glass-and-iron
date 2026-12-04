@@ -25,11 +25,11 @@
   "Y3": 0.043249582,
   "EA": 3004,
   "Pa": 25,
-  "Pg2": 3,
   "Vh": 6.3,
   "Ih": 1.125,
   "ratingsFrom": "built-in table",
-  "name": "6146B (Ayumi)"
+  "name": "6146B (Ayumi)",
+  "Pg2": 3
  },
  "fit": null,
  "image": null,

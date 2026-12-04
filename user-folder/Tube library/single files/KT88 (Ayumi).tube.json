@@ -25,11 +25,11 @@
   "Y3": 0.11834978,
   "EA": 1850,
   "Pa": 35,
-  "Pg2": 6,
   "Vh": 6.3,
   "Ih": 1.6,
   "ratingsFrom": "built-in table",
-  "name": "KT88 (Ayumi)"
+  "name": "KT88 (Ayumi)",
+  "Pg2": 6
  },
  "fit": null,
  "image": null,

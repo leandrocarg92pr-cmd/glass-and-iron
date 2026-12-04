@@ -22,11 +22,11 @@
   "Kg": 0.0015548457,
   "Kd": 0.0020406477,
   "Pa": 35,
-  "Pg2": 6,
   "Vh": 6.3,
   "Ih": 1.6,
   "ratingsFrom": "built-in table",
-  "name": "KT88T (Ayumi)"
+  "name": "KT88T (Ayumi)",
+  "Pg2": 6
  },
  "fit": null,
  "image": null,

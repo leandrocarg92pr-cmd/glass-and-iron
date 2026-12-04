@@ -32,9 +32,10 @@ La biblioteca queda guardada en el navegador. Si borras los datos del sitio, se 
 
 ## Revisa los valores máximos de las válvulas
 
-Los archivos SPICE no traen valores máximos. **212 de las 276 válvulas llevan un valor provisorio de 10 W**
-(las notas de la válvula dicen "placeholder"). Toma de la hoja de datos los máximos de placa y pantalla
-y los datos de filamento antes de confiar en cualquier diagnóstico. Verifica también las demás.
+Los archivos SPICE no traen valores máximos. La mayoría de los máximos y datos de filamento vienen de TDSL y de hojas
+de datos, pero **113 de las 276 válvulas todavía llevan un valor provisorio de 10 W** de disipación de placa (las notas
+de la válvula dicen "placeholder"). Toma los máximos de la hoja de datos antes de confiar en cualquier diagnóstico.
+Verifica también las demás.
 
 ## Guardar el trabajo
 

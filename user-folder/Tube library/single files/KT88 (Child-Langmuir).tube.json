@@ -16,11 +16,11 @@
   "Vk": 40,
   "alpha": 0.95,
   "Pa": 35,
-  "Pg2": 6,
   "Vh": 6.3,
   "Ih": 1.6,
   "ratingsFrom": "built-in table",
-  "name": "KT88 (Child–Langmuir)"
+  "name": "KT88 (Child–Langmuir)",
+  "Pg2": 6
  },
  "fit": null,
  "image": null,

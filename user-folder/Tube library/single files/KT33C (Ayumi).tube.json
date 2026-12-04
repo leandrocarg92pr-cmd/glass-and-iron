@@ -25,11 +25,11 @@
   "Y3": 0.13385676,
   "EA": 1150,
   "Pa": 15,
-  "Pg2": 2.5,
   "Vh": 13,
   "Ih": 0.3,
   "ratingsFrom": "built-in table",
-  "name": "KT33C (Ayumi)"
+  "name": "KT33C (Ayumi)",
+  "Pg2": 2.5
  },
  "fit": null,
  "image": null,

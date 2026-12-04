@@ -22,11 +22,11 @@
   "Kg": 0.00096199651,
   "Kd": 0.0011209319,
   "Pa": 6,
-  "Pg2": 1.2,
   "Vh": 6.3,
   "Ih": 0.2,
   "ratingsFrom": "built-in table",
-  "name": "EL95T (Ayumi)"
+  "name": "EL95T (Ayumi)",
+  "Pg2": 1.2
  },
  "fit": null,
  "image": null,

@@ -25,11 +25,11 @@
   "Y3": 0.14018111,
   "EA": 4070,
   "Pa": 8.5,
-  "Pg2": 2.8,
   "Vh": 6.3,
   "Ih": 0.4,
   "ratingsFrom": "built-in table",
-  "name": "6K6 (Ayumi)"
+  "name": "6K6 (Ayumi)",
+  "Pg2": 2.8
  },
  "fit": null,
  "image": null,

@@ -22,11 +22,11 @@
   "Kg": 0.0012737812,
   "Kd": 0.0012049281,
   "Pa": 10,
-  "Pg2": 1.25,
   "Vh": 6.3,
   "Ih": 1.2,
   "ratingsFrom": "built-in table",
-  "name": "6W6T (Ayumi)"
+  "name": "6W6T (Ayumi)",
+  "Pg2": 1.25
  },
  "fit": null,
  "image": null,

@@ -22,11 +22,11 @@
   "Kg": 0.0016701465,
   "Kd": 0.0020885491,
   "Pa": 25,
-  "Pg2": 8,
   "Vh": 6.3,
   "Ih": 1.5,
   "ratingsFrom": "built-in table",
-  "name": "EL34T (Ayumi)"
+  "name": "EL34T (Ayumi)",
+  "Pg2": 8
  },
  "fit": null,
  "image": null,

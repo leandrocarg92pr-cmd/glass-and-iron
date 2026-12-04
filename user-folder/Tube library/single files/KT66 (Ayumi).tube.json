@@ -25,11 +25,11 @@
   "Y3": 0.061927472,
   "EA": 2300,
   "Pa": 25,
-  "Pg2": 3.5,
   "Vh": 6.3,
   "Ih": 1.27,
   "ratingsFrom": "built-in table",
-  "name": "KT66 (Ayumi)"
+  "name": "KT66 (Ayumi)",
+  "Pg2": 3.5
  },
  "fit": null,
  "image": null,

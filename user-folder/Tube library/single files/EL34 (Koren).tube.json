@@ -17,11 +17,11 @@
   "kvb": 24,
   "vo": 0,
   "Pa": 25,
-  "Pg2": 8,
   "Vh": 6.3,
   "Ih": 1.5,
   "ratingsFrom": "built-in table",
-  "name": "EL34 (Koren)"
+  "name": "EL34 (Koren)",
+  "Pg2": 8
  },
  "fit": null,
  "image": null,

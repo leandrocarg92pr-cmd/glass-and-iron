@@ -25,11 +25,11 @@
   "Y3": 0.15149452,
   "EA": 2630,
   "Pa": 6,
-  "Pg2": 1.2,
   "Vh": 6.3,
   "Ih": 0.2,
   "ratingsFrom": "built-in table",
-  "name": "EL95 (Ayumi)"
+  "name": "EL95 (Ayumi)",
+  "Pg2": 1.2
  },
  "fit": null,
  "image": null,

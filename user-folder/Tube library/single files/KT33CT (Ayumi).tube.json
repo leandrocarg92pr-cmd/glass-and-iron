@@ -22,11 +22,11 @@
   "Kg": 0.0016325056,
   "Kd": 0.0020920259,
   "Pa": 15,
-  "Pg2": 2.5,
   "Vh": 13,
   "Ih": 0.3,
   "ratingsFrom": "built-in table",
-  "name": "KT33CT (Ayumi)"
+  "name": "KT33CT (Ayumi)",
+  "Pg2": 2.5
  },
  "fit": null,
  "image": null,

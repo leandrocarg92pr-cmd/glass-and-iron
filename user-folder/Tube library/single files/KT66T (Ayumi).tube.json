@@ -22,11 +22,11 @@
   "Kg": 0.00091115984,
   "Kd": 0.0011955789,
   "Pa": 25,
-  "Pg2": 3.5,
   "Vh": 6.3,
   "Ih": 1.27,
   "ratingsFrom": "built-in table",
-  "name": "KT66T (Ayumi)"
+  "name": "KT66T (Ayumi)",
+  "Pg2": 3.5
  },
  "fit": null,
  "image": null,

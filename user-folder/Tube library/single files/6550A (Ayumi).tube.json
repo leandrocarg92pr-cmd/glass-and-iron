@@ -25,11 +25,11 @@
   "Y3": 0.071947132,
   "EA": 2900,
   "Pa": 35,
-  "Pg2": 6,
   "Vh": 6.3,
   "Ih": 1.6,
   "ratingsFrom": "built-in table",
-  "name": "6550A (Ayumi)"
+  "name": "6550A (Ayumi)",
+  "Pg2": 6
  },
  "fit": null,
  "image": null,

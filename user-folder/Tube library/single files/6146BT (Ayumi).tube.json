@@ -22,11 +22,11 @@
   "Kg": 0.000781603,
   "Kd": 0.0013014595,
   "Pa": 25,
-  "Pg2": 3,
   "Vh": 6.3,
   "Ih": 1.125,
   "ratingsFrom": "built-in table",
-  "name": "6146BT (Ayumi)"
+  "name": "6146BT (Ayumi)",
+  "Pg2": 3
  },
  "fit": null,
  "image": null,
