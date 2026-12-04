@@ -9,7 +9,7 @@ export default defineConfig({
     // Components need a DOM. Pure engine tests can opt out with a
     // `// @vitest-environment node` comment at the top of the file.
     environment: "jsdom",
-    include: ["src/**/*.test.{ts,tsx}"],
+    include: ["src/**/*.test.{ts,tsx}", "tests/**/*.test.ts"],
     setupFiles: ["./vitest.setup.ts"],
   },
 });
