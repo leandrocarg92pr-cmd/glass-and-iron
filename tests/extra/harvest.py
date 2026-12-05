@@ -96,6 +96,6 @@ async def main():
         for st in ['display','sliders','plots','files']: await safe(pg.click(f'[data-stab={st}]')); await snap(f'set {st}')
         await pg.click('#setClose')
         miss = await pg.evaluate("window.__miss")
-        json.dump(miss, open(fr('h/miss.json'),'w'), ensure_ascii=False, indent=0)
+        json.dump(miss, open(fr('h/miss.json'),'w',encoding='utf-8'), ensure_ascii=False, indent=0)
         print('TOTAL', len(miss), '| errors:', errs[:3] or 'none'); await b.close()
 asyncio.run(main())

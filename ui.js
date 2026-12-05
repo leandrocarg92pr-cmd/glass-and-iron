@@ -870,7 +870,8 @@ function ensureTube() {
   if (S.app !== 'OPT') return; if (!S.tube) S.tube = tubeDefault(S.topo);
   const t = S.tube; if (!(t.Vg2ref > 0)) t.Vg2ref = 250; if (!(t.gstep >= 0)) t.gstep = 0;
   if (!(t.vpk >= 0) && t.vpp >= 0) { t.vpk = +(t.vpp / 2).toFixed(2); delete t.vpp; }
-  if (!t.lin) t.lin = { on: false, form: 'thev', method: 'secant', auto: true };
+  if (!t.lin) t.lin = { on: false, form: 'thev', method: 'secant', auto: true, srow: 'own' };
+  else if (!t.lin.srow) t.lin.srow = t.lin.on || isFinite(parseFloat(t.lin.gm)) ? 'beta' : 'own';   // saved before the screen row had its own partials
   // bias part and input network (values in the units the fields show: Ω, kΩ, µF, pF; '' = automatic)
   const d0 = { bmode: 'fixed', Rk: '', Ck: 100, kshare: 'shared', Vz: '', rz: 5, Cz: 0, Prate: 5, Rd: 10, Cc: 0.1, Rg: 100, Rgs: 1000, Cin: '', Cga: '', RgMax: '' };
   Object.keys(d0).forEach(k => { if (t[k] == null) t[k] = d0[k]; });
@@ -908,17 +909,46 @@ function tubeParamsFull(st = S) {
     bmode: bm, Rk: bm === 'cath' && +t.Rk > 0 ? +t.Rk : null, Vz: bm === 'zener' && +t.Vz > 0 ? +t.Vz : null, kshare: t.kshare };
 }
 // linearized tube: μ (or g_m) and r_p with an offset, an optional knee line through the origin; extracted from the full model at Q or typed
-const LIN_KEYS = ['gm', 'rp', 'mus', 'Vco', 'Rk', 'k2', 'V2r'];
+const LIN_KEYS = ['gm', 'rp', 'mus', 'Vco', 'Rk', 'k2', 'V2r'], LIN_SCR = ['gms', 'gsp', 'gss', 'Vcs'];
 let linMemo = '';
+const linOwn = (L, tri) => !tri && L.srow === 'own';   // designs saved without the choice keep constant β
+// the tube model the stored values describe
+function linFrom(L, M, tri) {
+  const own = linOwn(L, tri);
+  return { type: 'lin', tri, gm: +L.gm, rp: +L.rp, mu: L.gm * L.rp, mus: +L.mus, Vco: +L.Vco, Rk: +L.Rk, k2: +L.k2, V2r: +L.V2r,
+    ...(tri ? {} : { srow: own ? 'own' : 'beta' }), ...(own ? { gms: +L.gms, gsp: +L.gsp, gss: +L.gss, Vcs: +L.Vcs } : {}), Pa: M.Pa, Pg2: M.Pg2 };
+}
 function linModel() {
   const t = S.tube, L = t.lin, P = tubeParamsFull(), tri = TUBE.isTri(t.model);
-  const need = !LIN_KEYS.every(k => isFinite(+L[k])) || L.tri !== tri;
-  if (L.auto || need) {
-    const key = JSON.stringify([P.model, P.topo, P.Vb, P.Vs, P.Iq, P.Raa, P.x, P.c, L.method, P.bmode, P.Rk, P.Vz, P.kshare]);
-    if (key !== linMemo || need) { try { const X = TUBE.extractLin(P, L.method || 'secant'); LIN_KEYS.forEach(k => L[k] = X[k]); L.tri = tri; linMemo = key; } catch (e) { console.error(e); } }
+  const need = !LIN_KEYS.every(k => isFinite(+L[k])) || L.tri !== tri, needS = linOwn(L, tri) && !LIN_SCR.every(k => isFinite(parseFloat(L[k])));
+  if (L.auto || need || needS) {
+    const key = JSON.stringify([P.model, P.topo, P.Vb, P.Vs, P.Iq, P.Raa, P.x, P.c, L.method, L.srow, P.bmode, P.Rk, P.Vz, P.kshare]);
+    if (key !== linMemo || need || needS) { try { const X = TUBE.extractLin(P, L.method || 'secant', L.srow || 'beta'); if (L.auto || need) LIN_KEYS.forEach(k => L[k] = X[k]); if (linOwn(L, tri)) LIN_SCR.forEach(k => L[k] = X[k]); L.tri = tri; linMemo = key; } catch (e) { console.error(e); } }
   }
-  return { type: 'lin', tri, gm: +L.gm, rp: +L.rp, mu: L.gm * L.rp, mus: +L.mus, Vco: +L.Vco, Rk: +L.Rk, k2: +L.k2, V2r: +L.V2r, Pa: t.model.Pa, Pg2: t.model.Pg2 };
+  return linFrom(L, t.model, tri);
 }
+// fields of the linear model, in SI units: stored values and the ones derived from them
+function linGet(L, k) {
+  const gps = L.gm / L.mus;
+  return k === 'mu' ? L.gm * L.rp : k === 'gps' ? gps : k === 'mups' ? gps * L.rp : k === 'rs' ? 1 / L.gss : k === 'musg' ? L.gms / L.gss : k === 'musp' ? L.gsp / L.gss : k === 'gmV' ? +L.gm : +L[k];
+}
+// typing one value keeps the others of the form shown: conductances in the current-source form, the μ's in the voltage-source form
+function linSet(L, k, v, own) {
+  const thev = L.form !== 'nort', gps = L.gm / L.mus, setGps = g => { L.mus = L.gm / Math.max(g, L.gm * 1e-12); };
+  if (['mu', 'gm', 'rp', 'rs'].includes(k) && !(v > 0)) return false;
+  if (own && ['gps', 'mups', 'gms', 'musg'].includes(k) && !(v >= 0)) return false;
+  if (k === 'mu') { L.gm = v / L.rp; if (own) setGps(gps); }
+  else if (k === 'gm') { L.gm = v; if (own) setGps(gps); }
+  else if (k === 'rp') { const mu = L.gm * L.rp; L.rp = v; if (thev) L.gm = mu / v; }
+  else if (k === 'gps') setGps(v);
+  else if (k === 'mups') setGps(v / L.rp);
+  else if (k === 'rs') { const a = L.gms / L.gss, b = L.gsp / L.gss; L.gss = 1 / v; if (thev) { L.gms = a * L.gss; L.gsp = b * L.gss; } }
+  else if (k === 'musg') L.gms = v * L.gss;
+  else if (k === 'musp') L.gsp = v * L.gss;
+  else L[k] = v;
+  return true;
+}
+const linShow = (L, k, sc, d) => { const v = linGet(L, k) / sc; return isFinite(v) ? +v.toPrecision(d) : ''; };
 function tubeParams() { const P = tubeParamsFull(), L = S.tube.lin; return L && L.on ? { ...P, model: linModel() } : P; }
 // datasheet values for the built-in tubes: input capacitance g1 to all but the plate, g1–plate capacitance (pF), and the
 // largest grid-circuit resistance (kΩ) with fixed and with cathode bias. Typical published values: check your own datasheet.
@@ -1102,39 +1132,59 @@ function renderTube() {
 }
 const tro = new ResizeObserver(() => drawPlate());
 function linSVG(form, tri) {
-  // equivalent circuit between plate P and cathode K
+  // equivalent circuit: the plate port between P and K and, for a pentode, the screen port between S and K
   const st = 'stroke="currentColor" stroke-width="1.6" fill="none"', tx = (x, y, s, a = 'middle') => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="12" fill="currentColor">${s}</text>`;
+  const sb = (a, b) => `${a}<tspan dy="3" font-size="9">${b}</tspan><tspan dy="-3">&#8203;</tspan>`;
   const res = (x, y0, y1) => { let d = `M${x} ${y0} v8`; const n = 6, h = (y1 - y0 - 16) / n; for (let i = 0; i < n; i++) d += ` l${i % 2 ? -7 : 7} ${h / 2} l${i % 2 ? 7 : -7} ${h / 2}`; return `<path d="${d} v8" ${st}/>`; };
-  const ends = `<circle cx="20" cy="16" r="3" fill="currentColor"/>${tx(20, 10, 'P')}<circle cx="20" cy="146" r="3" fill="currentColor"/>${tx(20, 162, 'K')}`;
-  if (form === 'thev') return `<svg viewBox="0 0 240 170" width="240" height="170" role="img" aria-label="Voltage source mu times v_gk in series with r_p">${ends}
-    <path d="M20 16 H80" ${st}/>${res(80, 16, 74)}<circle cx="80" cy="100" r="16" ${st}/>${tx(80, 96, '+')}${tx(80, 111, '−')}<path d="M80 74 V84 M80 116 V146 H20" ${st}/>
-    ${tx(104, 48, 'r<tspan dy="3" font-size="9">p</tspan>', 'start')}${tx(104, 104, 'μ·v<tspan dy="3" font-size="9">gk</tspan>', 'start')}${tri ? '' : tx(104, 122, '(+ v<tspan dy="3" font-size="9">g2k</tspan><tspan dy="-3"> /μ</tspan><tspan dy="3" font-size="9">s</tspan><tspan dy="-3"> term)</tspan>', 'start')}</svg>`;
-  return `<svg viewBox="0 0 240 170" width="240" height="170" role="img" aria-label="Current source g_m times v_gk in parallel with r_p">${ends}
-    <path d="M20 16 H140 M20 146 H140 M60 16 V64 M60 98 V146 M140 16 V40 M140 122 V146" ${st}/><circle cx="60" cy="81" r="16" ${st}/><path d="M60 92 V70 M54 76 L60 70 L66 76" ${st}/>${res(140, 40, 122)}
-    ${tx(84, 76, 'g<tspan dy="3" font-size="9">m</tspan><tspan dy="-3">·v</tspan><tspan dy="3" font-size="9">gk</tspan>', 'start')}${tx(158, 86, 'r<tspan dy="3" font-size="9">p</tspan>', 'start')}</svg>`;
+  const dot = (x, y, s, ly) => `<circle cx="${x}" cy="${y}" r="3" fill="currentColor"/>${tx(x, ly, s)}`;
+  const thev = form === 'thev', ports = tri ? [{ end: 'P', r: 'p' }] : [{ end: 'P', r: 'p', t: [['pg', 'mp', 'gk'], ['ps', 'ps', 'sk']] }, { end: 'S', r: 's', t: [['sg', 'ms', 'gk'], ['sp', 'sp', 'pk']] }];
+  const term = (p, j) => { const [mu, g, v] = p.t[j]; return `${j ? '+ ' : ''}${thev ? sb('μ', mu) : sb('g', g)}·${sb('v', v)}`; }, single = thev ? `μ·${sb('v', 'gk')}` : `${sb('g', 'm')}·${sb('v', 'gk')}`;
+  let body = '', last = 0;
+  ports.forEach((p, n) => {
+    if (thev) {
+      const x0 = 20 + 180 * n, x = x0 + 50; last = x;
+      body += `${dot(x0, 16, p.end, 10)}<path d="M${x0} 16 H${x}" ${st}/>${res(x, 16, 74)}<circle cx="${x}" cy="100" r="16" ${st}/>${tx(x, 96, '−')}${tx(x, 111, '+')}<path d="M${x} 74 V84 M${x} 116 V146" ${st}/>${tx(x + 22, 48, sb('r', p.r), 'start')}${tri ? tx(x + 22, 104, single, 'start') : tx(x + 22, 97, term(p, 0), 'start') + tx(x + 22, 114, term(p, 1), 'start')}`;
+    } else {
+      const x0 = 14 + 188 * n, xa = x0 + 26, xb = x0 + 128; last = xb;
+      body += `${dot(x0, 16, p.end, 10)}<path d="M${x0} 16 H${xb} M${xa} 16 V64 M${xa} 98 V146 M${xb} 16 V40 M${xb} 122 V146" ${st}/><circle cx="${xa}" cy="81" r="16" ${st}/><path d="M${xa} 70 V92 M${xa - 6} 86 L${xa} 92 L${xa + 6} 86" ${st}/>${res(xb, 40, 122)}${tri ? tx(xa + 22, 84, single, 'start') : tx(xa + 21, 76, term(p, 0), 'start') + tx(xa + 21, 93, term(p, 1), 'start')}${tx(xb + 12, 85, sb('r', p.r), 'start')}`;
+    }
+  });
+  const k = thev ? 20 : 14, w = tri ? (thev ? 150 : 180) : (thev ? 362 : 376);
+  const label = tri ? (thev ? 'Voltage source mu times v_gk in series with r_p' : 'Current source g_m times v_gk in parallel with r_p') : (thev ? 'Plate and screen, each a voltage source with grid and cross terms in series with its resistance' : 'Plate and screen, each a current source with grid and cross terms in parallel with its resistance');
+  return `<svg viewBox="0 0 ${w} 170" width="${w}" height="170" style="max-width:100%;height:auto" role="img" aria-label="${esc(TR(label))}">${body}<path d="M${k} 146 H${last}" ${st}/>${dot(k, 146, 'K', 163)}</svg>`;
 }
 function linUI(t, tri) {
-  const L = t.lin, on = !!L.on;
-  const own = famOf(t.model), sel = !t.famSel || t.famSel === own ? 'own' : t.famSel;
+  const L = t.lin, on = !!L.on, own = linOwn(L, tri);
+  const own0 = famOf(t.model), sel = !t.famSel || t.famSel === own0 ? 'own' : t.famSel;
   const fb = (k, l) => `<button data-fam="${k}" aria-pressed="${!on && sel === k}">${l}</button>`;
-  const cv = !on && sel !== 'own' && t.conv && t.conv.fam === sel ? `<p class="note" style="margin:4px 0 0">Fitted to the tube's ${esc(FAM_NAME[own] || own)} model over 0–${fx(t.conv.at.Vmax, 0)} V and up to ${fx(t.conv.at.Imax * 1e3, 0)} mA${t.conv.at.Vs ? `, screen ${fx(t.conv.at.Vs, 0)} V` : ''}: RMS difference ${fx(t.conv.rms * 1e3, 1)} mA, worst ${fx(t.conv.max * 1e3, 0)} mA. <button class="btn" id="tRefit">Refit at the current screen voltage and axes</button></p>` : '';
-  const seg = `<div class="blk">Tube model<div class="seg" style="align-self:flex-start;flex-wrap:wrap">${fb('own', esc(FAM_NAME[own] || own))}${CONV_FAMS.filter(([k]) => k !== own).map(([k, l]) => fb(k, l)).join('')}<button data-lin="lin" aria-pressed="${on}">Linear</button></div>${cv}</div>`;
+  const cv = !on && sel !== 'own' && t.conv && t.conv.fam === sel ? `<p class="note" style="margin:4px 0 0">Fitted to the tube's ${esc(FAM_NAME[own0] || own0)} model over 0–${fx(t.conv.at.Vmax, 0)} V and up to ${fx(t.conv.at.Imax * 1e3, 0)} mA${t.conv.at.Vs ? `, screen ${fx(t.conv.at.Vs, 0)} V` : ''}: RMS difference ${fx(t.conv.rms * 1e3, 1)} mA, worst ${fx(t.conv.max * 1e3, 0)} mA. <button class="btn" id="tRefit">Refit at the current screen voltage and axes</button></p>` : '';
+  const seg = `<div class="blk">Tube model<div class="seg" style="align-self:flex-start;flex-wrap:wrap">${fb('own', esc(FAM_NAME[own0] || own0))}${CONV_FAMS.filter(([k]) => k !== own0).map(([k, l]) => fb(k, l)).join('')}<button data-lin="lin" aria-pressed="${on}">Linear</button></div>${cv}</div>`;
   if (!on) return seg;
-  const lf = (k, l, sc = 1, d = 4) => `<label>${l}<input data-tl="${k}" data-sc="${sc}" inputmode="decimal" autocomplete="off" value="${isFinite(+L[k]) ? +(+L[k] / sc).toPrecision(d) : ''}"></label>`;
-  const mu = isFinite(L.gm * L.rp) ? +(L.gm * L.rp).toPrecision(4) : '';
+  const lf = (k, l, sc = 1, d = 4) => `<label>${l}<input data-tl="${k}" data-sc="${sc}" data-d="${d}" inputmode="decimal" autocomplete="off" value="${linShow(L, k, sc, d)}"></label>`;
+  const ld = (k, l, sc = 1, d = 4) => `<label>${l}<input disabled data-ld="${k}" data-sc="${sc}" data-d="${d}" value="${linShow(L, k, sc, d)}"></label>`;
+  const nort = L.form === 'nort', head = h => `<div class="full linhead">${h}</div>`, fields = h => `<div class="fields" style="padding:0 0 6px">${h}</div>`;
+  const knee = lf('Rk', tri ? 'Knee line R_knee (Ω, 0 = none)' : 'Knee line R_knee (Ω): i_p ≤ v_pk / R_knee');
+  const body = own ? fields(head('Plate row') + (nort
+      ? lf('gm', 'g_mp, grid to plate (mA/V)', 1e-3) + lf('gps', 'g_ps, screen to plate (µA/V)', 1e-6) + lf('rp', 'r_p = 1/g_pp (kΩ)', 1e3) + ld('mu', 'μ_pg = g_mp·r_p') + ld('mups', 'μ_ps = g_ps·r_p')
+      : lf('mu', 'μ_pg, grid to plate') + lf('mups', 'μ_ps, screen to plate') + lf('rp', 'r_p = 1/g_pp (kΩ)', 1e3) + ld('gmV', 'g_mp = μ_pg/r_p (mA/V)', 1e-3) + ld('gps', 'g_ps = μ_ps/r_p (µA/V)', 1e-6))
+    + head('Screen row') + (nort
+      ? lf('gms', 'g_ms, grid to screen (mA/V)', 1e-3) + lf('gsp', 'g_sp, plate to screen (µA/V)', 1e-6) + lf('rs', 'r_s = 1/g_ss (kΩ)', 1e3) + ld('musg', 'μ_sg = g_ms·r_s') + ld('musp', 'μ_sp = g_sp·r_s')
+      : lf('musg', 'μ_sg, grid to screen') + lf('musp', 'μ_sp, plate to screen') + lf('rs', 'r_s = 1/g_ss (kΩ)', 1e3) + ld('gms', 'g_ms = μ_sg/r_s (mA/V)', 1e-3) + ld('gsp', 'g_sp = μ_sp/r_s (µA/V)', 1e-6))
+    + head('Offsets and knee') + lf('Vco', 'Plate cutoff offset V_co (V)') + lf('Vcs', 'Screen cutoff offset V_cs (V)') + knee)
+    : fields((nort ? lf('gm', 'g_m (mA/V)', 1e-3) + ld('mu', 'μ = g_m·r_p') : lf('mu', 'μ') + ld('gmV', 'g_m = μ/r_p (mA/V)', 1e-3))
+    + lf('rp', 'r_p (kΩ)', 1e3) + lf('Vco', 'Cutoff offset V_co (V)') + knee + (tri ? '' : lf('mus', 'Screen μ_s (g2 to plate effect)') + lf('k2', 'Screen current I_g2 / I_p', 1, 3)));
+  const note = tri ? "i_p = g_m (v_g1k − V_co) + v_pk/r_p, never below 0 and never above the knee line v_pk/R_knee. The two circuits are the same tube: μ = g_m·r_p. Large-signal extraction aims the V_g1k = 0 line at the full model's peak current, so power matches; small-signal gives the textbook g_m, r_p, μ at Q."
+    : own ? "i_p = g_mp (v_g1k − V_co) + g_ps (v_g2k − V_g2,ref) + g_pp v_pk, never below 0 and never above the knee line v_pk/R_knee. i_s = g_ms (v_g1k − V_cs) + g_ss (v_g2k − V_g2,ref) + g_sp v_pk, never below 0, and 0 when the plate row is cut off. The knee does not move current to the screen. A screen winding of ratio k gives, per tube, G = g_pp + k (g_ps + g_sp) + k² g_ss and g_f = g_mp + k g_ms. All six slopes come from the full model at Q; large-signal extraction stretches g_mp and g_ms by one factor, so the V_g1k = 0 line reaches the full model's peak plate current."
+    : "Constant β: i_s = β·i_p with β = I_S / I_P at Q, so the screen row is β times the plate row, knee included. i_p = g_m (v_g1k − V_co + (v_g2k − V_g2,ref)/μ_s) + v_pk/r_p, never below 0 and never above the knee line v_pk/R_knee. Large-signal extraction aims the V_g1k = 0 line at the full model's peak current, so power matches.";
   return seg + `<div class="linbox">
-    <div class="blk">Equivalent circuit<div class="seg" style="align-self:flex-start"><button data-linf="thev" aria-pressed="${L.form !== 'nort'}">Voltage source μ, r_p in series</button><button data-linf="nort" aria-pressed="${L.form === 'nort'}">Current source g_m, r_p in parallel</button></div></div>
-    <div class="linsvg">${linSVG(L.form === 'nort' ? 'nort' : 'thev', tri)}</div>
-    <div class="fields" style="padding:0 0 6px">
-      ${L.form === 'nort' ? `${lf('gm', 'g_m (mA/V)', 1e-3)}<label>μ = g_m·r_p<input disabled value="${mu}"></label>` : `<label>μ<input data-tl="mu" inputmode="decimal" autocomplete="off" value="${mu}"></label><label>g_m = μ/r_p (mA/V)<input disabled value="${isFinite(+L.gm) ? +(L.gm * 1e3).toPrecision(4) : ''}"></label>`}
-      ${lf('rp', 'r_p (kΩ)', 1e3)}${lf('Vco', 'Cutoff offset V_co (V)', 1)}
-      ${lf('Rk', tri ? 'Knee line R_knee (Ω, 0 = none)' : 'Knee line R_knee (Ω): i_p ≤ v_pk / R_knee', 1)}
-      ${tri ? '' : lf('mus', 'Screen μ_s (g2 to plate effect)', 1) + lf('k2', 'Screen current I_g2 / I_p', 1, 3)}
-    </div>
-    <div class="fields" style="padding:0 0 6px"><label>Extract from the full model<select id="tLinM"><option value="secant" ${L.method !== 'tangent' ? 'selected' : ''}>Large signal: Q to the peak at V_g1k = 0</option><option value="tangent" ${L.method === 'tangent' ? 'selected' : ''}>Small signal: slopes at Q</option></select></label>
+    <div class="blk">Equivalent circuit<div class="seg" style="align-self:flex-start;flex-wrap:wrap"><button data-linf="thev" aria-pressed="${!nort}">${tri ? 'Voltage source μ, r_p in series' : 'Voltage sources, resistances in series'}</button><button data-linf="nort" aria-pressed="${nort}">${tri ? 'Current source g_m, r_p in parallel' : 'Current sources, resistances in parallel'}</button></div></div>
+    <div class="linsvg">${linSVG(nort ? 'nort' : 'thev', tri)}</div>
+    ${tri ? '' : fields(`<label class="full">Screen row<select id="tLinS"><option value="own" ${own ? 'selected' : ''}>Own slopes</option><option value="beta" ${own ? '' : 'selected'}>Constant β × plate</option></select></label>`)}
+    ${body}
+    <div class="fields" style="padding:0 0 6px"><label class="full">Extract from the full model<select id="tLinM"><option value="secant" ${L.method !== 'tangent' ? 'selected' : ''}>Large signal: Q to peak</option><option value="tangent" ${L.method === 'tangent' ? 'selected' : ''}>Small signal: slopes at Q</option></select></label>
       <label class="chk full"><input type="checkbox" id="tLinAuto" ${L.auto ? 'checked' : ''}> Re-extract when the operating point moves</label></div>
     <button class="btn" id="tLinX" style="margin:0 0 8px">Extract now</button>
-    <p class="note" style="margin:0 0 8px">i_p = g_m (v_g1k − V_co${tri ? '' : ' + (v_g2k − V_g2,ref)/μ_s'}) + v_pk/r_p, never below 0 and never above the knee line v_pk/R_knee. The two circuits are the same tube: μ = g_m·r_p. Large-signal extraction aims the V_g1k = 0 line at the full model's peak current, so power matches; small-signal gives the textbook g_m, r_p, μ at Q.</p></div>`;
+    <p class="note" style="margin:0 0 8px">${note}</p></div>`;
 }
 function autoAxes() {
   const r = tubeRes; if (!r) return null; const pp = r.P.topo === 'PP', P = { ...r.P, Vb: r.P.Vb - (r.Vk || 0), Iq: r.Iq ?? r.P.Iq };
@@ -1256,8 +1306,21 @@ function biasTable(r) {
 }
 function syncLinFields() {
   const L = S.tube.lin; if (!L || !L.on) return;
-  document.querySelectorAll('[data-tl]').forEach(i => { if (i === document.activeElement) return; const k = i.dataset.tl, v = k === 'mu' ? L.gm * L.rp : +L[k] / +(i.dataset.sc || 1); i.value = isFinite(v) ? +v.toPrecision(k === 'k2' ? 3 : 4) : ''; });
-  const dis = document.querySelectorAll('.linbox input[disabled]'); if (dis[0]) dis[0].value = L.form === 'nort' ? +(L.gm * L.rp).toPrecision(4) : +(L.gm * 1e3).toPrecision(4);
+  document.querySelectorAll('[data-tl],[data-ld]').forEach(i => { if (i === document.activeElement) return; i.value = linShow(L, i.dataset.tl || i.dataset.ld, +i.dataset.sc, +i.dataset.d); });
+}
+// "Linear model in use": both rows in both source forms, and what a screen winding makes of them
+function linRows(M, P) {
+  const tri = TUBE.isTri(M), ext = ['Extraction', S.tube.lin.auto ? (S.tube.lin.method === 'tangent' ? 'small signal at Q, follows Q' : 'large signal, follows Q') : 'typed values'];
+  const knee = ['Knee line', M.Rk > 0 ? `i_p ≤ v_pk / ${SI(M.Rk, 'Ω')}` : 'none'];
+  if (tri) return [['Voltage-source form', `μ ${fx(M.mu, 1)} in series with r_p ${SI(M.rp, 'Ω')}`], ['Current-source form', `g_m ${fx(M.gm * 1e3, 2)} mA/V in parallel with r_p ${SI(M.rp, 'Ω')}`], ['Cutoff offset V_co', fx(M.Vco, 1) + ' V'], knee, ext];
+  const q = TUBE.linPorts(M), own = M.srow === 'own', rs = q.gss > 0 ? SI(1 / q.gss, 'Ω') : '∞', per = g => q.gss > 0 ? g / q.gss : 0, mA = g => fx(g * 1e3, 3) + ' mA/V', uA = g => fx(g * 1e6, Math.abs(g) < 1e-5 ? 3 : 1) + ' µA/V', k = P.x;
+  return [['Plate, voltage form: μ_pg, μ_ps, r_p', `${fx(q.gmp * M.rp, 1)}, ${fx(q.gps * M.rp, 2)}, ${SI(M.rp, 'Ω')}`],
+    ['Plate, current form: g_mp, g_ps', `${mA(q.gmp)}, ${uA(q.gps)}`],
+    ['Screen, voltage form: μ_sg, μ_sp, r_s', `${fx(per(q.gms), 2)}, ${fx(per(q.gsp), 4)}, ${rs}`],
+    ['Screen, current form: g_ms, g_sp', `${mA(q.gms)}, ${uA(q.gsp)}`],
+    [(own ? 'Offsets V_co, V_cs' : 'Offset V_co') + ' at V_g2 = ' + fx(M.V2r, 0) + ' V', own ? `${fx(M.Vco, 1)} V, ${fx(M.Vcs, 1)} V` : fx(M.Vco, 1) + ' V'], knee,
+    ['Screen row', own ? 'own slopes' : `constant β = ${fx(M.k2, 4)}`],
+    ...(k > 0 ? [['Screen winding k', fx(k, 2)], ['Per tube with the winding: source G', fx((q.gpp + k * (q.gps + q.gsp) + k * k * q.gss) * 1e6, 1) + ' µS'], ['Per tube with the winding: g_f', mA(q.gmp + k * q.gms)]] : []), ext];
 }
 // cathode current (plate + screen) of one tube over the cycle, beside its ratings
 function cathodeRows(r) {
@@ -1294,9 +1357,7 @@ function updateTubeView() {
       ['Source R ' + (pp ? 'plate to plate' : 'at the plate') + ', this connection', SI(r.ss.Rsrc, 'Ω')], [tri ? 'Same without cathode winding' : 'Same tube as a plain pentode', SI(r.ssP.Rsrc, 'Ω')],
       ['Gain, grid to ' + (pp ? 'plate-to-plate' : 'plate'), fx(r.ss.gain, 2) + ' ×'], ['Local feedback from the windings', fx(20 * Math.log10(r.ssP.gain / r.ss.gain), 1) + ' dB'],
       ['Low −3 dB, this source / ' + (tri ? 'no cathode winding' : 'pentode source'), S.tube.link ? `${r.fL ? SI(r.fL, 'Hz') : '< 1 Hz'} / ${r.fLP ? SI(r.fLP, 'Hz') : '< 1 Hz'}` : 'turn on "Feed the transformer"']]) +
-    (M.type === 'lin' ? T('Linear model in use', [['Voltage-source form', `μ ${fx(M.mu, 1)} in series with r_p ${SI(M.rp, 'Ω')}`], ['Current-source form', `g_m ${fx(M.gm * 1e3, 2)} mA/V in parallel with r_p ${SI(M.rp, 'Ω')}`],
-      ['Cutoff offset V_co' + (tri ? '' : ' at V_g2 = ' + fx(M.V2r, 0) + ' V'), fx(M.Vco, 1) + ' V'], ['Knee line', M.Rk > 0 ? `i_p ≤ v_pk / ${SI(M.Rk, 'Ω')}` : 'none'], ...(tri ? [] : [['Screen μ_s / I_g2 ÷ I_p', `${fx(M.mus, 1)} / ${fx(M.k2, 3)}`]]),
-      ['Extraction', S.tube.lin.auto ? (S.tube.lin.method === 'tangent' ? 'small signal at Q, follows Q' : 'large signal, follows Q') : 'typed values']]) : '');
+    (M.type === 'lin' ? T('Linear model in use', linRows(M, P)) : '');
 }
 // ---------- connection schematic band: the stage's connection options beside a live drawing ----------
 const schemBand = $('#schemBand'); if (schemBand) schemBand.hidden = true;   // the schematic now lives in the tube stage's Connection tab
@@ -1419,8 +1480,7 @@ tubeBand.addEventListener('input', e => {
   else if (tg.dataset.tm) { const n = parseFloat(tg.value), k = tg.dataset.tm; if (TUBE.LIMIT_KEYS.includes(k) && tg.value.trim() === '') delete t.model[k]; else if (!isFinite(n) || n <= 0) return; else t.model[k] = n; t.key = 'custom'; const ps = $('#tPreset') || $('#sPreset'); if (ps) ps.value = 'custom'; quickTube(); }
   else if (tg.dataset.tt) { const n = parseFloat(tg.value); if (!isFinite(n)) return; t[tg.dataset.tt] = n * +tg.dataset.sc; if (tg.dataset.tt === 'Vg2ref' && n > 0) { if (t.fit) t.fit.vg2 = n; t.vg2Linked = true; } quickTube(); }
   else if (tg.dataset.tl) {
-    const n = parseFloat(tg.value), k = tg.dataset.tl, L = t.lin; if (!isFinite(n)) return;
-    if (k === 'mu') { if (n <= 0) return; L.gm = n / L.rp; } else if (k === 'rp' || k === 'gm') { if (n <= 0) return; const mu = L.gm * L.rp; L[k] = n * +tg.dataset.sc; if (k === 'rp' && L.form !== 'nort') L.gm = mu / L.rp; } else L[k] = n * +tg.dataset.sc;
+    const n = parseFloat(tg.value), k = tg.dataset.tl, L = t.lin; if (!isFinite(n) || !linSet(L, k, n * +tg.dataset.sc, linOwn(L, TUBE.isTri(t.model)))) return;
     L.auto = false; const a = $('#tLinAuto'); if (a) a.checked = false; quickTube();
   }
   else if (tg.dataset.tc) { const n = parseFloat(tg.value); if (!isFinite(n) || !t.img || !t.img.cal) return; t.img.cal[tg.dataset.tc] = n; drawPlate(); save(); }
@@ -1433,6 +1493,7 @@ tubeBand.addEventListener('change', e => {
   else if (tg.dataset.tk) { const def = sliders().find(q => q[0] === tg.dataset.tk); if (def) tg.value = +(S.tube[tg.dataset.tk] / def[5]).toPrecision(5); }
   else if (tg.id === 'tCurves') { t.curves = tg.value; renderTube(); drawPlate(); save(); }
   else if (tg.id === 'tLinM') { t.lin.method = tg.value; t.lin.auto = true; linMemo = ''; quickTube(); renderTube(); }
+  else if (tg.id === 'tLinS') { t.lin.srow = tg.value; linMemo = ''; linModel(); quickTube(); renderTube(); }
   else if (tg.id === 'tLinAuto') { t.lin.auto = tg.checked; linMemo = ''; quickTube(); renderTube(); }
   else if (tg.dataset.tl) renderTube();
   else if (tg.id === 'tG2') { setG2Mode(t, tg.value); renderTube(); quickTube(); }
@@ -1464,7 +1525,7 @@ tubeBand.addEventListener('click', e => {
   if (b.id === 'tRefit') { t.convAt = { Vmax: +t.axV || 600, Vs: TUBE.isTri(t.model) ? 0 : (t.sameVs ? t.Vb : t.Vs) || t.Vb, Imax: +t.axI || 0.3 }; t.conv = null; b.textContent = 'Fitting…'; setTimeout(() => { linMemo = ''; quickTube(); renderTube(); save(); }, 20); return; }
   if (b.dataset.lin) { t.lin.on = b.dataset.lin === 'lin'; if (t.lin.on) { t.lin.auto = t.lin.auto !== false; linMemo = ''; } quickTube(); renderTube(); return; }
   if (b.dataset.linf) { t.lin.form = b.dataset.linf; renderTube(); save(); return; }
-  if (b.id === 'tLinX') { linMemo = ''; LIN_KEYS.forEach(k => delete t.lin[k]); quickTube(); renderTube(); return; }
+  if (b.id === 'tLinX') { linMemo = ''; [...LIN_KEYS, ...LIN_SCR].forEach(k => delete t.lin[k]); quickTube(); renderTube(); return; }
   if (b.id === 'tSnap') { t.snap = !t.snap; b.setAttribute('aria-pressed', String(t.snap)); b.style.cssText = t.snap ? 'background:var(--ink);color:var(--bg)' : ''; if (t.snap && onsetPk() != null) setDriveMax(onsetPk()); else t.atOnset = false; return; }
   if (b.id === 'tFitAx') { const a = autoAxes(); if (a) { t.axV = a.V; t.axI = a.I; syncSlider('axV'); syncSlider('axI'); drawPlate(); save(); } return; }
   if (b.dataset.ttab) { t.tab = b.dataset.ttab; renderTube(); if (t.tab === 'op') updateTubeView(); save(); return; }
@@ -2072,7 +2133,9 @@ let stageMemo = { k: '', v: null };
 function stageFromOPT() {
   const k = keyOf('OPT', proj.topo, proj.cores.OPT || 'EI'); if (!stores[k]) stores[k] = template('OPT', proj.topo, proj.cores.OPT || 'EI');
   const o = stores[k]; if (!o.tube || !o.tube.on) return { k, off: true };
-  const P = tubeParamsFull(o), L = o.tube.lin; if (L && L.on && ['gm', 'rp', 'Vco'].every(q => isFinite(+L[q]))) P.model = { type: 'lin', tri: TUBE.isTri(o.tube.model), gm: +L.gm, rp: +L.rp, mu: L.gm * L.rp, mus: +L.mus || 1e6, Vco: +L.Vco, Rk: +L.Rk || 0, k2: +L.k2 || 0, V2r: +L.V2r || P.Vs, Pa: o.tube.model.Pa, Pg2: o.tube.model.Pg2 };
+  const P = tubeParamsFull(o), L = o.tube.lin; if (L && L.on && ['gm', 'rp', 'Vco'].every(q => isFinite(+L[q]))) { const tri = TUBE.isTri(o.tube.model), m = linFrom(L, o.tube.model, tri);
+    if (m.srow === 'own' && !LIN_SCR.every(q => isFinite(parseFloat(L[q])))) m.srow = 'beta';
+    P.model = { ...m, mus: m.mus || 1e6, Rk: m.Rk || 0, k2: m.k2 || 0, V2r: m.V2r || P.Vs }; }
   P.vpk = null; P.drive = 1;
   const mk = JSON.stringify(P); if (stageMemo.k === mk) return stageMemo.v;
   let r; try { r = TUBE.run(P); } catch (e) { return { k, off: true }; }

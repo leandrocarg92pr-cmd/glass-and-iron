@@ -1,21 +1,20 @@
 # Handoff (keep under 30 lines; overwrite, do not append)
 Updated 2026-12-05.
 ## State
-- Task 001 (push-pull class AB design card, abui.js) built, tested, published, pushed. See tasks/001-result.md.
-  Then added: introduction with symbol definitions, and a plot selector (both / straight-line / full). Leandro confirmed
-  the case C numbers in the app.
-- NEXT: tasks/002-linear-two-port.md (full linear pentode two-port, usable with screen windings). Brief only,
-  no code; confirm acceptance numbers and the (?) choices first.
+- Task 002 (linear pentode two-port, plate and screen rows, usable with screen windings) finished on branch
+  `task-002`, pushed, NOT published and NOT merged to main. See tasks/002-result.md.
+  To do from a chat session: publish index.html to the artifact, write docs/08 to project claude/08-app-features.md,
+  merge task-002 into main, copy the changed source files to Leandro's Source folder.
+- Task 001 (push-pull class AB design card, abui.js) built, tested, published, pushed.
 - Roadmap: docs/11-roadmap.md (= project claude/11-roadmap.md). Next: SE cathode drive
   (driver common cathode OR cathode follower), then interstage transformer design.
-- Last full runs ALL GREEN: Linux 47 steps, 1337 s (ngspice 42); Windows PC ~30 min, 46 steps before task 001 (ngspice 47).
 - Many checks only print values: ALL GREEN mostly means no crash, page error or failed assertion.
-- Grid current for A2 agreed in two stages (see roadmap).
-- Note corrections worked and agreed; SE overdrive uses the clipped sine (roadmap, 3b).
+- Grid current for A2 agreed in two stages (see roadmap). SE overdrive uses the clipped sine (roadmap, 3b).
 ## Windows notes
 - saved.py takes ~440 s there; release.py gives it 900 s (others 300 s).
 - harvest.py uses Edge on Windows (headless shell crashes on cath/ltp in Spanish) and skips the PP output-transformer
   combined search ("opt", "opt none" wait 120 s). release.py deletes the old miss.json first.
+- `git pull` on main once said "Already up to date" while 6 commits behind; check `git status -sb` after pulling.
 ## Linux notes
 - harvest.py alone: 371 s, 575 strings. Three 30 s skips: "bias cath each", "bias zener each", one click after the PP cathode driver.
 - ngspice may need `apt-get install ngspice`.
@@ -25,3 +24,4 @@ Updated 2026-12-05.
 ## Ideas, not requested
 - Feedback tab (RC / local feedback, stability, THD). Headless-shell crash in Spanish on Windows. Shorter feature log.
 - Class AB helper: option to take the knee from the designed screen voltage; overdrive past ᾱ.
+- Analysis tab at ~1450 px: preamp and driver tables clip their value column (seen in task 002 screenshots).

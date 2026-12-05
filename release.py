@@ -76,7 +76,7 @@ if not quick:
     say('== Spanish scan')
     miss = fr('h/miss.json')
     if os.path.exists(miss): os.remove(miss)                 # never judge a stale result
-    rc, out = py(os.path.join('tests', 'extra', 'harvest.py'), timeout=600)
+    rc, out = py(os.path.join('tests', 'extra', 'harvest.py'), timeout=900)   # ~550 s alone on Windows, over 600 s late in a full run
     if not os.path.exists(miss):
         fail('Spanish scan (harvest produced no miss.json)', out)
     else:

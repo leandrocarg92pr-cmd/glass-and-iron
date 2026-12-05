@@ -22,11 +22,15 @@ function tabFns(M) {
 // electrode currents from electrode-to-cathode voltages
 function currents(M, vg1, vg2, vp) {
   if (M.type === 'lin') {
-    // linearized tube: i_p = g_m·(v_g1k − V_co + (v_g2k − V_g2,ref)/μ_s) + v_pk/r_p, cut off at 0 and limited by the knee line i_p ≤ v_pk/R_knee
+    // linearized tube: i_p = g_m·(v_g1k − V_co + (v_g2k − V_g2,ref)/μ_s) + v_pk/r_p, cut off at 0 and limited by the knee line i_p ≤ v_pk/R_knee.
+    // Screen row: 'own' i_s = g_ms·(v_g1k − V_cs) + g_ss·(v_g2k − V_g2,ref) + g_sp·v_pk, cut off at 0, zero when the plate row is cut off,
+    // untouched by the knee; otherwise constant β: i_s = k2·i_p
     if (vp <= 0) return [0, 0];
     const eg = vg1 - M.Vco + (M.tri ? 0 : (vg2 - M.V2r) / M.mus);
     const il = M.gm * eg + vp / M.rp, ip = Math.max(0, M.Rk > 0 ? Math.min(il, vp / M.Rk) : il);
-    return [ip, M.tri ? 0 : M.k2 * ip];
+    if (M.tri) return [ip, 0];
+    if (M.srow !== 'own') return [ip, M.k2 * ip];
+    return [ip, il > 0 ? R0(M.gms * (vg1 - M.Vcs) + M.gss * (vg2 - M.V2r) + M.gsp * vp) : 0];
   }
   if (M.type === 'pow') {
     // power law (Child–Langmuir with a fitted exponent): I = K·(v_g1 + v_x/μ + V_0)^x; pentodes add the knee (1 − e^(−v_p/V_k)) and a plate slope (1 + λ v_p)
@@ -146,10 +150,13 @@ function smallSignal(T, bias) {
 }
 // linearize the full model at the idle point Q (plain connection: no tap or cathode winding at idle).
 // method 'tangent': slopes at Q (small signal); 'secant': g_m from Q to V_g1k = 0 at the same plate voltage (large signal)
-function extractLin(T, method = 'secant') {
+// srow 'own': the screen row has its own three partials from the full model; 'beta': constant β = I_S/I_P, screen row = β × plate row
+function extractLin(T, method = 'secant', srow = 'own') {
   if (T.bmode && T.bmode !== 'fixed') { const B = prepBias(T); T = { ...T, bmode: 'fixed', Vk: 0, Iq: B.T.Iq, Vb: T.Vb - B.Vk, Vs: T.Vs ? T.Vs - B.Vk : T.Vs }; }
-  const M = T.model, tri = isTri(M), b = solveBias(T), vg = b.vg, Vs = tri ? 0 : T.Vs, Vb = T.Vb, dg = 0.05, dv = 0.5;
-  const I = (g, s, p) => currents(M, g, s, p)[0];
+  const M = T.model, tri = isTri(M), b = solveBias(T), vg = b.vg, Vs = tri ? 0 : T.Vs, Vb = T.Vb, own = !tri && srow !== 'beta';
+  // difference steps; the constant-β row (and the triode) keep the steps older designs were extracted with
+  const dg = own ? 0.01 : 0.05, dv = own ? 0.05 : 0.5;
+  const I = (g, s, p, k = 0) => currents(M, g, s, p)[k];
   const [ip, ig2] = currents(M, vg, Vs, Vb);
   const gmT = (I(vg + dg, Vs, Vb) - I(vg - dg, Vs, Vb)) / (2 * dg), gp = Math.max(1e-9, (I(vg, Vs, Vb + dv) - I(vg, Vs, Vb - dv)) / (2 * dv));
   // secant: aim the V_g1k = 0 line at the full model's peak current at full drive (its lowest plate voltage), so peak current and power match
@@ -160,7 +167,27 @@ function extractLin(T, method = 'secant') {
   // knee line through the origin (pentodes): to the point where the V_g1k = 0 curve reaches 90 % of its current at the idle plate voltage
   let Rk = 0;
   if (!tri) { const top = I(0, Vs, Vb); let Vk = Vb; for (let i = 1; i <= 800; i++) { const v = Vb * i / 800; if (I(0, Vs, v) >= 0.9 * top) { Vk = v; break; } } Rk = Vk / Math.max(1e-9, I(0, Vs, Vk)); }
-  return { type: 'lin', tri, gm, rp, mu: gm * rp, mus: tri ? 0 : (g2 > 1e-12 ? gmT / g2 : 1e6), Vco, Rk, k2: tri ? 0 : ig2 / Math.max(ip, 1e-12), V2r: Vs, Pa: M.Pa, Pg2: M.Pg2, method };
+  const k2 = tri ? 0 : ig2 / Math.max(ip, 1e-12);
+  // secant in the own row: the g1 slope grows by the same factor on both rows (g_ms with g_mp); the other four partials stay tangent
+  const mus = tri ? 0 : g2 > 1e-12 ? (own ? gm : gmT) / g2 : 1e6;
+  const X = { type: 'lin', tri, gm, rp, mu: gm * rp, mus, Vco, Rk, k2, V2r: Vs, Pa: M.Pa, Pg2: M.Pg2, method };
+  if (tri) return X;
+  X.srow = own ? 'own' : 'beta';
+  if (own) {
+    const gmsT = (I(vg + dg, Vs, Vb, 1) - I(vg - dg, Vs, Vb, 1)) / (2 * dg);
+    X.gms = Math.max(0, gmsT * (gmT > 0 ? gm / gmT : 1));
+    X.gsp = (I(vg, Vs, Vb + dv, 1) - I(vg, Vs, Vb - dv, 1)) / (2 * dv);
+    X.gss = Math.max(1e-9, (I(vg, Vs + dv, Vb, 1) - I(vg, Vs - dv, Vb, 1)) / (2 * dv));
+    X.Vcs = X.gms > 0 ? vg - (ig2 - X.gsp * Vb) / X.gms : 0;
+  }
+  return X;
+}
+// the six conductances of a linear model (S): own g_mp, g_pp, g_ps (plate) and g_ms, g_sp, g_ss (screen)
+function linPorts(M) {
+  const gpp = 1 / M.rp, gps = M.tri ? 0 : M.gm / M.mus;
+  if (M.tri) return { gmp: M.gm, gpp, gps, gms: 0, gsp: 0, gss: 0 };
+  if (M.srow !== 'own') return { gmp: M.gm, gpp, gps, gms: M.k2 * M.gm, gsp: M.k2 * gpp, gss: M.k2 * gps };
+  return { gmp: M.gm, gpp, gps, gms: M.gms, gsp: M.gsp, gss: M.gss };
 }
 function ideal(T, vpk) {
   // straight-line class A / class B model (the classic composite load line)
@@ -851,7 +878,12 @@ function spiceSubckt(M, name) {
     else out.push(`BA A K I=${g(M.K)}*${pw('V(s)', g(M.ex))}*(1-exp(-${pos(A)}/${g(M.Vk)}))*(1+${g(M.lam || 0)}*${pos(A)})`, `BS G2 K I=${M.kg2 > 0 ? `${pw('V(s)', g(M.ex))}/${g(M.kg2)}` : '0'}`);
   } else if (t === 'lin') {
     B('il', `${g(M.gm)}*(${G}-${g(M.Vco)}${tri ? '' : `+(${S}-${g(M.V2r)})/${g(M.mus)}`})+${A}/${g(M.rp)}`);
-    out.push(`BA A K I=max(${M.Rk > 0 ? `min(V(il),${pos(A)}/${g(M.Rk)})` : 'V(il)'},0)*u(${A})`); if (!tri) out.push(`BS G2 K I=${g(M.k2 || 0)}*max(V(il),0)*u(${A})`);
+    const ipx = `max(${M.Rk > 0 ? `min(V(il),${pos(A)}/${g(M.Rk)})` : 'V(il)'},0)*u(${A})`;
+    out.push(`BA A K I=${ipx}`);
+    if (!tri) {
+      if (M.srow !== 'own') out.push(`BS G2 K I=${g(M.k2 || 0)}*${ipx}`);
+      else { B('is', `${g(M.gms)}*(${G}-(${g(M.Vcs)}))+${g(M.gss)}*(${S}-${g(M.V2r)})+(${g(M.gsp)})*${A}`); out.push(`BS G2 K I=max(V(is),0)*u(V(il))*u(${A})`); }
+    }
   } else if (t === 'poly') {
     B('un', `(${G}${tri ? '' : `+(${S}-${g(M.V2r)})/${g(M.mus)}`}-${g(M.u0)})/${g(M.us)}`); B('wn', M.vx === 'sqrt' ? `sqrt(${pos(A)}/${g(M.ws)})` : `${pos(A)}/${g(M.ws)}`);
     const sum = M.c.map(([i, j, c]) => `${g(c)}${i ? `*pow(V(un),${i})` : ''}${j ? `*pow(V(wn),${j})` : ''}`).join('+');
@@ -860,6 +892,6 @@ function spiceSubckt(M, name) {
   out.push(`RAK A K 1G`, '.ENDS'); return out.join('\n');
 }
 
-return { drvStress, limitsFor, ratingsFor, builtIn, typeOf, LIMIT_KEYS, PRESETS, DRV_PRESETS, driver, driverBase, driverAt, drvResp, drvInputR, coupH, preResp, drvQ, drvLocus, prepBias, inputNet, cathSrc, stageResp, currents, state, run, solveBias, simulate, ideal, mono, fitModel, fitFamily, fitStats, extractLin, isTri, sampleModel, convertModel, parseSpice, spiceSubckt };
+return { drvStress, limitsFor, ratingsFor, builtIn, typeOf, LIMIT_KEYS, PRESETS, DRV_PRESETS, driver, driverBase, driverAt, drvResp, drvInputR, coupH, preResp, drvQ, drvLocus, prepBias, inputNet, cathSrc, stageResp, currents, state, run, solveBias, simulate, ideal, mono, fitModel, fitFamily, fitStats, extractLin, linPorts, smallSignal, isTri, sampleModel, convertModel, parseSpice, spiceSubckt };
 })();
 if (typeof module !== 'undefined') module.exports = TUBE;
