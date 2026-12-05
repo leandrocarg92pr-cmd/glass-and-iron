@@ -2,6 +2,8 @@
 Updated 2026-12-05.
 ## State
 - Task 001 (push-pull class AB design card, abui.js) built, tested, published, pushed. See tasks/001-result.md.
+  Then added: introduction with symbol definitions, and a plot selector (both / straight-line / full). Leandro confirmed
+  the case C numbers in the app.
 - Roadmap: docs/11-roadmap.md (= project claude/11-roadmap.md). Next: SE cathode drive
   (driver common cathode OR cathode follower), then interstage transformer design.
 - Last full runs ALL GREEN: Linux 47 steps, 1337 s (ngspice 42); Windows PC ~30 min, 46 steps before task 001 (ngspice 47).
@@ -16,7 +18,6 @@ Updated 2026-12-05.
 - harvest.py alone: 371 s, 575 strings. Three 30 s skips: "bias cath each", "bias zener each", one click after the PP cathode driver.
 - ngspice may need `apt-get install ngspice`.
 ## Waiting on Leandro
-- Look at the class AB card.
 - Filled tube ratings: data/filled.csv, then `python3 data/make_ratings.py`, `node data/apply_library.js`, rebuild.
 - Later: voltages and currents for the regulated supply.
 ## Ideas, not requested

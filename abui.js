@@ -36,6 +36,9 @@ const CLASSAB = (() => {
   return { D, Pout, eta, f, fAlpha, lambdaStar, analyse, design };
 })();
 window.CLASSAB = CLASSAB;
+const AB_LEAD = "This card analyses a push-pull output stage with a sine drive. Each tube is replaced by straight lines, which gives output power, plate dissipation and efficiency at every drive level in closed form, and shows where class A ends and where the tubes run hottest. The full tube model is plotted beside it. At the bottom, it works backwards: from the dissipation you want at idle and at the worst drive, it finds B+, I_q and Z_aa.";
+const AB_DEFS = [["B", "Supply from plate to cathode: B+ less the cathode voltage."], ["R_L", "Load that one tube drives when the other is cut off: Z_aa / 4."], ["V_s, I_s", "Knee: the lowest plate voltage the swing reaches, and the plate current there."], ["α", "Drive level: the peak voltage swing of one half primary divided by B. Zero at idle."], ["ᾱ", "Full drive, 1 − V_s / B: the swing has reached the knee."], ["λ", "Where class A ends, 2 I_q R_L / B: above this α one tube cuts off for part of the cycle. Small λ is close to class B; λ of ᾱ or more is class A all the way."], ["α′", "Drive at which the dissipation passes through a second maximum. It exists for λ up to 0.318 and is above the idle value only for λ below 0.2306."], ["D", "Average plate dissipation of one tube, in watts."], ["W", "Reference dissipation per tube, in watts: normally the plate rating."], ["γ", "Idle dissipation as a fraction of W: D at idle = γ W."], ["ρ", "Worst-case dissipation over all sine drive levels, as a fraction of W: largest D = ρ W."], ["P_out, η", "Output power of the pair, and plate efficiency P_out / (P_out + 2 D)."]];
+const AB_VIEWS = [['both', 'Both'], ['ideal', 'Straight-line model'], ['full', 'Full simulation']];
 const AB_ERR = {
   values: 'Give positive numbers for V_s, I_s, the rated dissipation and both fractions.',
   order: 'The worst-case fraction ρ must be larger than the idle fraction γ.',
@@ -43,7 +46,7 @@ const AB_ERR = {
   full: 'The local maximum of the dissipation would lie beyond full drive: the worst case is then at full drive, and this helper does not apply. Lower V_s or raise ρ / γ.'
 };
 const AB_FIELDS = [['Vs', 'Knee voltage V_s (V)'], ['Is', 'Knee current I_s (mA)'], ['W', 'Rated dissipation W per tube (W)'], ['g', 'Idle dissipation / W, γ'], ['r', 'Worst-case dissipation / W, ρ']];
-function abState() { const t = S.tube; if (!t.ab || typeof t.ab !== 'object') t.ab = {}; const a = t.ab; ['Vs', 'Is', 'W'].forEach(k => { if (a[k] === undefined) a[k] = ''; }); if (a.g === undefined) a.g = 0.6; if (a.r === undefined) a.r = 0.8; return a; }
+function abState() { const t = S.tube; if (!t.ab || typeof t.ab !== 'object') t.ab = {}; const a = t.ab; ['Vs', 'Is', 'W'].forEach(k => { if (a[k] === undefined) a[k] = ''; }); if (!AB_VIEWS.some(v => v[0] === a.view)) a.view = 'both'; if (a.g === undefined) a.g = 0.6; if (a.r === undefined) a.r = 0.8; return a; }
 // where the tube's V_g1k = 0 curve, in this connection, meets the class B load line: winding voltage v_t with i_eff = v_t / R_L
 function abKnee(r) {
   const T = { ...r.P, Vk: r.Vk || 0 }, B = r.P.Vb - T.Vk, RL = r.P.Raa / 4, c = +T.c || 0;
@@ -103,9 +106,11 @@ function abData() {
 }
 function abBodyHTML() {
   const st = abState(), fld = ([k, l]) => `<label>${l}<input data-ab="${k}" inputmode="decimal" autocomplete="off" value="${esc(String(st[k]))}"></label>`;
-  return `<h4 class="fgrp" style="margin-top:0">Knee of the straight-line model</h4><div class="fields abf">${AB_FIELDS.slice(0, 2).map(fld).join('')}</div>` +
+  const intro = `<details class="abintro" ${st.intro === false ? '' : 'open'}><summary>What this card does, and its symbols</summary><p>${AB_LEAD}</p><dl>${AB_DEFS.map(([k, d]) => `<dt>${k}</dt><dd>${d}</dd>`).join('')}</dl></details>`;
+  const view = `<div class="abview"><span id="abViewL">Curves shown</span><div class="seg" role="group" aria-labelledby="abViewL">${AB_VIEWS.map(([k, l]) => `<button type="button" data-abview="${k}" aria-pressed="${st.view === k}">${l}</button>`).join('')}</div></div>`;
+  return intro + `<h4 class="fgrp">Knee of the straight-line model</h4><div class="fields abf">${AB_FIELDS.slice(0, 2).map(fld).join('')}</div>` +
     `<p class="note">Blank: where the tube’s V_g1k = 0 curve, in this connection, meets the load line I = (B − v) / R_L with R_L = Z_aa / 4. B is the plate-to-cathode supply and α the peak swing of one half primary divided by B.</p>` +
-    `<div id="abSum"></div><div class="fig tall"><canvas id="cAB" role="img" aria-label="Output power, plate dissipation and efficiency against drive"></canvas></div>` +
+    `<div id="abSum"></div>` + view + `<div class="fig tall"><canvas id="cAB" role="img" aria-label="Output power, plate dissipation and efficiency against drive"></canvas></div>` +
     legend([['--acc', 'Output power, both tubes (W)'], ['--c3', 'Plate dissipation per tube (W)'], ['--c4', 'Plate efficiency (%, right axis)'], ['--mute', 'Solid: straight-line model. Dashed: full simulation at the same α, up to the grid-current onset', 1]]) +
     `<div id="abTab"></div>` +
     `<h4 class="fgrp">Design from the dissipation</h4><div class="fields abf">${AB_FIELDS.slice(2).map(fld).join('')}</div>` +
@@ -143,14 +148,14 @@ function abDraw() {
 }
 function abPlot(cv) {
   const d = abData(); if (!d || !d.A) { const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); return; }
-  const A = d.A, x = Array.from({ length: 201 }, (_, i) => A.abar * i / 200), sw = d.sim.sweep, xs = sw.map(o => o.a);
+  const A = d.A, view = abState().view, x = Array.from({ length: 201 }, (_, i) => A.abar * i / 200), sw = d.sim.sweep, xs = sw.map(o => o.a);
   const P = x.map(a => CLASSAB.Pout(a, d.B, d.RL)), D = x.map(a => CLASSAB.D(a, d.B, d.Iq, d.RL)), E = x.map(a => 100 * CLASSAB.eta(a, d.B, d.Iq, d.RL));
   const top = Math.max(...P, ...D, ...sw.map(o => o.P), ...sw.map(o => o.D));
   const marks = [['λ', A.lambda], ['α′', A.aLoc], ['ᾱ', A.abar]].filter(m => m[1] != null && m[1] <= A.abar * 1.0001);
   plot(cv, {
     x: { min: 0, max: Math.max(A.abar, d.sim.top.a) * 1.04, label: 'α = v̂ / B', cname: 'α', cfmt: v => fx(v, 3) }, y: { min: 0, max: top * 1.1, label: 'W' }, y2: { min: 0, max: 100, label: 'efficiency (%)' }, cursor: true,
-    series: [{ x, y: P, c: '--acc', w: 2.5, name: 'P_out', unit: ' W' }, { x, y: D, c: '--c3', w: 2.5, name: 'D', unit: ' W' }, { x, y: E, c: '--c4', w: 2.5, axis: 'y2', name: 'η', unit: ' %' },
-      { x: xs, y: sw.map(o => o.P), c: '--acc', w: 1.8, dash: 1, name: 'P_out full', unit: ' W' }, { x: xs, y: sw.map(o => o.D), c: '--c3', w: 1.8, dash: 1, name: 'D full', unit: ' W' }, { x: xs, y: sw.map(o => 100 * o.eta), c: '--c4', w: 1.8, dash: 1, axis: 'y2', name: 'η full', unit: ' %' }],
+    series: [...(view === 'full' ? [] : [{ x, y: P, c: '--acc', w: 2.5, name: 'P_out', unit: ' W' }, { x, y: D, c: '--c3', w: 2.5, name: 'D', unit: ' W' }, { x, y: E, c: '--c4', w: 2.5, axis: 'y2', name: 'η', unit: ' %' }]),
+      ...(view === 'ideal' ? [] : [{ x: xs, y: sw.map(o => o.P), c: '--acc', w: 1.8, dash: 1, name: 'P_out full', unit: ' W' }, { x: xs, y: sw.map(o => o.D), c: '--c3', w: 1.8, dash: 1, name: 'D full', unit: ' W' }, { x: xs, y: sw.map(o => 100 * o.eta), c: '--c4', w: 1.8, dash: 1, axis: 'y2', name: 'η full', unit: ' %' }])],
     vl: marks.map(m => ({ x: m[1] })),
     over: (g, X, Y, Y2, b) => { g.font = '12px Geist, sans-serif'; g.fillStyle = css('--ink'); g.textAlign = 'left'; marks.forEach((m, i) => g.fillText(m[0], X(m[1]) + 3, b.y1 + 12 + 13 * (i % 2))); }
   });
@@ -181,4 +186,10 @@ tubeBand.addEventListener('input', e => {
   e.target.setAttribute('aria-invalid', String(!ok)); if (!ok) return;
   abState()[k] = v; const s = $('#abSaid'); if (s) s.textContent = ''; onFrame('classab', abDraw); save();
 });
-tubeBand.addEventListener('click', e => { if (e.target.closest('#abApply')) abApply(); });
+tubeBand.addEventListener('click', e => {
+  if (e.target.closest('#abApply')) return abApply();
+  const v = e.target.closest('[data-abview]');
+  if (v) { abState().view = v.dataset.abview; document.querySelectorAll('[data-abview]').forEach(b => b.setAttribute('aria-pressed', String(b === v))); abDraw(); save(); return; }
+  const s = e.target.closest('.abintro > summary');
+  if (s) { abState().intro = !s.parentNode.open; save(); }   // the click comes before the details element flips
+});

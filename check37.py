@@ -54,6 +54,18 @@ async def main():
         now = rows[-1]; lp, ld = [float(x) for x in re.findall(r'[\d.]+', load)[:2]]
         need(abs(float(now[2]) - lp) <= 0.051 + 1e-3 * lp and abs(float(now[4]) - ld) <= 0.051 + 1e-3 * ld, f'this drive matches the straight-line row ({now[2]}, {now[4]} / {load})')
         before = lam[:]
+        # introduction, and the plot's curve selector
+        intro = await pg.inner_text('#abBox .abintro')
+        need(all(s in intro for s in ['α', 'λ', 'γ', 'ρ', 'W', 'D']) and await pg.locator('#abBox .abintro dt').count() == 12, 'introduction with the symbol definitions')
+        shot = "document.querySelector('#cAB').toDataURL()"
+        await pg.locator('#cAB').scroll_into_view_if_needed(); await pg.mouse.move(0, 0); await pg.wait_for_timeout(500)
+        both = await ev(shot); seen = [both]
+        for v in ['ideal', 'full']:
+            await pg.click(f'[data-abview="{v}"]'); await pg.mouse.move(0, 0); await pg.wait_for_timeout(500); seen.append(await ev(shot))
+            need(await pg.get_attribute(f'[data-abview="{v}"]', 'aria-pressed') == 'true' and await pg.locator('[data-abview][aria-pressed="true"]').count() == 1, f'{v} selected')
+        need(len(set(seen)) == 3, 'each selection draws a different plot')
+        need(len(await ev(table)) == len(rows), 'the table keeps both models')
+        await pg.click('[data-abview="both"]'); await pg.mouse.move(0, 0); await pg.wait_for_timeout(500)
         await pg.fill('[data-ab="Vs"]', '80'); await pg.wait_for_timeout(700)
         need((await ev("""[...document.querySelectorAll('#abSum tr')].map(r=>r.cells[1].innerText)"""))[1] != before[1], 'a typed knee voltage changes alpha bar')
         await pg.fill('[data-ab="r"]', '0.5'); await pg.wait_for_timeout(500)

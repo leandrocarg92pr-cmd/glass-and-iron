@@ -998,6 +998,26 @@ Object.assign(I18N.es, {
 "D full": "D completa",
 "η full": "η completa"
 });
+Object.assign(I18N.es, {
+"This card analyses a push-pull output stage with a sine drive. Each tube is replaced by straight lines, which gives output power, plate dissipation and efficiency at every drive level in closed form, and shows where class A ends and where the tubes run hottest. The full tube model is plotted beside it. At the bottom, it works backwards: from the dissipation you want at idle and at the worst drive, it finds B+, I_q and Z_aa.": "Este análisis estudia una etapa de salida push-pull con excitación senoidal. Cada válvula se sustituye por rectas, lo que da la potencia de salida, la disipación de placa y el rendimiento a cualquier nivel de excitación en forma cerrada, y muestra dónde termina la clase A y dónde las válvulas se calientan más. El modelo completo de la válvula se dibuja al lado. Abajo trabaja al revés: a partir de la disipación que se quiere en reposo y en la peor excitación, halla B+, I_q y Z_aa.",
+"Supply from plate to cathode: B+ less the cathode voltage.": "Alimentación entre placa y cátodo: B+ menos la tensión de cátodo.",
+"Load that one tube drives when the other is cut off: Z_aa / 4.": "Carga que maneja una válvula cuando la otra está al corte: Z_aa / 4.",
+"Knee: the lowest plate voltage the swing reaches, and the plate current there.": "Rodilla: la menor tensión de placa que alcanza la excursión, y la corriente de placa allí.",
+"Drive level: the peak voltage swing of one half primary divided by B. Zero at idle.": "Nivel de excitación: la excursión de pico de un semiprimario dividida por B. Cero en reposo.",
+"Full drive, 1 − V_s / B: the swing has reached the knee.": "Excitación máxima, 1 − V_s / B: la excursión ha llegado a la rodilla.",
+"Where class A ends, 2 I_q R_L / B: above this α one tube cuts off for part of the cycle. Small λ is close to class B; λ of ᾱ or more is class A all the way.": "Donde termina la clase A, 2 I_q R_L / B: por encima de esta α una válvula se corta en parte del ciclo. Una λ pequeña se acerca a la clase B; con λ igual o mayor que ᾱ es clase A en todo el recorrido.",
+"Drive at which the dissipation passes through a second maximum. It exists for λ up to 0.318 and is above the idle value only for λ below 0.2306.": "Excitación en la que la disipación pasa por un segundo máximo. Existe para λ hasta 0.318 y supera el valor de reposo solo para λ menor que 0.2306.",
+"Average plate dissipation of one tube, in watts.": "Disipación media de placa de una válvula, en vatios.",
+"Reference dissipation per tube, in watts: normally the plate rating.": "Disipación de referencia por válvula, en vatios: normalmente el límite de placa.",
+"Idle dissipation as a fraction of W: D at idle = γ W.": "Disipación en reposo como fracción de W: D en reposo = γ W.",
+"Worst-case dissipation over all sine drive levels, as a fraction of W: largest D = ρ W.": "Disipación en el peor caso entre todos los niveles senoidales, como fracción de W: la mayor D = ρ W.",
+"Output power of the pair, and plate efficiency P_out / (P_out + 2 D).": "Potencia de salida del par, y rendimiento de placa P_out / (P_out + 2 D).",
+"What this card does, and its symbols": "Qué hace esta tarjeta y sus símbolos",
+"Curves shown": "Curvas mostradas",
+"Both": "Ambas",
+"Straight-line model": "Modelo de rectas",
+"Full simulation": "Simulación completa"
+});
 const I18N_RULES = { es: [
   [/^Sort by (.+)$/, m => 'Ordenar por ' + (i18nLookup(m[1]) ?? m[1])],
   [/^Highlight the inputs for (.+)$/, m => 'Resaltar las entradas de «' + (i18nLookup(m[1]) ?? m[1]) + '»'],
