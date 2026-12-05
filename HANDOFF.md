@@ -7,11 +7,12 @@ Updated 2026-12-05.
   Source NOT copied to Leandro's Source folder. Task 001 (class AB card) done and published.
 - Roadmap: docs/11-roadmap.md (= project claude/11-roadmap.md). Next: SE cathode drive
   (driver common cathode OR cathode follower), then interstage transformer design.
-- Many checks only print values: ALL GREEN mostly means no crash, page error or failed assertion.
 - Grid current for A2 agreed in two stages (see roadmap). SE overdrive uses the clipped sine (roadmap, 3b).
 - Notation registry docs/12-notation.md approved (one symbol, one meaning; report new clashes to Leandro).
 - tasks/003-cathode-drive.md (notation rename, two small fixes, SE cathode drive small signal): ready for
   Claude Code. When done, chat: "check task 003", publish if needed, write project docs 08, 11, 12.
+- Branch fix-pp-dc (not merged, not published): PP imbalance on typed winding DC, equal primary halves, joint
+  gap with "No gap", check40.py. 48/49; check33 fails: 6V6 classic goes yellow. Waiting on Leandro (S 50 -> 35 mm).
 ## Windows notes
 - saved.py takes ~440 s there; release.py gives it 900 s (others 300 s).
 - harvest.py uses Edge on Windows (headless shell crashes on cath/ltp in Spanish) and skips the PP output-transformer

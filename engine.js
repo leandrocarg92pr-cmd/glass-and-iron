@@ -387,12 +387,21 @@ function evaluate(s, corr) {
   const guitar = isOPT && el.rating === 'guitar', od = guitar ? overdrive(el.od === undefined || el.od === '' || el.od === 'inf' || !isFinite(+el.od) ? Infinity : +el.od) : overdrive(0), kf = od.kf, kI = od.kI;
   const duty = guitar ? Math.min(1, Math.max(0, (isFinite(+el.duty) ? +el.duty : 100) / 100)) : 1;
   if (W0check(s)) throw new Error('Every winding needs a wire diameter.');
-  const setup = Np => {
+  // push-pull with mirrored primary sections: both halves get the same turns, so the total is even
+  const priS = s.W.filter(x => x.role === 'pri').map(x => (+x.share > 0 ? +x.share : 1));
+  const mirror = PP && priS.length > 1 && priS.length % 2 === 0 && priS.every((v, i) => Math.abs(v - priS[priS.length - 1 - i]) < 1e-9);
+  const evenN = N => mirror ? 2 * Math.max(priS.length / 2, Math.ceil(N / 2)) : N;
+  const setup = N0 => {
+    const Np = evenN(N0);
     const W = s.W.map(x => ({ ...x }));
     const pri = W.filter(x => x.role === 'pri');
     if (!pri.length) throw new Error('Define at least one winding with role "pri".');
     const sh = pri.reduce((a, x) => a + (+x.share > 0 ? +x.share : 1), 0);
-    let acc = 0; pri.forEach((x, i) => { x.N = i < pri.length - 1 ? Math.round(Np * (+x.share > 0 ? +x.share : 1) / sh) : Np - acc; acc += x.N; });
+    let acc = 0;
+    if (mirror) {
+      const n = pri.length / 2; let cum = 0, prev = 0;
+      for (let i = 0; i < n; i++) { cum += priS[i]; const e = Math.round(Np / 2 * cum / (sh / 2)); pri[i].N = pri[pri.length - 1 - i].N = e - prev; prev = e; }
+    } else pri.forEach((x, i) => { x.N = i < pri.length - 1 ? Math.round(Np * (+x.share > 0 ? +x.share : 1) / sh) : Np - acc; acc += x.N; });
     W.forEach((x, k) => {
       if (x.role === 'pri') return; const v = +x.val;
       if (x.spec === 'Z') x.N = Math.round(Np * Math.sqrt(v / (isOPT ? el.Raa : 1)));
@@ -411,12 +420,14 @@ function evaluate(s, corr) {
         else if (isOPT) { if (PP) { const sg = i < pri.length / 2 ? 1 : -1; x.Idc_ = sg * el.Idc * (1 + sg * el.imb / 200); } else x.Idc_ = el.Idc; }
       });
       W.forEach(x => { if (x.role !== 'pri' && num(x.Idc)) x.Idc_ = +x.Idc; });
+      // push-pull imbalance also applies to typed winding currents (the positive side is tube A)
+      if (PP) W.forEach(x => { if (x.role !== 'out' && num(x.Idc)) x.Idc_ *= 1 + Math.sign(x.Idc_) * (+el.imb || 0) / 200; });
     }
     return { W, pri, loadRef, Fdc: W.reduce((a, x) => a + x.N * x.Idc_, 0) };
   };
   const residG = s.core === 'EI' ? (+s.gap.resid || 0) * mm : 0;
   const pickGap = (N, Fdc, Bacf, coarse) => {
-    if (s.gapMode === 'none') return 0;
+    if (s.gapMode === 'none') return residG;
     if (s.gapMode === 'manual') return Math.max(residG, (+s.gap.lg || 0) * mm);
     if (Math.abs(Fdc) < 1e-9) return residG;
     const sc = gapScan(N, Fdc, Bacf, geo, m, residG, coarse ? 28 : 120), ok = sc.filter(p => p.Bpk <= el.Bmax);
@@ -428,7 +439,7 @@ function evaluate(s, corr) {
   else if (mode === 'fL' && isOPT && el.fLt > 0) {
     const Rpar = el.Rsrc * el.Raa / (el.Rsrc + el.Raa), Lreq = Rpar / (2 * PI * el.fLt);
     const Vr = Math.sqrt(Math.max(1e-6, el.Presp) * el.Raa);
-    const Ltest = N => { const u = setup(N), Bacf = kf * Vp * SQ2 / (w * N * geo.Ac), lg = pickGap(N, u.Fdc, Bacf, true), Bdc = solveBdc(u.Fdc, lg, geo, m);
+    const Ltest = N0 => { const N = evenN(N0), u = setup(N), Bacf = kf * Vp * SQ2 / (w * N * geo.Ac), lg = pickGap(N, u.Fdc, Bacf, true), Bdc = solveBdc(u.Fdc, lg, geo, m);
       return inductance(N, muDelta(Bdc, Vr * SQ2 / (w * N * geo.Ac), m), lg, geo); };
     let lo = Math.log(20), hi = Math.log(60000);
     if (Ltest(Math.exp(hi)) < Lreq) lo = hi;
@@ -436,6 +447,7 @@ function evaluate(s, corr) {
     const NL = Math.round(Math.exp(hi));
     Np = Math.max(NB, NL); hier = { mode, NB, NL, Lreq, Rpar, bind: NL >= NB ? 'fL' : 'flux' };
   } else Np = NB;
+  Np = evenN(Np);
   if (!isFinite(Np) || Np > 100000) throw new Error(`Primary would need ${isFinite(Np) ? Np : '∞'} turns: power, load or core size is out of range.`);
   const { W, pri, loadRef, Fdc } = setup(Np);
   // gap
@@ -443,7 +455,7 @@ function evaluate(s, corr) {
   const Bac = kf * Vp * SQ2 / (w * Np * geo.Ac);
   let lg, scan = null;
   if (Math.abs(Fdc) > 1e-9 && s.gapMode !== 'none' && !s._quick) scan = gapScan(Np, Fdc, Bac, geo, m, resid);
-  if (s.gapMode === 'none') lg = 0;   // no gap at all: the residual joint gap applies only to Auto
+  if (s.gapMode === 'none') lg = resid;   // no added gap: the lamination joints remain (residual 0 = ideal core)
   else if (s.gapMode === 'manual') lg = Math.max(resid, (+s.gap.lg || 0) * mm);
   else {
     if (!scan) lg = resid;
