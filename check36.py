@@ -22,7 +22,9 @@ async def main():
         await pg.click('[data-zpos="sec"]'); await pg.wait_for_timeout(900); await pg.click('#zCalc'); await pg.wait_for_timeout(1500)
         r = await rows(pg); pk = next(v for k, v in r.items() if k.startswith('HF peaking')); z = [v for k, v in r.items() if k.startswith('Load the tubes see at 5')][0]
         need(num(pk[1]) < 0.5 and num(z[1]) < 0.5 * num(z[0]), f'calculated network flattens it ({pk}, {z})')
-        need(await pg.input_value('[data-zv="sec.R"]') == '6.2', 'R is the standard value next to R_e')
+        said = await pg.inner_text(CARD + ' #zSaid')
+        z1 = [v for k, v in r.items() if k.startswith('Load the tubes see at 1')][0]
+        need(said.startswith('Searched with the speaker load') and 4.7 <= float(await pg.input_value('[data-zv="sec.R"]')) <= 8.2 and num(z1[1]) > 0.6 * num(z1[0]), f'searched with the transformer and speaker, without loading the tubes away ({z1})')
         need(any(k.startswith('Capacitor peak voltage') for k in r), 'part stresses listed')
         need('With speaker load and Zobel' in await pg.inner_text('section[data-cid^="frequency-response"]'), 'main response shows the network')
         need(await pg.inner_text('#readout') == head, 'headline figures unchanged')
@@ -32,11 +34,18 @@ async def main():
         need(await pg.get_attribute('[data-zv="sec.C"]', 'aria-invalid') == 'true', 'a zero capacitor is refused')
         await pg.click('[data-zload="res"]'); await pg.wait_for_timeout(900); await pg.click('#zCalc'); await pg.wait_for_timeout(1500)
         need('needs no Zobel network' in await pg.inner_text(CARD + ' #zSaid'), 'a resistive load without a peak is told so')
+        await pg.click('[data-zpos="off"]'); await pg.wait_for_timeout(900)
+        r = await rows(pg); zp = next(v for k, v in r.items() if k.startswith('HF peaking'))[0]
+        main_pk = next(l for l in (await pg.inner_text('section[data-cid^="frequency-response"]')).split('\n') if l.startswith('HF peaking')).split('\t')[1]
+        need(zp == main_pk.strip(), f'main response and this card give the same peaking from 1 kHz ({main_pk}, {zp})')
         await pg.click('[data-zpos="pri"]'); await pg.wait_for_timeout(900)
         need(await pg.locator('[data-zv="pri.R"]').count() == 1, 'primary position has its own values')
         for topo in ['Single-ended', 'Power']:
             await pg.locator('header button', has_text=topo).first.click(); await pg.wait_for_timeout(1500)
             need(await pg.locator(CARD).count() == (0 if topo == 'Power' else 1), f'{topo}: card only for output transformers')
+            if topo == 'Single-ended':
+                se_pk = next(l for l in (await pg.inner_text('section[data-cid^="frequency-response"]')).split('\n') if l.startswith('HF peaking')).split('\t')[1]
+                need(num(se_pk) >= 0, f'a response with no peak reads zero, not the insertion loss ({se_pk})')
         await pg.locator('header button', has_text='Single-ended').first.click(); await pg.wait_for_timeout(1500)
         await pg.set_viewport_size({'width': 390, 'height': 840}); await pg.wait_for_timeout(600)
         need(await pg.evaluate("document.documentElement.scrollWidth <= 391"), 'no sideways scroll at 390 px')

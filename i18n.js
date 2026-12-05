@@ -947,6 +947,7 @@ Object.assign(I18N.es, {
 "With speaker load and Zobel": "Con carga de altavoz y Zobel",
 "With Zobel network": "Con red de Zobel"
 });
+Object.assign(I18N.es, {"This response has no high-frequency peak with this speaker, so these are the voice coil formula values, which flatten the load the tubes see.": "Con este altavoz la respuesta no tiene pico de altas frecuencias, así que estos son los valores de la fórmula de la bobina móvil, que aplanan la carga que ven las válvulas.", "Searched with the speaker load: the widest response that stays within 0.2 dB above and 0.5 dB below the 1 kHz level up to 20 kHz and keeps the load the tubes see above 60 % of nominal.": "Búsqueda con la carga de altavoz: la respuesta más ancha que no sube más de 0,2 dB ni baja más de 0,5 dB respecto del nivel a 1 kHz hasta 20 kHz y mantiene la carga que ven las válvulas por encima del 60 % de la nominal.", "No single R and C meet all of: within 0.2 dB above and 0.5 dB below the 1 kHz level up to 20 kHz, and a load on the tubes above 60 % of nominal. These come closest; compare the other position.": "Ningún par de R y C cumple todo: a menos de 0,2 dB por encima y 0,5 dB por debajo del nivel a 1 kHz hasta 20 kHz, y una carga en las válvulas por encima del 60 % de la nominal. Estos son los más cercanos; compara la otra posición."});
 const I18N_RULES = { es: [
   [/^Sort by (.+)$/, m => 'Ordenar por ' + (i18nLookup(m[1]) ?? m[1])],
   [/^Highlight the inputs for (.+)$/, m => 'Resaltar las entradas de «' + (i18nLookup(m[1]) ?? m[1]) + '»'],

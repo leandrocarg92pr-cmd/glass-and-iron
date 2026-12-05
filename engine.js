@@ -598,7 +598,7 @@ function respond(s, res) {
   const i1k = fr.findIndex(f => f >= 1000);
   const magArr = mag;   // −3 dB from the 1 kHz level (the midband, core loss included), as a measurement or SPICE would read it
   const cross = (dir, mag = magArr) => { const th = mag[i1k] - 3; for (let i = i1k; i >= 0 && i < fr.length; i += dir) { if (mag[i] < th) { const j = i - dir, t = (th - mag[j]) / (mag[i] - mag[j]); return Math.pow(10, Math.log10(fr[j]) + t * (Math.log10(fr[i]) - Math.log10(fr[j]))); } } return null; };
-  const peak = Math.max(...mag.slice(i1k));
+  const peak = Math.max(...mag.slice(i1k)) - mag[i1k];   // above the 1 kHz level, like the −3 dB points
   const Zout = (Rsrc + kcu * Rp0) / n2 + Rs0 / n2;
   const Raa_seen = Rp0 + Rs0 + RL;
   const ins = 20 * Math.log10(RL / (Rp0 + Rs0 + RL));

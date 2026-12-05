@@ -30,7 +30,9 @@ function zobData(r) {
   const v = { z, base, w, net }; zobMemo = { r, k, v }; return v;
 }
 const zi = (d, f) => d.fr.findIndex(x => x >= f * 0.999);
-const zobPeak = d => d.peak - d.mag[zi(d, 1000)];
+const zobPeak = d => d.peak;
+// the lowest point from 1 kHz to 20 kHz, below the 1 kHz level
+const zobDip = d => { const i = zi(d, 1000); return Math.min(...d.mag.slice(i).filter((v, k) => d.fr[i + k] <= 2e4)) - d.mag[i]; };
 // R dissipation and C voltage for a sine at full power: the largest between 20 Hz and 20 kHz
 function zobStress(r, d) {
   const { ZL } = zobRatio(r.resp), i1 = zi(d.w, 1000), C = d.net.C * ZOB_CU[d.net.pos], R = +d.net.R;
@@ -52,11 +54,30 @@ function zobSearch(r, z, pos) {
   }
   return best;
 }
+// with a speaker: R and C around the voice coil formula that keep the response within 0.2 dB above and 0.5 dB below the 1 kHz level (to 20 kHz),
+// without pulling the load the tubes see (1 kHz to 20 kHz) under 60 % of its nominal value, and then with the most bandwidth;
+// if no pair does, the pair with the smallest total excess over those limits (all in dB). Without the load floor the widest response is a network that shunts most of the output.
+function zobSearchSpk(r, z, pos) {
+  const c = zobCoil(r.resp, z, pos);
+  if (zobPeak(zobRun(r, z, null)) <= 0.2) return { ...c, formula: true };
+  const seen = new Set(); let best = null;
+  const tryRC = (R, C) => {
+    R = stdVal(R, E24); C = stdVal(C, E12); const k = R + '/' + C; if (seen.has(k)) return; seen.add(k);
+    const d = zobRun(r, z, { pos, R, C }), pk = zobPeak(d), dip = zobDip(d), fH = d.fH || 2e6, low = Math.min(...d.zin.filter((v, i) => d.fr[i] >= 999 && d.fr[i] <= 2e4)), over = Math.max(0, pk - 0.2) + Math.max(0, -0.5 - dip) + Math.max(0, 20 * Math.log10(0.6 * r.resp.Raa_seen / low)), met = over < 0.005, score = met ? fH : -1e9 - over;   // 0.005 dB: what the table's two decimals hide
+    if (!best || score > best.score) best = { score, R, C, pk, dip, fH, low: low / r.resp.Raa_seen, met };
+  };
+  tryRC(c.R, c.C);
+  for (let i = 0; i <= 15; i++) for (let j = 0; j <= 20; j++) tryRC(c.R * Math.pow(10, -0.6 + 1.5 * i / 15), c.C * Math.pow(10, -1.4 + 2 * j / 20));
+  const { R, C } = best;
+  for (let i = -4; i <= 4; i++) for (let j = -3; j <= 3; j++) tryRC(R * Math.pow(10, i / 40), C * Math.pow(10, j / 24));
+  return best;
+}
 function zobCalc() {
   const r = lastDesign; if (!r || !r.resp) return; const z = ensureZob(r.resp);
   if (z.pos === 'off') z.pos = 'sec';
   let msg;
-  if (z.load === 'spk') { z[z.pos] = zobCoil(r.resp, z, z.pos); msg = z.pos === 'sec' ? 'R = R_e and C = L_e / R_e², rounded to standard values.' : 'R = R_e and C = L_e / R_e² referred to the primary, rounded to standard values.'; }
+  if (z.load === 'spk') { const b = zobSearchSpk(r, z, z.pos); z[z.pos] = { R: b.R, C: b.C };
+    msg = b.formula ? 'This response has no high-frequency peak with this speaker, so these are the voice coil formula values, which flatten the load the tubes see.' : b.met ? 'Searched with the speaker load: the widest response that stays within 0.2 dB above and 0.5 dB below the 1 kHz level up to 20 kHz and keeps the load the tubes see above 60 % of nominal.' : 'No single R and C meet all of: within 0.2 dB above and 0.5 dB below the 1 kHz level up to 20 kHz, and a load on the tubes above 60 % of nominal. These come closest; compare the other position.'; }
   else { const b = zobSearch(r, z, z.pos); if (b.none) msg = 'This response has no high-frequency peak, so with a resistive load it needs no Zobel network: switch it off, or choose the speaker load. Values are unchanged.'; else { z[z.pos] = { R: b.R, C: b.C }; msg = b.pk <= 0.2 ? 'Searched for the widest response with no more than 0.2 dB of peaking.' : 'No R and C found that bring the peaking under 0.2 dB; these give the least. The other position may damp it better.'; } }
   zobSaid = msg; save(); compute(); const btn = document.getElementById('zCalc'); if (btn) btn.focus({ preventScroll: true });
 }
