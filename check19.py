@@ -1,10 +1,11 @@
+from txpaths import APP, repo, tmp, fr, uri, NGSPICE
 import asyncio, time
 from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(); pg=await b.new_page(viewport={'width':1440,'height':1000}); await pg.add_init_script("localStorage.setItem('txdesign-test-alltabs','1')")
         errs=[]; pg.on('pageerror',lambda e: errs.append('PAGEERR '+str(e))); pg.on('console', lambda m: m.type=='error' and errs.append('CONSOLE '+m.text))
-        await pg.goto('file:///home/claude/tx/index.html'); await pg.wait_for_timeout(1800)
+        await pg.goto(APP); await pg.wait_for_timeout(1800)
         # switch to PP EI template, 50 W
         btns = await pg.locator('header button').all_inner_texts(); print('header:', btns[:12])
         for t in ['Push-pull','PP']:

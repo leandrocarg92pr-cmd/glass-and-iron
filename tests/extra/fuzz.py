@@ -1,3 +1,5 @@
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..'))
+from txpaths import APP, repo, tmp, fr, uri, NGSPICE
 import asyncio
 from playwright.async_api import async_playwright
 SC = {
@@ -20,7 +22,7 @@ async def main():
         for name,acts in SC.items():
             ctx=await b.new_context(viewport={'width':1400,'height':900}); pg=await ctx.new_page(); errs=[]
             pg.on('pageerror',lambda e: errs.append(str(e)[:300]))
-            await pg.goto('file:///home/claude/tx/index.html'); await pg.wait_for_timeout(1200)
+            await pg.goto(APP); await pg.wait_for_timeout(1200)
             for a in acts:
                 try:
                     if a=='lang':

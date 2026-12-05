@@ -1,3 +1,4 @@
+from txpaths import APP, repo, tmp, fr, uri, NGSPICE
 import asyncio, sys
 from playwright.async_api import async_playwright
 async def main():
@@ -7,7 +8,7 @@ async def main():
         errs=[]
         pg.on('pageerror',lambda e: errs.append('PAGEERR '+str(e)))
         pg.on('console',lambda m: errs.append('CONSOLE '+m.text) if m.type=='error' else None)
-        await pg.goto('file:///home/claude/tx/index.html'); await pg.wait_for_timeout(800)
+        await pg.goto(APP); await pg.wait_for_timeout(800)
         await pg.screenshot(path='s1.png',full_page=False)
         seq=[('topo','PP'),('core','TOR'),('dc','0'),('dc','1'),('gapMode','manual'),('gapMode','auto'),('app','PT'),('core','EI'),('dc','1'),('app','OPT'),('topo','SE'),('core','EI')]
         for t,v in seq:

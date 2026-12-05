@@ -1,4 +1,5 @@
 # Optimization recipes: each button fills in limits and the aim and runs the combined search; own limits can be put back
+from txpaths import APP, repo, tmp, fr, uri, NGSPICE
 import asyncio, sys
 from playwright.async_api import async_playwright
 DONE = "!document.querySelector('#oRun').disabled && document.querySelector('#optBox .osum')"
@@ -15,7 +16,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); pg = await b.new_page(viewport={'width': 1440, 'height': 1000})
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
-        await pg.goto('file:///home/claude/tx/index.html'); await pg.wait_for_timeout(1800)
+        await pg.goto(APP); await pg.wait_for_timeout(1800)
         own = await pg.evaluate(ON)
         need(await pg.locator('[data-orec]').count() == 5, 'output transformers offer five recipes')
         n = await recipe(pg, 'guitar')

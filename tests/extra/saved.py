@@ -4,7 +4,8 @@
 2. "Open the last session" with a saved design that lacks any one field: the app starts and shows the figures."""
 import asyncio, copy, json, os, sys
 from playwright.async_api import async_playwright
-URL = 'file://' + os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'index.html')
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+from txpaths import APP as URL
 PROBE = """({n: document.querySelectorAll('#readout .ro').length, h: document.getElementById('readout').getBoundingClientRect().height,
   nan: /NaN/.test(document.getElementById('readout').innerText), overlay: !!document.getElementById('gbUI'),
   off: document.getElementById('roOff').getBoundingClientRect().height, warn: document.getElementById('warns').innerText})"""

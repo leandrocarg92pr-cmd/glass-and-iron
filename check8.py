@@ -1,3 +1,4 @@
+from txpaths import APP, repo, tmp, fr, uri, NGSPICE
 import asyncio
 from playwright.async_api import async_playwright
 async def main():
@@ -5,7 +6,7 @@ async def main():
         b=await p.chromium.launch(); pg=await b.new_page(viewport={'width':1500,'height':1100}); await pg.add_init_script("localStorage.setItem('txdesign-test-alltabs','1')")
         errs=[]; pg.on('pageerror',lambda e: errs.append('PAGEERR '+str(e)))
         pg.on('console',lambda m: errs.append('CONSOLE '+m.text) if m.type=='error' else None)
-        await pg.goto('file:///home/claude/tx/index.html'); await pg.wait_for_timeout(1200)
+        await pg.goto(APP); await pg.wait_for_timeout(1200)
         await pg.click('[data-tog="topo"] button[data-v="PP"]'); await pg.wait_for_timeout(1200)
         await pg.locator('#cCore').scroll_into_view_if_needed(); cb=await pg.locator('#cCore').bounding_box()
         for dx in range(0,600,6):

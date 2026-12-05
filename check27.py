@@ -1,10 +1,11 @@
+from txpaths import APP, repo, tmp, fr, uri, NGSPICE
 import asyncio, time
 from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(); pg=await b.new_page(viewport={'width':1440,'height':1000}); await pg.add_init_script("localStorage.setItem('txdesign-test-alltabs','1')")
         errs=[]; pg.on('pageerror',lambda e: errs.append('PAGEERR '+str(e))); pg.on('console', lambda m: m.type=='error' and errs.append('CONSOLE '+m.text))
-        await pg.goto('file:///home/claude/tx/index.html'); await pg.wait_for_timeout(2000)
+        await pg.goto(APP); await pg.wait_for_timeout(2000)
         card=pg.locator('section.card[data-cid=efficiency]'); print('cards', await card.count())
         print((await pg.inner_text('#sigEff')))
         await card.scroll_into_view_if_needed(); await card.screenshot(path='E1.png')

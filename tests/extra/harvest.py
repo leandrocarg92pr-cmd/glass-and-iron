@@ -1,3 +1,5 @@
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..'))
+from txpaths import APP, repo, tmp, fr, uri, NGSPICE
 import asyncio, json, sys
 from playwright.async_api import async_playwright
 COLLECT = r"""() => {
@@ -21,9 +23,10 @@ HOOK = r"""() => { window.__miss = window.__miss || {};
 }"""
 async def main():
     async with async_playwright() as p:
-        b=await p.chromium.launch(); ctx=await b.new_context(viewport={'width':1500,'height':1200}, accept_downloads=True); pg=await ctx.new_page()
+        # Windows: Edge. Playwright's headless Chromium shell crashes there ~7 s after choosing the cath/ltp driver in Spanish.
+        b=await p.chromium.launch(**({'channel': 'msedge'} if _os.name == 'nt' else {})); ctx=await b.new_context(viewport={'width':1500,'height':1200}, accept_downloads=True); pg=await ctx.new_page()
         errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
-        await pg.goto('file:///home/claude/tx/index.html'); await pg.wait_for_timeout(1200)
+        await pg.goto(APP); await pg.wait_for_timeout(1200)
         await pg.evaluate("(()=>{const k='txdesign-ui';const u=JSON.parse(localStorage.getItem(k)||'{}');u.set=Object.assign(u.set||{},{lang:'es',cards:'open'});localStorage.setItem(k,JSON.stringify(u));})()")
         await pg.reload(); await pg.wait_for_timeout(1500); await pg.evaluate(HOOK)
         async def snap(tag):
@@ -76,7 +79,7 @@ async def main():
             await snap(f'{topo} diag popups ({rows})')
         # SPICE compare with logs
         await safe(pg.evaluate("document.querySelector('#spiceBox details.box') && (document.querySelector('#spiceBox details.box').open=true)"))
-        await safe(pg.set_input_files('#spLog', ['/tmp/c_ppul_ac.log','/tmp/c_ppul_tran.log'])); await snap('spice')
+        await safe(pg.set_input_files('#spLog', [tmp('c_ppul_ac.log'),tmp('c_ppul_tran.log')])); await snap('spice')
         # core comparison
         await safe(pg.click('#tradeRun')); await pg.wait_for_timeout(15000); await snap('trade')
         # combined search: a normal run, one nothing can meet (closest designs and their misses), a response goal
@@ -93,6 +96,6 @@ async def main():
         for st in ['display','sliders','plots','files']: await safe(pg.click(f'[data-stab={st}]')); await snap(f'set {st}')
         await pg.click('#setClose')
         miss = await pg.evaluate("window.__miss")
-        json.dump(miss, open('/tmp/fr/h/miss.json','w'), ensure_ascii=False, indent=0)
+        json.dump(miss, open(fr('h/miss.json'),'w'), ensure_ascii=False, indent=0)
         print('TOTAL', len(miss), '| errors:', errs[:3] or 'none'); await b.close()
 asyncio.run(main())

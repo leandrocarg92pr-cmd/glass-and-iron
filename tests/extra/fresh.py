@@ -1,3 +1,5 @@
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..'))
+from txpaths import APP, repo, tmp, fr, uri, NGSPICE
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from serve import app_url
@@ -15,6 +17,6 @@ async def main():
             if lang=='es':
                 await pg.evaluate("(()=>{const k='txdesign-ui';const u=JSON.parse(localStorage.getItem(k)||'{}');u.set=Object.assign(u.set||{},{lang:'es'});localStorage.setItem(k,JSON.stringify(u));})()")
                 await pg.reload(); await pg.wait_for_timeout(1500)
-            await pg.screenshot(path=f'/tmp/fr/fresh_{lang}.png')
+            await pg.screenshot(path=fr(f'fresh_{lang}.png'))
             print(lang, errs[:10])
 asyncio.run(main())

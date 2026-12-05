@@ -1,10 +1,11 @@
+from txpaths import APP, repo, tmp, fr, uri, NGSPICE
 import asyncio, time
 from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(); pg=await b.new_page(viewport={'width':1440,'height':1000}); await pg.add_init_script("localStorage.setItem('txdesign-test-alltabs','1')")
         errs=[]; pg.on('pageerror',lambda e: errs.append('PAGEERR '+str(e))); pg.on('console', lambda m: m.type=='error' and errs.append('CONSOLE '+m.text))
-        await pg.goto('file:///home/claude/tx/index.html'); await pg.wait_for_timeout(1800)
+        await pg.goto(APP); await pg.wait_for_timeout(1800)
         w1=await pg.evaluate("()=>[document.querySelector('#specInputs').getBoundingClientRect().width, document.querySelector('#grpSpec').getBoundingClientRect().width, document.querySelector('#specInputs').getBoundingClientRect().top < document.querySelector('#grpSpec').getBoundingClientRect().top]")
         print('widths spec/hier, stacked:', w1)
         print('T labels:', await pg.inner_text('#tBac'), await pg.inner_text('#tBpk'), 'pct', await pg.input_value('#f_el_BacPct'), await pg.input_value('#f_el_BpkPct'), 'Blim', await pg.input_value('#f_mat_Blim'))

@@ -1,10 +1,11 @@
+from txpaths import APP, repo, tmp, fr, uri, NGSPICE
 import asyncio, os
 from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(); ctx=await b.new_context(viewport={'width':1440,'height':1000}); pg=await ctx.new_page(); await pg.add_init_script("localStorage.setItem('txdesign-test-alltabs','1')")
         errs=[]; pg.on('pageerror',lambda e: errs.append(str(e))); pg.on('console', lambda m: m.type=='error' and errs.append(m.text))
-        await pg.goto('file:///home/claude/tx/index.html'); await pg.wait_for_timeout(1500)
+        await pg.goto(APP); await pg.wait_for_timeout(1500)
         await pg.locator('header button', has_text='Push-pull').first.click(); await pg.wait_for_timeout(1200)
         rd=lambda: pg.evaluate("[...document.querySelectorAll('#tRead tr')].slice(1,3).map(r=>r.innerText.replace(/\\s+/g,' ').trim()).join(' | ')")
         print('segs', await pg.evaluate("[...document.querySelectorAll('[data-fam],[data-lin]')].map(b=>b.textContent+(b.getAttribute('aria-pressed')==='true'?'*':''))"))
@@ -26,7 +27,7 @@ async def main():
         await pg.locator('[data-lib-use]').first.click(); await pg.wait_for_timeout(1500)
         print('using', await pg.evaluate("document.querySelector('#sPreset').selectedOptions[0].textContent"), await rd())
         print('segs', await pg.evaluate("[...document.querySelectorAll('[data-fam],[data-lin]')].map(b=>b.textContent+(b.getAttribute('aria-pressed')==='true'?'*':''))"))
-        await pg.locator('#tubeBand').screenshot(path='/home/claude/tx/AY.png')
+        await pg.locator('#tubeBand').screenshot(path=repo('AY.png'))
         # lab compare
         await pg.evaluate("document.querySelector('[data-ttab=fit]').click()"); await pg.wait_for_timeout(500)
         if await pg.locator('#fClear').count(): await pg.click('#fClear')

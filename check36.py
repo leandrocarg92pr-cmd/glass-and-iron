@@ -1,4 +1,5 @@
 # Zobel network card: curves with and without a series R–C, the calculator, and the engine behind it
+from txpaths import APP, repo, tmp, fr, uri, NGSPICE
 import asyncio, re, sys
 from playwright.async_api import async_playwright
 CARD = 'section[data-cid="zobel-network"]'
@@ -13,7 +14,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); pg = await b.new_page(viewport={'width': 1440, 'height': 1000})
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
-        await pg.goto('file:///home/claude/tx/index.html'); await pg.wait_for_timeout(1800)
+        await pg.goto(APP); await pg.wait_for_timeout(1800)
         head = await pg.inner_text('#readout')
         resp = await pg.inner_text('section[data-cid^="frequency-response"]')
         need(await pg.locator(CARD).count() == 1 and 'Zobel' not in resp, 'card present, nothing laid over the main response while off')

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rebuild user-folder/ (what a user of the app needs) from the current build.
 Run after build.py; ship.sh does it. Hand-written texts come from userdocs/."""
-import asyncio, json, os, re, shutil, unicodedata
+import asyncio, json, os, pathlib, re, shutil, unicodedata
 from playwright.async_api import async_playwright
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -35,7 +35,7 @@ async def manuals():
                                   ('es', 'Manual de usuario.html', 'Hierro y cristal: manual de usuario')):
             pg = await b.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
             await pg.add_init_script("localStorage.setItem('txdesign-ui',JSON.stringify({set:{lang:'%s'}}))" % lang)
-            await pg.goto('file://' + os.path.join(ROOT, 'index.html')); await pg.wait_for_timeout(1500)
+            await pg.goto(pathlib.Path(ROOT, 'index.html').as_uri()); await pg.wait_for_timeout(1500)
             await pg.click('#manOpen'); await pg.wait_for_timeout(800)
             body = await pg.evaluate(GRAB)
             assert not errs and len(body) > 10000, (lang, errs, len(body))

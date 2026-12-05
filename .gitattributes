@@ -1,0 +1,10 @@
+# Keep LF on Windows checkouts too: Git Bash needs it for ship.sh, and the build must be byte-identical on every OS.
+*.sh    text eol=lf
+*.py    text eol=lf
+*.js    text eol=lf
+*.html  text eol=lf
+*.css   text eol=lf
+*.json  text eol=lf
+*.md    text eol=lf
+# Test fixtures are kept exactly as downloaded (some are CRLF on purpose).
+tests/fixtures/** -text

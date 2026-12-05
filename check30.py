@@ -1,10 +1,11 @@
+from txpaths import APP, repo, tmp, fr, uri, NGSPICE
 import asyncio
 from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(); pg=await b.new_page(viewport={'width':1440,'height':1000}); await pg.add_init_script("localStorage.setItem('txdesign-test-alltabs','1')")
         errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
-        await pg.goto('file:///home/claude/tx/index.html'); await pg.wait_for_timeout(1500)
+        await pg.goto(APP); await pg.wait_for_timeout(1500)
         T=lambda t: pg.locator('header button', has_text=t).first.click()
         for topo in ['Push-pull','Single-ended']:
           await T(topo); await pg.wait_for_timeout(800)

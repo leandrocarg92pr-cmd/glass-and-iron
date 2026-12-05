@@ -1,5 +1,7 @@
 """Copyright and credit lines of SPICE files travel with the model: import, library file, netlist, converted fits, shipped library."""
 import asyncio, json, os
+import sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+from txpaths import APP
 from playwright.async_api import async_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FX = os.path.join(ROOT, 'tests', 'fixtures', 'spice')
@@ -11,7 +13,7 @@ async def main():
         assert (n == AY) if t['family'] == 'ayumi' else True, (t['name'], n)
     async with async_playwright() as p:
         b = await p.chromium.launch(); pg = await b.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-        await pg.goto('file://' + os.path.join(ROOT, 'index.html')); await pg.wait_for_timeout(1500)
+        await pg.goto(APP); await pg.wait_for_timeout(1500)
         read = lambda n: open(os.path.join(FX, n), encoding='latin1').read()
         parse = lambda n: pg.evaluate("([s,n]) => TUBE.parseSpice(s,n).tubes.map(t => [t.name, t.notice || '', t.model.notice || ''])", [read(n), n])
         got = {n: await parse(n) for n in ('KT88.inc', 'Koren_Tube.lib', '6L6GC.INC', 'mixed.txt')}

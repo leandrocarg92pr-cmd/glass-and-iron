@@ -1,16 +1,18 @@
+from txpaths import APP, repo, tmp, fr, uri, NGSPICE
+TUBE_JS = repo('tube.js')
 import asyncio, json, math, subprocess
 from playwright.async_api import async_playwright
 def model(tube,g,vg2,vp):
-    out=subprocess.run(['node','-e',f"const T=require('/home/claude/tx/tube.js');console.log(JSON.stringify(T.currents(T.PRESETS['{tube}'],{g},{vg2},{vp})))"],capture_output=True,text=True).stdout
+    out=subprocess.run(['node','-e',f"const T=require('{TUBE_JS}');console.log(JSON.stringify(T.currents(T.PRESETS['{tube}'],{g},{vg2},{vp})))"],capture_output=True,text=True).stdout
     return json.loads(out)[0]*1e3
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(); pg=await b.new_page(viewport={'width':1500,'height':2400}); await pg.add_init_script("localStorage.setItem('txdesign-test-alltabs','1')")
         errs=[]; pg.on('pageerror',lambda e: errs.append('PAGEERR '+str(e)))
-        await pg.goto('file:///home/claude/tx/index.html'); await pg.wait_for_timeout(1000)
+        await pg.goto(APP); await pg.wait_for_timeout(1000)
         await pg.click('[data-tog="topo"] button[data-v="PP"]'); await pg.wait_for_timeout(800)
         await pg.click('button[data-ttab="fit"]'); await pg.wait_for_timeout(500)
-        await pg.set_input_files('#fImg','/home/claude/tx/fittest/kt88.png'); await pg.wait_for_timeout(1500)
+        await pg.set_input_files('#fImg',repo('fittest/kt88.png')); await pg.wait_for_timeout(1500)
         bx=await pg.locator('#cFit').bounding_box(); pw=bx['width']-70; ph=bx['height']-50
         tox=lambda ix: bx['x']+58+ix/1000*pw; toy=lambda iy: bx['y']+10+iy/700*ph
         await pg.mouse.click(tox(80),toy(640)); await pg.wait_for_timeout(200)

@@ -1,6 +1,6 @@
 const fs=require('fs');
 const load=f=>{const src=fs.readFileSync(f,'utf8');return new Function(src+';return TUBE;')();};
-const A=load('/tmp/fr/tube.bak.js'), B=load('/home/claude/tx/tube.js');
+const A=load(require('path').join(process.env.TX_TMP||require('os').tmpdir(),'fr','tube.bak.js')), B=load(require('path').join(__dirname,'../../tube.js'));
 let worst=0, n=0;
 for (const key of Object.keys(A.PRESETS)) for (const topo of ['SE','PP']) for (const [x,c,scr] of [[0,0,false],[0.43,0,true],[0,0.1,false],[1,0,true]]) {
   const M=A.PRESETS[key]; if (A.isTri(M) && (x>0)) continue;

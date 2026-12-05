@@ -1,4 +1,5 @@
 # preamp stage: the app against ngspice (same tube law), and its place in the app
+from txpaths import APP, repo, tmp, fr, uri, NGSPICE
 import asyncio, json, re, subprocess, sys
 from playwright.async_api import async_playwright
 bad = []
@@ -6,20 +7,20 @@ def check(name, ok, info=''):
     print(('pass ' if ok else 'FAIL ') + name + ' ' + str(info))
     if not ok: bad.append(name)
 def spice(f):
-    return subprocess.run(['ngspice', '-b', f], capture_output=True, text=True, timeout=250).stdout
-app = json.loads(subprocess.run(['node', 'tests/extra/pre.js', '/tmp/c_pre.cir', '/tmp/c_pre1.cir'], capture_output=True, text=True, check=True).stdout)
-out = spice('/tmp/c_pre.cir')
+    return subprocess.run([NGSPICE, '-b', f], capture_output=True, text=True, timeout=250).stdout
+app = json.loads(subprocess.run(['node', 'tests/extra/pre.js', tmp('c_pre.cir'), tmp('c_pre1.cir')], capture_output=True, text=True, check=True).stdout)
+out = spice(tmp('c_pre.cir'))
 def val(k): return float(re.search(r'^' + re.escape(k) + r'\s*=\s*(\S+)', out, re.M).group(1))
 for name, a, s, tol in [('plate voltage', app['Vp'], val('v(p1)'), 0.001), ('cathode voltage', app['Vk'], val('v(k1)'), 0.001), ('preamp gain', app['gain'], val('gpre'), 0.002),
                         ('driver gain', app['drvGain'], val('gdrv'), 0.002), ('driver input resistance', app['Rin'], val('rin1'), 0.003), ('coupling corner', app['fl'], val('fl'), 0.01)]:
     check(name, abs(a / s - 1) < tol, f'app {a:.6g} ngspice {s:.6g}')
-thd = float(re.search(r'THD:\s*(\S+) %', spice('/tmp/c_pre1.cir')).group(1))
+thd = float(re.search(r'THD:\s*(\S+) %', spice(tmp('c_pre1.cir'))).group(1))
 check('preamp distortion, stage on its own', abs(app['thd'] / thd - 1) < 0.02, f"app {app['thd']:.5f} % ngspice {thd:.5f} %")
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); pg = await b.new_page(viewport={'width': 1450, 'height': 1000}); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)[:300])); pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
-        await pg.goto('file:///home/claude/tx/index.html'); await pg.wait_for_timeout(1500)
+        await pg.goto(APP); await pg.wait_for_timeout(1500)
         await pg.select_option('#classicD', '6v6pp'); await pg.wait_for_timeout(2500)
         rows = lambda: pg.evaluate("[...document.querySelectorAll('#diagBox tr[class^=dg-]')].map(r=>[r.className.split(' ')[0].slice(3), r.innerText.replace(/\\s+/g,' ')])")
         def row(R, n): return next((r for r in R if n in r[1]), None)

@@ -1,4 +1,4 @@
-const fs=require('fs'); const TUBE=new Function(fs.readFileSync('/home/claude/tx/tube.js','utf8')+';return TUBE;')();
+const fs=require('fs'); const TUBE=new Function(fs.readFileSync(require('path').join(__dirname,'../../tube.js'),'utf8')+';return TUBE;')();
 const P=TUBE.DRV_PRESETS;
 const cases=[['cc 12AX7',{topo:'cc',model:P['12AX7'],Vb:300,Ra:100e3,Rk:1500,Ck:22e-6,Rgn:220e3},20.5],
  ['cc 12AX7 unbyp',{topo:'cc',model:P['12AX7'],Vb:300,Ra:100e3,Rk:1500,Ck:0,Rgn:220e3},20.5],

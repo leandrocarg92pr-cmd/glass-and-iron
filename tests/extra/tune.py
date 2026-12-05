@@ -1,6 +1,8 @@
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..'))
+from txpaths import APP, repo, tmp, fr, uri, NGSPICE
 import asyncio,json,sys,copy
 from playwright.async_api import async_playwright
-base=json.load(open('/tmp/fr/pp.json'))
+base=json.load(open(fr('pp.json')))
 def deep(a,b):
     for k,v in b.items():
         if isinstance(v,dict) and isinstance(a.get(k),dict): deep(a[k],v)
@@ -10,7 +12,7 @@ async def main(patch):
     async with async_playwright() as p:
         b=await p.chromium.launch(); pg=await b.new_page(viewport={'width':1450,'height':1000}); errs=[]
         pg.on('pageerror',lambda e: errs.append(str(e)[:300]))
-        await pg.goto('file:///home/claude/tx/index.html'); await pg.wait_for_timeout(500)
+        await pg.goto(APP); await pg.wait_for_timeout(500)
         await pg.evaluate("s=>{localStorage.setItem('txdesign-v1',s)}",json.dumps(j))
         await pg.reload(); await pg.wait_for_timeout(2000)
         await pg.evaluate("document.querySelector('#diagGo')&&document.querySelector('#diagGo').click()"); await pg.wait_for_timeout(1500)

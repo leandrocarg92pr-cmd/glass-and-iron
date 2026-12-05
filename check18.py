@@ -1,3 +1,4 @@
+from txpaths import APP, repo, tmp, fr, uri, NGSPICE
 import asyncio, time
 from playwright.async_api import async_playwright
 JS = """async (n) => {
@@ -9,7 +10,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(); pg=await b.new_page(viewport={'width':1440,'height':1000}); await pg.add_init_script("localStorage.setItem('txdesign-test-alltabs','1')")
         errs=[]; pg.on('pageerror',lambda e: errs.append('PAGEERR '+str(e)))
-        await pg.goto('file:///home/claude/tx/index.html'); await pg.wait_for_timeout(1800)
+        await pg.goto(APP); await pg.wait_for_timeout(1800)
         print('hyst on  per input ms', await pg.evaluate(JS, 20))
         await pg.wait_for_timeout(600)
         print('after settle ok')

@@ -1,3 +1,4 @@
+from txpaths import APP, repo, tmp, fr, uri, NGSPICE
 import asyncio
 from playwright.async_api import async_playwright
 async def main():
@@ -6,10 +7,10 @@ async def main():
         errs=[]
         pg.on('pageerror',lambda e: errs.append('PAGEERR '+str(e)))
         pg.on('console',lambda m: errs.append('CONSOLE '+m.text) if m.type=='error' else None)
-        await pg.goto('file:///home/claude/tx/index.html'); await pg.wait_for_timeout(1000)
+        await pg.goto(APP); await pg.wait_for_timeout(1000)
         await pg.click('[data-tog="topo"] button[data-v="PP"]'); await pg.wait_for_timeout(800)
         await pg.click('button[data-ttab="fit"]'); await pg.wait_for_timeout(500)
-        await pg.set_input_files('#fImg','/home/claude/tx/fittest/kt88.png'); await pg.wait_for_timeout(1500)
+        await pg.set_input_files('#fImg',repo('fittest/kt88.png')); await pg.wait_for_timeout(1500)
         await pg.evaluate("document.getElementById('cFit').scrollIntoView({block:'center'})"); await pg.wait_for_timeout(300)
         bx=await pg.locator('#cFit').bounding_box(); cw=bx['width']; ch=bx['height']
         # plot area: l=58,r=12,t=10,b=40 ; image 1000x700 fills it

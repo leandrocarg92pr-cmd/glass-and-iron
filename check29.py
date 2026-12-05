@@ -1,3 +1,4 @@
+from txpaths import APP, repo, tmp, fr, uri, NGSPICE
 import asyncio, json, os
 from playwright.async_api import async_playwright
 MOCK = r"""
@@ -19,7 +20,7 @@ async def main():
         # ---------- browser view (no desktop app)
         ctx=await b.new_context(viewport={'width':1440,'height':1000}, accept_downloads=True); pg=await ctx.new_page(); await pg.add_init_script("localStorage.setItem('txdesign-test-alltabs','1')")
         errs=[]; pg.on('pageerror',lambda e: errs.append('PAGEERR '+str(e))); pg.on('console', lambda m: m.type=='error' and errs.append('CONSOLE '+m.text))
-        await pg.goto('file:///home/claude/tx/index.html'); await pg.wait_for_timeout(1800)
+        await pg.goto(APP); await pg.wait_for_timeout(1800)
         if not await pg.is_checked('#tOn'): await pg.click('#tOn'); await pg.wait_for_timeout(800)
         print('tabs:', await pg.evaluate("[...document.querySelectorAll('[data-ttab]')].map(b=>b.textContent)"))
         await lab(pg)
@@ -38,7 +39,7 @@ async def main():
         await pg.evaluate("document.querySelector('[data-ttab=lib]').click()"); await pg.wait_for_timeout(500)
         print('library:', await pg.evaluate("[...document.querySelectorAll('table.lib tr')].map(r=>r.innerText.replace(/\\s+/g,' ').trim()).join('\\n')"))
         async with pg.expect_download() as d: await pg.locator('[data-lib-exp]').first.click()
-        dl=await d.value; path='/tmp/t1.tube.json'; await dl.save_as(path); o=json.load(open(path)); print('export:', dl.suggested_filename, o['kind'], o['model']['type'], 'traces', len(o['fit']['traces']) if o.get('fit') else 0)
+        dl=await d.value; path=tmp('t1.tube.json'); await dl.save_as(path); o=json.load(open(path)); print('export:', dl.suggested_filename, o['kind'], o['model']['type'], 'traces', len(o['fit']['traces']) if o.get('fit') else 0)
         await pg.locator('[data-lib-del]').first.click(); await pg.wait_for_timeout(300)
         await pg.set_input_files('#libImp', path); await pg.wait_for_timeout(800)
         print('after delete+import:', await pg.evaluate("document.querySelectorAll('table.lib tr').length-1"))
@@ -52,7 +53,7 @@ async def main():
         await pg.fill('#tn_Vb','420'); await pg.press('#tn_Vb','Enter'); await pg.wait_for_timeout(800)
         await pg.fill('#sesName','My amp')
         async with pg.expect_download() as d: await pg.click('#sesSave')
-        dl=await d.value; sp='/tmp/s1.txsession.json'; await dl.save_as(sp); so=json.load(open(sp)); print('session:', dl.suggested_filename, so['kind'], len(so['stores']), 'designs, images', len(so['images']))
+        dl=await d.value; sp=tmp('s1.txsession.json'); await dl.save_as(sp); so=json.load(open(sp)); print('session:', dl.suggested_filename, so['kind'], len(so['stores']), 'designs, images', len(so['images']))
         await pg.fill('#tn_Vb','300'); await pg.press('#tn_Vb','Enter'); await pg.wait_for_timeout(800)
         await pg.set_input_files('#sesImp', sp); await pg.wait_for_timeout(1500); print('after open session Vb =', await pg.input_value('#tn_Vb'), '|', await pg.locator('.fileMsg').first.inner_text())
         await pg.click('#setOpen'); await pg.click('[data-stab=files]'); await pg.wait_for_timeout(300)
@@ -62,7 +63,7 @@ async def main():
         # ---------- installed app with full access (mocked)
         ctx=await b.new_context(viewport={'width':1440,'height':1000}); await ctx.add_init_script(MOCK); pg=await ctx.new_page(); errs=[]
         pg.on('pageerror',lambda e: errs.append('PAGEERR '+str(e))); pg.on('console', lambda m: m.type=='error' and errs.append('CONSOLE '+m.text))
-        await pg.goto('file:///home/claude/tx/index.html'); await pg.wait_for_timeout(2000)
+        await pg.goto(APP); await pg.wait_for_timeout(2000)
         if not await pg.is_checked('#tOn'): await pg.click('#tOn'); await pg.wait_for_timeout(800)
         await lab(pg); await pg.click('#fRun'); await pg.wait_for_timeout(3000)
         await pg.fill('#fLibName','KT88 lab'); await pg.click('#fLib'); await pg.wait_for_timeout(500)

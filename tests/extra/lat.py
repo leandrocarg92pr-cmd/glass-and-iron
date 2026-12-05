@@ -1,10 +1,12 @@
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..'))
+from txpaths import APP, repo, tmp, fr, uri, NGSPICE
 import asyncio
 from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(); pg=await b.new_page(viewport={'width':1400,'height':900}); errs=[]
         pg.on('pageerror',lambda e: errs.append(str(e)[:200]))
-        await pg.goto('file:///home/claude/tx/index.html'); await pg.wait_for_timeout(1500)
+        await pg.goto(APP); await pg.wait_for_timeout(1500)
         for topo,bm in [('SE','fixed'),('SE','cath'),('PP','cath'),('PP','zener')]:
             if topo=='PP': 
                 if not await pg.evaluate("document.querySelector('[data-stopo=PP]')?.getAttribute('aria-pressed')==='true'"): await pg.click('[data-stopo="PP"]'); await pg.wait_for_timeout(900)
