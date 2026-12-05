@@ -200,5 +200,38 @@ const SCHEM = (() => {
     }
     return `<svg viewBox="0 0 ${W} ${H}" class="schem" role="img" aria-label="${o.title || TR('Driver stage')}">${parts.join('')}</svg>`;
   }
-  return { draw, driver };
+  // ---------- single-ended cathode drive: driver → interstage transformer → drive winding in the output cathode ----------
+  // o: { mode: 'cc'|'cf', label, out, Vb, Rk, VG, VGo, ni, Rip, Ris, kfb }
+  function kdrive(o) {
+    const parts = [], W = 640, H = 316, cf = o.mode === 'cf', xP = 284, xS = 320, yT = 60, yB = 150;
+    const vR = (x, y0, y1, lab, left) => { parts.push(wire([[x, y0], [x, y0 + 8]]), `<rect x="${x - 6}" y="${y0 + 8}" width="12" height="${y1 - y0 - 16}" class="res"/>`, wire([[x, y1 - 8], [x, y1]])); if (lab) parts.push(lbl(left ? x - 10 : x + 10, (y0 + y1) / 2 + 4, lab, left ? 'sm end' : 'sm')); };
+    // interstage transformer: primary left, drive winding right
+    parts.push(`<line x1="${xP + 15}" y1="${yT - 8}" x2="${xP + 15}" y2="${yB + 8}" class="core"/><line x1="${xP + 21}" y1="${yT - 8}" x2="${xP + 21}" y2="${yB + 8}" class="core"/>`);
+    parts.push(coil(xP, yT, yB, 4, 'left'), coil(xS, yT, yB, 4, 'right'));
+    parts.push(lbl(xP - 4, 32, `n_i ${o.ni} : 1`, 'sm'), lbl(xP - 12, yT + 50, `R_ip ${o.Rip}`, 'sm end'), lbl(xS + 22, yT + 50, `R_is ${o.Ris}`, 'sm'));
+    parts.push(lbl(xP - 12, yT - 14, TR('interstage'), 'sm end'), lbl(xS + 14, yT - 14, TR('drive winding'), 'sm'));
+    // driver
+    const T = tube(150, 170, 36, { label: o.label }), g1 = T.T.g1, ky = T.T.k[1];
+    parts.push(T.svg, inArrow(8, g1[1], TR('Input')), wire([[42, g1[1]], g1]), dot([70, g1[1]]));
+    if (cf) {
+      vR(70, g1[1], g1[1] + 58, ''); parts.push(supply(70, g1[1] + 64, `V_G ${o.VG}`));
+      parts.push(wire([T.T.p, [T.T.p[0], 28], [200, 28]]), supply(200, 28, 'B+ ' + o.Vb + ' V', 'bp'));
+      parts.push(wire([T.T.k, [T.T.k[0], ky + 22], [196, ky + 22], [196, yT], [xP, yT]]), wire([[xP, yB], [xP, yB + 40]]), gnd(xP, yB + 40));
+    } else {
+      vR(70, g1[1], g1[1] + 58, ''); parts.push(gnd(70, g1[1] + 58));
+      // the plate feeds the top of the primary; its bottom goes to B+
+      parts.push(wire([T.T.p, [T.T.p[0], yT], [xP, yT]]), wire([[xP, yB], [xP, yB + 40]]), `<circle cx="${xP}" cy="${yB + 44.5}" r="4.5" class="sup bp"/>`, lbl(xP - 10, yB + 49, 'B+ ' + o.Vb + ' V', 'sm end'));
+      parts.push(dot([T.T.k[0], ky])); vR(T.T.k[0], ky, ky + 52, `R_k ${o.Rk}`, true); parts.push(gnd(T.T.k[0], ky + 52));
+      const xc = T.T.k[0] + 40; parts.push(wire([[T.T.k[0], ky], [xc, ky], [xc, ky + 23]]), capV(xc, ky + 23), wire([[xc, ky + 29], [xc, ky + 52], [T.T.k[0], ky + 52]]));
+    }
+    // output tube: cathode on the drive winding, grid at a fixed DC bias, plate to the output transformer
+    const O = tube(560, 170, 38, { label: o.out });
+    parts.push(O.svg, wire([[xS, yT], [350, yT]]), gnd(350, yT));
+    parts.push(wire([[xS, yB], [xS, 292], [560, 292], O.T.k]));
+    parts.push(wire([O.T.p, [560, 40]]), `<polygon points="${556},${48} ${560},${40} ${564},${48}" class="arr"/>`, lbl(552, 80, TR('to the output transformer'), 'sm end'));
+    parts.push(wire([O.T.g1, [420, O.T.g1[1]]]), dot([420, O.T.g1[1]])); vR(420, O.T.g1[1], O.T.g1[1] + 58, ''); parts.push(supply(420, O.T.g1[1] + 64, `V_G,o ${o.VGo}`));
+    if (o.kfb > 0) parts.push(lbl(430, O.T.g1[1] - 10, `+ k_fb ${o.kfb} × ${TR('plate signal')}`, 'sm'));
+    return `<svg viewBox="0 0 ${W} ${H}" class="schem" role="img" aria-label="${TR('Cathode drive')}">${parts.join('')}</svg>`;
+  }
+  return { draw, driver, kdrive };
 })();

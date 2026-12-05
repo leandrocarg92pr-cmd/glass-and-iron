@@ -1,0 +1,14 @@
+# Task 003 result
+- **Part A** (ceabbfa, 934ada0): registry applied to the class AB card, Load table, two-port readout, Connection slider, manual (both languages), Spanish keys, roadmap; saved keys unchanged. `check40.py`: UL tap at 0 % and 100 % (SE, PP). Analysis tab: preamp and driver tables wrap, no clipping at 1450 px in either language.
+- **Part B**: SE driver topology "Cathode drive (interstage transformer)", CC / CF selector, $n_i$, $R_{ip}$, $R_{is}$, $k_{fb}$, fixed $V_{G,o}$. Defaults 300B / ECC99 / $n_i=2$. Engine `TUBE.kdrvSmall`, `kdrvQ`, `kdrvNetlist` (tube.js); schematic `SCHEM.kdrive`; table in Driver and Analysis tabs; small-signal Gain tab; SPICE button; manual paragraph in both languages; 43 Spanish entries. Pentode outputs must be triode-connected (message shown). No large-signal figures, stated on the page.
+- **check39.py**: 8-row table within 0.1 % (worst 3e-5); default case CC, CF, each with and without $k_{fb}=0.1$, against ngspice: driver/output currents, cathode and plate voltages, $A$, $Z_o$ agree to ~1e-5. App table matches the engine; output-stage results unchanged; no page errors.
+- **Ship**: ALL GREEN, 50 passed, 0 failed (full run, 1986 s), Spanish scan clean. Classic designs unchanged (classic check green). Screenshots en/es looked at; one label overlap in Spanish fixed.
+- **Clashes not in the registry** (no new symbols picked):
+  - $x$: winding / UL fraction vs the Koren / power-law exponent $x$ (tube model cards).
+  - $V_k$: power-law knee voltage vs cathode voltage.
+  - $k$: coupling coefficient (SPICE notes, manual), eddy-current $k$, Rayleigh $k$.
+  - $G$: Ayumi shifted grid vs two-port conductances $G$.
+  - $K_2$ (Ayumi) vs $k_2$ (constant screen ratio).
+  - $\mu_s$: screen $\mu$ vs permeability $\mu$ with subscripts.
+  - $W$ still means field energy in the magnetics pages; `2V_q` renders with a subscript glitch in one note.
+- **Not done here**: artifact not published, project docs 08 / 11 / 12 not written back, source not copied to Leandro's Source folder: for "check task 003".
