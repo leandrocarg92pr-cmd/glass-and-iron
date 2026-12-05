@@ -56,7 +56,7 @@ async def main():
         before = lam[:]
         # introduction, and the plot's curve selector
         intro = await pg.inner_text('#abBox .abintro')
-        need(all(s in intro for s in ['α', 'λ', 'γ', 'ρ', 'W', 'D']) and await pg.locator('#abBox .abintro dt').count() == 12, 'introduction with the symbol definitions')
+        need(all(s in intro for s in ['α', 'α*', 'p0', 'pmax', 'Pref', 'PD', 'Eb', 'RB', 'Vkn']) and not any(s in intro for s in 'λγρ') and await pg.locator('#abBox .abintro dt').count() == 12, 'introduction with the symbol definitions')
         shot = "document.querySelector('#cAB').toDataURL()"
         await pg.locator('#cAB').scroll_into_view_if_needed(); await pg.mouse.move(0, 0); await pg.wait_for_timeout(500)
         both = await ev(shot); seen = [both]

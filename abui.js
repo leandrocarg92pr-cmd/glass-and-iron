@@ -1,5 +1,5 @@
 // ---------- push-pull class AB design card (tube stage, Analysis tab): closed forms of the ideal straight-line model ----------
-// R_L = Z_aa/4, λ = 2 I_q R_L / B, α = v̂/B, 0 ≤ α ≤ ᾱ = 1 − V_s/B. Same model as TUBE.ideal.
+// R_B = Z_aa/4, α* = 2 I_q R_B / E_b, α = v̂/E_b, 0 ≤ α ≤ ᾱ = 1 − V_kn/E_b. Same model as TUBE.ideal.
 const CLASSAB = (() => {
   const fAlpha = l => Math.SQRT2 / Math.PI * Math.sqrt(1 + Math.sqrt(Math.max(0, 1 - (Math.PI * l) ** 2)));   // α′, the local maximum of D (λ ≤ 1/π)
   const f = l => Math.asin(Math.PI * l) / Math.PI + (1 + Math.sqrt(1 - (Math.PI * l) ** 2)) / (Math.PI * Math.PI * l);   // D(α′) / B I_q
@@ -37,15 +37,15 @@ const CLASSAB = (() => {
 })();
 window.CLASSAB = CLASSAB;
 const AB_LEAD = "This card analyses a push-pull output stage with a sine drive. Each tube is replaced by straight lines, which gives output power, plate dissipation and efficiency at every drive level in closed form, and shows where class A ends and where the tubes run hottest. The full tube model is plotted beside it. At the bottom, it works backwards: from the dissipation you want at idle and at the worst drive, it finds B+, I_q and Z_aa.";
-const AB_DEFS = [["B", "Supply from plate to cathode: B+ less the cathode voltage."], ["R_L", "Load that one tube drives when the other is cut off: Z_aa / 4."], ["V_s, I_s", "Knee: the lowest plate voltage the swing reaches, and the plate current there."], ["α", "Drive level: the peak voltage swing of one half primary divided by B. Zero at idle."], ["ᾱ", "Full drive, 1 − V_s / B: the swing has reached the knee."], ["λ", "Where class A ends, 2 I_q R_L / B: above this α one tube cuts off for part of the cycle. Small λ is close to class B; λ of ᾱ or more is class A all the way."], ["α′", "Drive at which the dissipation passes through a second maximum. It exists for λ up to 0.318 and is above the idle value only for λ below 0.2306."], ["D", "Average plate dissipation of one tube, in watts."], ["W", "Reference dissipation per tube, in watts: normally the plate rating."], ["γ", "Idle dissipation as a fraction of W: D at idle = γ W."], ["ρ", "Worst-case dissipation over all sine drive levels, as a fraction of W: largest D = ρ W."], ["P_out, η", "Output power of the pair, and plate efficiency P_out / (P_out + 2 D)."]];
+const AB_DEFS = [["E_b", "Supply from plate to cathode: B+ less the cathode voltage."], ["R_B", "Load that one tube drives when the other is cut off: Z_aa / 4."], ["V_kn, I_kn", "Knee: the lowest plate voltage the swing reaches, and the plate current there."], ["α", "Drive level: the peak voltage swing of one half primary divided by E_b. Zero at idle."], ["ᾱ", "Full drive, 1 − V_kn / E_b: the swing has reached the knee."], ["α*", "Where class A ends, 2 I_q R_B / E_b: above this α one tube cuts off for part of the cycle. Small α* is close to class B; α* of ᾱ or more is class A all the way."], ["α′", "Drive at which the dissipation passes through a second maximum. It exists for α* up to 0.318 and is above the idle value only for α* below α*_crit = 0.2306."], ["P_D", "Average plate dissipation of one tube, in watts."], ["P_ref", "Reference dissipation per tube, in watts: normally the plate rating."], ["p_0", "Idle dissipation as a fraction of P_ref: P_D at idle = p_0 P_ref."], ["p_max", "Worst-case dissipation over all sine drive levels, as a fraction of P_ref: largest P_D = p_max P_ref."], ["P_out, η", "Output power of the pair, and plate efficiency P_out / (P_out + 2 P_D)."]];
 const AB_VIEWS = [['both', 'Both'], ['ideal', 'Straight-line model'], ['full', 'Full simulation']];
 const AB_ERR = {
-  values: 'Give positive numbers for V_s, I_s, the rated dissipation and both fractions.',
-  order: 'The worst-case fraction ρ must be larger than the idle fraction γ.',
-  complex: 'No real supply voltage: the knee takes too much. Lower V_s or I_s, or raise γ W.',
-  full: 'The local maximum of the dissipation would lie beyond full drive: the worst case is then at full drive, and this helper does not apply. Lower V_s or raise ρ / γ.'
+  values: 'Give positive numbers for V_kn, I_kn, the rated dissipation and both fractions.',
+  order: 'The worst-case fraction p_max must be larger than the idle fraction p_0.',
+  complex: 'No real supply voltage: the knee takes too much. Lower V_kn or I_kn, or raise p_0 P_ref.',
+  full: 'The local maximum of the dissipation would lie beyond full drive: the worst case is then at full drive, and this helper does not apply. Lower V_kn or raise p_max / p_0.'
 };
-const AB_FIELDS = [['Vs', 'Knee voltage V_s (V)'], ['Is', 'Knee current I_s (mA)'], ['W', 'Rated dissipation W per tube (W)'], ['g', 'Idle dissipation / W, γ'], ['r', 'Worst-case dissipation / W, ρ']];
+const AB_FIELDS = [['Vs', 'Knee voltage V_kn (V)'], ['Is', 'Knee current I_kn (mA)'], ['W', 'Rated dissipation P_ref per tube (W)'], ['g', 'Idle dissipation / P_ref, p_0'], ['r', 'Worst-case dissipation / P_ref, p_max']];
 function abState() { const t = S.tube; if (!t.ab || typeof t.ab !== 'object') t.ab = {}; const a = t.ab; ['Vs', 'Is', 'W'].forEach(k => { if (a[k] === undefined) a[k] = ''; }); if (!AB_VIEWS.some(v => v[0] === a.view)) a.view = 'both'; if (a.g === undefined) a.g = 0.6; if (a.r === undefined) a.r = 0.8; return a; }
 // where the tube's V_g1k = 0 curve, in this connection, meets the class B load line: winding voltage v_t with i_eff = v_t / R_L
 function abKnee(r) {
@@ -94,7 +94,7 @@ function abData() {
     let rows = [];
     if (A) {
       const lv = [1, 2, 3, 4, 5].map(k => ({ a: A.abar * k / 5, mark: ['ᾱ / 5', '2ᾱ / 5', '3ᾱ / 5', '4ᾱ / 5', 'ᾱ'][k - 1] }));
-      if (A.lambda < A.abar) lv.push({ a: A.lambda, mark: 'λ' });
+      if (A.lambda < A.abar) lv.push({ a: A.lambda, mark: 'α*' });
       if (A.aLoc != null && A.aLoc < A.abar) lv.push({ a: A.aLoc, mark: 'α′' });
       rows = lv.sort((p, q) => p.a - q.a).map(o => ({ ...o, s: sim.atAlpha(o.a) }));
     }
@@ -109,14 +109,14 @@ function abBodyHTML() {
   const intro = `<details class="abintro" ${st.intro === false ? '' : 'open'}><summary>What this card does, and its symbols</summary><p>${AB_LEAD}</p><dl>${AB_DEFS.map(([k, d]) => `<dt>${k}</dt><dd>${d}</dd>`).join('')}</dl></details>`;
   const view = `<div class="abview"><span id="abViewL">Curves shown</span><div class="seg" role="group" aria-labelledby="abViewL">${AB_VIEWS.map(([k, l]) => `<button type="button" data-abview="${k}" aria-pressed="${st.view === k}">${l}</button>`).join('')}</div></div>`;
   return intro + `<h4 class="fgrp">Knee of the straight-line model</h4><div class="fields abf">${AB_FIELDS.slice(0, 2).map(fld).join('')}</div>` +
-    `<p class="note">Blank: where the tube’s V_g1k = 0 curve, in this connection, meets the load line I = (B − v) / R_L with R_L = Z_aa / 4. B is the plate-to-cathode supply and α the peak swing of one half primary divided by B.</p>` +
+    `<p class="note">Blank: where the tube’s V_g1k = 0 curve, in this connection, meets the load line I = (E_b − v) / R_B with R_B = Z_aa / 4. E_b is the plate-to-cathode supply and α the peak swing of one half primary divided by E_b.</p>` +
     `<div id="abSum"></div>` + view + `<div class="fig tall"><canvas id="cAB" role="img" aria-label="Output power, plate dissipation and efficiency against drive"></canvas></div>` +
     legend([['--acc', 'Output power, both tubes (W)'], ['--c3', 'Plate dissipation per tube (W)'], ['--c4', 'Plate efficiency (%, right axis)'], ['--mute', 'Solid: straight-line model. Dashed: full simulation at the same α, up to the grid-current onset', 1]]) +
     `<div id="abTab"></div>` +
     `<h4 class="fgrp">Design from the dissipation</h4><div class="fields abf">${AB_FIELDS.slice(2).map(fld).join('')}</div>` +
-    `<p class="note">Finds B+, I_q and Z_aa that give γ W per tube at idle and ρ W at the worst drive, with the load line through the knee (V_s, I_s). Blank W: the plate rating of the tube.</p>` +
+    `<p class="note">Finds B+, I_q and Z_aa that give p_0 P_ref per tube at idle and p_max P_ref at the worst drive, with the load line through the knee (V_kn, I_kn). Blank P_ref: the plate rating of the tube.</p>` +
     `<div id="abDes"></div><div style="padding:6px 0"><button type="button" class="btn pri" id="abApply">Apply B+, I_q and Z_aa</button></div><p class="note" role="status" id="abSaid"></p>` +
-    `<details><summary>How this is calculated</summary><p class="note">Each tube is a straight line: no current below cutoff, class A while both conduct, then one tube alone driving Z_aa / 4. With λ = 2 I_q R_L / B, the swing stays in class A up to α = λ. The output is α² B² / (2 R_L). The dissipation falls from B I_q while α ≤ λ; if λ is below 0.2306 it rises again to a maximum at α′ that exceeds the idle value. ᾱ = 1 − V_s / B is the largest swing. Overdrive beyond ᾱ and grid current are not modelled. The formulas are in the manual, chapter 11.</p></details>`;
+    `<details><summary>How this is calculated</summary><p class="note">Each tube is a straight line: no current below cutoff, class A while both conduct, then one tube alone driving Z_aa / 4. With α* = 2 I_q R_B / E_b, the swing stays in class A up to α = α*. The output is α² E_b² / (2 R_B). The dissipation falls from E_b I_q while α ≤ α*; if α* is below α*_crit = 0.2306 it rises again to a maximum at α′ that exceeds the idle value. ᾱ = 1 − V_kn / E_b is the largest swing. Overdrive beyond ᾱ and grid current are not modelled. The formulas are in the manual, chapter 11.</p></details>`;
 }
 function abDraw() {
   const box = $('#abBox'); if (!box) return;
@@ -124,10 +124,10 @@ function abDraw() {
   const st = abState(), ph = { Vs: d.knee ? fx(d.knee.Vs, 1) : '', Is: d.knee ? fx(d.knee.Is * 1000, 0) : '', W: String(tubeRes.P.model.Pa) };
   box.querySelectorAll('[data-ab]').forEach(n => { const k = n.dataset.ab; if (ph[k] !== undefined) n.placeholder = ph[k]; if (document.activeElement !== n && n.value !== String(st[k])) n.value = st[k]; });
   const A = d.A, put = (id, h) => { const n = $(id); if (n && n._h !== h) { n._h = h; n.innerHTML = h; } };
-  if (!A) { put('#abSum', '<p class="note">The knee voltage V_s must be between 0 and the plate supply.</p>'); put('#abTab', ''); }
+  if (!A) { put('#abSum', '<p class="note">The knee voltage V_kn must be between 0 and the plate supply.</p>'); put('#abTab', ''); }
   else {
     const alone = A.lambda >= A.abar;
-    put('#abSum', tbl(null, [['λ = 2 I_q R_L / B (end of class A)', fx(A.lambda, 4)], ['ᾱ = 1 − V_s / B (full drive)', fx(A.abar, 4)],
+    put('#abSum', tbl(null, [['α* = 2 I_q R_B / E_b (end of class A)', fx(A.lambda, 4)], ['ᾱ = 1 − V_kn / E_b (full drive)', fx(A.abar, 4)],
       ['α′ (local maximum of the dissipation)', A.aLoc == null ? '—' : fx(A.aLoc, 4)], ['Worst plate dissipation per tube', fx(A.worst.D, 3) + ' W'], ['Where the worst case is', A.worst.a === 0 ? TR('at idle') : 'α = ' + fx(A.worst.a, 4)],
       ['Class-A share of the full swing, signal / power', alone ? '100 % / 100 %' : `${fx(100 * A.shareSig, 1)} % / ${fx(100 * A.sharePow, 1)} %`]]));
     const star = s => s.atOnset ? ' *' : '';
@@ -135,14 +135,14 @@ function abDraw() {
     const rows = d.rows.map(o => row(o.mark, o.a, o.s));
     rows.push(row(TR('this drive'), d.now, d.sim.atAlpha(d.now)));
     const all = [...d.rows.map(o => o.s), d.sim.atAlpha(d.now)];
-    put('#abTab', tbl(['Point', 'α', 'P_out ideal (W)', 'P_out full (W)', 'D ideal (W)', 'D full (W)', 'η ideal (%)', 'η full (%)'], rows) +
+    put('#abTab', tbl(['Point', 'α', 'P_out ideal (W)', 'P_out full (W)', 'P_D ideal (W)', 'P_D full (W)', 'η ideal (%)', 'η full (%)'], rows) +
       (all.some(s => s && s.atOnset) ? `<p class="note">* The full simulation reaches the grid-current onset just short of this α; its values there are shown.</p>` : '') +
       (all.some(s => !s) ? '<p class="note">—: the full simulation reaches the grid-current onset well before this α.</p>' : '') +
       '<p class="note">The full output power is the fundamental: where the wave flattens it exceeds the sine value at the same peak.</p>');
   }
   const q = d.des;
   const vmax = TUBE.limitsFor(S.tube.model).Va;
-  put('#abDes', q.err ? `<ul class="warns"><li>${AB_ERR[q.err]}</li></ul>` : (vmax && q.B > vmax ? '<ul class="warns"><li>This supply is above the plate voltage rating of the tube.</li></ul>' : '') + tbl(null, [['λ', fx(q.lambda, 5)], ['α′ / ᾱ', `${fx(q.aLoc, 4)} / ${fx(q.abar, 4)}`], ['Plate-to-cathode supply B', fx(q.B, 1) + ' V'], ['Idle current I_q, per tube', fx(q.Iq * 1000, 2) + ' mA'], ['Plate-to-plate load Z_aa', fx(q.Raa, 0) + ' Ω'], ['Worst plate dissipation per tube', fx(q.Dw, 3) + ' W'], ['Straight-line output at ᾱ', fx(q.Pmax, 2) + ' W']]));
+  put('#abDes', q.err ? `<ul class="warns"><li>${AB_ERR[q.err]}</li></ul>` : (vmax && q.B > vmax ? '<ul class="warns"><li>This supply is above the plate voltage rating of the tube.</li></ul>' : '') + tbl(null, [['α*', fx(q.lambda, 5)], ['α′ / ᾱ', `${fx(q.aLoc, 4)} / ${fx(q.abar, 4)}`], ['Plate-to-cathode supply E_b', fx(q.B, 1) + ' V'], ['Idle current I_q, per tube', fx(q.Iq * 1000, 2) + ' mA'], ['Plate-to-plate load Z_aa', fx(q.Raa, 0) + ' Ω'], ['Worst plate dissipation per tube', fx(q.Dw, 3) + ' W'], ['Straight-line output at ᾱ', fx(q.Pmax, 2) + ' W']]));
   const b = $('#abApply'); if (b) b.disabled = !!q.err;
   chart('cAB', abPlot);
 }
@@ -151,11 +151,11 @@ function abPlot(cv) {
   const A = d.A, view = abState().view, x = Array.from({ length: 201 }, (_, i) => A.abar * i / 200), sw = d.sim.sweep, xs = sw.map(o => o.a);
   const P = x.map(a => CLASSAB.Pout(a, d.B, d.RL)), D = x.map(a => CLASSAB.D(a, d.B, d.Iq, d.RL)), E = x.map(a => 100 * CLASSAB.eta(a, d.B, d.Iq, d.RL));
   const top = Math.max(...P, ...D, ...sw.map(o => o.P), ...sw.map(o => o.D));
-  const marks = [['λ', A.lambda], ['α′', A.aLoc], ['ᾱ', A.abar]].filter(m => m[1] != null && m[1] <= A.abar * 1.0001);
+  const marks = [['α*', A.lambda], ['α′', A.aLoc], ['ᾱ', A.abar]].filter(m => m[1] != null && m[1] <= A.abar * 1.0001);
   plot(cv, {
-    x: { min: 0, max: Math.max(A.abar, d.sim.top.a) * 1.04, label: 'α = v̂ / B', cname: 'α', cfmt: v => fx(v, 3) }, y: { min: 0, max: top * 1.1, label: 'W' }, y2: { min: 0, max: 100, label: 'efficiency (%)' }, cursor: true,
+    x: { min: 0, max: Math.max(A.abar, d.sim.top.a) * 1.04, label: 'α = v̂ / E_b', cname: 'α', cfmt: v => fx(v, 3) }, y: { min: 0, max: top * 1.1, label: 'W' }, y2: { min: 0, max: 100, label: 'efficiency (%)' }, cursor: true,
     series: [...(view === 'full' ? [] : [{ x, y: P, c: '--acc', w: 2.5, name: 'P_out', unit: ' W' }, { x, y: D, c: '--c3', w: 2.5, name: 'D', unit: ' W' }, { x, y: E, c: '--c4', w: 2.5, axis: 'y2', name: 'η', unit: ' %' }]),
-      ...(view === 'ideal' ? [] : [{ x: xs, y: sw.map(o => o.P), c: '--acc', w: 1.8, dash: 1, name: 'P_out full', unit: ' W' }, { x: xs, y: sw.map(o => o.D), c: '--c3', w: 1.8, dash: 1, name: 'D full', unit: ' W' }, { x: xs, y: sw.map(o => 100 * o.eta), c: '--c4', w: 1.8, dash: 1, axis: 'y2', name: 'η full', unit: ' %' }])],
+      ...(view === 'ideal' ? [] : [{ x: xs, y: sw.map(o => o.P), c: '--acc', w: 1.8, dash: 1, name: 'P_out full', unit: ' W' }, { x: xs, y: sw.map(o => o.D), c: '--c3', w: 1.8, dash: 1, name: 'P_D full', unit: ' W' }, { x: xs, y: sw.map(o => 100 * o.eta), c: '--c4', w: 1.8, dash: 1, axis: 'y2', name: 'η full', unit: ' %' }])],
     vl: marks.map(m => ({ x: m[1] })),
     over: (g, X, Y, Y2, b) => { g.font = '12px Geist, sans-serif'; g.fillStyle = css('--ink'); g.textAlign = 'left'; marks.forEach((m, i) => g.fillText(m[0], X(m[1]) + 3, b.y1 + 12 + 13 * (i % 2))); }
   });

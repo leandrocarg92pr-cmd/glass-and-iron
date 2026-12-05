@@ -99,7 +99,7 @@ async def main():
                 rel(V['rp'], N['rp']), rel(V['rs'], N['rs']), rel(V['gmV'], N['gm']), rel(V['gps'], N['gps']), rel(V['gms'], N['gms']), rel(V['gsp'], N['gsp']))
         need(e < 2e-3, f'voltage-source and current-source fields agree (worst {e:.1e})')
         txt = await pg.inner_text('#tRead')
-        need(all(t in txt for t in ('Plate, voltage form', 'Screen, current form', 'own slopes')) and 'Screen winding k' not in txt, 'readout: both rows in both forms, no winding line for a fixed screen')
+        need(all(t in txt for t in ('Plate, voltage form', 'Screen, current form', 'own slopes')) and 'Screen winding x' not in txt, 'readout: both rows in both forms, no winding line for a fixed screen')
         async def typed(**v):
             for k, x in v.items(): await pg.fill(f'[data-tl="{k}"]', x); await pg.press(f'[data-tl="{k}"]', 'Tab'); await pg.wait_for_timeout(900)
             await pg.wait_for_timeout(900); return await ev(LIN)
@@ -123,7 +123,7 @@ async def main():
             await pg.select_option('#sG2', md); await pg.wait_for_timeout(2500)
             r = await ev(RUN)
             x, q = r['x'], r['q']; G = q['gpp'] + x * (q['gps'] + q['gsp']) + x * x * q['gss']; txt = await pg.inner_text('#tRead')
-            need(r['P1'] > 1 and r['srow'] == 'own' and (r['c'] > 0 or (rel(r['G'], G) < 0.001 and rel(r['gf'], q['gmp'] + x * q['gms']) < 0.001)) and ('Screen winding k' in txt) == (x > 0),
+            need(r['P1'] > 1 and r['srow'] == 'own' and (r['c'] > 0 or (rel(r['G'], G) < 0.001 and rel(r['gf'], q['gmp'] + x * q['gms']) < 0.001)) and ('Screen winding x' in txt) == (x > 0),
                  f"screen feed {md}: k {x:.2f}, {r['P1']:.1f} W, G {r['G']*1e6:.1f} uS against {G*1e6:.1f}")
             if md == 'ul':
                 await pg.locator('.linbox').screenshot(path=fr('c38_box_nort.png'))

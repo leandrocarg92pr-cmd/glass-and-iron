@@ -121,7 +121,7 @@ function drvTable(r) {
     [TR('Input for full drive'), fx(r.vinNeed, 3) + ' V pk (' + fx(r.vinNeed / Math.SQRT2, 3) + ' V rms)'],
     [TR('THD at full drive'), r.thd.map(x => fx(x, 2) + ' %').join(' / ')],
     [TR('Plate dissipation'), r.Pa.map(p => fx(p, 2) + ' W').join(' / ') + ' ' + TR('of') + ' ' + D.model.Pa + ' W']];
-  return `<div class="tblk kv"><h3>${TR('Driver stage')}</h3>${tbl(null, rows)}</div>`;
+  return `<div class="tblk kv stg"><h3>${TR('Driver stage')}</h3>${tbl(null, rows)}</div>`;
 }
 function drvFigHTML() {
   const d = ensureDrv(), r = drvRun(); if (!d.on) return `<p class="note">${TR('No driver stage: the output stage is driven directly; set the driver resistance in the Connection tab.')}</p>`;
@@ -183,7 +183,7 @@ function preTable(r) {
     [TR('Largest clean input'), fx(r.vinMax, 2) + ' V pk (' + fx(r.vinMax / Math.SQRT2, 2) + ' V rms)'],
     [TR('THD at full drive'), fx(r.thd[0] || 0, 3) + ' %'],
     [TR('Plate dissipation'), fx(r.Pa[0], 2) + ' W ' + TR('of') + ' ' + D.model.Pa + ' W']];
-  return `<div class="tblk kv"><h3>${TR('Preamp stage')}</h3>${tbl(null, rows)}</div>`;
+  return `<div class="tblk kv stg"><h3>${TR('Preamp stage')}</h3>${tbl(null, rows)}</div>`;
 }
 function preFigHTML() {
   const p = ensurePre();
