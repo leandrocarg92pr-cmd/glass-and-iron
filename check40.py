@@ -1,29 +1,37 @@
-# Push-pull DC imbalance with typed winding currents, equal primary halves, joint gap with "No gap".
-# Fixture: the two sessions reported as bugs (core, windings and electrical data only).
-import json, subprocess, shutil, sys
-from txpaths import repo, tmp
-js = r"""
-const fs = require('fs');
-const TX = new Function(fs.readFileSync(process.argv[2], 'utf8') + ';return TX;')();
-const cases = JSON.parse(fs.readFileSync(process.argv[3]));
-let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) bad++; };
-for (const [name, s0] of Object.entries(cases)) {
-  const run = mod => { const s = JSON.parse(JSON.stringify(s0)); mod(s); return TX.design(s); };
-  const ideal = s => { s.gap.resid = 0; };
-  const r = run(ideal), P = r.W.filter(w => w.role === 'pri');
-  ok(r.Np % 2 === 0 && P[0].N === P[1].N, `${name}: equal halves ${P[0].N} / ${P[1].N}`);
-  const F = P[0].N * Math.abs(s0.W[0].Idc) * s0.el.imb / 100;
-  ok(Math.abs(r.Fdc - F) < 1e-9, `${name}: typed currents carry the imbalance, F_dc ${r.Fdc.toFixed(4)} At`);
-  ok(r.Bpk > 1.9 && r.warn.length > 0, `${name}: ideal core saturates, B_pk ${r.Bpk.toFixed(3)} T`);
-  const b = run(s => { ideal(s); s.el.imb = 0; });
-  ok(Math.abs(b.Fdc) < 1e-12 && b.Lm > 3000, `${name}: balanced ideal core, L_p ${b.Lm.toFixed(0)} H`);
-  const g = run(() => {});
-  ok(Math.abs(g.lg - 2e-5) < 1e-12 && g.Lm < 400 && g.Bdc < 0.2, `${name}: No gap keeps the 0.02 mm joints, L_p ${g.Lm.toFixed(0)} H, B_pk ${g.Bpk.toFixed(3)} T`);
-  const u = run(s => { s.el.nMode = 'manual'; s.el.Np = 2859; s.W = [s.W[0], { ...s.W[0], id: 'Sa', share: 0.43 }, { ...s.W[1], id: 'Sb', share: 0.43 }, s.W[1], s.W[2]]; s.W[0] = { ...s.W[0], share: 0.57 }; s.W[3] = { ...s.W[3], share: 0.57 }; s.build = 'Pa, Sa, S, Sb, Pb'; });
-  const N = u.W.filter(w => w.role === 'pri').map(w => w.N);
-  ok(u.Np === 2860 && N[0] === N[3] && N[1] === N[2], `${name}: tapped halves mirror ${N.join(' ')}`);
-}
-process.exit(bad ? 1 : 0);
-"""
-open(tmp('check40.js'), 'w', encoding='utf-8').write(js)
-sys.exit(subprocess.run([shutil.which('node') or 'node', tmp('check40.js'), repo('engine.js'), repo('tests/fixtures/pp-imbalance.json')]).returncode)
+# Ultralinear tap at 0 %: the screen sits on B+ (SE: the B+ end of the primary; PP: the centre tap), labelled in the
+# schematic, and "Apply windings" gives the primary the plate current only. A 100 % tap (screen on the plate) carries both.
+from txpaths import APP, fr
+import asyncio, sys
+from playwright.async_api import async_playwright
+bad = []
+def need(ok, what):
+    print('ok  ' if ok else 'FAIL', what)
+    if not ok: bad.append(what)
+# the design state is private to the app: read it back from what it saves, and through its own functions
+PRI = """(k) => { const w = TUBE.run(tubeParams()).wind, W = JSON.parse(localStorage.getItem('txdesign-v1')).stores[k].W, P = W.filter(v => v.role === 'pri');
+  return { ids: P.map(v => v.id), Idc: P.map(v => Math.abs(v.Idc)), plate: w.plate.dc, both: w.screenPart.dc,
+    svg: [...document.querySelectorAll('#tubeBand svg text')].map(t => t.textContent).join(' | ') }; }"""
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(); pg = await b.new_page(viewport={'width': 1450, 'height': 1000}); errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e)[:300])); pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
+        pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
+        await pg.add_init_script("localStorage.setItem('txdesign-test-alltabs','1')")
+        await pg.goto(APP); await pg.wait_for_timeout(1500)
+        for topo, lab in [('Single-ended', 'screen → B+'), ('Push-pull', 'screens → B+')]:
+            await pg.locator('header button', has_text=topo).first.click(); await pg.wait_for_timeout(1500)
+            await pg.select_option('#sPreset', '6V6GT'); await pg.wait_for_timeout(1500)
+            await pg.select_option('#sG2', 'ul'); await pg.wait_for_timeout(1500)
+            for x in (0, 1):
+                await pg.evaluate(f"setTube('x', {x}); quickTube()"); await pg.wait_for_timeout(1500)
+                await pg.click('#tApply'); await pg.wait_for_timeout(1500)
+                r = await pg.evaluate(PRI, 'OPT-' + ('PP' if topo == 'Push-pull' else 'SE') + '-EI')
+                want, other = (r['plate'], r['both']) if x == 0 else (r['both'], r['plate'])
+                need(r['both'] > r['plate'] * 1.02 and all(abs(i / want - 1) < 1e-3 for i in r['Idc']) and len(r['ids']) == (2 if topo == 'Push-pull' else 1),
+                     f"{topo}, tap {x * 100:.0f} %: primary {r['ids']} carries {r['Idc'][0] * 1e3:.2f} mA DC ({'plate only' if x == 0 else 'plate and screen'}; other {other * 1e3:.2f} mA)")
+                need((lab in r['svg']) == (x == 0), f"{topo}, tap {x * 100:.0f} %: schematic {'shows' if x == 0 else 'does not show'} '{lab}'")
+                if x == 0: await pg.locator('#tubeBand svg').first.screenshot(path=fr(f'c40_{topo[:2]}.png'))
+        need(not errs, f'no page errors {errs}')
+        await b.close()
+asyncio.run(main())
+sys.exit(1 if bad else 0)

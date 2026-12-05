@@ -132,6 +132,7 @@ html{scroll-padding-top:66px}
 #specInputs .fields{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
 .sec .tubeband{border-bottom:0}
 @media(max-width:600px){.tblk.kv table.res td.num{white-space:normal;overflow-wrap:anywhere}.tblk.kv table.res td:first-child{width:48%}}
+.tblk.kv.stg table.res td.num{white-space:normal;text-wrap:balance}.tblk.kv.stg table.res td:first-child{min-width:8.5em}
 table.res.wrap td{white-space:normal;text-align:left;vertical-align:top;line-height:1.4}table.res.wrap td:first-child{width:9em;color:var(--mute)}table.res.wrap td.num{font-family:inherit}
 .ctog{all:unset;cursor:pointer;display:flex;gap:8px;align-items:baseline;min-height:28px}.ctog:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .chev{color:var(--mute);width:12px;flex:none}.card.closed .cbody,.tubeband.closed .tgrid{display:none}.card.closed h2,.tubeband.closed .thead{margin:0}
@@ -1415,6 +1416,70 @@ function drvInputR(D, Q, Rg) {
   const s = drvSmall(D, Q, 1000), k = D.topo === 'cath' ? s.A[1].r * D.Rl / (D.Rl + D.Rb) : s.vk * D.Rt / (D.Rk + D.Rt);
   return Rg / Math.max(0.05, 1 - k);
 }
+// ---------- single-ended cathode drive (task 003): the driver feeds an interstage transformer whose secondary (the drive
+// winding) sits in the output tube's cathode. Ideal transformer: ratio n_i (primary : secondary) and copper R_ip, R_is only.
+// Driver 'cc' (plate feeds the primary, R_k fully bypassed) or 'cf' (cathode follower: cathode feeds the primary, grid held at
+// V_G). Output grid: fixed DC bias V_G,o plus an ideal AC feedback k_fb of the plate signal. Triode or triode-connected output.
+// Small signal, R'_L = n_o² R_L:  CC v_th = μ_d v_i/n_i, R_th = (r_pd + R_ip)/n_i² + R_is;
+//   CF v_th = μ_d/(μ_d+1) v_i/n_i, R_th = (r_pd/(μ_d+1) + R_ip)/n_i² + R_is;
+//   A = (μ_o+1) R'_L (v_th/v_i) / (R'_L(1 + k_fb μ_o) + r_po + (μ_o+1) R_th), Z_o = (r_po + (μ_o+1) R_th)/(1 + k_fb μ_o),
+//   Z_in,k = (r_po + R'_L(1 + k_fb μ_o))/(μ_o+1); load on the driver R_ip + n_i²(R_is + Z_in,k).
+function kdrvSmall(p) {
+  const cf = p.mode === 'cf', ni2 = p.ni * p.ni, fb = 1 + p.kfb * p.muo;
+  const vth = (cf ? p.mud / (p.mud + 1) : p.mud) / p.ni, Rth = ((cf ? p.rpd / (p.mud + 1) : p.rpd) + p.Rip) / ni2 + p.Ris;
+  const A = (p.muo + 1) * p.RL * vth / (p.RL * fb + p.rpo + (p.muo + 1) * Rth), Zo = (p.rpo + (p.muo + 1) * Rth) / fb, Zk = (p.rpo + p.RL * fb) / (p.muo + 1);
+  return { vth, Rth, A, Zo, Zk, Ld: p.Rip + ni2 * (p.Ris + Zk), Rdrv: cf ? p.rpd / (p.mud + 1) : p.rpd };
+}
+// the output tube as a triode: a triode-connected pentode has its screen on the plate
+const kdOutTri = M => isTri(M);
+const ipO = (M, vgk, vpk) => { if (isTri(M)) return currents(M, vgk, 0, vpk)[0]; const c = currents(M, vgk, vpk, vpk); return c[0] + c[1]; };
+// the grid-to-cathode voltage at which a tube passes I at plate-to-cathode V (current rises with v_gk)
+function vgkFor(f, I, V) { let lo = -Math.max(50, V), hi = 0; if (f(hi, V) < I) return { v: 0, ok: false }; for (let k = 0; k < 70; k++) { const m = 0.5 * (lo + hi); if (f(m, V) < I) lo = m; else hi = m; } return { v: 0.5 * (lo + hi), ok: true }; }
+function slopesO(f, vgk, vpk) { const d = 0.02, dv = 0.2, gm = (f(vgk + d, vpk) - f(vgk - d, vpk)) / (2 * d), gp = Math.max(1e-12, (f(vgk, vpk + dv) - f(vgk, vpk - dv)) / (2 * dv)); return { gm, rp: 1 / gp, mu: gm / gp }; }
+// D: { mode, model, Vb, Iq, ni, Rip, Ris, kfb, out: { model, Vb, Iq, RL } }; DC drops: R_ip carries the driver current, R_is the output current
+function kdrvQ(D) {
+  const Md = D.model, fd = (g, v) => ipT(Md, g, v), O = D.out, fo = (g, v) => ipO(O.model, g, v), I = D.Iq, Io = O.Iq;
+  let d;
+  if (D.mode === 'cf') {
+    // cathode follower: plate on B+, cathode at I R_ip above ground through the primary; the grid returns to V_G = V_k + V_gk
+    const Vk = I * D.Rip, b = vgkFor(fd, I, D.Vb - Vk);
+    d = { I, Vp: D.Vb, Vk, Vgk: b.v, VG: Vk + b.v, Rk: 0, ok: b.ok };
+  } else {
+    // common cathode: plate at B+ − I R_ip; R_k = V_k / I, fully bypassed; the grid returns to ground
+    let lo = 0, hi = D.Vb; const g = Vk => fd(-Vk, D.Vb - I * D.Rip - Vk) - I;
+    if (g(0) < 0) d = { I, Vp: D.Vb - I * D.Rip, Vk: 0, Vgk: 0, VG: 0, Rk: 0, ok: false };
+    else { for (let k = 0; k < 70; k++) { const m = 0.5 * (lo + hi); if (g(m) > 0) lo = m; else hi = m; } const Vk = 0.5 * (lo + hi); d = { I, Vp: D.Vb - I * D.Rip, Vk, Vgk: -Vk, VG: 0, Rk: Vk / I, ok: true }; }
+  }
+  // output: plate on its supply (the output transformer's copper as in the tube stage), cathode at I_o R_is through the drive winding
+  const Vko = Io * D.Ris, bo = vgkFor(fo, Io, O.Vb - Vko);
+  const o = { I: Io, Vp: O.Vb, Vk: Vko, Vgk: bo.v, VG: Vko + bo.v, ok: bo.ok };
+  const sd = slopesO(fd, d.Vgk, d.Vp - d.Vk), so = slopesO(fo, o.Vgk, o.Vp - o.Vk);
+  const ss = kdrvSmall({ mode: D.mode, mud: sd.mu, rpd: sd.rp, muo: so.mu, rpo: so.rp, RL: O.RL, ni: D.ni, Rip: D.Rip, Ris: D.Ris, kfb: D.kfb });
+  return { d, o, sd, so, ss, Pd: I * (d.Vp - d.Vk), Po: Io * (o.Vp - o.Vk), ok: d.ok && o.ok };
+}
+// ngspice netlist of the same circuit with the same tube laws: operating points, gain (driver grid to output plate) and the
+// output impedance at the plate (a second copy without the load, driven by 1 A). Large inductances make the interstage and the
+// output feed ideal at 1 kHz; inductors are shorts at DC, so the DC drops are R_ip and R_is alone.
+function kdrvNetlist(D, R) {
+  const g = v => (+v).toPrecision(9), sd = spiceSubckt(D.model, 'KD_DRV'), so = spiceSubckt(D.out.model, 'KD_OUT'), L = 1e4, cf = D.mode === 'cf', triO = isTri(D.out.model);
+  if (!sd || !so) return null;
+  const st = ['.SUBCKT KD_STAGE in pa',
+    `VBD bd 0 ${g(D.Vb)}`, `VPD bd bdp 0`, `VGD g in ${g(R.d.VG)}`,
+    cf ? 'XD bdp g dk KD_DRV' : 'XD dp g dk KD_DRV',
+    ...(cf ? [`RIP dk ip1 ${g(Math.max(D.Rip, 1e-6))}`, `LP ip1 0 ${g(L)}`] : [`RIP bdp ip1 ${g(Math.max(D.Rip, 1e-6))}`, `LP ip1 dp ${g(L)}`, `RK dk 0 ${g(R.d.Rk)}`, `CK dk 0 10`]),
+    `LS kk is1 ${g(L / (D.ni * D.ni))}`, `RIS is1 0 ${g(Math.max(D.Ris, 1e-6))}`, 'KI LP LS 1',
+    `VBO bo 0 ${g(D.out.Vb)}`, `VPO bo bop 0`, `LO bop op ${g(L)}`, 'CO op pa 10',
+    `BG og 0 V=${g(R.o.VG)}+${g(D.kfb)}*V(pa)`,
+    triO ? 'XO op og kk KD_OUT' : 'XO op op og kk KD_OUT', '.ENDS'];
+  return ['* Glass & Iron: single-ended cathode drive, ' + (cf ? 'cathode-follower' : 'common-cathode') + ' driver (ngspice)',
+    `* n_i ${g(D.ni)}, R_ip ${g(D.Rip)} ohm, R_is ${g(D.Ris)} ohm, k_fb ${g(D.kfb)}, R'_L ${g(D.out.RL)} ohm`,
+    sd, so, ...st,
+    'X1 in1 pa1 KD_STAGE', `RL1 pa1 0 ${g(D.out.RL)}`, 'VS1 in1 0 DC 0 AC 1',
+    'X2 in2 pa2 KD_STAGE', 'RL2 pa2 0 1e12', 'VS2 in2 0 DC 0 AC 0', 'IZ 0 pa2 DC 0 AC 1',
+    '.options gmin=1e-15', '.control', 'set numdgt=10', 'op',
+    'print i(v.x1.vpd) v(x1.dk) i(v.x1.vpo) v(x1.kk) v(x1.op)', cf ? 'print v(x1.bdp)' : 'print v(x1.dp)',
+    'ac lin 1 1000 1000', 'print vm(pa1) vm(pa2)', '.endc', '.end', ''].join('\n');
+}
 // coupling capacitor C between a source resistance Zo and a load R: complex transfer relative to the capacitor shorted
 const coupH = (C, Zo, R, f) => { const x = 2 * Math.PI * f * C * (Zo + R); return cdv(cplx(0, x), cplx(1, x)); };
 // preamp response: its own cathode bypass and input pole, then the coupling capacitor into the driver; relative to 1 kHz
@@ -1879,7 +1944,7 @@ function spiceSubckt(M, name) {
   out.push(`RAK A K 1G`, '.ENDS'); return out.join('\n');
 }
 
-return { drvStress, limitsFor, ratingsFor, builtIn, typeOf, LIMIT_KEYS, PRESETS, DRV_PRESETS, driver, driverBase, driverAt, drvResp, drvInputR, coupH, preResp, drvQ, drvLocus, prepBias, inputNet, cathSrc, stageResp, currents, state, run, solveBias, simulate, ideal, mono, fitModel, fitFamily, fitStats, extractLin, linPorts, smallSignal, isTri, sampleModel, convertModel, parseSpice, spiceSubckt };
+return { kdrvSmall, kdrvQ, kdrvNetlist, kdOutTri, drvStress, limitsFor, ratingsFor, builtIn, typeOf, LIMIT_KEYS, PRESETS, DRV_PRESETS, driver, driverBase, driverAt, drvResp, drvInputR, coupH, preResp, drvQ, drvLocus, prepBias, inputNet, cathSrc, stageResp, currents, state, run, solveBias, simulate, ideal, mono, fitModel, fitFamily, fitStats, extractLin, linPorts, smallSignal, isTri, sampleModel, convertModel, parseSpice, spiceSubckt };
 })();
 if (typeof module !== 'undefined') module.exports = TUBE;
 
@@ -1962,7 +2027,7 @@ const MANUAL_HTML = `
 <h3 data-sec="man-flow">1 · Workflow</h3>
 <p>Work top to bottom; each step uses only what is fixed above it.</p>
 <ol>
-<li><b>Tube stage</b> (output transformers): tube, B+, idle current, plate load, screen feed, cathode winding and two drive sliders. The screen feed is a fixed supply (pentode), an ultralinear tap on the primary (screen DC from B+), a separate screen winding of ratio k with its own supply V_s, or triode connection; the plotted connection curves and every result follow it, and the rebuild button adds the screen windings G2a/G2b to the transformer. <b>Maximum drive</b> is the full-drive design point: the transformer, the power transformer link and Diagnostics all use it. <b>Drive level</b> runs from 0 to that maximum for exploring; the tables show both columns. The grid-current onset (the drive at which V_g1k first reaches 0 V) is marked on the maximum slider, and "Hold maximum at grid-current onset" keeps the maximum there as the operating point moves. With "Feed the transformer" ticked the stage sets power, load, DC and source resistance continuously; "Apply windings to the transformer" rebuilds the winding list (taps, cathode windings, currents) once.</li>
+<li><b>Tube stage</b> (output transformers): tube, B+, idle current, plate load, screen feed, cathode winding and two drive sliders. The screen feed is a fixed supply (pentode), an ultralinear tap on the primary (screen DC from B+), a separate screen winding of ratio x with its own supply V_s, or triode connection; the plotted connection curves and every result follow it, and the rebuild button adds the screen windings G2a/G2b to the transformer. <b>Maximum drive</b> is the full-drive design point: the transformer, the power transformer link and Diagnostics all use it. <b>Drive level</b> runs from 0 to that maximum for exploring; the tables show both columns. The grid-current onset (the drive at which V_g1k first reaches 0 V) is marked on the maximum slider, and "Hold maximum at grid-current onset" keeps the maximum there as the operating point moves. With "Feed the transformer" ticked the stage sets power, load, DC and source resistance continuously; "Apply windings to the transformer" rebuilds the winding list (taps, cathode windings, currents) once.</li>
 <li><b>Specification</b> (Specification and material card): output power, load, speaker load, lowest full-power frequency f<sub>pw</sub>, rating (guitar or sine), f<sub>L</sub> target.</li>
 <li><b>Material</b>: J<sub>s</sub>, permeability, loss and your usable flux limit B<sub>lim</sub>. The AC flux and the peak flux are set as percentages of B<sub>lim</sub>, so changing material keeps the same margin.</li>
 <li><b>Turns</b>: the larger of the flux rule and the f<sub>L</sub> rule. For push-pull output transformers the flux rule almost always wins.</li>
@@ -2122,13 +2187,14 @@ const MANUAL_HTML = `
 <p>It also fails inputs that cannot be physical (B<sub>lim</sub> above J<sub>s</sub>, AC limit above the peak limit, ID ≥ OD, negative insulation, a bobbin wall that fills the window, single-ended DC with no gap) and repeats every calculation warning, such as copper that does not fit the window.</p>
 <h3 data-sec="man-tubes">11 · Tube lab, library and sessions</h3>
 <p><b>Tube stage tabs</b>, in the order the decisions are made: <b>Connection</b> (topology, tube and model, screen feed, UL tap and cathode winding, bias, input network, with the schematic beside them), <b>Load line and quiescent point</b> (B+, idle current, load, drive, the feed to the transformer), <b>Preamp</b>, <b>Driver</b> and <b>Voltage gain</b>, <b>Interpolation lab</b> and <b>Tube library</b> (to bring in or refit a tube, then go back to Connection), and <b>Analysis</b> last (power, distortion, dissipation, bias and input network, small-signal figures).</p>
-<p><b>Class AB design</b> (Analysis tab, push-pull). Ideal straight-line tubes with R<sub>L</sub> = Z<sub>aa</sub>/4, plate-to-cathode supply B, λ = 2I<sub>q</sub>R<sub>L</sub>/B and α = v̂/B, from 0 to ᾱ = 1 − V<sub>s</sub>/B (V<sub>s</sub>: knee voltage). Output P = α²B²/(2R<sub>L</sub>). Dissipation per tube D = BI<sub>q</sub>(1 − α²/2λ) for α ≤ λ, and above it D = BI<sub>q</sub>[(2/π) asin(λ/α) + (2/πλ)√(α² − λ²) − α²/2λ]. Efficiency η = P/(2D + P). Class A lasts the fraction λ/ᾱ of the signal, (λ/ᾱ)² of the power. For λ ≤ 1/π, D has a local maximum at α′ = (√2/π)√(1 + √(1 − π²λ²)), where D = BI<sub>q</sub> f(λ) and f = asin(πλ)/π + (1 + √(1 − π²λ²))/(π²λ). Only for λ &lt; 0.23065 does it exceed the idle value BI<sub>q</sub>. <i>Design from the dissipation:</i> for γW per tube at idle and ρW at the worst drive (ρ &gt; γ), solve f(λ) = ρ/γ; then B = (γW/λI<sub>s</sub>)[1 + √(1 − 2λV<sub>s</sub>I<sub>s</sub>/γW)], I<sub>q</sub> = γW/B and Z<sub>aa</sub> = 4(B − V<sub>s</sub>)/I<sub>s</sub>. The card draws these against the full simulation at the same α; its efficiency counts the plate supply only. The selector above the plot shows both models or either one.</p>
+<p><b>Class AB design</b> (Analysis tab, push-pull). Ideal straight-line tubes with the per-tube load R<sub>B</sub> = Z<sub>aa</sub>/4, plate-to-cathode supply E<sub>b</sub>, α* = 2I<sub>q</sub>R<sub>B</sub>/E<sub>b</sub> and drive level α = v̂/E<sub>b</sub>, from 0 to ᾱ = 1 − V<sub>kn</sub>/E<sub>b</sub> (V<sub>kn</sub>, I<sub>kn</sub>: knee voltage and current). Output P = α²E<sub>b</sub>²/(2R<sub>B</sub>). Dissipation per tube P<sub>D</sub> = E<sub>b</sub>I<sub>q</sub>(1 − α²/2α*) for α ≤ α*, and above it P<sub>D</sub> = E<sub>b</sub>I<sub>q</sub>[(2/π) asin(α*/α) + (2/πα*)√(α² − (α*)²) − α²/2α*]. Efficiency η = P/(2P<sub>D</sub> + P). Class A lasts the fraction α*/ᾱ of the signal, (α*/ᾱ)² of the power. For α* ≤ 1/π, P<sub>D</sub> has a local maximum at α′ = (√2/π)√(1 + √(1 − π²(α*)²)), where P<sub>D</sub> = E<sub>b</sub>I<sub>q</sub> f(α*) and f = asin(πα*)/π + (1 + √(1 − π²(α*)²))/(π²α*). Only for α* &lt; α*<sub>crit</sub> = 0.23065 does it exceed the idle value E<sub>b</sub>I<sub>q</sub>. <i>Design from the dissipation:</i> with a reference dissipation P<sub>ref</sub> per tube (normally the plate rating), for p<sub>0</sub>P<sub>ref</sub> at idle and p<sub>max</sub>P<sub>ref</sub> at the worst drive (p<sub>max</sub> &gt; p<sub>0</sub>), solve f(α*) = p<sub>max</sub>/p<sub>0</sub>; then E<sub>b</sub> = (p<sub>0</sub>P<sub>ref</sub>/α*I<sub>kn</sub>)[1 + √(1 − 2α*V<sub>kn</sub>I<sub>kn</sub>/p<sub>0</sub>P<sub>ref</sub>)], I<sub>q</sub> = p<sub>0</sub>P<sub>ref</sub>/E<sub>b</sub> and Z<sub>aa</sub> = 4(E<sub>b</sub> − V<sub>kn</sub>)/I<sub>kn</sub>. The card draws these against the full simulation at the same α; its efficiency counts the plate supply only. The selector above the plot shows both models or either one.</p>
 <p><b>Bias.</b> Fixed bias returns each grid to a negative supply. Cathode bias puts R<sub>k</sub> (bypassed by C<sub>k</sub>) under the cathode: the grids return to ground, V<sub>g1k</sub> = −V<sub>k</sub> and the plates and screens see B+ − V<sub>k</sub>, so the load line is drawn in plate-to-cathode volts (also whenever a cathode winding moves the cathode, so the datasheet curves, the V<sub>g1k</sub> = 0 boundary and the locus share one axis). In push-pull the bias part (bias supply, R<sub>k</sub> ∥ C<sub>k</sub> or zener) is shared or separate for each tube. A zener in the cathode holds V<sub>k</sub> fixed (its dynamic resistance r<sub>z</sub> and an optional capacitor set its small-signal impedance). Leave R<sub>k</sub> or V<sub>z</sub> blank to make the idle current the decision and the part follow; type a value to make the part the decision and the idle current follow. Under drive the bypass capacitor holds V<sub>k</sub> at R<sub>k</sub> × the average cathode current, which rises in class AB: the bias shifts more negative and the output falls (the app iterates this at each drive level). A zener does not shift.</p>
 <p><b>Maximum ratings on the plots.</b> The output, driver and preamp load-line plots draw the tube’s maximum plate voltage as a vertical line and its maximum cathode current as horizontal lines (solid: DC average; dashed: peak). The plate voltage and DC current maximums limit averages, so the instantaneous locus may cross them during a cycle; the table under the plot gives the average and peak cathode current (plate plus screen) to compare, while the horizontal line on a pentode plot ignores the screen current. Values come from TDSL and manufacturer datasheets, can be edited under <b>Model and ratings</b>, and stay blank where none is on file: most tubes publish no peak figure.</p>
 <p><b>Plate voltage and cathode current in Diagnostics.</b> The output, preamp and driver stages are each checked four ways. Plate voltage: plate-to-cathode at idle against the DC maximum. Peak plate voltage: the highest value reached at full drive against the peak maximum. DC cathode current (plate plus screen): the larger of the idle value and the average at full drive. Peak cathode current: the highest instantaneous value at full drive. Where no rating is on file the row only reports the value, in grey; type the rating under <b>Model and ratings</b> to have it graded. The few peak plate voltage figures on file are mostly television pulse ratings, so passing that row says little about an audio stage. The 6V6 carries no cathode current figure: the 35 or 40 mA found in some tables belongs to triode-connected television vertical deflection service.</p>
 <p><b>Input network and response.</b> Driver output resistance → coupling C<sub>c</sub> → grid leak R<sub>g</sub> → grid stopper R<sub>gs</sub> → the grid, loaded by C<sub>in</sub> + C<sub>ga</sub>(1 + |A|) (Miller). Blank C<sub>in</sub>, C<sub>ga</sub> and R<sub>g</sub> max take typical datasheet values for the built-in tubes. The cathode part adds (1 + μ)Z<sub>k</sub> to the source the transformer sees below the bypass corner (single-ended, or one per tube in push-pull; a shared push-pull cathode carries no differential signal). The response card shows the transformer, the tube stage, or both combined: when the stage feeds the transformer the combination is coupled (the transformer driven through that source impedance), then multiplied by the input network.</p>
 
 <p><b>Driver and voltage gain.</b> The <b>Driver</b> tab (after the load line, before the lab and library) chooses the stage that feeds the output grids. Its outputs must match what the output stage takes: a single-ended stage takes one grid signal (common cathode), a push-pull stage takes two antiphase signals (long-tailed pair, or cathodyne). Options that do not fit, or that come later (a common-cathode stage into an interstage transformer with a split secondary, floating paraphase), are listed but disabled. Coupling is capacitive now; DC and transformer coupling are reserved in the same layout. Each output is loaded by the output stage's grid leak R<sub>g</sub>; the driver's output resistance becomes the source resistance of the output stage's input network. The app solves the DC operating point of every triode, the small-signal gain to each output, the output resistances and the balance, the largest clean output (the input at which a triode draws grid current or cuts off, checked at the two peaks), and the distortion at the drive the output stage needs at its maximum. The <b>Voltage gain</b> tab lays out the chain from the input to the speaker at full power, with each stage's gain, and compares the input sensitivity with your target: gain to spare is available as global feedback (feedback factor 10<sup>dB/20</sup>); gain missing calls for a preamp stage or a higher-μ driver.</p>
+<p><b>Cathode drive</b> (Driver tab, single-ended, triode or triode-connected output tube). The driver works into an interstage transformer whose secondary, the drive winding, sits in the output tube's cathode; the output grid stays at a fixed DC bias V<sub>G,o</sub>, with an optional ideal feedback k<sub>fb</sub> of the plate signal. The driver is either <i>common cathode</i> (the primary feeds the plate from B+, R<sub>k</sub> fully bypassed) or a <i>cathode follower</i> (plate on B+, the cathode feeds the primary, whose other end is grounded; the grid returns to V<sub>G</sub>, from a divider on B+ or a negative supply). You type the driver's idle current; R<sub>k</sub> or V<sub>G</sub> follows. The transformer is ideal: ratio n<sub>i</sub> (primary : secondary) and copper R<sub>ip</sub>, R<sub>is</sub>, no inductances and no frequency response. The operating points include the copper drops: R<sub>ip</sub> carries the driver current, R<sub>is</sub> the output cathode current. With R′<sub>L</sub> = n<sub>o</sub>²R<sub>L</sub> the plate load, the driver is a Thevenin source at the output cathode: common cathode v<sub>th</sub> = μ<sub>d</sub>v<sub>i</sub>/n<sub>i</sub>, R<sub>th</sub> = (r<sub>pd</sub> + R<sub>ip</sub>)/n<sub>i</sub>² + R<sub>is</sub>; cathode follower v<sub>th</sub> = μ<sub>d</sub>/(μ<sub>d</sub> + 1)·v<sub>i</sub>/n<sub>i</sub>, R<sub>th</sub> = (r<sub>pd</sub>/(μ<sub>d</sub> + 1) + R<sub>ip</sub>)/n<sub>i</sub>² + R<sub>is</sub>. Then A = (μ<sub>o</sub> + 1)R′<sub>L</sub>(v<sub>th</sub>/v<sub>i</sub>)/[R′<sub>L</sub>(1 + k<sub>fb</sub>μ<sub>o</sub>) + r<sub>po</sub> + (μ<sub>o</sub> + 1)R<sub>th</sub>] from the driver grid to the output plate, Z<sub>o</sub> = [r<sub>po</sub> + (μ<sub>o</sub> + 1)R<sub>th</sub>]/(1 + k<sub>fb</sub>μ<sub>o</sub>) at the plate, Z<sub>in,k</sub> = [r<sub>po</sub> + R′<sub>L</sub>(1 + k<sub>fb</sub>μ<sub>o</sub>)]/(μ<sub>o</sub> + 1) at the cathode, and the driver works into R<sub>ip</sub> + n<sub>i</sub>²(R<sub>is</sub> + Z<sub>in,k</sub>). μ and r<sub>p</sub> are the slopes of the tube models at each operating point. Only small signal and operating points are computed so far: power, distortion, drive levels and grid current with cathode drive come later, and the power and distortion figures elsewhere are for the output stage driven at its grid. The preamp is not available with cathode drive yet. The SPICE card exports this circuit for ngspice (operating points, A and Z<sub>o</sub> at 1 kHz).</p>
 <p><b>Preamp.</b> The <b>Preamp</b> tab adds an optional common-cathode triode ahead of the driver (12AX7, 12AT7 or a library triode), cathode biased by R<sub>k</sub> with or without a bypass capacitor C<sub>k</sub>, with a plate load R<sub>a</sub> and a coupling capacitor C<sub>c</sub> into the driver grid and its leak R<sub>g</sub>. It needs the driver stage. The load it drives is the driver's input resistance: R<sub>g</sub> itself for a common-cathode driver, and R<sub>g</sub>/(1 − k) for a long-tailed pair or cathodyne, whose grid leak returns to a point that follows the input by the fraction k (bootstrapping). The coupling corner is 1/(2πC<sub>c</sub>(R<sub>out</sub> + R<sub>in</sub>)), and the preamp's output resistance in parallel with that load becomes the source resistance that drives the driver's Miller capacitance. The app gives the operating point, gain, largest clean output and input, distortion at the level the driver needs and plate dissipation, and the stage enters the voltage gain chain and the tube-stage response. Distortion is computed stage by stage, each into a resistive load; in the real circuit the second harmonics of two stages can partly cancel, so the sum is not a prediction of the whole chain. Gain to spare beyond what you use for feedback belongs to a volume control, which is not modelled.</p>
 <p><b>Interpolation lab</b> (tube stage, second tab). Load a datasheet plot, calibrate it with two known grid points, add a family of traces and drag their points onto the curves. Then pick a model family and fit, or press <b>Compare all models</b> to fit every family to the same points and see the RMS and worst-point errors side by side.</p>
 <div class="scroll"><table class="res mant">
@@ -2158,7 +2224,7 @@ const MANUAL_HTML = `
 </table></div>
 <h3 data-sec="man-spice">13 · SPICE models and validation</h3>
 <p><b>Tube model families.</b> The tube stage selector offers the tube's own model plus Koren, Ayumi, Child–Langmuir and Linear. Choosing a family the tube was not given in refits that family to the tube's own curves over the plot's voltage and current range (the RMS difference is shown), so you can see how much a result depends on the model. The Interpolation lab fits the same families to digitized datasheet points.</p>
-<p><b>Linear model (two-port).</b> A pentode is linearized as two ports to the cathode, plate and screen: di<sub>p</sub> = g<sub>mp</sub> dv<sub>g</sub> + g<sub>pp</sub> dv<sub>pk</sub> + g<sub>ps</sub> dv<sub>sk</sub> and di<sub>s</sub> = g<sub>ms</sub> dv<sub>g</sub> + g<sub>sp</sub> dv<sub>pk</sub> + g<sub>ss</sub> dv<sub>sk</sub>, with r<sub>p</sub> = 1/g<sub>pp</sub>, r<sub>s</sub> = 1/g<sub>ss</sub>. Each port is drawn either as a voltage source (μ<sub>pg</sub> = g<sub>mp</sub>r<sub>p</sub>, μ<sub>ps</sub> = g<sub>ps</sub>r<sub>p</sub>; μ<sub>sg</sub> = g<sub>ms</sub>r<sub>s</sub>, μ<sub>sp</sub> = g<sub>sp</sub>r<sub>s</sub>) in series with its resistance, or as a current source in parallel with it; the two forms are the same tube. The screen row is either <i>own slopes</i>, all six partials taken from the full model at Q, or <i>constant β</i>: i<sub>s</sub> = β i<sub>p</sub> with β = I<sub>S</sub>/I<sub>P</sub> at Q, which makes the screen row β times the plate row (the model used before this choice existed; older saved designs keep it). Small-signal extraction takes the slopes at Q; large-signal extraction stretches g<sub>mp</sub> and g<sub>ms</sub> by one factor so the V<sub>g1k</sub> = 0 line reaches the full model's peak plate current, and keeps the other four at their tangents. Over the cycle i<sub>p</sub> is clipped at 0 and by the knee line v<sub>pk</sub>/R<sub>knee</sub>; i<sub>s</sub> is clipped at 0 and is 0 whenever the plate row is cut off. The knee does not move current to the screen. With a screen winding of ratio k (and ultralinear, where k is the tap), each tube is a source of conductance G = g<sub>pp</sub> + k(g<sub>ps</sub> + g<sub>sp</sub>) + k²g<sub>ss</sub> and transconductance g<sub>f</sub> = g<sub>mp</sub> + k g<sub>ms</sub>, referred to its half primary. The SPICE export writes the same two ports as a subcircuit.</p>
+<p><b>Linear model (two-port).</b> A pentode is linearized as two ports to the cathode, plate and screen: di<sub>p</sub> = g<sub>mp</sub> dv<sub>g</sub> + g<sub>pp</sub> dv<sub>pk</sub> + g<sub>ps</sub> dv<sub>sk</sub> and di<sub>s</sub> = g<sub>ms</sub> dv<sub>g</sub> + g<sub>sp</sub> dv<sub>pk</sub> + g<sub>ss</sub> dv<sub>sk</sub>, with r<sub>p</sub> = 1/g<sub>pp</sub>, r<sub>s</sub> = 1/g<sub>ss</sub>. Each port is drawn either as a voltage source (μ<sub>pg</sub> = g<sub>mp</sub>r<sub>p</sub>, μ<sub>ps</sub> = g<sub>ps</sub>r<sub>p</sub>; μ<sub>sg</sub> = g<sub>ms</sub>r<sub>s</sub>, μ<sub>sp</sub> = g<sub>sp</sub>r<sub>s</sub>) in series with its resistance, or as a current source in parallel with it; the two forms are the same tube. The screen row is either <i>own slopes</i>, all six partials taken from the full model at Q, or <i>constant k<sub>2</sub></i>: i<sub>s</sub> = k<sub>2</sub> i<sub>p</sub> with k<sub>2</sub> = I<sub>S</sub>/I<sub>P</sub> at Q, which makes the screen row k<sub>2</sub> times the plate row (the model used before this choice existed; older saved designs keep it). Small-signal extraction takes the slopes at Q; large-signal extraction stretches g<sub>mp</sub> and g<sub>ms</sub> by one factor so the V<sub>g1k</sub> = 0 line reaches the full model's peak plate current, and keeps the other four at their tangents. Over the cycle i<sub>p</sub> is clipped at 0 and by the knee line v<sub>pk</sub>/R<sub>knee</sub>; i<sub>s</sub> is clipped at 0 and is 0 whenever the plate row is cut off. The knee does not move current to the screen. With a screen winding of ratio x (and ultralinear, where x is the tap), each tube is a source of conductance G = g<sub>pp</sub> + x(g<sub>ps</sub> + g<sub>sp</sub>) + x²g<sub>ss</sub> and transconductance g<sub>f</sub> = g<sub>mp</sub> + x g<sub>ms</sub>, referred to its half primary. The SPICE export writes the same two ports as a subcircuit.</p>
 <div class="scroll"><table class="res mant">
 <tr><th>Family</th><th>Law</th></tr>
 <tr><td>Koren <sup class="cite">[1]</sup></td><td>I<sub>p</sub> = 2E<sub>1</sub><sup>x</sup>/k<sub>G1</sub>, E<sub>1</sub> = (v<sub>x</sub>/k<sub>P</sub>) ln(1 + e<sup>k<sub>P</sub>(1/μ + v<sub>g</sub>/v<sub>x</sub>)</sup>); pentodes × arctan(v<sub>p</sub>/k<sub>VB</sub>), screen (v<sub>g</sub> + v<sub>g2</sub>/μ)<sup>x</sup>/k<sub>G2</sub></td></tr>
@@ -2209,7 +2275,7 @@ const MANUAL_HTML_ES = `
 <h3 data-sec="man-flow">1 · Flujo de trabajo</h3>
 <p>Trabaja de arriba hacia abajo; cada paso usa solo lo que quedó fijado arriba.</p>
 <ol>
-<li><b>Etapa de válvulas</b> (transformadores de salida): válvula, B+, corriente de reposo, carga de placa, alimentación de pantalla, bobinado de cátodo y dos deslizadores de excitación. La alimentación de pantalla puede ser una fuente fija (pentodo), una toma ultralineal en el primario (CC de pantalla desde B+), un bobinado de pantalla separado de relación k con su propia fuente V_s, o conexión en triodo; las curvas de la conexión y todos los resultados la siguen, y el botón de reconstruir agrega los bobinados de pantalla G2a/G2b al transformador. La <b>excitación máxima</b> es el punto de diseño a plena excitación: el transformador, el enlace con el transformador de alimentación y el Diagnóstico la usan. El <b>nivel de excitación</b> va de 0 a ese máximo para explorar; las tablas muestran ambas columnas. El inicio de corriente de rejilla (la excitación a la que V_g1k llega por primera vez a 0 V) se marca en el deslizador del máximo, y «Fijar el máximo en el inicio de corriente de rejilla» mantiene el máximo allí cuando el punto de operación se mueve. Con «Alimentar el transformador» marcado la etapa fija potencia, carga, CC y resistencia de fuente de forma continua; «Aplicar bobinados al transformador» reconstruye la lista de bobinados (tomas, bobinados de cátodo, corrientes) una vez.</li>
+<li><b>Etapa de válvulas</b> (transformadores de salida): válvula, B+, corriente de reposo, carga de placa, alimentación de pantalla, bobinado de cátodo y dos deslizadores de excitación. La alimentación de pantalla puede ser una fuente fija (pentodo), una toma ultralineal en el primario (CC de pantalla desde B+), un bobinado de pantalla separado de relación x con su propia fuente V_s, o conexión en triodo; las curvas de la conexión y todos los resultados la siguen, y el botón de reconstruir agrega los bobinados de pantalla G2a/G2b al transformador. La <b>excitación máxima</b> es el punto de diseño a plena excitación: el transformador, el enlace con el transformador de alimentación y el Diagnóstico la usan. El <b>nivel de excitación</b> va de 0 a ese máximo para explorar; las tablas muestran ambas columnas. El inicio de corriente de rejilla (la excitación a la que V_g1k llega por primera vez a 0 V) se marca en el deslizador del máximo, y «Fijar el máximo en el inicio de corriente de rejilla» mantiene el máximo allí cuando el punto de operación se mueve. Con «Alimentar el transformador» marcado la etapa fija potencia, carga, CC y resistencia de fuente de forma continua; «Aplicar bobinados al transformador» reconstruye la lista de bobinados (tomas, bobinados de cátodo, corrientes) una vez.</li>
 <li><b>Especificación</b> (tarjeta Especificación y material): potencia de salida, carga, impedancia de altavoz, frecuencia mínima a plena potencia f_pw, régimen (guitarra o senoidal), objetivo f_L.</li>
 <li><b>Material</b>: J_s, permeabilidad, pérdidas y tu límite de flujo utilizable B_lim. El flujo de CA y el flujo pico se fijan como porcentajes de B_lim, así que cambiar de material mantiene el mismo margen.</li>
 <li><b>Espiras</b>: el mayor entre la regla de flujo y la regla de f_L. Para transformadores de salida push-pull casi siempre gana la regla de flujo.</li>
@@ -2357,13 +2423,14 @@ const MANUAL_HTML_ES = `
 
 <h3 data-sec="man-tubes">11 · Laboratorio de válvulas, biblioteca y sesiones</h3>
 <p><b>Pestañas de la etapa de válvulas</b>, en el orden en que se toman las decisiones: <b>Conexión</b> (topología, válvula y modelo, alimentación de pantalla, toma UL y bobinado de cátodo, polarización, red de entrada, con el esquema al lado), <b>Recta de carga y punto de reposo</b> (B+, corriente de reposo, carga, excitación, alimentación del transformador), <b>Preamplificador</b>, <b>Excitador</b> y <b>Ganancia de tensión</b>, <b>Laboratorio de interpolación</b> y <b>Biblioteca de válvulas</b> (para traer o reajustar una válvula y volver a Conexión), y <b>Análisis</b> al final (potencia, distorsión, disipación, polarización y red de entrada, valores de pequeña señal).</p>
-<p><b>Diseño en clase AB</b> (pestaña Análisis, push-pull). Válvulas ideales de rectas con R<sub>L</sub> = Z<sub>aa</sub>/4, alimentación entre placa y cátodo B, λ = 2I<sub>q</sub>R<sub>L</sub>/B y α = v̂/B, desde 0 hasta ᾱ = 1 − V<sub>s</sub>/B (V<sub>s</sub>: tensión de rodilla). Salida P = α²B²/(2R<sub>L</sub>). Disipación por válvula D = BI<sub>q</sub>(1 − α²/2λ) para α ≤ λ, y por encima D = BI<sub>q</sub>[(2/π) asin(λ/α) + (2/πλ)√(α² − λ²) − α²/2λ]. Rendimiento η = P/(2D + P). La clase A abarca la fracción λ/ᾱ de la señal y (λ/ᾱ)² de la potencia. Para λ ≤ 1/π, D tiene un máximo local en α′ = (√2/π)√(1 + √(1 − π²λ²)), donde D = BI<sub>q</sub> f(λ) y f = asin(πλ)/π + (1 + √(1 − π²λ²))/(π²λ). Solo para λ &lt; 0.23065 supera el valor de reposo BI<sub>q</sub>. <i>Diseño a partir de la disipación:</i> para γW por válvula en reposo y ρW en la peor excitación (ρ &gt; γ), se resuelve f(λ) = ρ/γ; entonces B = (γW/λI<sub>s</sub>)[1 + √(1 − 2λV<sub>s</sub>I<sub>s</sub>/γW)], I<sub>q</sub> = γW/B y Z<sub>aa</sub> = 4(B − V<sub>s</sub>)/I<sub>s</sub>. La tarjeta las compara con la simulación completa a la misma α; su rendimiento cuenta solo la alimentación de placa. El selector sobre la gráfica muestra los dos modelos o uno solo.</p>
+<p><b>Diseño en clase AB</b> (pestaña Análisis, push-pull). Válvulas ideales de rectas con la carga por válvula R<sub>B</sub> = Z<sub>aa</sub>/4, alimentación entre placa y cátodo E<sub>b</sub>, α* = 2I<sub>q</sub>R<sub>B</sub>/E<sub>b</sub> y nivel de excitación α = v̂/E<sub>b</sub>, desde 0 hasta ᾱ = 1 − V<sub>kn</sub>/E<sub>b</sub> (V<sub>kn</sub>, I<sub>kn</sub>: tensión y corriente de rodilla). Salida P = α²E<sub>b</sub>²/(2R<sub>B</sub>). Disipación por válvula P<sub>D</sub> = E<sub>b</sub>I<sub>q</sub>(1 − α²/2α*) para α ≤ α*, y por encima P<sub>D</sub> = E<sub>b</sub>I<sub>q</sub>[(2/π) asin(α*/α) + (2/πα*)√(α² − (α*)²) − α²/2α*]. Rendimiento η = P/(2P<sub>D</sub> + P). La clase A abarca la fracción α*/ᾱ de la señal y (α*/ᾱ)² de la potencia. Para α* ≤ 1/π, P<sub>D</sub> tiene un máximo local en α′ = (√2/π)√(1 + √(1 − π²(α*)²)), donde P<sub>D</sub> = E<sub>b</sub>I<sub>q</sub> f(α*) y f = asin(πα*)/π + (1 + √(1 − π²(α*)²))/(π²α*). Solo para α* &lt; α*<sub>crit</sub> = 0.23065 supera el valor de reposo E<sub>b</sub>I<sub>q</sub>. <i>Diseño a partir de la disipación:</i> con una disipación de referencia P<sub>ref</sub> por válvula (normalmente el límite de placa), para p<sub>0</sub>P<sub>ref</sub> en reposo y p<sub>max</sub>P<sub>ref</sub> en la peor excitación (p<sub>max</sub> &gt; p<sub>0</sub>), se resuelve f(α*) = p<sub>max</sub>/p<sub>0</sub>; entonces E<sub>b</sub> = (p<sub>0</sub>P<sub>ref</sub>/α*I<sub>kn</sub>)[1 + √(1 − 2α*V<sub>kn</sub>I<sub>kn</sub>/p<sub>0</sub>P<sub>ref</sub>)], I<sub>q</sub> = p<sub>0</sub>P<sub>ref</sub>/E<sub>b</sub> y Z<sub>aa</sub> = 4(E<sub>b</sub> − V<sub>kn</sub>)/I<sub>kn</sub>. La tarjeta las compara con la simulación completa a la misma α; su rendimiento cuenta solo la alimentación de placa. El selector sobre la gráfica muestra los dos modelos o uno solo.</p>
 <p><b>Polarización.</b> La polarización fija lleva cada rejilla a una fuente negativa. La polarización por cátodo pone R<sub>k</sub> (desacoplada con C<sub>k</sub>) bajo el cátodo: las rejillas vuelven a masa, V<sub>g1k</sub> = −V<sub>k</sub> y placas y pantallas ven B+ − V<sub>k</sub>, por eso la recta de carga se dibuja en tensión placa-cátodo (también cuando un bobinado de cátodo mueve el cátodo, para que las curvas de hoja de datos, el límite V<sub>g1k</sub> = 0 y el lugar compartan un eje). En push-pull el elemento de polarización (fuente, R<sub>k</sub> ∥ C<sub>k</sub> o zener) es compartido o separado para cada válvula. Un zener en el cátodo mantiene V<sub>k</sub> fija (su resistencia dinámica r<sub>z</sub> y un capacitor opcional fijan su impedancia de pequeña señal). Deja R<sub>k</sub> o V<sub>z</sub> vacíos para que la corriente de reposo sea la decisión y la pieza la siga; escribe un valor para que la pieza sea la decisión y la corriente la siga. Con excitación, el capacitor de desacople mantiene V<sub>k</sub> en R<sub>k</sub> × la corriente media de cátodo, que sube en clase AB: la polarización se corre hacia más negativo y la salida cae (la app lo itera en cada nivel de excitación). Un zener no se corre.</p>
 <p><b>Valores máximos en los gráficos.</b> Los gráficos de recta de carga de salida, excitador y preamplificador dibujan la tensión máxima de placa como una línea vertical y la corriente máxima de cátodo como líneas horizontales (continua: media en CC; a trazos: pico). Los máximos de tensión de placa y de corriente continua limitan valores medios, así que el recorrido instantáneo puede cruzarlos dentro de un ciclo; la tabla bajo el gráfico da la corriente de cátodo media y de pico (placa más pantalla) para comparar, mientras que la línea horizontal de un gráfico de pentodo no incluye la corriente de pantalla. Los valores vienen de TDSL y de hojas de datos, se editan en <b>Modelo y valores nominales</b> y quedan vacíos cuando no hay dato: la mayoría de las válvulas no publica un valor de pico.</p>
 <p><b>Tensión de placa y corriente de cátodo en Diagnósticos.</b> Las etapas de salida, preamplificador y excitador se comprueban cada una de cuatro maneras. Tensión de placa: placa a cátodo en reposo contra el máximo de CC. Tensión de pico de placa: el mayor valor alcanzado con excitación plena contra el máximo de pico. Corriente de cátodo en CC (placa más pantalla): el mayor entre el valor en reposo y la media con excitación plena. Corriente de cátodo de pico: el mayor valor instantáneo con excitación plena. Donde no hay valor registrado la fila solo informa la magnitud, en gris; escriba el máximo en <b>Modelo y valores máximos</b> para que se califique. Las pocas tensiones de pico de placa registradas son en su mayoría valores de pulso de televisión, así que aprobar esa fila dice poco sobre una etapa de audio. La 6V6 no lleva cifra de corriente de cátodo: los 35 o 40 mA de algunas tablas corresponden al servicio de deflexión vertical de televisión conectada como triodo.</p>
 <p><b>Red de entrada y respuesta.</b> Resistencia de salida del excitador → acople C<sub>c</sub> → resistencia de rejilla R<sub>g</sub> → resistor de rejilla en serie R<sub>gs</sub> → la rejilla, cargada por C<sub>in</sub> + C<sub>ga</sub>(1 + |A|) (Miller). C<sub>in</sub>, C<sub>ga</sub> y R<sub>g</sub> máx vacíos toman valores típicos de hoja de datos para las válvulas incorporadas. El elemento de cátodo suma (1 + μ)Z<sub>k</sub> a la fuente que ve el transformador por debajo de la esquina de desacople (single-ended, o uno por válvula en push-pull; un cátodo push-pull compartido no lleva señal diferencial). La tarjeta de respuesta muestra el transformador, la etapa de válvulas o ambos combinados: cuando la etapa alimenta el transformador la combinación está acoplada (el transformador excitado a través de esa impedancia de fuente) y luego se multiplica por la red de entrada.</p>
 
 <p><b>Excitador y ganancia de tensión.</b> La pestaña <b>Excitador</b> (después de la recta de carga, antes del laboratorio y la biblioteca) elige la etapa que alimenta las rejillas de salida. Sus salidas deben coincidir con lo que toma la etapa de salida: una etapa single-ended toma una señal de rejilla (cátodo común), una push-pull toma dos señales en contrafase (par diferencial o cathodyne). Las opciones que no encajan, o que llegan más adelante (cátodo común a un transformador interetapa con secundario dividido, parafase flotante), aparecen pero deshabilitadas. El acoplamiento es capacitivo por ahora; el acoplamiento en CC y por transformador ya tienen lugar en el mismo esquema. Cada salida está cargada por la resistencia de rejilla R<sub>g</sub> de la etapa de salida; la resistencia de salida del excitador pasa a ser la resistencia de fuente de la red de entrada de la etapa de salida. La app resuelve el punto de operación de CC de cada triodo, la ganancia de pequeña señal a cada salida, las resistencias de salida y el balance, la mayor salida limpia (la entrada a la que un triodo toma corriente de rejilla o se corta, verificada en los dos picos) y la distorsión a la excitación que necesita la etapa de salida en su máximo. La pestaña <b>Ganancia de tensión</b> muestra la cadena desde la entrada al altavoz a plena potencia, con la ganancia de cada etapa, y compara la sensibilidad de entrada con tu objetivo: la ganancia sobrante queda disponible como realimentación global (factor 10<sup>dB/20</sup>); la que falta pide una etapa preamplificadora o un excitador de μ mayor.</p>
+<p><b>Excitación por cátodo</b> (pestaña Excitador, single-ended, válvula de salida triodo o conectada en triodo). El excitador trabaja sobre un transformador interetapa cuyo secundario, el bobinado de excitación, está en el cátodo de la válvula de salida; la rejilla de salida queda con una polarización fija de CC V<sub>G,o</sub>, con una realimentación ideal opcional k<sub>fb</sub> de la señal de placa. El excitador es de <i>cátodo común</i> (el primario alimenta la placa desde B+, R<sub>k</sub> totalmente desacoplada) o un <i>seguidor catódico</i> (placa en B+, el cátodo alimenta el primario, cuyo otro extremo va a masa; la rejilla vuelve a V<sub>G</sub>, desde un divisor en B+ o una fuente negativa). Se escribe la corriente de reposo del excitador; R<sub>k</sub> o V<sub>G</sub> resultan de ella. El transformador es ideal: relación n<sub>i</sub> (primario : secundario) y cobre R<sub>ip</sub>, R<sub>is</sub>, sin inductancias ni respuesta en frecuencia. Los puntos de trabajo incluyen las caídas en el cobre: R<sub>ip</sub> lleva la corriente del excitador, R<sub>is</sub> la corriente de cátodo de salida. Con R′<sub>L</sub> = n<sub>o</sub>²R<sub>L</sub> como carga de placa, el excitador es una fuente de Thevenin en el cátodo de salida: cátodo común v<sub>th</sub> = μ<sub>d</sub>v<sub>i</sub>/n<sub>i</sub>, R<sub>th</sub> = (r<sub>pd</sub> + R<sub>ip</sub>)/n<sub>i</sub>² + R<sub>is</sub>; seguidor catódico v<sub>th</sub> = μ<sub>d</sub>/(μ<sub>d</sub> + 1)·v<sub>i</sub>/n<sub>i</sub>, R<sub>th</sub> = (r<sub>pd</sub>/(μ<sub>d</sub> + 1) + R<sub>ip</sub>)/n<sub>i</sub>² + R<sub>is</sub>. Entonces A = (μ<sub>o</sub> + 1)R′<sub>L</sub>(v<sub>th</sub>/v<sub>i</sub>)/[R′<sub>L</sub>(1 + k<sub>fb</sub>μ<sub>o</sub>) + r<sub>po</sub> + (μ<sub>o</sub> + 1)R<sub>th</sub>] de la rejilla del excitador a la placa de salida, Z<sub>o</sub> = [r<sub>po</sub> + (μ<sub>o</sub> + 1)R<sub>th</sub>]/(1 + k<sub>fb</sub>μ<sub>o</sub>) en la placa, Z<sub>in,k</sub> = [r<sub>po</sub> + R′<sub>L</sub>(1 + k<sub>fb</sub>μ<sub>o</sub>)]/(μ<sub>o</sub> + 1) en el cátodo, y el excitador trabaja sobre R<sub>ip</sub> + n<sub>i</sub>²(R<sub>is</sub> + Z<sub>in,k</sub>). μ y r<sub>p</sub> son las pendientes de los modelos de válvula en cada punto de trabajo. Por ahora solo se calculan la pequeña señal y los puntos de trabajo: la potencia, la distorsión, los niveles de excitación y la corriente de rejilla con excitación por cátodo llegarán después, y las cifras de potencia y distorsión en otros lugares son de la etapa de salida excitada por su rejilla. El preamplificador aún no está disponible con excitación por cátodo. La tarjeta SPICE exporta este circuito para ngspice (puntos de trabajo, A y Z<sub>o</sub> a 1 kHz).</p>
 <p><b>Preamplificador.</b> La pestaña <b>Preamplificador</b> agrega un triodo opcional en cátodo común antes del excitador (12AX7, 12AT7 o un triodo de la biblioteca), polarizado por cátodo con R<sub>k</sub>, con o sin capacitor de desacople C<sub>k</sub>, con carga de placa R<sub>a</sub> y un capacitor de acoplamiento C<sub>c</sub> hacia la rejilla del excitador y su resistencia R<sub>g</sub>. Necesita la etapa excitadora. La carga que alimenta es la resistencia de entrada del excitador: la propia R<sub>g</sub> en un excitador en cátodo común, y R<sub>g</sub>/(1 − k) en un par diferencial o un cathodyne, cuya resistencia de rejilla vuelve a un punto que sigue a la entrada en la fracción k (bootstrap). La esquina de acoplamiento es 1/(2πC<sub>c</sub>(R<sub>out</sub> + R<sub>in</sub>)), y la resistencia de salida del preamplificador en paralelo con esa carga pasa a ser la resistencia de fuente que excita la capacitancia Miller del excitador. La app da el punto de operación, la ganancia, la mayor salida y entrada limpias, la distorsión al nivel que necesita el excitador y la disipación de placa, y la etapa entra en la cadena de ganancia de tensión y en la respuesta de las etapas de válvulas. La distorsión se calcula etapa por etapa, cada una sobre una carga resistiva; en el circuito real los segundos armónicos de dos etapas pueden cancelarse en parte, así que la suma no predice la cadena completa. La ganancia sobrante que no uses en realimentación la absorbe un control de volumen, que no está modelado.</p>
 <p><b>Laboratorio de interpolación</b> (etapa de válvulas, segunda pestaña). Carga una gráfica de hoja de datos, calíbrala con dos puntos de rejilla conocidos, agrega una familia de trazas y arrastra sus puntos sobre las curvas. Luego elige una familia de modelo y ajusta, o pulsa <b>Comparar todos los modelos</b> para ajustar cada familia a los mismos puntos y ver los errores RMS y de peor punto lado a lado.</p>
 <div class="scroll"><table class="res mant">
@@ -2395,7 +2462,7 @@ const MANUAL_HTML_ES = `
 
 <h3 data-sec="man-spice">13 · Modelos SPICE y validación</h3>
 <p><b>Familias de modelos de válvula.</b> El selector de la etapa ofrece el modelo propio de la válvula más Koren, Ayumi, Child–Langmuir y Lineal. Elegir una familia con la que la válvula no fue dada la reajusta a las curvas propias de la válvula sobre el rango de tensión y corriente de la gráfica (se muestra la diferencia RMS), para ver cuánto depende un resultado del modelo. El Laboratorio de interpolación ajusta las mismas familias a puntos digitalizados de hoja de datos.</p>
-<p><b>Modelo lineal (bipuerto).</b> Un pentodo se linealiza como dos puertos al cátodo, placa y pantalla: di<sub>p</sub> = g<sub>mp</sub> dv<sub>g</sub> + g<sub>pp</sub> dv<sub>pk</sub> + g<sub>ps</sub> dv<sub>sk</sub> y di<sub>s</sub> = g<sub>ms</sub> dv<sub>g</sub> + g<sub>sp</sub> dv<sub>pk</sub> + g<sub>ss</sub> dv<sub>sk</sub>, con r<sub>p</sub> = 1/g<sub>pp</sub>, r<sub>s</sub> = 1/g<sub>ss</sub>. Cada puerto se dibuja como una fuente de tensión (μ<sub>pg</sub> = g<sub>mp</sub>r<sub>p</sub>, μ<sub>ps</sub> = g<sub>ps</sub>r<sub>p</sub>; μ<sub>sg</sub> = g<sub>ms</sub>r<sub>s</sub>, μ<sub>sp</sub> = g<sub>sp</sub>r<sub>s</sub>) en serie con su resistencia, o como una fuente de corriente en paralelo con ella; las dos formas son la misma válvula. La fila de pantalla es <i>pendientes propias</i>, las seis derivadas parciales tomadas del modelo completo en Q, o <i>β constante</i>: i<sub>s</sub> = β i<sub>p</sub> con β = I<sub>S</sub>/I<sub>P</sub> en Q, que hace la fila de pantalla β veces la fila de placa (el modelo usado antes de existir esta opción; los diseños guardados antes lo conservan). La extracción de pequeña señal toma las pendientes en Q; la de gran señal estira g<sub>mp</sub> y g<sub>ms</sub> por un mismo factor para que la línea V<sub>g1k</sub> = 0 alcance la corriente de placa pico del modelo completo, y deja las otras cuatro en sus tangentes. A lo largo del ciclo i<sub>p</sub> se recorta en 0 y por la recta del codo v<sub>pk</sub>/R<sub>codo</sub>; i<sub>s</sub> se recorta en 0 y vale 0 siempre que la fila de placa está al corte. El codo no desvía corriente a la pantalla. Con un bobinado de pantalla de relación k (y en ultralineal, donde k es la toma), cada válvula es una fuente de conductancia G = g<sub>pp</sub> + k(g<sub>ps</sub> + g<sub>sp</sub>) + k²g<sub>ss</sub> y transconductancia g<sub>f</sub> = g<sub>mp</sub> + k g<sub>ms</sub>, referidas a su medio primario. La exportación a SPICE escribe los mismos dos puertos como subcircuito.</p>
+<p><b>Modelo lineal (bipuerto).</b> Un pentodo se linealiza como dos puertos al cátodo, placa y pantalla: di<sub>p</sub> = g<sub>mp</sub> dv<sub>g</sub> + g<sub>pp</sub> dv<sub>pk</sub> + g<sub>ps</sub> dv<sub>sk</sub> y di<sub>s</sub> = g<sub>ms</sub> dv<sub>g</sub> + g<sub>sp</sub> dv<sub>pk</sub> + g<sub>ss</sub> dv<sub>sk</sub>, con r<sub>p</sub> = 1/g<sub>pp</sub>, r<sub>s</sub> = 1/g<sub>ss</sub>. Cada puerto se dibuja como una fuente de tensión (μ<sub>pg</sub> = g<sub>mp</sub>r<sub>p</sub>, μ<sub>ps</sub> = g<sub>ps</sub>r<sub>p</sub>; μ<sub>sg</sub> = g<sub>ms</sub>r<sub>s</sub>, μ<sub>sp</sub> = g<sub>sp</sub>r<sub>s</sub>) en serie con su resistencia, o como una fuente de corriente en paralelo con ella; las dos formas son la misma válvula. La fila de pantalla es <i>pendientes propias</i>, las seis derivadas parciales tomadas del modelo completo en Q, o <i>k<sub>2</sub> constante</i>: i<sub>s</sub> = k<sub>2</sub> i<sub>p</sub> con k<sub>2</sub> = I<sub>S</sub>/I<sub>P</sub> en Q, que hace la fila de pantalla k<sub>2</sub> veces la fila de placa (el modelo usado antes de existir esta opción; los diseños guardados antes lo conservan). La extracción de pequeña señal toma las pendientes en Q; la de gran señal estira g<sub>mp</sub> y g<sub>ms</sub> por un mismo factor para que la línea V<sub>g1k</sub> = 0 alcance la corriente de placa pico del modelo completo, y deja las otras cuatro en sus tangentes. A lo largo del ciclo i<sub>p</sub> se recorta en 0 y por la recta del codo v<sub>pk</sub>/R<sub>codo</sub>; i<sub>s</sub> se recorta en 0 y vale 0 siempre que la fila de placa está al corte. El codo no desvía corriente a la pantalla. Con un bobinado de pantalla de relación x (y en ultralineal, donde x es la toma), cada válvula es una fuente de conductancia G = g<sub>pp</sub> + x(g<sub>ps</sub> + g<sub>sp</sub>) + x²g<sub>ss</sub> y transconductancia g<sub>f</sub> = g<sub>mp</sub> + x g<sub>ms</sub>, referidas a su medio primario. La exportación a SPICE escribe los mismos dos puertos como subcircuito.</p>
 <div class="scroll"><table class="res mant">
 <tr><th>Familia</th><th>Ley</th></tr>
 <tr><td>Koren <sup class="cite">[1]</sup></td><td>I<sub>p</sub> = 2E<sub>1</sub><sup>x</sup>/k<sub>G1</sub>, E<sub>1</sub> = (v<sub>x</sub>/k<sub>P</sub>) ln(1 + e<sup>k<sub>P</sub>(1/μ + v<sub>g</sub>/v<sub>x</sub>)</sup>); pentodos × arctan(v<sub>p</sub>/k<sub>VB</sub>), pantalla (v<sub>g</sub> + v<sub>g2</sub>/μ)<sup>x</sup>/k<sub>G2</sub></td></tr>
@@ -2936,8 +3003,8 @@ Object.assign(I18N.es, {
 "Screen tap x (%)": "Toma de pantalla x (%)",
 "Screen tap x, from B+ along the half primary": "Toma de pantalla x, desde B+ a lo largo del semiprimario",
 "Screen tap x, from B+ along the primary": "Toma de pantalla x, desde B+ a lo largo del primario",
-"Screen winding ratio k = N_g2 / N_half-primary": "Relación del bobinado de pantalla k = N_g2 / N_semiprimario",
-"Screen winding ratio k = N_g2 / N_primary": "Relación del bobinado de pantalla k = N_g2 / N_primario",
+"Screen winding ratio x = N_g2 / N_half-primary": "Relación del bobinado de pantalla x = N_g2 / N_semiprimario",
+"Screen winding ratio x = N_g2 / N_primary": "Relación del bobinado de pantalla x = N_g2 / N_primario",
 "Screen μ_s (g2 to plate effect)": "μ_s de pantalla (efecto de g2 sobre la placa)",
 "Screen μ_s / I_g2 ÷ I_p": "μ_s de pantalla / I_g2 ÷ I_p",
 "Sec / layers": "Sec / capas",
@@ -3249,7 +3316,7 @@ Object.assign(I18N.es, {
 "⟨n⟩ % cathode winding": "⟨n⟩ % de bobinado de cátodo",
 "fixed screen supply": "fuente de pantalla fija",
 "ultralinear tap ⟨n⟩ %": "toma ultralineal ⟨n⟩ %",
-"separate screen winding k = ⟨n⟩ %": "bobinado de pantalla separado k = ⟨n⟩ %",
+"separate screen winding x = ⟨n⟩ %": "bobinado de pantalla separado x = ⟨n⟩ %",
 "triode-connected": "conectado como triodo",
 "A triode: no screen grid to feed.": "Un triodo: no hay rejilla de pantalla que alimentar.",
 "The tube stage could not be solved with these values.": "La etapa de válvulas no tiene solución con estos valores.",
@@ -3442,17 +3509,17 @@ Object.assign(I18N.es, {"This response has no high-frequency peak with this spea
 Object.assign(I18N.es, {
 "Class AB design": "Diseño en clase AB",
 "Knee of the straight-line model": "Rodilla del modelo de rectas",
-"Knee voltage V_s (V)": "Tensión de rodilla V_s (V)",
-"Knee current I_s (mA)": "Corriente de rodilla I_s (mA)",
-"Blank: where the tube’s V_g1k = 0 curve, in this connection, meets the load line I = (B − v) / R_L with R_L = Z_aa / 4. B is the plate-to-cathode supply and α the peak swing of one half primary divided by B.": "En blanco: donde la curva V_g1k = 0 de la válvula, en esta conexión, corta la recta de carga I = (B − v) / R_L con R_L = Z_aa / 4. B es la alimentación entre placa y cátodo y α la excursión de pico de un semiprimario dividida por B.",
-"λ = 2 I_q R_L / B (end of class A)": "λ = 2 I_q R_L / B (fin de la clase A)",
-"ᾱ = 1 − V_s / B (full drive)": "ᾱ = 1 − V_s / B (excitación máxima)",
+"Knee voltage V_kn (V)": "Tensión de rodilla V_kn (V)",
+"Knee current I_kn (mA)": "Corriente de rodilla I_kn (mA)",
+"Blank: where the tube’s V_g1k = 0 curve, in this connection, meets the load line I = (E_b − v) / R_B with R_B = Z_aa / 4. E_b is the plate-to-cathode supply and α the peak swing of one half primary divided by E_b.": "En blanco: donde la curva V_g1k = 0 de la válvula, en esta conexión, corta la recta de carga I = (E_b − v) / R_B con R_B = Z_aa / 4. E_b es la alimentación entre placa y cátodo y α la excursión de pico de un semiprimario dividida por E_b.",
+"α* = 2 I_q R_B / E_b (end of class A)": "α* = 2 I_q R_B / E_b (fin de la clase A)",
+"ᾱ = 1 − V_kn / E_b (full drive)": "ᾱ = 1 − V_kn / E_b (excitación máxima)",
 "α′ (local maximum of the dissipation)": "α′ (máximo local de la disipación)",
 "Worst plate dissipation per tube": "Peor disipación de placa por válvula",
 "Where the worst case is": "Dónde está el peor caso",
 "at idle": "en reposo",
 "Class-A share of the full swing, signal / power": "Parte en clase A de la excursión máxima, señal / potencia",
-"The knee voltage V_s must be between 0 and the plate supply.": "La tensión de rodilla V_s debe estar entre 0 y la alimentación de placa.",
+"The knee voltage V_kn must be between 0 and the plate supply.": "La tensión de rodilla V_kn debe estar entre 0 y la alimentación de placa.",
 "Output power, both tubes (W)": "Potencia de salida, ambas válvulas (W)",
 "Plate dissipation per tube (W)": "Disipación de placa por válvula (W)",
 "Plate efficiency (%, right axis)": "Rendimiento de placa (%, eje derecho)",
@@ -3460,33 +3527,33 @@ Object.assign(I18N.es, {
 "Output power, plate dissipation and efficiency against drive": "Potencia de salida, disipación de placa y rendimiento según la excitación",
 "Point": "Punto",
 "P_out full (W)": "P_out completa (W)",
-"D full (W)": "D completa (W)",
+"P_D full (W)": "P_D completa (W)",
 "η full (%)": "η completa (%)",
 "this drive": "esta excitación",
 "* The full simulation reaches the grid-current onset just short of this α; its values there are shown.": "* La simulación completa llega al inicio de corriente de rejilla poco antes de esta α; se muestran sus valores allí.",
 "—: the full simulation reaches the grid-current onset well before this α.": "—: la simulación completa llega al inicio de corriente de rejilla mucho antes de esta α.",
 "The full output power is the fundamental: where the wave flattens it exceeds the sine value at the same peak.": "La potencia de salida completa es la fundamental: donde la onda se aplana supera el valor senoidal con el mismo pico.",
 "Design from the dissipation": "Diseño a partir de la disipación",
-"Rated dissipation W per tube (W)": "Disipación nominal W por válvula (W)",
-"Idle dissipation / W, γ": "Disipación en reposo / W, γ",
-"Worst-case dissipation / W, ρ": "Disipación en el peor caso / W, ρ",
-"Finds B+, I_q and Z_aa that give γ W per tube at idle and ρ W at the worst drive, with the load line through the knee (V_s, I_s). Blank W: the plate rating of the tube.": "Halla B+, I_q y Z_aa que dan γ W por válvula en reposo y ρ W en la peor excitación, con la recta de carga por la rodilla (V_s, I_s). W en blanco: el límite de placa de la válvula.",
+"Rated dissipation P_ref per tube (W)": "Disipación nominal P_ref por válvula (W)",
+"Idle dissipation / P_ref, p_0": "Disipación en reposo / P_ref, p_0",
+"Worst-case dissipation / P_ref, p_max": "Disipación en el peor caso / P_ref, p_max",
+"Finds B+, I_q and Z_aa that give p_0 P_ref per tube at idle and p_max P_ref at the worst drive, with the load line through the knee (V_kn, I_kn). Blank P_ref: the plate rating of the tube.": "Halla B+, I_q y Z_aa que dan p_0 P_ref por válvula en reposo y p_max P_ref en la peor excitación, con la recta de carga por la rodilla (V_kn, I_kn). P_ref en blanco: el límite de placa de la válvula.",
 "Apply B+, I_q and Z_aa": "Aplicar B+, I_q y Z_aa",
 "How this is calculated": "Cómo se calcula",
-"Each tube is a straight line: no current below cutoff, class A while both conduct, then one tube alone driving Z_aa / 4. With λ = 2 I_q R_L / B, the swing stays in class A up to α = λ. The output is α² B² / (2 R_L). The dissipation falls from B I_q while α ≤ λ; if λ is below 0.2306 it rises again to a maximum at α′ that exceeds the idle value. ᾱ = 1 − V_s / B is the largest swing. Overdrive beyond ᾱ and grid current are not modelled. The formulas are in the manual, chapter 11.": "Cada válvula es una recta: sin corriente por debajo del corte, clase A mientras conducen las dos y después una sola válvula sobre Z_aa / 4. Con λ = 2 I_q R_L / B, la excursión permanece en clase A hasta α = λ. La salida es α² B² / (2 R_L). La disipación baja desde B I_q mientras α ≤ λ; si λ es menor que 0.2306 vuelve a subir hasta un máximo en α′ que supera el valor de reposo. ᾱ = 1 − V_s / B es la mayor excursión. No se modelan la sobreexcitación más allá de ᾱ ni la corriente de rejilla. Las fórmulas están en el manual, capítulo 11.",
-"Plate-to-cathode supply B": "Alimentación entre placa y cátodo B",
+"Each tube is a straight line: no current below cutoff, class A while both conduct, then one tube alone driving Z_aa / 4. With α* = 2 I_q R_B / E_b, the swing stays in class A up to α = α*. The output is α² E_b² / (2 R_B). The dissipation falls from E_b I_q while α ≤ α*; if α* is below α*_crit = 0.2306 it rises again to a maximum at α′ that exceeds the idle value. ᾱ = 1 − V_kn / E_b is the largest swing. Overdrive beyond ᾱ and grid current are not modelled. The formulas are in the manual, chapter 11.": "Cada válvula es una recta: sin corriente por debajo del corte, clase A mientras conducen las dos y después una sola válvula sobre Z_aa / 4. Con α* = 2 I_q R_B / E_b, la excursión permanece en clase A hasta α = α*. La salida es α² E_b² / (2 R_B). La disipación baja desde E_b I_q mientras α ≤ α*; si α* es menor que α*_crit = 0.2306 vuelve a subir hasta un máximo en α′ que supera el valor de reposo. ᾱ = 1 − V_kn / E_b es la mayor excursión. No se modelan la sobreexcitación más allá de ᾱ ni la corriente de rejilla. Las fórmulas están en el manual, capítulo 11.",
+"Plate-to-cathode supply E_b": "Alimentación entre placa y cátodo E_b",
 "Idle current I_q, per tube": "Corriente de reposo I_q, por válvula",
 "Straight-line output at ᾱ": "Salida del modelo de rectas en ᾱ",
 "This supply is above the plate voltage rating of the tube.": "Esta alimentación supera la tensión de placa máxima de la válvula.",
-"Give positive numbers for V_s, I_s, the rated dissipation and both fractions.": "Dé números positivos para V_s, I_s, la disipación nominal y las dos fracciones.",
-"The worst-case fraction ρ must be larger than the idle fraction γ.": "La fracción del peor caso ρ debe ser mayor que la de reposo γ.",
-"No real supply voltage: the knee takes too much. Lower V_s or I_s, or raise γ W.": "No hay tensión de alimentación real: la rodilla se lleva demasiado. Baje V_s o I_s, o suba γ W.",
-"The local maximum of the dissipation would lie beyond full drive: the worst case is then at full drive, and this helper does not apply. Lower V_s or raise ρ / γ.": "El máximo local de la disipación quedaría más allá de la excitación máxima: el peor caso está entonces en la excitación máxima y este cálculo no se aplica. Baje V_s o suba ρ / γ.",
+"Give positive numbers for V_kn, I_kn, the rated dissipation and both fractions.": "Dé números positivos para V_kn, I_kn, la disipación nominal y las dos fracciones.",
+"The worst-case fraction p_max must be larger than the idle fraction p_0.": "La fracción del peor caso p_max debe ser mayor que la de reposo p_0.",
+"No real supply voltage: the knee takes too much. Lower V_kn or I_kn, or raise p_0 P_ref.": "No hay tensión de alimentación real: la rodilla se lleva demasiado. Baje V_kn o I_kn, o suba p_0 P_ref.",
+"The local maximum of the dissipation would lie beyond full drive: the worst case is then at full drive, and this helper does not apply. Lower V_kn or raise p_max / p_0.": "El máximo local de la disipación quedaría más allá de la excitación máxima: el peor caso está entonces en la excitación máxima y este cálculo no se aplica. Baje V_kn o suba p_max / p_0.",
 "Not applied: B+, I_q or Z_aa falls outside the range of its slider. Change the inputs, or widen the range in Settings.": "No aplicado: B+, I_q o Z_aa quedan fuera del recorrido de su deslizador. Cambie los datos o amplíe el recorrido en Ajustes.",
 "Applied to the tube stage.": "Aplicado a la etapa de válvulas.",
 "Applied, but this tube cannot reach that idle current.": "Aplicado, pero esta válvula no alcanza esa corriente de reposo.",
 "P_out full": "P_out completa",
-"D full": "D completa",
+"P_D full": "P_D completa",
 "η full": "η completa"
 });
 Object.assign(I18N.es, {
@@ -3494,15 +3561,15 @@ Object.assign(I18N.es, {
 "Supply from plate to cathode: B+ less the cathode voltage.": "Alimentación entre placa y cátodo: B+ menos la tensión de cátodo.",
 "Load that one tube drives when the other is cut off: Z_aa / 4.": "Carga que maneja una válvula cuando la otra está al corte: Z_aa / 4.",
 "Knee: the lowest plate voltage the swing reaches, and the plate current there.": "Rodilla: la menor tensión de placa que alcanza la excursión, y la corriente de placa allí.",
-"Drive level: the peak voltage swing of one half primary divided by B. Zero at idle.": "Nivel de excitación: la excursión de pico de un semiprimario dividida por B. Cero en reposo.",
-"Full drive, 1 − V_s / B: the swing has reached the knee.": "Excitación máxima, 1 − V_s / B: la excursión ha llegado a la rodilla.",
-"Where class A ends, 2 I_q R_L / B: above this α one tube cuts off for part of the cycle. Small λ is close to class B; λ of ᾱ or more is class A all the way.": "Donde termina la clase A, 2 I_q R_L / B: por encima de esta α una válvula se corta en parte del ciclo. Una λ pequeña se acerca a la clase B; con λ igual o mayor que ᾱ es clase A en todo el recorrido.",
-"Drive at which the dissipation passes through a second maximum. It exists for λ up to 0.318 and is above the idle value only for λ below 0.2306.": "Excitación en la que la disipación pasa por un segundo máximo. Existe para λ hasta 0.318 y supera el valor de reposo solo para λ menor que 0.2306.",
+"Drive level: the peak voltage swing of one half primary divided by E_b. Zero at idle.": "Nivel de excitación: la excursión de pico de un semiprimario dividida por E_b. Cero en reposo.",
+"Full drive, 1 − V_kn / E_b: the swing has reached the knee.": "Excitación máxima, 1 − V_kn / E_b: la excursión ha llegado a la rodilla.",
+"Where class A ends, 2 I_q R_B / E_b: above this α one tube cuts off for part of the cycle. Small α* is close to class B; α* of ᾱ or more is class A all the way.": "Donde termina la clase A, 2 I_q R_B / E_b: por encima de esta α una válvula se corta en parte del ciclo. Una α* pequeña se acerca a la clase B; con α* igual o mayor que ᾱ es clase A en todo el recorrido.",
+"Drive at which the dissipation passes through a second maximum. It exists for α* up to 0.318 and is above the idle value only for α* below α*_crit = 0.2306.": "Excitación en la que la disipación pasa por un segundo máximo. Existe para α* hasta 0.318 y supera el valor de reposo solo para α* menor que α*_crit = 0.2306.",
 "Average plate dissipation of one tube, in watts.": "Disipación media de placa de una válvula, en vatios.",
 "Reference dissipation per tube, in watts: normally the plate rating.": "Disipación de referencia por válvula, en vatios: normalmente el límite de placa.",
-"Idle dissipation as a fraction of W: D at idle = γ W.": "Disipación en reposo como fracción de W: D en reposo = γ W.",
-"Worst-case dissipation over all sine drive levels, as a fraction of W: largest D = ρ W.": "Disipación en el peor caso entre todos los niveles senoidales, como fracción de W: la mayor D = ρ W.",
-"Output power of the pair, and plate efficiency P_out / (P_out + 2 D).": "Potencia de salida del par, y rendimiento de placa P_out / (P_out + 2 D).",
+"Idle dissipation as a fraction of P_ref: P_D at idle = p_0 P_ref.": "Disipación en reposo como fracción de P_ref: P_D en reposo = p_0 P_ref.",
+"Worst-case dissipation over all sine drive levels, as a fraction of P_ref: largest P_D = p_max P_ref.": "Disipación en el peor caso entre todos los niveles senoidales, como fracción de P_ref: la mayor P_D = p_max P_ref.",
+"Output power of the pair, and plate efficiency P_out / (P_out + 2 P_D).": "Potencia de salida del par, y rendimiento de placa P_out / (P_out + 2 P_D).",
 "What this card does, and its symbols": "Qué hace esta tarjeta y sus símbolos",
 "Curves shown": "Curvas mostradas",
 "Both": "Ambas",
@@ -3521,7 +3588,7 @@ Object.assign(I18N.es, {
 "Plate row": "Fila de placa",
 "Offsets and knee": "Desplazamientos y codo",
 "Own slopes": "Pendientes propias",
-"Constant β × plate": "β constante × placa",
+"Constant k_2 × plate": "k_2 constante × placa",
 "μ_pg, grid to plate": "μ_pg, de rejilla a placa",
 "μ_ps, screen to plate": "μ_ps, de pantalla a placa",
 "μ_sg, grid to screen": "μ_sg, de rejilla a pantalla",
@@ -3532,8 +3599,8 @@ Object.assign(I18N.es, {
 "g_sp, plate to screen (µA/V)": "g_sp, de placa a pantalla (µA/V)",
 "Plate cutoff offset V_co (V)": "Desplazamiento de corte de placa V_co (V)",
 "Screen cutoff offset V_cs (V)": "Desplazamiento de corte de pantalla V_cs (V)",
-"i_p = g_mp (v_g1k − V_co) + g_ps (v_g2k − V_g2,ref) + g_pp v_pk, never below ⟨n⟩ and never above the knee line v_pk/R_knee. i_s = g_ms (v_g1k − V_cs) + g_ss (v_g2k − V_g2,ref) + g_sp v_pk, never below ⟨n⟩, and ⟨n⟩ when the plate row is cut off. The knee does not move current to the screen. A screen winding of ratio k gives, per tube, G = g_pp + k (g_ps + g_sp) + k² g_ss and g_f = g_mp + k g_ms. All six slopes come from the full model at Q; large-signal extraction stretches g_mp and g_ms by one factor, so the V_g1k = ⟨n⟩ line reaches the full model's peak plate current.": "i_p = g_mp (v_g1k − V_co) + g_ps (v_g2k − V_g2,ref) + g_pp v_pk, nunca por debajo de ⟨n⟩ ni por encima de la recta del codo v_pk/R_codo. i_s = g_ms (v_g1k − V_cs) + g_ss (v_g2k − V_g2,ref) + g_sp v_pk, nunca por debajo de ⟨n⟩, y ⟨n⟩ cuando la fila de placa está al corte. El codo no desvía corriente a la pantalla. Un bobinado de pantalla de relación k da, por válvula, G = g_pp + k (g_ps + g_sp) + k² g_ss y g_f = g_mp + k g_ms. Las seis pendientes salen del modelo completo en Q; la extracción de gran señal estira g_mp y g_ms por un mismo factor, para que la línea V_g1k = ⟨n⟩ alcance la corriente de placa pico del modelo completo.",
-"Constant β: i_s = β·i_p with β = I_S / I_P at Q, so the screen row is β times the plate row, knee included. i_p = g_m (v_g1k − V_co + (v_g2k − V_g2,ref)/μ_s) + v_pk/r_p, never below ⟨n⟩ and never above the knee line v_pk/R_knee. Large-signal extraction aims the V_g1k = ⟨n⟩ line at the full model's peak current, so power matches.": "β constante: i_s = β·i_p con β = I_S / I_P en Q, así que la fila de pantalla es β veces la fila de placa, codo incluido. i_p = g_m (v_g1k − V_co + (v_g2k − V_g2,ref)/μ_s) + v_pk/r_p, nunca por debajo de ⟨n⟩ ni por encima de la recta del codo v_pk/R_codo. La extracción de gran señal apunta la línea V_g1k = ⟨n⟩ a la corriente pico del modelo completo, para que la potencia coincida.",
+"i_p = g_mp (v_g1k − V_co) + g_ps (v_g2k − V_g2,ref) + g_pp v_pk, never below ⟨n⟩ and never above the knee line v_pk/R_knee. i_s = g_ms (v_g1k − V_cs) + g_ss (v_g2k − V_g2,ref) + g_sp v_pk, never below ⟨n⟩, and ⟨n⟩ when the plate row is cut off. The knee does not move current to the screen. A screen winding of ratio x gives, per tube, G = g_pp + x (g_ps + g_sp) + x² g_ss and g_f = g_mp + x g_ms. All six slopes come from the full model at Q; large-signal extraction stretches g_mp and g_ms by one factor, so the V_g1k = ⟨n⟩ line reaches the full model's peak plate current.": "i_p = g_mp (v_g1k − V_co) + g_ps (v_g2k − V_g2,ref) + g_pp v_pk, nunca por debajo de ⟨n⟩ ni por encima de la recta del codo v_pk/R_codo. i_s = g_ms (v_g1k − V_cs) + g_ss (v_g2k − V_g2,ref) + g_sp v_pk, nunca por debajo de ⟨n⟩, y ⟨n⟩ cuando la fila de placa está al corte. El codo no desvía corriente a la pantalla. Un bobinado de pantalla de relación x da, por válvula, G = g_pp + x (g_ps + g_sp) + x² g_ss y g_f = g_mp + x g_ms. Las seis pendientes salen del modelo completo en Q; la extracción de gran señal estira g_mp y g_ms por un mismo factor, para que la línea V_g1k = ⟨n⟩ alcance la corriente de placa pico del modelo completo.",
+"Constant k_2: i_s = k_2·i_p with k_2 = I_S / I_P at Q, so the screen row is k_2 times the plate row, knee included. i_p = g_m (v_g1k − V_co + (v_g2k − V_g2,ref)/μ_s) + v_pk/r_p, never below ⟨n⟩ and never above the knee line v_pk/R_knee. Large-signal extraction aims the V_g1k = ⟨n⟩ line at the full model's peak current, so power matches.": "k_2 constante: i_s = k_2·i_p con k_2 = I_S / I_P en Q, así que la fila de pantalla es k_2 veces la fila de placa, codo incluido. i_p = g_m (v_g1k − V_co + (v_g2k − V_g2,ref)/μ_s) + v_pk/r_p, nunca por debajo de ⟨n⟩ ni por encima de la recta del codo v_pk/R_codo. La extracción de gran señal apunta la línea V_g1k = ⟨n⟩ a la corriente pico del modelo completo, para que la potencia coincida.",
 "Plate, voltage form: μ_pg, μ_ps, r_p": "Placa, forma de tensión: μ_pg, μ_ps, r_p",
 "Plate, current form: g_mp, g_ps": "Placa, forma de corriente: g_mp, g_ps",
 "Screen, voltage form: μ_sg, μ_sp, r_s": "Pantalla, forma de tensión: μ_sg, μ_sp, r_s",
@@ -3541,12 +3608,57 @@ Object.assign(I18N.es, {
 "Offsets V_co, V_cs at V_g2 = ⟨n⟩ V": "Desplazamientos V_co, V_cs con V_g2 = ⟨n⟩ V",
 "Offset V_co at V_g2 = ⟨n⟩ V": "Desplazamiento V_co con V_g2 = ⟨n⟩ V",
 "own slopes": "pendientes propias",
-"constant β = ⟨n⟩": "β constante = ⟨n⟩",
-"Screen winding k": "Bobinado de pantalla k",
+"constant k_2 = ⟨n⟩": "k_2 constante = ⟨n⟩",
+"Screen winding x": "Bobinado de pantalla x",
 "Per tube with the winding: source G": "Por válvula con el bobinado: G de la fuente",
 "Per tube with the winding: g_f": "Por válvula con el bobinado: g_f",
 "small signal at Q, follows Q": "pequeña señal en Q, sigue a Q",
 "Large signal: Q to peak": "Gran señal: Q al pico"
+});
+Object.assign(I18N.es, {
+"Cathode drive (interstage transformer)": "Excitación por cátodo (transformador interetapa)",
+"Cathode drive": "Excitación por cátodo",
+"Driver connection": "Conexión del excitador",
+"Common cathode: plate feeds the primary": "Cátodo común: la placa alimenta el primario",
+"Cathode follower: cathode feeds the primary": "Seguidor catódico: el cátodo alimenta el primario",
+"Cathode drive: the driver works into an interstage transformer whose secondary, the drive winding, sits in the output tube’s cathode. The output grid stays at a fixed DC bias.": "Excitación por cátodo: el excitador trabaja sobre un transformador interetapa cuyo secundario, el bobinado de excitación, está en el cátodo de la válvula de salida. La rejilla de salida queda con una polarización fija de CC.",
+"Driver idle current I_q (mA)": "Corriente de reposo del excitador I_q (mA)",
+"Interstage ratio n_i, primary : secondary": "Relación interetapa n_i, primario : secundario",
+"Primary copper R_ip (Ω)": "Cobre del primario R_ip (Ω)",
+"Secondary copper R_is (Ω)": "Cobre del secundario R_is (Ω)",
+"Plate-to-grid feedback k_fb (0 to 1)": "Realimentación de placa a rejilla k_fb (0 a 1)",
+"Plate-to-grid feedback k_fb (⟨n⟩ to ⟨n⟩)": "Realimentación de placa a rejilla k_fb (⟨n⟩ a ⟨n⟩)",
+"Bias: the plate sits on B+ and the cathode feeds the primary, whose other end is grounded; the grid returns through its leak to V_G, the voltage that gives the typed idle current (a divider from B+ when positive, a negative supply when negative).": "Polarización: la placa está en B+ y el cátodo alimenta el primario, cuyo otro extremo va a masa; la rejilla vuelve por su resistencia de fuga a V_G, la tensión que da la corriente de reposo indicada (un divisor desde B+ si es positiva, una fuente negativa si es negativa).",
+"Bias: the primary feeds the plate from B+; a cathode resistor R_k, fully bypassed, gives the typed idle current with the grid returned to ground.": "Polarización: el primario alimenta la placa desde B+; una resistencia de cátodo R_k, totalmente desacoplada, da la corriente de reposo indicada con la rejilla a masa.",
+"The interstage transformer is ideal: ratio and copper only, no inductances and no frequency response. k_fb is an ideal feedback of the output plate signal into the output grid.": "El transformador interetapa es ideal: solo relación y cobre, sin inductancias ni respuesta en frecuencia. k_fb es una realimentación ideal de la señal de placa de salida a la rejilla de salida.",
+"Driver idle current": "Corriente de reposo del excitador",
+"Driver plate / cathode voltage": "Tensión de placa / cátodo del excitador",
+"Driver bias": "Polarización del excitador",
+"(bypassed)": "(desacoplada)",
+"at Q": "en Q",
+"Output idle current": "Corriente de reposo de salida",
+"Output plate / cathode voltage": "Tensión de placa / cátodo de salida",
+"Output grid bias V_G,o, to ground": "Polarización de rejilla de salida V_G,o, a masa",
+"Output plate dissipation": "Disipación de placa de salida",
+"Driver Thevenin at the output cathode, v_th / v_i": "Thevenin del excitador en el cátodo de salida, v_th / v_i",
+"Gain A, driver grid to output plate": "Ganancia A, de la rejilla del excitador a la placa de salida",
+"Output resistance Z_o at the plate": "Resistencia de salida Z_o en la placa",
+"Input resistance at the output cathode Z_in,k": "Resistencia de entrada en el cátodo de salida Z_in,k",
+"Load on the driver, R_ip + n_i²(R_is + Z_in,k)": "Carga del excitador, R_ip + n_i²(R_is + Z_in,k)",
+"A tube cannot reach its idle current at these voltages: the values shown are at the limit.": "Una válvula no alcanza su corriente de reposo con estas tensiones: los valores mostrados están en el límite.",
+"Small signal and operating points only, with R′_L = n_o² R_L the plate load. Power, distortion, drive levels and grid current with cathode drive are not computed yet: the power and distortion figures elsewhere are for the same output stage driven at its grid.": "Solo pequeña señal y puntos de trabajo, con R′_L = n_o² R_L como carga de placa. La potencia, la distorsión, los niveles de excitación y la corriente de rejilla con excitación por cátodo aún no se calculan: las cifras de potencia y distorsión en otros lugares son de la misma etapa de salida excitada por su rejilla.",
+"Cathode drive needs a triode or a triode-connected output tube: choose one, or triode connection, in the Connection tab.": "La excitación por cátodo necesita un triodo o una válvula de salida conectada en triodo: elige uno, o la conexión en triodo, en la pestaña Conexión.",
+"The preamp is not available with cathode drive yet.": "El preamplificador aún no está disponible con excitación por cátodo.",
+"Cathode drive: only the small-signal gain is computed for now. The levels at full power, the input sensitivity and the margin against the target come with the large-signal model for this connection.": "Excitación por cátodo: por ahora solo se calcula la ganancia de pequeña señal. Los niveles a plena potencia, la sensibilidad de entrada y el margen frente al objetivo llegarán con el modelo de gran señal de esta conexión.",
+"Driver and output stage, driver grid to output plate": "Excitador y etapa de salida, de la rejilla del excitador a la placa de salida",
+"Driver grid to speaker": "De la rejilla del excitador al altavoz",
+"interstage": "interetapa",
+"drive winding": "bobinado de excitación",
+"to the output transformer": "al transformador de salida",
+"plate signal": "señal de placa",
+"Download netlist: cathode drive (ngspice)": "Descargar netlist: excitación por cátodo (ngspice)",
+"The cathode-drive netlist holds the driver, the interstage transformer (large coupled inductances with the copper resistances) and the output tube loaded by R′_L, with the same tube models. ngspice prints the operating points, the gain from the driver grid to the output plate and the output resistance at the plate, at 1 kHz.": "La netlist de excitación por cátodo contiene el excitador, el transformador interetapa (inductancias acopladas grandes con las resistencias del cobre) y la válvula de salida cargada con R′_L, con los mismos modelos de válvula. ngspice imprime los puntos de trabajo, la ganancia de la rejilla del excitador a la placa de salida y la resistencia de salida en la placa, a 1 kHz.",
+"This tube model has no SPICE form.": "Este modelo de válvula no tiene forma SPICE."
 });
 const I18N_RULES = { es: [
   [/^Sort by (.+)$/, m => 'Ordenar por ' + (i18nLookup(m[1]) ?? m[1])],
@@ -3873,7 +3985,40 @@ const SCHEM = (() => {
     }
     return `<svg viewBox="0 0 ${W} ${H}" class="schem" role="img" aria-label="${o.title || TR('Driver stage')}">${parts.join('')}</svg>`;
   }
-  return { draw, driver };
+  // ---------- single-ended cathode drive: driver → interstage transformer → drive winding in the output cathode ----------
+  // o: { mode: 'cc'|'cf', label, out, Vb, Rk, VG, VGo, ni, Rip, Ris, kfb }
+  function kdrive(o) {
+    const parts = [], W = 640, H = 316, cf = o.mode === 'cf', xP = 284, xS = 320, yT = 60, yB = 150;
+    const vR = (x, y0, y1, lab, left) => { parts.push(wire([[x, y0], [x, y0 + 8]]), `<rect x="${x - 6}" y="${y0 + 8}" width="12" height="${y1 - y0 - 16}" class="res"/>`, wire([[x, y1 - 8], [x, y1]])); if (lab) parts.push(lbl(left ? x - 10 : x + 10, (y0 + y1) / 2 + 4, lab, left ? 'sm end' : 'sm')); };
+    // interstage transformer: primary left, drive winding right
+    parts.push(`<line x1="${xP + 15}" y1="${yT - 8}" x2="${xP + 15}" y2="${yB + 8}" class="core"/><line x1="${xP + 21}" y1="${yT - 8}" x2="${xP + 21}" y2="${yB + 8}" class="core"/>`);
+    parts.push(coil(xP, yT, yB, 4, 'left'), coil(xS, yT, yB, 4, 'right'));
+    parts.push(lbl(xP - 4, 32, `n_i ${o.ni} : 1`, 'sm'), lbl(xP - 12, yT + 50, `R_ip ${o.Rip}`, 'sm end'), lbl(xS + 22, yT + 50, `R_is ${o.Ris}`, 'sm'));
+    parts.push(lbl(xP - 12, yT - 14, TR('interstage'), 'sm end'), lbl(xS + 14, yT - 14, TR('drive winding'), 'sm'));
+    // driver
+    const T = tube(150, 170, 36, { label: o.label }), g1 = T.T.g1, ky = T.T.k[1];
+    parts.push(T.svg, inArrow(8, g1[1], TR('Input')), wire([[42, g1[1]], g1]), dot([70, g1[1]]));
+    if (cf) {
+      vR(70, g1[1], g1[1] + 58, ''); parts.push(supply(70, g1[1] + 64, `V_G ${o.VG}`));
+      parts.push(wire([T.T.p, [T.T.p[0], 28], [200, 28]]), supply(200, 28, 'B+ ' + o.Vb + ' V', 'bp'));
+      parts.push(wire([T.T.k, [T.T.k[0], ky + 22], [196, ky + 22], [196, yT], [xP, yT]]), wire([[xP, yB], [xP, yB + 40]]), gnd(xP, yB + 40));
+    } else {
+      vR(70, g1[1], g1[1] + 58, ''); parts.push(gnd(70, g1[1] + 58));
+      // the plate feeds the top of the primary; its bottom goes to B+
+      parts.push(wire([T.T.p, [T.T.p[0], yT], [xP, yT]]), wire([[xP, yB], [xP, yB + 40]]), `<circle cx="${xP}" cy="${yB + 44.5}" r="4.5" class="sup bp"/>`, lbl(xP - 10, yB + 49, 'B+ ' + o.Vb + ' V', 'sm end'));
+      parts.push(dot([T.T.k[0], ky])); vR(T.T.k[0], ky, ky + 52, `R_k ${o.Rk}`, true); parts.push(gnd(T.T.k[0], ky + 52));
+      const xc = T.T.k[0] + 40; parts.push(wire([[T.T.k[0], ky], [xc, ky], [xc, ky + 23]]), capV(xc, ky + 23), wire([[xc, ky + 29], [xc, ky + 52], [T.T.k[0], ky + 52]]));
+    }
+    // output tube: cathode on the drive winding, grid at a fixed DC bias, plate to the output transformer
+    const O = tube(560, 170, 38, { label: o.out });
+    parts.push(O.svg, wire([[xS, yT], [350, yT]]), gnd(350, yT));
+    parts.push(wire([[xS, yB], [xS, 292], [560, 292], O.T.k]));
+    parts.push(wire([O.T.p, [560, 40]]), `<polygon points="${556},${48} ${560},${40} ${564},${48}" class="arr"/>`, lbl(552, 80, TR('to the output transformer'), 'sm end'));
+    parts.push(wire([O.T.g1, [420, O.T.g1[1]]]), dot([420, O.T.g1[1]])); vR(420, O.T.g1[1], O.T.g1[1] + 58, ''); parts.push(supply(420, O.T.g1[1] + 64, `V_G,o ${o.VGo}`));
+    if (o.kfb > 0) parts.push(lbl(430, O.T.g1[1] - 10, `+ k_fb ${o.kfb} × ${TR('plate signal')}`, 'sm'));
+    return `<svg viewBox="0 0 ${W} ${H}" class="schem" role="img" aria-label="${TR('Cathode drive')}">${parts.join('')}</svg>`;
+  }
+  return { draw, driver, kdrive };
 })();
 
 // ---------- files: tube library and sessions, in folders (desktop app) or in this browser ----------
@@ -4447,7 +4592,7 @@ function spiceNetlist(kind) {
   const Ls = [], L = (name, a, b, frac, R) => { const n = name; Ls.push(n); return [`L${n} ${a} ${n}_r ${g(Lh * frac * frac)}`, `R${n} ${n}_r ${b} ${g(Math.max(1e-3, R))}`]; };
   // cathode bias: R_k (bypassed by C_k) or a zener (a source with r_z) from the cathode node to ground, shared or one per tube
   const bmK = (tr.bp && tr.bp.bm) || 'fixed', kbShared = pp && S.tube.kshare !== 'each', kbNode = s => bmK === 'fixed' ? '0' : kbShared ? 'kb' : `kb${s}`;
-  const net = [`* Glass & Iron SPICE export: ${S.topo === 'PP' ? 'push-pull' : 'single-ended'} output stage and transformer`, `* ${esc0(M.name || S.tube.key || '')}, ${md === 'ul' ? `ultralinear ${fx(x * 100, 0)} % tap` : md === 'wind' ? `separate screen winding k = ${fx(x * 100, 0)} %` : md === 'pent' ? 'fixed screen supply' : md === 'tri' ? 'triode-connected' : 'triode'}${c > 0 ? `, cathode winding ${fx(c * 100, 0)} %` : ''}`,
+  const net = [`* Glass & Iron SPICE export: ${S.topo === 'PP' ? 'push-pull' : 'single-ended'} output stage and transformer`, `* ${esc0(M.name || S.tube.key || '')}, ${md === 'ul' ? `ultralinear ${fx(x * 100, 0)} % tap` : md === 'wind' ? `separate screen winding x = ${fx(x * 100, 0)} %` : md === 'pent' ? 'fixed screen supply' : md === 'tri' ? 'triode-connected' : 'triode'}${c > 0 ? `, cathode winding ${fx(c * 100, 0)} %` : ''}`,
     `* B+ ${g(P.Vb)} V, I_q ${g((tr.Iq ?? P.Iq) * 1e3)} mA, Z_aa ${g(P.Raa)} ohm, ${bmK === 'fixed' ? `fixed bias ${g(tr.bias)} V` : bmK === 'cath' ? `cathode bias R_k ${g(tr.bp.Rk)} ohm${pp ? (kbShared ? ' shared' : ' per tube') : ''}, C_k ${g(+S.tube.Ck)} uF, V_k ${g(tr.bp.Vk)} V` : `zener cathode bias ${g(tr.bp.Vk)} V, r_z ${g(+S.tube.rz)} ohm`}, maximum drive ${g(tr.Vf)} V peak per grid`,
     `* transformer: L_p ${g(Lp)} H (${acL ? `small-signal, at the ${g(S.el.Presp)} W response level, as the app's response` : 'at full-power flux'}), leakage ${g(Ll)} H (k = ${k.toFixed(6)}), R_p ${g(Rp)} ohm, turns ${Np}:${Ns}, R_s ${g(Rs)} ohm, C_sh ${g(r.Csh || 0)} F (split: primary ${g(r.CA != null ? r.CA : r.Csh || 0)}, load side ${g(r.CB || 0)}, bridging ${g(r.CAB || 0)} F, referred), load ${RL} ohm`,
     `* Linear magnetics: no saturation${kind === 'ac' && isFinite(q.Rhx) ? '; core loss as R_hx across the primary' : '; no core loss'}; copper at DC resistance. Generated ${new Date().toISOString()}`, '', sub, ''];
@@ -4547,8 +4692,8 @@ function spiceCompare() {
 function spiceBoxHTML() {
   const sp = spiceState(), why = spiceReady();
   return `<div class="fields" style="padding:0 14px 8px"><label>Test frequency (Hz)<input id="spF" inputmode="decimal" value="${esc(sp.f)}"></label><label>Cycles simulated (last 10 measured)<input id="spC" inputmode="numeric" value="${esc(sp.cycles)}"></label><label>Simulator<select id="spSim"><option value="lt" ${sp.sim !== 'ng' ? 'selected' : ''}>LTspice</option><option value="ng" ${sp.sim === 'ng' ? 'selected' : ''}>ngspice</option></select></label></div>
-    <div class="row" style="padding:0 14px 8px;flex-wrap:wrap;gap:8px"><button class="btn pri" id="spTran" ${why ? 'disabled' : ''}>Download netlist: large signal at maximum drive</button><button class="btn" id="spAC" ${why ? 'disabled' : ''}>Download netlist: frequency response</button><label class="btn" style="display:inline-flex;align-items:center">Import simulator log<input type="file" id="spLog" accept=".log,.txt,.out" multiple hidden></label>${sp.meas ? '<button class="btn" id="spClear">Clear the SPICE results</button>' : ''}</div>
-    <p class="note" style="padding:0 14px;margin:0">${why ? esc(why) + ' ' : ''}The netlist holds the power tubes as behavioural subcircuits of the model in use (Koren, Ayumi, Child–Langmuir, power law, polynomial or linear), the bias and drive sources, B+ and the screen supply, and the transformer as coupled inductors with its copper resistance, leakage and shunt capacitance, loaded by the speaker resistance. It ends with .four and .meas directives. Run it in LTspice and import the .log file it writes next to the netlist, or in ngspice as <code>ngspice -b netlist.cir -o netlist.log</code> and import that log. The measurements come back here, are compared with the app's numbers and are kept with the session.</p>
+    <div class="row" style="padding:0 14px 8px;flex-wrap:wrap;gap:8px"><button class="btn pri" id="spTran" ${why ? 'disabled' : ''}>Download netlist: large signal at maximum drive</button><button class="btn" id="spAC" ${why ? 'disabled' : ''}>Download netlist: frequency response</button>${typeof kdOn === 'function' && kdOn() && kdRun() ? '<button class="btn" id="spKD">Download netlist: cathode drive (ngspice)</button>' : ''}<label class="btn" style="display:inline-flex;align-items:center">Import simulator log<input type="file" id="spLog" accept=".log,.txt,.out" multiple hidden></label>${sp.meas ? '<button class="btn" id="spClear">Clear the SPICE results</button>' : ''}</div>
+    ${typeof kdOn === 'function' && kdOn() ? `<p class="note" style="padding:0 14px;margin:0 0 6px">${TR('The cathode-drive netlist holds the driver, the interstage transformer (large coupled inductances with the copper resistances) and the output tube loaded by R′_L, with the same tube models. ngspice prints the operating points, the gain from the driver grid to the output plate and the output resistance at the plate, at 1 kHz.')}</p>` : ''}<p class="note" style="padding:0 14px;margin:0">${why ? esc(why) + ' ' : ''}The netlist holds the power tubes as behavioural subcircuits of the model in use (Koren, Ayumi, Child–Langmuir, power law, polynomial or linear), the bias and drive sources, B+ and the screen supply, and the transformer as coupled inductors with its copper resistance, leakage and shunt capacitance, loaded by the speaker resistance. It ends with .four and .meas directives. Run it in LTspice and import the .log file it writes next to the netlist, or in ngspice as <code>ngspice -b netlist.cir -o netlist.log</code> and import that log. The measurements come back here, are compared with the app's numbers and are kept with the session.</p>
     <div style="padding:0 14px 12px">${spiceCompare()}</div>`;
 }
 function renderSpiceBox() { const n = $('#spiceBox'); if (!n) return; const op = n.querySelector('details.box'); n.innerHTML = box('SPICE: export a netlist and compare', spiceBoxHTML(), !!(op && op.open)); }
@@ -4559,6 +4704,12 @@ document.addEventListener('click', async e => {
     const nm = safeName((($('#sesName') || {}).value || 'design') + ' ' + (S.topo === 'PP' ? 'PP' : 'SE') + (kind === 'ac' ? ' AC' : ' tran') + (spiceState().sim === 'ng' ? ' ngspice' : '')) + '.cir';
     if (DL) { try { await DL.save({ filename: nm, data: o.text }); fileMsg('Saved ' + nm + (o.notes.length ? '. ' + o.notes.join(' ') : '')); return; } catch (err) { if (err && err.code === 'declined') return; } }
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([o.text], { type: 'text/plain' })); a.download = nm; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  }
+  if (b.id === 'spKD') {
+    const r = kdRun(), txt = r && TUBE.kdrvNetlist(r.D, r); if (!txt) { fileMsg(TR('This tube model has no SPICE form.')); return; }
+    const nm = safeName((($('#sesName') || {}).value || 'design') + ' cathode drive ngspice') + '.cir';
+    if (DL) { try { await DL.save({ filename: nm, data: txt }); fileMsg('Saved ' + nm); return; } catch (err) { if (err && err.code === 'declined') return; } }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' })); a.download = nm; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
   }
   if (b.id === 'spClear') { const sp = spiceState(); delete sp.meas; delete sp.measFile; save(); renderSpiceBox(); }
 });
@@ -5576,7 +5727,7 @@ function sliders0() {
     ['vmax', 'Maximum drive: the design point' + (S.tube.c > 0 ? ' (grid to ground)' : ' (per grid)'), 0, vmaxHi(), 0.05, 1, 'V pk'],
     ['vpk', 'Drive level, 0 to the maximum', 0, vpkMax(), 0.05, 1, 'V pk'],
     ...(tri || t.sameVs || !['pent', 'wind'].includes(g2Mode(t)) ? [] : [['Vs', 'Screen supply V_s', 50, 900, 5, 1, 'V']]),
-    ...(tri || !['ul', 'wind'].includes(g2Mode(t)) ? [] : [g2Mode(t) === 'ul' ? ['x', 'Screen tap x, from B+ along the ' + (pp ? 'half ' : '') + 'primary', 0, 100, 1, 0.01, '%'] : ['x', 'Screen winding ratio k = N_g2 / N_' + (pp ? 'half-primary' : 'primary'), 0, 150, 1, 0.01, '%']]),
+    ...(tri || !['ul', 'wind'].includes(g2Mode(t)) ? [] : [g2Mode(t) === 'ul' ? ['x', 'Screen tap x, from B+ along the ' + (pp ? 'half ' : '') + 'primary', 0, 100, 1, 0.01, '%'] : ['x', 'Screen winding ratio x = N_g2 / N_' + (pp ? 'half-primary' : 'primary'), 0, 150, 1, 0.01, '%']]),
     ['c', 'Cathode winding c, of the ' + (pp ? 'half ' : '') + 'primary', 0, 60, 1, 0.01, '%'],
     ['axV', 'Plate-voltage axis', 100, 2000, 10, 1, 'V'], ['axI', 'Current axis', 10, 1500, 5, 1e-3, 'mA']];
 }
@@ -5692,12 +5843,12 @@ function linUI(t, tri) {
     : fields((nort ? lf('gm', 'g_m (mA/V)', 1e-3) + ld('mu', 'μ = g_m·r_p') : lf('mu', 'μ') + ld('gmV', 'g_m = μ/r_p (mA/V)', 1e-3))
     + lf('rp', 'r_p (kΩ)', 1e3) + lf('Vco', 'Cutoff offset V_co (V)') + knee + (tri ? '' : lf('mus', 'Screen μ_s (g2 to plate effect)') + lf('k2', 'Screen current I_g2 / I_p', 1, 3)));
   const note = tri ? "i_p = g_m (v_g1k − V_co) + v_pk/r_p, never below 0 and never above the knee line v_pk/R_knee. The two circuits are the same tube: μ = g_m·r_p. Large-signal extraction aims the V_g1k = 0 line at the full model's peak current, so power matches; small-signal gives the textbook g_m, r_p, μ at Q."
-    : own ? "i_p = g_mp (v_g1k − V_co) + g_ps (v_g2k − V_g2,ref) + g_pp v_pk, never below 0 and never above the knee line v_pk/R_knee. i_s = g_ms (v_g1k − V_cs) + g_ss (v_g2k − V_g2,ref) + g_sp v_pk, never below 0, and 0 when the plate row is cut off. The knee does not move current to the screen. A screen winding of ratio k gives, per tube, G = g_pp + k (g_ps + g_sp) + k² g_ss and g_f = g_mp + k g_ms. All six slopes come from the full model at Q; large-signal extraction stretches g_mp and g_ms by one factor, so the V_g1k = 0 line reaches the full model's peak plate current."
-    : "Constant β: i_s = β·i_p with β = I_S / I_P at Q, so the screen row is β times the plate row, knee included. i_p = g_m (v_g1k − V_co + (v_g2k − V_g2,ref)/μ_s) + v_pk/r_p, never below 0 and never above the knee line v_pk/R_knee. Large-signal extraction aims the V_g1k = 0 line at the full model's peak current, so power matches.";
+    : own ? "i_p = g_mp (v_g1k − V_co) + g_ps (v_g2k − V_g2,ref) + g_pp v_pk, never below 0 and never above the knee line v_pk/R_knee. i_s = g_ms (v_g1k − V_cs) + g_ss (v_g2k − V_g2,ref) + g_sp v_pk, never below 0, and 0 when the plate row is cut off. The knee does not move current to the screen. A screen winding of ratio x gives, per tube, G = g_pp + x (g_ps + g_sp) + x² g_ss and g_f = g_mp + x g_ms. All six slopes come from the full model at Q; large-signal extraction stretches g_mp and g_ms by one factor, so the V_g1k = 0 line reaches the full model's peak plate current."
+    : "Constant k_2: i_s = k_2·i_p with k_2 = I_S / I_P at Q, so the screen row is k_2 times the plate row, knee included. i_p = g_m (v_g1k − V_co + (v_g2k − V_g2,ref)/μ_s) + v_pk/r_p, never below 0 and never above the knee line v_pk/R_knee. Large-signal extraction aims the V_g1k = 0 line at the full model's peak current, so power matches.";
   return seg + `<div class="linbox">
     <div class="blk">Equivalent circuit<div class="seg" style="align-self:flex-start;flex-wrap:wrap"><button data-linf="thev" aria-pressed="${!nort}">${tri ? 'Voltage source μ, r_p in series' : 'Voltage sources, resistances in series'}</button><button data-linf="nort" aria-pressed="${nort}">${tri ? 'Current source g_m, r_p in parallel' : 'Current sources, resistances in parallel'}</button></div></div>
     <div class="linsvg">${linSVG(nort ? 'nort' : 'thev', tri)}</div>
-    ${tri ? '' : fields(`<label class="full">Screen row<select id="tLinS"><option value="own" ${own ? 'selected' : ''}>Own slopes</option><option value="beta" ${own ? '' : 'selected'}>Constant β × plate</option></select></label>`)}
+    ${tri ? '' : fields(`<label class="full">Screen row<select id="tLinS"><option value="own" ${own ? 'selected' : ''}>Own slopes</option><option value="beta" ${own ? '' : 'selected'}>Constant k_2 × plate</option></select></label>`)}
     ${body}
     <div class="fields" style="padding:0 0 6px"><label class="full">Extract from the full model<select id="tLinM"><option value="secant" ${L.method !== 'tangent' ? 'selected' : ''}>Large signal: Q to peak</option><option value="tangent" ${L.method === 'tangent' ? 'selected' : ''}>Small signal: slopes at Q</option></select></label>
       <label class="chk full"><input type="checkbox" id="tLinAuto" ${L.auto ? 'checked' : ''}> Re-extract when the operating point moves</label></div>
@@ -5800,7 +5951,7 @@ function drawPlate() {
       lim.over(g, X, Y, b);
     }
   });
-  $('#tLegend').innerHTML = legend([['--mute', sheet ? `${tri ? 'Plate curves' : mode === 'vs' ? 'Static curves at the screen supply' : 'Static curves at the datasheet screen voltage'}, V_g1k step ${step} V${tri ? '' : `, V_g2 = ${fx(Vg2r, 0)} V${mode === 'vs' && t.sameVs ? ' (= B+)' : ''}`}` : `This connection at B+ = ${P.Vb} V${tri ? '' : ({ pent: `, screens at V_s = ${fx(P.Vs, 0)} V`, ul: `, screens on the ${fx(100 * P.x, 0)} % tap`, wind: `, screens on their own winding (k = ${fx(100 * P.x, 0)} %, V_s = ${fx(P.Vs, 0)} V)`, tri: ', triode-connected' })[g2Mode(t)]}, V_g1 to ground, step ${step} V`], ['--ink', `Static curve through Q, this connection (${Vk > 0 ? 'V_g1k = −' + fx(Vk, 1) : fx(r.bias, 1)} V)`], ['--c4', 'V_g1k = 0 with this connection: the A1 / A2 boundary'], ...(!sheet && fb && !tri ? [['--rule', `Static curves at V_g2 = ${fx(VsSup, 0)} V`]] : []), ...(M.type === 'lin' ? [['--c6', M.Rk > 0 ? `Knee line i_p = v_pk / ${SI(M.Rk, 'Ω')} (low-voltage V_g1k = 0 limit)` : 'No knee line']] : []), ['--c5', `P_a = ${M.Pa} W`], ['--c2', pp ? 'Ideal class A → class B load line' : 'Ideal load line'], ['--acc', 'Actual locus at this drive, one tube, full cycle (dashed: at maximum drive)'], ...lim.legendItems]).replace('class="legend"', 'style="display:contents"');
+  $('#tLegend').innerHTML = legend([['--mute', sheet ? `${tri ? 'Plate curves' : mode === 'vs' ? 'Static curves at the screen supply' : 'Static curves at the datasheet screen voltage'}, V_g1k step ${step} V${tri ? '' : `, V_g2 = ${fx(Vg2r, 0)} V${mode === 'vs' && t.sameVs ? ' (= B+)' : ''}`}` : `This connection at B+ = ${P.Vb} V${tri ? '' : ({ pent: `, screens at V_s = ${fx(P.Vs, 0)} V`, ul: `, screens on the ${fx(100 * P.x, 0)} % tap`, wind: `, screens on their own winding (x =${fx(100 * P.x, 0)} %, V_s = ${fx(P.Vs, 0)} V)`, tri: ', triode-connected' })[g2Mode(t)]}, V_g1 to ground, step ${step} V`], ['--ink', `Static curve through Q, this connection (${Vk > 0 ? 'V_g1k = −' + fx(Vk, 1) : fx(r.bias, 1)} V)`], ['--c4', 'V_g1k = 0 with this connection: the A1 / A2 boundary'], ...(!sheet && fb && !tri ? [['--rule', `Static curves at V_g2 = ${fx(VsSup, 0)} V`]] : []), ...(M.type === 'lin' ? [['--c6', M.Rk > 0 ? `Knee line i_p = v_pk / ${SI(M.Rk, 'Ω')} (low-voltage V_g1k = 0 limit)` : 'No knee line']] : []), ['--c5', `P_a = ${M.Pa} W`], ['--c2', pp ? 'Ideal class A → class B load line' : 'Ideal load line'], ['--acc', 'Actual locus at this drive, one tube, full cycle (dashed: at maximum drive)'], ...lim.legendItems]).replace('class="legend"', 'style="display:contents"');
 }
 function gainSummary() {
   const c = gainChain(); if (!c) return ''; const sens = c.vin / Math.SQRT2, tgt = +(S.tube.drv && S.tube.drv.sens) || 1, m = 20 * Math.log10(tgt / sens);
@@ -5837,8 +5988,8 @@ function linRows(M, P) {
     ['Screen, voltage form: μ_sg, μ_sp, r_s', `${fx(per(q.gms), 2)}, ${fx(per(q.gsp), 4)}, ${rs}`],
     ['Screen, current form: g_ms, g_sp', `${mA(q.gms)}, ${uA(q.gsp)}`],
     [(own ? 'Offsets V_co, V_cs' : 'Offset V_co') + ' at V_g2 = ' + fx(M.V2r, 0) + ' V', own ? `${fx(M.Vco, 1)} V, ${fx(M.Vcs, 1)} V` : fx(M.Vco, 1) + ' V'], knee,
-    ['Screen row', own ? 'own slopes' : `constant β = ${fx(M.k2, 4)}`],
-    ...(k > 0 ? [['Screen winding k', fx(k, 2)], ['Per tube with the winding: source G', fx((q.gpp + k * (q.gps + q.gsp) + k * k * q.gss) * 1e6, 1) + ' µS'], ['Per tube with the winding: g_f', mA(q.gmp + k * q.gms)]] : []), ext];
+    ['Screen row', own ? 'own slopes' : `constant k_2 = ${fx(M.k2, 4)}`],
+    ...(k > 0 ? [['Screen winding x',fx(k, 2)], ['Per tube with the winding: source G', fx((q.gpp + k * (q.gps + q.gsp) + k * k * q.gss) * 1e6, 1) + ' µS'], ['Per tube with the winding: g_f', mA(q.gmp + k * q.gms)]] : []), ext];
 }
 // cathode current (plate + screen) of one tube over the cycle, beside its ratings
 function cathodeRows(r) {
@@ -5866,11 +6017,11 @@ function updateTubeView() {
     T2('Power and distortion', [['Output power (fundamental)', SI(r.P1, 'W'), SI(r.P1max, 'W')], ['THD, no global feedback', fx(r.thd, 2) + ' %', fx(r.thdF, 2) + ' %'], ['H2 / H3 / H5 (%)', `${h(2)} / ${h(3)} / ${h(5)}`, `${hF(2)} / ${hF(3)} / ${hF(5)}`], ['Efficiency, plate + screen supply', fx(r.eff, 0) + ' %', fx(r.effF, 0) + ' %']]) +
     T2('Grid drive', [['Drive per grid, peak', fx(r.Vd, 2) + ' V', fx(r.Vf, 2) + ' V'], ['Against the grid-current onset (' + fx(r.Vmax, 1) + ' V)', rel(r.Vd), rel(r.Vf)],
       ['Highest V_g1k reached', fx(Math.max(...r.sim.A.map(a => a.vg1k)), 2) + ' V', fx(Math.max(...r.simF.A.map(a => a.vg1k)), 2) + ' V'], ...(r.bp && r.bp.bm !== 'fixed' ? [['Cathode voltage V_k (bias −V_k)', fx(r.bp.VkA, 1) + ' V', fx(r.bp.VkF, 1) + ' V']] : [['Grid bias, to ground', fx(r.bias, 1) + ' V', '']])]) +
-    biasTable(r) + (drvOn() ? preTable(preOn() ? (drvRun() || {}).pre : null) + drvTable(drvRun()) + gainSummary() : '') +
+    biasTable(r) + (drvOn() ? preTable(preOn() ? (drvRun() || {}).pre : null) + drvTable(drvRun()) + (kdOn() ? kdTable(kdRun()) : '') + gainSummary() : '') +
     T2('Plate and screen', [['Plate dissipation (idle ' + fx(r.q.ip * r.q.vpk, 1) + ' W)', fx(r.tA.Pa, 1) + ' W', fx(tF.Pa, 1) + ' W'], ...(tri ? [] : [['Screen dissipation', fx(r.tA.Pg2, 2) + ' W', fx(tF.Pg2, 2) + ' W']]),
       ['Peak plate current', fx(r.tA.ipk * 1e3, 0) + ' mA', fx(tF.ipk * 1e3, 0) + ' mA'], ...cathodeRows(r), [(v => v ? `Highest plate-to-cathode voltage (peak rating ${v} V)` : 'Highest plate-to-cathode voltage')(TUBE.limitsFor(S.tube.model).Vap), fx(Math.max(...r.sim.A.map(a => a.vpk)), 0) + ' V', fx(Math.max(...(r.simF || r.sim).A.map(a => a.vpk)), 0) + ' V'], ['Lowest plate voltage', fx(r.tA.vmin, 0) + ' V', fx(tF.vmin, 0) + ' V'], ['Conduction per tube', `${fx(r.tA.cond, 0)}° ${cls(r.tA)}`, `${fx(tF.cond, 0)}° ${cls(tF)}`]]) +
     T('Load', [[(pp ? 'Z_aa' : 'Z_a') + ' / V_p,max', `${SI(P.Raa, 'Ω')} / ${fx(VpA, 0)} V`], ['Turns ratio for ' + Z + ' Ω', fx(Math.sqrt(P.Raa / Z), 2) + ' : 1'],
-      ['Straight-line output / dissipation per tube', `${SI(r.id.Pout, 'W')} / ${fx(r.id.Pd, 1)} W`], ...(pp ? [['Class-A share of the swing', fx(100 * r.id.classA, 0) + ' %'], ['α = v̂/V_q,  λ = I_q Z_aa / 2V_q', `${fx(r.id.alpha, 3)},  ${fx(r.id.lambda, 3)}`]] : [])]) +
+      ['Straight-line output / dissipation per tube', `${SI(r.id.Pout, 'W')} / ${fx(r.id.Pd, 1)} W`], ...(pp ? [['Class-A share of the swing', fx(100 * r.id.classA, 0) + ' %'], ['α = v̂/V_q,  α* = I_q Z_aa / (2 V_q)', `${fx(r.id.alpha, 3)},  ${fx(r.id.lambda, 3)}`]] : [])]) +
     T('What the transformer sees (small signal at Q)', [['g_m / r_p / μ (g1 to plate)', `${fx(r.ss.gm * 1e3, 2)} mA/V / ${SI(r.ss.rp, 'Ω')} / ${fx(r.ss.mu, 1)}`],
       ['Source R ' + (pp ? 'plate to plate' : 'at the plate') + ', this connection', SI(r.ss.Rsrc, 'Ω')], [tri ? 'Same without cathode winding' : 'Same tube as a plain pentode', SI(r.ssP.Rsrc, 'Ω')],
       ['Gain, grid to ' + (pp ? 'plate-to-plate' : 'plate'), fx(r.ss.gain, 2) + ' ×'], ['Local feedback from the windings', fx(20 * Math.log10(r.ssP.gain / r.ss.gain), 1) + ' dB'],
@@ -5924,7 +6075,7 @@ function schemFigHTML() {
   const r = tubeRes; if (!r) return '<p class="fatal">The tube stage could not be solved with these values.</p>';
   const P = r.P, tri = TUBE.isTri(P.model), t = S.tube, md = tri ? 'tri' : g2Mode(t), bm = (r.bp && r.bp.bm) || 'fixed', pp = P.topo === 'PP';
   const out = S.W.find(w => w.role === 'out'), Z = out && out.spec === 'Z' ? +out.val : 8;
-  const feed = TR({ pent: 'fixed screen supply', ul: `ultralinear tap ${fx(100 * P.x, 0)} %`, wind: `separate screen winding k = ${fx(100 * P.x, 0)} %`, tri: 'triode-connected' }[md] || '');
+  const feed = TR({ pent: 'fixed screen supply', ul: `ultralinear tap ${fx(100 * P.x, 0)} %`, wind: `separate screen winding x =${fx(100 * P.x, 0)} %`, tri: 'triode-connected' }[md] || '');
   const n = stageNet(r);
   const svg = SCHEM.draw({ topo: P.topo, triode: tri, mode: md, x: +P.x || 0, c: +P.c || 0, Vb: Math.round(P.Vb), Vs: Math.round(P.Vs || P.Vb), bias: r.bias, label: esc(TR(M_NAME(P) || '')), out: Z + ' Ω',
     bm, share: pp && t.kshare !== 'each', biasShared: pp && t.kshare !== 'each', Rk: r.bp && r.bp.Rk ? fmtR(r.bp.Rk) + 'Ω' : '', Ck: +t.Ck > 0 ? fmtC(+t.Ck * 1e-6) + 'F' : 0, Vz: r.bp && r.bp.Vk ? fx(r.bp.Vk, 1) + ' V' : '', Cz: +t.Cz > 0 ? fmtC(+t.Cz * 1e-6) + 'F' : 0,
@@ -7009,6 +7160,7 @@ function applySecState() { document.querySelectorAll('.sec[data-cid], .subgrp[da
 // common-cathode stage drive a push-pull pair) are part of the data so the layout already has room for them.
 const DRV_TOPOS = [
   { k: 'cc', out: 'se', name: 'Common cathode' },
+  { k: 'kdrv', out: 'se', name: 'Cathode drive (interstage transformer)' },
   { k: 'ltp', out: 'diff', name: 'Long-tailed pair' },
   { k: 'cath', out: 'diff', name: 'Cathodyne (split load)' },
   { k: 'xfmr', out: 'diff', name: 'Common cathode into an interstage transformer, split secondary', later: true },
@@ -7017,7 +7169,8 @@ const DRV_TOPOS = [
 const DRV_DEF = {
   cc: { key: '12AX7', Vb: 300, Ra: 100, Rk: 1500, Ck: 22 },
   ltp: { key: '12AT7', Vb: 400, Ra: 82, Ra2: 100, Rk: 1000, Rt: 10 },
-  cath: { key: '12AU7', Vb: 350, Rl: 47, Rb: 1500 }
+  cath: { key: '12AU7', Vb: 350, Rl: 47, Rb: 1500 },
+  kdrv: { key: 'ECC99', Vb: 250, kmode: 'cc', Iqd: 10, ni: 2, Rip: 400, Ris: 50, kfb: 0 }
 };
 const DRV_COUPLING = [['cap', 'Capacitive'], ['dc', 'DC (direct)'], ['xfmr', 'Interstage transformer']];
 const opsIn = () => S.topo === 'PP' ? 'diff' : 'se';
@@ -7026,7 +7179,7 @@ function ensureDrv() {
   if (!t.drv) t.drv = { on: true, coupling: 'cap', inMode: 'se', Rs: 1, sens: 1, Cgk: '', Cga: '', Vhk: '' };
   const d = t.drv, ok = DRV_TOPOS.find(x => x.k === d.topo && !x.later && x.out === opsIn());
   if (!ok) { d.topo = opsIn() === 'diff' ? 'ltp' : 'cc'; Object.assign(d, DRV_DEF[d.topo]); }
-  ['Ra2', 'Rt', 'Rl', 'Rb', 'Ck'].forEach(k => { if (d[k] == null) { const src = Object.values(DRV_DEF).find(o => o[k] != null); d[k] = src[k]; } });
+  ['Ra2', 'Rt', 'Rl', 'Rb', 'Ck', 'kmode', 'Iqd', 'ni', 'Rip', 'Ris', 'kfb'].forEach(k => { if (d[k] == null) { const src = Object.values(DRV_DEF).find(o => o[k] != null); d[k] = src[k]; } });
   return d;
 }
 function drvModel(d) {
@@ -7050,7 +7203,7 @@ function ensurePre() {
   Object.keys(d0).forEach(k => { if (t.pre[k] == null) t.pre[k] = d0[k]; });
   return t.pre;
 }
-const preOn = () => drvOn() && !!(S.tube.pre && S.tube.pre.on);
+const preOn = () => drvOn() && !kdOn() && !!(S.tube.pre && S.tube.pre.on);
 function preParams(drvD, drvB) {
   const p = ensurePre(), M0 = drvModel(p), num = (v, x) => v !== '' && v != null && isFinite(+v) && +v >= 0 ? +v : x;
   const model = { ...M0, Cgk: num(p.Cgk, M0.Cgk), Cga: num(p.Cga, M0.Cga), Vhk: num(p.Vhk, M0.Vhk) }, Rg = p.Rg * 1e3;
@@ -7073,7 +7226,7 @@ function preSolve(drvD, drvB, drvNeed) {
 let drvMemo = { k: '', r: null }, drvBaseMemo = { k: '', b: null };
 function drvOn() { return tubeOn() && S.tube.drv && S.tube.drv.on; }
 function drvRun() {
-  if (!drvOn() || !tubeRes) return null;
+  if (!drvOn() || !tubeRes || kdOn()) return null;   // cathode drive has its own solver (kdRun): it does not drive the output grid
   // the operating point and headroom are cached per driver; the distortion at the required level is refreshed when that level
   // moves by more than ½ V
   const D = drvParams(), need = tubeRes.Vf, kb = JSON.stringify(D), k = JSON.stringify([D, Math.round(need * 2) / 2]);
@@ -7088,6 +7241,60 @@ function drvRun() {
 // the driver feeds the output stage's input network: its output resistance replaces the typed driver resistance
 function drvZout() { const r = drvRun(); return r ? Math.max(...r.ss.Zout) : null; }
 
+// ---------- single-ended cathode drive (TUBE.kdrvQ): small signal and operating points only ----------
+function kdOn() { return drvOn() && S.tube.drv.topo === 'kdrv' && S.topo !== 'PP'; }
+// the output tube must act as a triode: a triode, or a pentode with its screen on the plate
+const kdOutOk = () => !!tubeRes && (TUBE.isTri(tubeRes.P.model) || g2Mode(S.tube) === 'tri');
+function kdParams() {
+  const d = ensureDrv(), r = tubeRes, num = (v, x) => isFinite(+v) && v !== '' && v != null ? +v : x;
+  return { mode: d.kmode === 'cf' ? 'cf' : 'cc', model: drvModel(d), Vb: +d.Vb, Iq: num(d.Iqd, 10) / 1e3, ni: num(d.ni, 2), Rip: num(d.Rip, 0), Ris: num(d.Ris, 0), kfb: Math.min(1, num(d.kfb, 0)),
+    out: { model: r.P.model, Vb: r.P.Vb, Iq: r.Iq ?? r.P.Iq, RL: r.P.Raa } };
+}
+let kdMemo = { k: '', r: null };
+function kdRun() {
+  if (!kdOn() || !tubeRes || !kdOutOk()) return null;
+  try { const D = kdParams(), k = JSON.stringify(D); if (kdMemo.k !== k) kdMemo = { k, r: { ...TUBE.kdrvQ(D), D } }; return kdMemo.r; }
+  catch (e) { console.error(e); return null; }
+}
+const KD_MODES = [['cc', 'Common cathode: plate feeds the primary'], ['cf', 'Cathode follower: cathode feeds the primary']];
+function kdCtlHTML(d, f, tubes) {
+  return `<p class="note" style="margin:0 0 8px">${TR('Cathode drive: the driver works into an interstage transformer whose secondary, the drive winding, sits in the output tube’s cathode. The output grid stays at a fixed DC bias.')}</p>
+    <label class="blk">${TR('Driver topology')}<select id="dTopo">${DRV_TOPOS.map(x => `<option value="${x.k}" ${d.topo === x.k ? 'selected' : ''} ${x.later || x.out !== opsIn() ? 'disabled' : ''}>${TR(x.name)}${x.later ? ' · ' + TR('later') : x.out !== opsIn() ? ' · ' + TR('needs a push-pull output stage') : ''}</option>`).join('')}</select></label>
+    <div class="blk">${TR('Driver connection')}<div class="seg" role="group" style="flex-wrap:wrap">${KD_MODES.map(([k, l]) => `<button type="button" data-dkm="${k}" aria-pressed="${(d.kmode === 'cf' ? 'cf' : 'cc') === k}">${TR(l)}</button>`).join('')}</div></div>
+    <label class="blk">${TR('Tube')}<select id="dTube">${tubes}</select></label>
+    <div class="fields">${f('Vb', 'Driver supply B+ (V)')}${f('Iqd', 'Driver idle current I_q (mA)')}${f('ni', 'Interstage ratio n_i, primary : secondary')}${f('Rip', 'Primary copper R_ip (Ω)')}${f('Ris', 'Secondary copper R_is (Ω)')}${f('kfb', 'Plate-to-grid feedback k_fb (0 to 1)')}</div>
+    <p class="note" style="margin:0 0 6px">${TR(d.kmode === 'cf' ? 'Bias: the plate sits on B+ and the cathode feeds the primary, whose other end is grounded; the grid returns through its leak to V_G, the voltage that gives the typed idle current (a divider from B+ when positive, a negative supply when negative).' : 'Bias: the primary feeds the plate from B+; a cathode resistor R_k, fully bypassed, gives the typed idle current with the grid returned to ground.')} ${TR('The interstage transformer is ideal: ratio and copper only, no inductances and no frequency response. k_fb is an ideal feedback of the output plate signal into the output grid.')}</p>`;
+}
+function kdTable(r) {
+  if (!r) return '';
+  const D = r.D, d = r.d, o = r.o, ss = r.ss, Ld = TUBE.limitsFor(D.model), Lo = TUBE.limitsFor(D.out.model), mA = I => fx(I * 1e3, 2) + ' mA';
+  const rows = [
+    [TR('Driver idle current'), mA(d.I)],
+    [TR('Driver plate / cathode voltage'), `${fx(d.Vp, 1)} V / ${fx(d.Vk, 2)} V`],
+    [TR('Driver bias'), D.mode === 'cf' ? `V_G = ${fx(d.VG, 2)} V` : `R_k = ${SI(d.Rk, 'Ω')} ${TR('(bypassed)')}`],
+    ['μ_d / r_pd ' + TR('at Q'), `${fx(r.sd.mu, 2)} / ${SI(r.sd.rp, 'Ω')}`],
+    [TR('Driver plate dissipation'), fx(r.Pd, 2) + ' W ' + TR('of') + ' ' + (Ld.Pa || D.model.Pa) + ' W'],
+    [TR('Output idle current'), mA(o.I)],
+    [TR('Output plate / cathode voltage'), `${fx(o.Vp, 1)} V / ${fx(o.Vk, 2)} V`],
+    [TR('Output grid bias V_G,o, to ground'), fx(o.VG, 2) + ' V'],
+    ['μ_o / r_po ' + TR('at Q'), `${fx(r.so.mu, 2)} / ${SI(r.so.rp, 'Ω')}`],
+    [TR('Output plate dissipation'), fx(r.Po, 1) + ' W ' + TR('of') + ' ' + (Lo.Pa || D.out.model.Pa) + ' W'],
+    [TR('Driver Thevenin at the output cathode, v_th / v_i'), fx(ss.vth, 3) + ' ×'],
+    ['R_th', SI(ss.Rth, 'Ω')],
+    [TR('Gain A, driver grid to output plate'), `${fx(ss.A, 3)} × (${fx(20 * Math.log10(ss.A), 1)} dB)`],
+    [TR('Output resistance Z_o at the plate'), SI(ss.Zo, 'Ω')],
+    [TR('Input resistance at the output cathode Z_in,k'), SI(ss.Zk, 'Ω')],
+    [TR('Load on the driver, R_ip + n_i²(R_is + Z_in,k)'), SI(ss.Ld, 'Ω')]];
+  const bad = !r.ok ? `<p class="warns">${TR('A tube cannot reach its idle current at these voltages: the values shown are at the limit.')}</p>` : '';
+  return `<div class="tblk kv stg"><h3>${TR('Cathode drive')}</h3>${tbl(null, rows)}${bad}<p class="note">${TR('Small signal and operating points only, with R′_L = n_o² R_L the plate load. Power, distortion, drive levels and grid current with cathode drive are not computed yet: the power and distortion figures elsewhere are for the same output stage driven at its grid.')}</p></div>`;
+}
+function kdFigHTML() {
+  if (!kdOutOk()) return `<p class="note">${TR('Cathode drive needs a triode or a triode-connected output tube: choose one, or triode connection, in the Connection tab.')}</p>`;
+  const r = kdRun(); if (!r) return '<p class="fatal">' + TR('The driver could not be solved with these values.') + '</p>';
+  const D = r.D, svg = SCHEM.kdrive({ mode: D.mode, label: esc(D.model.name.split(' /')[0]), out: esc((D.out.model.name || S.tube.key || '').split(' (')[0]), Vb: Math.round(D.Vb), Rk: fmtR(r.d.Rk) + 'Ω', VG: fx(r.d.VG, 1) + ' V', VGo: fx(r.o.VG, 1) + ' V', ni: fx(D.ni, 2), Rip: fmtR(D.Rip) + 'Ω', Ris: fmtR(D.Ris) + 'Ω', kfb: D.kfb });
+  return `<div class="schembox">${svg}</div>${kdTable(r)}`;
+}
+
 // ---------- Driver tab ----------
 function drvCtlHTML() {
   const d = ensureDrv(), r = drvRun(), M = drvModel(d), wantDiff = opsIn() === 'diff';
@@ -7096,11 +7303,13 @@ function drvCtlHTML() {
   const opt = x => { const bad = x.later || x.out !== opsIn(); return `<option value="${x.k}" ${d.topo === x.k ? 'selected' : ''} ${bad ? 'disabled' : ''}>${TR(x.name)}${x.later ? ' · ' + TR('later') : x.out !== opsIn() ? ' · ' + TR(x.out === 'diff' ? 'needs a push-pull output stage' : 'needs a single-ended output stage') : ''}</option>`; };
   const lib = libAll().filter(e => TUBE.isTri(e.model));
   const tubes = `<optgroup label="${TR('Presets')}">${Object.entries(TUBE.DRV_PRESETS).map(([k, m]) => `<option value="${k}" ${d.key === k ? 'selected' : ''}>${m.name}</option>`).join('')}</optgroup>` + (lib.length ? `<optgroup label="${TR('Your library')}">${lib.map(e => `<option value="lib:${e.id}" ${d.key === 'lib:' + e.id ? 'selected' : ''}>${esc(e.name)}</option>`).join('')}</optgroup>` : '');
+  const on = `<label class="chk" style="margin:0 0 8px"><input type="checkbox" id="dOn" ${d.on ? 'checked' : ''}> ${TR('Use a driver stage')}</label>`;
+  if (d.topo === 'kdrv') return `<div class="tctl">${on}${kdCtlHTML(d, f, tubes)}</div>`;
   const parts = d.topo === 'cc' ? `${f('Ra', 'Plate load R_a (kΩ)')}${f('Rk', 'Cathode resistor R_k (Ω)')}${f('Ck', 'Bypass C_k (µF, 0 = unbypassed)')}`
     : d.topo === 'ltp' ? `${f('Ra', 'Plate load R_a1, driven side (kΩ)')}${f('Ra2', 'Plate load R_a2, other side (kΩ)')}${f('Rk', 'Bias resistor R_k (Ω)')}${f('Rt', 'Tail resistor R_t (kΩ)')}`
     : `${f('Rl', 'Load R_L, plate and cathode (kΩ)')}${f('Rb', 'Bias resistor R_b (Ω)')}`;
   return `<div class="tctl">
-    <label class="chk" style="margin:0 0 8px"><input type="checkbox" id="dOn" ${d.on ? 'checked' : ''}> ${TR('Use a driver stage')}</label>
+    ${on}
     <p class="note" style="margin:0 0 8px">${TR(wantDiff ? 'The push-pull output stage takes two antiphase grid signals: the driver needs two outputs.' : 'The single-ended output stage takes one grid signal: the driver needs one output.')}</p>
     <label class="blk">${TR('Driver topology')}<select id="dTopo">${DRV_TOPOS.map(opt).join('')}</select></label>
     <div class="blk">${TR('Coupling to the output grids')}<div class="seg" role="group">${DRV_COUPLING.map(([k, l]) => `<button type="button" data-dcp="${k}" aria-pressed="${d.coupling === k}" ${k !== 'cap' ? 'disabled title="' + TR('later') + '"' : ''}>${TR(l)}</button>`).join('')}</div></div>
@@ -7126,10 +7335,11 @@ function drvTable(r) {
     [TR('Input for full drive'), fx(r.vinNeed, 3) + ' V pk (' + fx(r.vinNeed / Math.SQRT2, 3) + ' V rms)'],
     [TR('THD at full drive'), r.thd.map(x => fx(x, 2) + ' %').join(' / ')],
     [TR('Plate dissipation'), r.Pa.map(p => fx(p, 2) + ' W').join(' / ') + ' ' + TR('of') + ' ' + D.model.Pa + ' W']];
-  return `<div class="tblk kv"><h3>${TR('Driver stage')}</h3>${tbl(null, rows)}</div>`;
+  return `<div class="tblk kv stg"><h3>${TR('Driver stage')}</h3>${tbl(null, rows)}</div>`;
 }
 function drvFigHTML() {
   const d = ensureDrv(), r = drvRun(); if (!d.on) return `<p class="note">${TR('No driver stage: the output stage is driven directly; set the driver resistance in the Connection tab.')}</p>`;
+  if (kdOn()) return kdFigHTML();
   if (!r) return '<p class="fatal">' + TR('The driver could not be solved with these values.') + '</p>';
   const D = r.D, svg = SCHEM.driver({ topo: D.topo, label: esc(D.model.name.split(' /')[0]), Vb: Math.round(D.Vb), Ra: fmtR(D.Ra) + 'Ω', Ra2: fmtR(D.Ra2) + 'Ω', Rk: fmtR(D.Rk) + 'Ω', Ck: D.Ck > 0 ? fmtC(D.Ck) + 'F' : 0, Rt: fmtR(D.Rt) + 'Ω', Rl: fmtR(D.Rl) + 'Ω', Rb: fmtR(D.Rb) + 'Ω', inMode: D.inMode, fromPre: r.pre ? { Cc: fmtC(r.pre.D.Cc) + 'F', Rg: fmtR(r.pre.D.Rg) + 'Ω' } : null });
   return `<div class="schembox">${svg}</div><div class="fig"><canvas id="cDrv" role="img" aria-label="${TR('Driver load line')}"></canvas></div><div class="legend" id="dLegend"></div>`;
@@ -7188,12 +7398,13 @@ function preTable(r) {
     [TR('Largest clean input'), fx(r.vinMax, 2) + ' V pk (' + fx(r.vinMax / Math.SQRT2, 2) + ' V rms)'],
     [TR('THD at full drive'), fx(r.thd[0] || 0, 3) + ' %'],
     [TR('Plate dissipation'), fx(r.Pa[0], 2) + ' W ' + TR('of') + ' ' + D.model.Pa + ' W']];
-  return `<div class="tblk kv"><h3>${TR('Preamp stage')}</h3>${tbl(null, rows)}</div>`;
+  return `<div class="tblk kv stg"><h3>${TR('Preamp stage')}</h3>${tbl(null, rows)}</div>`;
 }
 function preFigHTML() {
   const p = ensurePre();
   if (!p.on) return `<p class="note">${TR('No preamp stage: the signal goes straight into the driver.')}</p>`;
   if (!drvOn()) return `<p class="note">${TR('It needs the driver stage: switch that on in the Driver tab.')}</p>`;
+  if (kdOn()) return `<p class="note">${TR('The preamp is not available with cathode drive yet.')}</p>`;
   const dr = drvRun(), r = dr && dr.pre; if (!r) return '<p class="fatal">' + TR('The preamp could not be solved with these values.') + '</p>';
   const D = r.D, svg = SCHEM.driver({ topo: 'cc', title: TR('Preamp stage'), label: esc(D.model.name.split(' /')[0]), Vb: Math.round(D.Vb), Ra: fmtR(D.Ra) + 'Ω', Rk: fmtR(D.Rk) + 'Ω', Ck: D.Ck > 0 ? fmtC(D.Ck) + 'F' : 0, next: { Cc: fmtC(D.Cc) + 'F', Rg: fmtR(D.Rg) + 'Ω' } });
   return `<div class="schembox">${svg}</div><div class="fig"><canvas id="cPre" role="img" aria-label="${TR('Preamp load line')}"></canvas></div><div class="legend" id="pLegend"></div>${preTable(r)}`;
@@ -7219,7 +7430,7 @@ tubeBand.addEventListener('change', e => {
 
 // ---------- Voltage gain tab ----------
 function gainChain() {
-  const r = tubeRes; if (!r) return null; const dr = drvOn() ? drvRun() : null;
+  const r = tubeRes; if (!r || kdOn()) return null; const dr = drvOn() ? drvRun() : null;
   const out = S.W.find(w => w.role === 'out'), Z = out && out.spec === 'Z' ? +out.val : 8, P = r.P1max, pp = r.P.topo === 'PP';
   const Vg = r.Vf, Vpri = Math.sqrt(2 * P * r.P.Raa), Vspk = Math.sqrt(2 * P * Z);
   const st = [];
@@ -7231,7 +7442,14 @@ function gainChain() {
   const vin = pre ? pre.vinNeed : dr ? dr.vinNeed : Vg;
   return { st, vin, Vspk, P, Z, dr };
 }
+function kdGainHTML() {
+  const r = kdRun(); if (!r) return `<p class="note">${kdOutOk() ? TR('The driver could not be solved with these values.') : TR('Cathode drive needs a triode or a triode-connected output tube: choose one, or triode connection, in the Connection tab.')}</p>`;
+  const out = S.W.find(w => w.role === 'out'), Z = out && out.spec === 'Z' ? +out.val : 8, no = Math.sqrt(r.D.out.RL / Z), A = r.ss.A, db = x => 20 * Math.log10(x);
+  return `<div class="tgrid sgrid"><div class="tctl"><p class="note">${TR('Cathode drive: only the small-signal gain is computed for now. The levels at full power, the input sensitivity and the margin against the target come with the large-signal model for this connection.')}</p></div>
+    <div>${tbl([TR('Stage'), TR('Gain'), 'dB'], [[TR('Driver and output stage, driver grid to output plate'), fx(A, 3) + ' ×', fx(db(A), 1)], [TR('Output transformer'), fx(1 / no, 4) + ' ×', fx(db(1 / no), 1)], [TR('Driver grid to speaker'), fx(A / no, 3) + ' ×', fx(db(A / no), 1)]])}</div></div>`;
+}
 function gainHTML() {
+  if (kdOn()) return kdGainHTML();
   const c = gainChain(); if (!c) return '<p class="fatal">The tube stage could not be solved with these values.</p>';
   const d = ensureDrv(), rms = v => v / Math.SQRT2, db = x => 20 * Math.log10(x), sens = rms(c.vin), tgt = +d.sens > 0 ? +d.sens : 1;
   const tot = c.Vspk / c.vin, margin = db(tgt / sens);
@@ -7259,6 +7477,7 @@ function drvRefresh(full) {
 tubeBand.addEventListener('input', e => {
   const tg = e.target; if (!tg.dataset.dv) return; const d = ensureDrv(), k = tg.dataset.dv, raw = tg.value.trim(), n = parseFloat(raw);
   if (raw === '' ? !['Cgk', 'Cga', 'Vhk'].includes(k) : !(isFinite(n) && n >= 0)) return;
+  if (['Vb', 'Iqd', 'ni'].includes(k) && !(n > 0) || k === 'kfb' && n > 1) return;
   d[k] = raw === '' ? '' : n; quickTube(); drvRefresh(false);
 });
 tubeBand.addEventListener('change', e => {
@@ -7270,8 +7489,8 @@ tubeBand.addEventListener('change', e => {
   quickTube(); drvRefresh(true);
 });
 tubeBand.addEventListener('click', e => {
-  const b = e.target.closest('[data-din],[data-dcp]'); if (!b || b.disabled) return; const d = ensureDrv();
-  if (b.dataset.din) d.inMode = b.dataset.din; else d.coupling = b.dataset.dcp;
+  const b = e.target.closest('[data-din],[data-dcp],[data-dkm]'); if (!b || b.disabled) return; const d = ensureDrv();
+  if (b.dataset.din) d.inMode = b.dataset.din; else if (b.dataset.dkm) d.kmode = b.dataset.dkm; else d.coupling = b.dataset.dcp;
   quickTube(); drvRefresh(true);
 });
 { const uT = updateTubeView; updateTubeView = function () { uT(); drvRefresh(false); preRefresh(false); }; }
@@ -7728,7 +7947,7 @@ $('#out').addEventListener('input', e => {
 });
 
 // ---------- push-pull class AB design card (tube stage, Analysis tab): closed forms of the ideal straight-line model ----------
-// R_L = Z_aa/4, λ = 2 I_q R_L / B, α = v̂/B, 0 ≤ α ≤ ᾱ = 1 − V_s/B. Same model as TUBE.ideal.
+// R_B = Z_aa/4, α* = 2 I_q R_B / E_b, α = v̂/E_b, 0 ≤ α ≤ ᾱ = 1 − V_kn/E_b. Same model as TUBE.ideal.
 const CLASSAB = (() => {
   const fAlpha = l => Math.SQRT2 / Math.PI * Math.sqrt(1 + Math.sqrt(Math.max(0, 1 - (Math.PI * l) ** 2)));   // α′, the local maximum of D (λ ≤ 1/π)
   const f = l => Math.asin(Math.PI * l) / Math.PI + (1 + Math.sqrt(1 - (Math.PI * l) ** 2)) / (Math.PI * Math.PI * l);   // D(α′) / B I_q
@@ -7766,15 +7985,15 @@ const CLASSAB = (() => {
 })();
 window.CLASSAB = CLASSAB;
 const AB_LEAD = "This card analyses a push-pull output stage with a sine drive. Each tube is replaced by straight lines, which gives output power, plate dissipation and efficiency at every drive level in closed form, and shows where class A ends and where the tubes run hottest. The full tube model is plotted beside it. At the bottom, it works backwards: from the dissipation you want at idle and at the worst drive, it finds B+, I_q and Z_aa.";
-const AB_DEFS = [["B", "Supply from plate to cathode: B+ less the cathode voltage."], ["R_L", "Load that one tube drives when the other is cut off: Z_aa / 4."], ["V_s, I_s", "Knee: the lowest plate voltage the swing reaches, and the plate current there."], ["α", "Drive level: the peak voltage swing of one half primary divided by B. Zero at idle."], ["ᾱ", "Full drive, 1 − V_s / B: the swing has reached the knee."], ["λ", "Where class A ends, 2 I_q R_L / B: above this α one tube cuts off for part of the cycle. Small λ is close to class B; λ of ᾱ or more is class A all the way."], ["α′", "Drive at which the dissipation passes through a second maximum. It exists for λ up to 0.318 and is above the idle value only for λ below 0.2306."], ["D", "Average plate dissipation of one tube, in watts."], ["W", "Reference dissipation per tube, in watts: normally the plate rating."], ["γ", "Idle dissipation as a fraction of W: D at idle = γ W."], ["ρ", "Worst-case dissipation over all sine drive levels, as a fraction of W: largest D = ρ W."], ["P_out, η", "Output power of the pair, and plate efficiency P_out / (P_out + 2 D)."]];
+const AB_DEFS = [["E_b", "Supply from plate to cathode: B+ less the cathode voltage."], ["R_B", "Load that one tube drives when the other is cut off: Z_aa / 4."], ["V_kn, I_kn", "Knee: the lowest plate voltage the swing reaches, and the plate current there."], ["α", "Drive level: the peak voltage swing of one half primary divided by E_b. Zero at idle."], ["ᾱ", "Full drive, 1 − V_kn / E_b: the swing has reached the knee."], ["α*", "Where class A ends, 2 I_q R_B / E_b: above this α one tube cuts off for part of the cycle. Small α* is close to class B; α* of ᾱ or more is class A all the way."], ["α′", "Drive at which the dissipation passes through a second maximum. It exists for α* up to 0.318 and is above the idle value only for α* below α*_crit = 0.2306."], ["P_D", "Average plate dissipation of one tube, in watts."], ["P_ref", "Reference dissipation per tube, in watts: normally the plate rating."], ["p_0", "Idle dissipation as a fraction of P_ref: P_D at idle = p_0 P_ref."], ["p_max", "Worst-case dissipation over all sine drive levels, as a fraction of P_ref: largest P_D = p_max P_ref."], ["P_out, η", "Output power of the pair, and plate efficiency P_out / (P_out + 2 P_D)."]];
 const AB_VIEWS = [['both', 'Both'], ['ideal', 'Straight-line model'], ['full', 'Full simulation']];
 const AB_ERR = {
-  values: 'Give positive numbers for V_s, I_s, the rated dissipation and both fractions.',
-  order: 'The worst-case fraction ρ must be larger than the idle fraction γ.',
-  complex: 'No real supply voltage: the knee takes too much. Lower V_s or I_s, or raise γ W.',
-  full: 'The local maximum of the dissipation would lie beyond full drive: the worst case is then at full drive, and this helper does not apply. Lower V_s or raise ρ / γ.'
+  values: 'Give positive numbers for V_kn, I_kn, the rated dissipation and both fractions.',
+  order: 'The worst-case fraction p_max must be larger than the idle fraction p_0.',
+  complex: 'No real supply voltage: the knee takes too much. Lower V_kn or I_kn, or raise p_0 P_ref.',
+  full: 'The local maximum of the dissipation would lie beyond full drive: the worst case is then at full drive, and this helper does not apply. Lower V_kn or raise p_max / p_0.'
 };
-const AB_FIELDS = [['Vs', 'Knee voltage V_s (V)'], ['Is', 'Knee current I_s (mA)'], ['W', 'Rated dissipation W per tube (W)'], ['g', 'Idle dissipation / W, γ'], ['r', 'Worst-case dissipation / W, ρ']];
+const AB_FIELDS = [['Vs', 'Knee voltage V_kn (V)'], ['Is', 'Knee current I_kn (mA)'], ['W', 'Rated dissipation P_ref per tube (W)'], ['g', 'Idle dissipation / P_ref, p_0'], ['r', 'Worst-case dissipation / P_ref, p_max']];
 function abState() { const t = S.tube; if (!t.ab || typeof t.ab !== 'object') t.ab = {}; const a = t.ab; ['Vs', 'Is', 'W'].forEach(k => { if (a[k] === undefined) a[k] = ''; }); if (!AB_VIEWS.some(v => v[0] === a.view)) a.view = 'both'; if (a.g === undefined) a.g = 0.6; if (a.r === undefined) a.r = 0.8; return a; }
 // where the tube's V_g1k = 0 curve, in this connection, meets the class B load line: winding voltage v_t with i_eff = v_t / R_L
 function abKnee(r) {
@@ -7823,7 +8042,7 @@ function abData() {
     let rows = [];
     if (A) {
       const lv = [1, 2, 3, 4, 5].map(k => ({ a: A.abar * k / 5, mark: ['ᾱ / 5', '2ᾱ / 5', '3ᾱ / 5', '4ᾱ / 5', 'ᾱ'][k - 1] }));
-      if (A.lambda < A.abar) lv.push({ a: A.lambda, mark: 'λ' });
+      if (A.lambda < A.abar) lv.push({ a: A.lambda, mark: 'α*' });
       if (A.aLoc != null && A.aLoc < A.abar) lv.push({ a: A.aLoc, mark: 'α′' });
       rows = lv.sort((p, q) => p.a - q.a).map(o => ({ ...o, s: sim.atAlpha(o.a) }));
     }
@@ -7838,14 +8057,14 @@ function abBodyHTML() {
   const intro = `<details class="abintro" ${st.intro === false ? '' : 'open'}><summary>What this card does, and its symbols</summary><p>${AB_LEAD}</p><dl>${AB_DEFS.map(([k, d]) => `<dt>${k}</dt><dd>${d}</dd>`).join('')}</dl></details>`;
   const view = `<div class="abview"><span id="abViewL">Curves shown</span><div class="seg" role="group" aria-labelledby="abViewL">${AB_VIEWS.map(([k, l]) => `<button type="button" data-abview="${k}" aria-pressed="${st.view === k}">${l}</button>`).join('')}</div></div>`;
   return intro + `<h4 class="fgrp">Knee of the straight-line model</h4><div class="fields abf">${AB_FIELDS.slice(0, 2).map(fld).join('')}</div>` +
-    `<p class="note">Blank: where the tube’s V_g1k = 0 curve, in this connection, meets the load line I = (B − v) / R_L with R_L = Z_aa / 4. B is the plate-to-cathode supply and α the peak swing of one half primary divided by B.</p>` +
+    `<p class="note">Blank: where the tube’s V_g1k = 0 curve, in this connection, meets the load line I = (E_b − v) / R_B with R_B = Z_aa / 4. E_b is the plate-to-cathode supply and α the peak swing of one half primary divided by E_b.</p>` +
     `<div id="abSum"></div>` + view + `<div class="fig tall"><canvas id="cAB" role="img" aria-label="Output power, plate dissipation and efficiency against drive"></canvas></div>` +
     legend([['--acc', 'Output power, both tubes (W)'], ['--c3', 'Plate dissipation per tube (W)'], ['--c4', 'Plate efficiency (%, right axis)'], ['--mute', 'Solid: straight-line model. Dashed: full simulation at the same α, up to the grid-current onset', 1]]) +
     `<div id="abTab"></div>` +
     `<h4 class="fgrp">Design from the dissipation</h4><div class="fields abf">${AB_FIELDS.slice(2).map(fld).join('')}</div>` +
-    `<p class="note">Finds B+, I_q and Z_aa that give γ W per tube at idle and ρ W at the worst drive, with the load line through the knee (V_s, I_s). Blank W: the plate rating of the tube.</p>` +
+    `<p class="note">Finds B+, I_q and Z_aa that give p_0 P_ref per tube at idle and p_max P_ref at the worst drive, with the load line through the knee (V_kn, I_kn). Blank P_ref: the plate rating of the tube.</p>` +
     `<div id="abDes"></div><div style="padding:6px 0"><button type="button" class="btn pri" id="abApply">Apply B+, I_q and Z_aa</button></div><p class="note" role="status" id="abSaid"></p>` +
-    `<details><summary>How this is calculated</summary><p class="note">Each tube is a straight line: no current below cutoff, class A while both conduct, then one tube alone driving Z_aa / 4. With λ = 2 I_q R_L / B, the swing stays in class A up to α = λ. The output is α² B² / (2 R_L). The dissipation falls from B I_q while α ≤ λ; if λ is below 0.2306 it rises again to a maximum at α′ that exceeds the idle value. ᾱ = 1 − V_s / B is the largest swing. Overdrive beyond ᾱ and grid current are not modelled. The formulas are in the manual, chapter 11.</p></details>`;
+    `<details><summary>How this is calculated</summary><p class="note">Each tube is a straight line: no current below cutoff, class A while both conduct, then one tube alone driving Z_aa / 4. With α* = 2 I_q R_B / E_b, the swing stays in class A up to α = α*. The output is α² E_b² / (2 R_B). The dissipation falls from E_b I_q while α ≤ α*; if α* is below α*_crit = 0.2306 it rises again to a maximum at α′ that exceeds the idle value. ᾱ = 1 − V_kn / E_b is the largest swing. Overdrive beyond ᾱ and grid current are not modelled. The formulas are in the manual, chapter 11.</p></details>`;
 }
 function abDraw() {
   const box = $('#abBox'); if (!box) return;
@@ -7853,10 +8072,10 @@ function abDraw() {
   const st = abState(), ph = { Vs: d.knee ? fx(d.knee.Vs, 1) : '', Is: d.knee ? fx(d.knee.Is * 1000, 0) : '', W: String(tubeRes.P.model.Pa) };
   box.querySelectorAll('[data-ab]').forEach(n => { const k = n.dataset.ab; if (ph[k] !== undefined) n.placeholder = ph[k]; if (document.activeElement !== n && n.value !== String(st[k])) n.value = st[k]; });
   const A = d.A, put = (id, h) => { const n = $(id); if (n && n._h !== h) { n._h = h; n.innerHTML = h; } };
-  if (!A) { put('#abSum', '<p class="note">The knee voltage V_s must be between 0 and the plate supply.</p>'); put('#abTab', ''); }
+  if (!A) { put('#abSum', '<p class="note">The knee voltage V_kn must be between 0 and the plate supply.</p>'); put('#abTab', ''); }
   else {
     const alone = A.lambda >= A.abar;
-    put('#abSum', tbl(null, [['λ = 2 I_q R_L / B (end of class A)', fx(A.lambda, 4)], ['ᾱ = 1 − V_s / B (full drive)', fx(A.abar, 4)],
+    put('#abSum', tbl(null, [['α* = 2 I_q R_B / E_b (end of class A)', fx(A.lambda, 4)], ['ᾱ = 1 − V_kn / E_b (full drive)', fx(A.abar, 4)],
       ['α′ (local maximum of the dissipation)', A.aLoc == null ? '—' : fx(A.aLoc, 4)], ['Worst plate dissipation per tube', fx(A.worst.D, 3) + ' W'], ['Where the worst case is', A.worst.a === 0 ? TR('at idle') : 'α = ' + fx(A.worst.a, 4)],
       ['Class-A share of the full swing, signal / power', alone ? '100 % / 100 %' : `${fx(100 * A.shareSig, 1)} % / ${fx(100 * A.sharePow, 1)} %`]]));
     const star = s => s.atOnset ? ' *' : '';
@@ -7864,14 +8083,14 @@ function abDraw() {
     const rows = d.rows.map(o => row(o.mark, o.a, o.s));
     rows.push(row(TR('this drive'), d.now, d.sim.atAlpha(d.now)));
     const all = [...d.rows.map(o => o.s), d.sim.atAlpha(d.now)];
-    put('#abTab', tbl(['Point', 'α', 'P_out ideal (W)', 'P_out full (W)', 'D ideal (W)', 'D full (W)', 'η ideal (%)', 'η full (%)'], rows) +
+    put('#abTab', tbl(['Point', 'α', 'P_out ideal (W)', 'P_out full (W)', 'P_D ideal (W)', 'P_D full (W)', 'η ideal (%)', 'η full (%)'], rows) +
       (all.some(s => s && s.atOnset) ? `<p class="note">* The full simulation reaches the grid-current onset just short of this α; its values there are shown.</p>` : '') +
       (all.some(s => !s) ? '<p class="note">—: the full simulation reaches the grid-current onset well before this α.</p>' : '') +
       '<p class="note">The full output power is the fundamental: where the wave flattens it exceeds the sine value at the same peak.</p>');
   }
   const q = d.des;
   const vmax = TUBE.limitsFor(S.tube.model).Va;
-  put('#abDes', q.err ? `<ul class="warns"><li>${AB_ERR[q.err]}</li></ul>` : (vmax && q.B > vmax ? '<ul class="warns"><li>This supply is above the plate voltage rating of the tube.</li></ul>' : '') + tbl(null, [['λ', fx(q.lambda, 5)], ['α′ / ᾱ', `${fx(q.aLoc, 4)} / ${fx(q.abar, 4)}`], ['Plate-to-cathode supply B', fx(q.B, 1) + ' V'], ['Idle current I_q, per tube', fx(q.Iq * 1000, 2) + ' mA'], ['Plate-to-plate load Z_aa', fx(q.Raa, 0) + ' Ω'], ['Worst plate dissipation per tube', fx(q.Dw, 3) + ' W'], ['Straight-line output at ᾱ', fx(q.Pmax, 2) + ' W']]));
+  put('#abDes', q.err ? `<ul class="warns"><li>${AB_ERR[q.err]}</li></ul>` : (vmax && q.B > vmax ? '<ul class="warns"><li>This supply is above the plate voltage rating of the tube.</li></ul>' : '') + tbl(null, [['α*', fx(q.lambda, 5)], ['α′ / ᾱ', `${fx(q.aLoc, 4)} / ${fx(q.abar, 4)}`], ['Plate-to-cathode supply E_b', fx(q.B, 1) + ' V'], ['Idle current I_q, per tube', fx(q.Iq * 1000, 2) + ' mA'], ['Plate-to-plate load Z_aa', fx(q.Raa, 0) + ' Ω'], ['Worst plate dissipation per tube', fx(q.Dw, 3) + ' W'], ['Straight-line output at ᾱ', fx(q.Pmax, 2) + ' W']]));
   const b = $('#abApply'); if (b) b.disabled = !!q.err;
   chart('cAB', abPlot);
 }
@@ -7880,11 +8099,11 @@ function abPlot(cv) {
   const A = d.A, view = abState().view, x = Array.from({ length: 201 }, (_, i) => A.abar * i / 200), sw = d.sim.sweep, xs = sw.map(o => o.a);
   const P = x.map(a => CLASSAB.Pout(a, d.B, d.RL)), D = x.map(a => CLASSAB.D(a, d.B, d.Iq, d.RL)), E = x.map(a => 100 * CLASSAB.eta(a, d.B, d.Iq, d.RL));
   const top = Math.max(...P, ...D, ...sw.map(o => o.P), ...sw.map(o => o.D));
-  const marks = [['λ', A.lambda], ['α′', A.aLoc], ['ᾱ', A.abar]].filter(m => m[1] != null && m[1] <= A.abar * 1.0001);
+  const marks = [['α*', A.lambda], ['α′', A.aLoc], ['ᾱ', A.abar]].filter(m => m[1] != null && m[1] <= A.abar * 1.0001);
   plot(cv, {
-    x: { min: 0, max: Math.max(A.abar, d.sim.top.a) * 1.04, label: 'α = v̂ / B', cname: 'α', cfmt: v => fx(v, 3) }, y: { min: 0, max: top * 1.1, label: 'W' }, y2: { min: 0, max: 100, label: 'efficiency (%)' }, cursor: true,
+    x: { min: 0, max: Math.max(A.abar, d.sim.top.a) * 1.04, label: 'α = v̂ / E_b', cname: 'α', cfmt: v => fx(v, 3) }, y: { min: 0, max: top * 1.1, label: 'W' }, y2: { min: 0, max: 100, label: 'efficiency (%)' }, cursor: true,
     series: [...(view === 'full' ? [] : [{ x, y: P, c: '--acc', w: 2.5, name: 'P_out', unit: ' W' }, { x, y: D, c: '--c3', w: 2.5, name: 'D', unit: ' W' }, { x, y: E, c: '--c4', w: 2.5, axis: 'y2', name: 'η', unit: ' %' }]),
-      ...(view === 'ideal' ? [] : [{ x: xs, y: sw.map(o => o.P), c: '--acc', w: 1.8, dash: 1, name: 'P_out full', unit: ' W' }, { x: xs, y: sw.map(o => o.D), c: '--c3', w: 1.8, dash: 1, name: 'D full', unit: ' W' }, { x: xs, y: sw.map(o => 100 * o.eta), c: '--c4', w: 1.8, dash: 1, axis: 'y2', name: 'η full', unit: ' %' }])],
+      ...(view === 'ideal' ? [] : [{ x: xs, y: sw.map(o => o.P), c: '--acc', w: 1.8, dash: 1, name: 'P_out full', unit: ' W' }, { x: xs, y: sw.map(o => o.D), c: '--c3', w: 1.8, dash: 1, name: 'P_D full', unit: ' W' }, { x: xs, y: sw.map(o => 100 * o.eta), c: '--c4', w: 1.8, dash: 1, axis: 'y2', name: 'η full', unit: ' %' }])],
     vl: marks.map(m => ({ x: m[1] })),
     over: (g, X, Y, Y2, b) => { g.font = '12px Geist, sans-serif'; g.fillStyle = css('--ink'); g.textAlign = 'left'; marks.forEach((m, i) => g.fillText(m[0], X(m[1]) + 3, b.y1 + 12 + 13 * (i % 2))); }
   });

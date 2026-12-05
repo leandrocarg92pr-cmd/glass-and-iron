@@ -428,6 +428,70 @@ function drvInputR(D, Q, Rg) {
   const s = drvSmall(D, Q, 1000), k = D.topo === 'cath' ? s.A[1].r * D.Rl / (D.Rl + D.Rb) : s.vk * D.Rt / (D.Rk + D.Rt);
   return Rg / Math.max(0.05, 1 - k);
 }
+// ---------- single-ended cathode drive (task 003): the driver feeds an interstage transformer whose secondary (the drive
+// winding) sits in the output tube's cathode. Ideal transformer: ratio n_i (primary : secondary) and copper R_ip, R_is only.
+// Driver 'cc' (plate feeds the primary, R_k fully bypassed) or 'cf' (cathode follower: cathode feeds the primary, grid held at
+// V_G). Output grid: fixed DC bias V_G,o plus an ideal AC feedback k_fb of the plate signal. Triode or triode-connected output.
+// Small signal, R'_L = n_o² R_L:  CC v_th = μ_d v_i/n_i, R_th = (r_pd + R_ip)/n_i² + R_is;
+//   CF v_th = μ_d/(μ_d+1) v_i/n_i, R_th = (r_pd/(μ_d+1) + R_ip)/n_i² + R_is;
+//   A = (μ_o+1) R'_L (v_th/v_i) / (R'_L(1 + k_fb μ_o) + r_po + (μ_o+1) R_th), Z_o = (r_po + (μ_o+1) R_th)/(1 + k_fb μ_o),
+//   Z_in,k = (r_po + R'_L(1 + k_fb μ_o))/(μ_o+1); load on the driver R_ip + n_i²(R_is + Z_in,k).
+function kdrvSmall(p) {
+  const cf = p.mode === 'cf', ni2 = p.ni * p.ni, fb = 1 + p.kfb * p.muo;
+  const vth = (cf ? p.mud / (p.mud + 1) : p.mud) / p.ni, Rth = ((cf ? p.rpd / (p.mud + 1) : p.rpd) + p.Rip) / ni2 + p.Ris;
+  const A = (p.muo + 1) * p.RL * vth / (p.RL * fb + p.rpo + (p.muo + 1) * Rth), Zo = (p.rpo + (p.muo + 1) * Rth) / fb, Zk = (p.rpo + p.RL * fb) / (p.muo + 1);
+  return { vth, Rth, A, Zo, Zk, Ld: p.Rip + ni2 * (p.Ris + Zk), Rdrv: cf ? p.rpd / (p.mud + 1) : p.rpd };
+}
+// the output tube as a triode: a triode-connected pentode has its screen on the plate
+const kdOutTri = M => isTri(M);
+const ipO = (M, vgk, vpk) => { if (isTri(M)) return currents(M, vgk, 0, vpk)[0]; const c = currents(M, vgk, vpk, vpk); return c[0] + c[1]; };
+// the grid-to-cathode voltage at which a tube passes I at plate-to-cathode V (current rises with v_gk)
+function vgkFor(f, I, V) { let lo = -Math.max(50, V), hi = 0; if (f(hi, V) < I) return { v: 0, ok: false }; for (let k = 0; k < 70; k++) { const m = 0.5 * (lo + hi); if (f(m, V) < I) lo = m; else hi = m; } return { v: 0.5 * (lo + hi), ok: true }; }
+function slopesO(f, vgk, vpk) { const d = 0.02, dv = 0.2, gm = (f(vgk + d, vpk) - f(vgk - d, vpk)) / (2 * d), gp = Math.max(1e-12, (f(vgk, vpk + dv) - f(vgk, vpk - dv)) / (2 * dv)); return { gm, rp: 1 / gp, mu: gm / gp }; }
+// D: { mode, model, Vb, Iq, ni, Rip, Ris, kfb, out: { model, Vb, Iq, RL } }; DC drops: R_ip carries the driver current, R_is the output current
+function kdrvQ(D) {
+  const Md = D.model, fd = (g, v) => ipT(Md, g, v), O = D.out, fo = (g, v) => ipO(O.model, g, v), I = D.Iq, Io = O.Iq;
+  let d;
+  if (D.mode === 'cf') {
+    // cathode follower: plate on B+, cathode at I R_ip above ground through the primary; the grid returns to V_G = V_k + V_gk
+    const Vk = I * D.Rip, b = vgkFor(fd, I, D.Vb - Vk);
+    d = { I, Vp: D.Vb, Vk, Vgk: b.v, VG: Vk + b.v, Rk: 0, ok: b.ok };
+  } else {
+    // common cathode: plate at B+ − I R_ip; R_k = V_k / I, fully bypassed; the grid returns to ground
+    let lo = 0, hi = D.Vb; const g = Vk => fd(-Vk, D.Vb - I * D.Rip - Vk) - I;
+    if (g(0) < 0) d = { I, Vp: D.Vb - I * D.Rip, Vk: 0, Vgk: 0, VG: 0, Rk: 0, ok: false };
+    else { for (let k = 0; k < 70; k++) { const m = 0.5 * (lo + hi); if (g(m) > 0) lo = m; else hi = m; } const Vk = 0.5 * (lo + hi); d = { I, Vp: D.Vb - I * D.Rip, Vk, Vgk: -Vk, VG: 0, Rk: Vk / I, ok: true }; }
+  }
+  // output: plate on its supply (the output transformer's copper as in the tube stage), cathode at I_o R_is through the drive winding
+  const Vko = Io * D.Ris, bo = vgkFor(fo, Io, O.Vb - Vko);
+  const o = { I: Io, Vp: O.Vb, Vk: Vko, Vgk: bo.v, VG: Vko + bo.v, ok: bo.ok };
+  const sd = slopesO(fd, d.Vgk, d.Vp - d.Vk), so = slopesO(fo, o.Vgk, o.Vp - o.Vk);
+  const ss = kdrvSmall({ mode: D.mode, mud: sd.mu, rpd: sd.rp, muo: so.mu, rpo: so.rp, RL: O.RL, ni: D.ni, Rip: D.Rip, Ris: D.Ris, kfb: D.kfb });
+  return { d, o, sd, so, ss, Pd: I * (d.Vp - d.Vk), Po: Io * (o.Vp - o.Vk), ok: d.ok && o.ok };
+}
+// ngspice netlist of the same circuit with the same tube laws: operating points, gain (driver grid to output plate) and the
+// output impedance at the plate (a second copy without the load, driven by 1 A). Large inductances make the interstage and the
+// output feed ideal at 1 kHz; inductors are shorts at DC, so the DC drops are R_ip and R_is alone.
+function kdrvNetlist(D, R) {
+  const g = v => (+v).toPrecision(9), sd = spiceSubckt(D.model, 'KD_DRV'), so = spiceSubckt(D.out.model, 'KD_OUT'), L = 1e4, cf = D.mode === 'cf', triO = isTri(D.out.model);
+  if (!sd || !so) return null;
+  const st = ['.SUBCKT KD_STAGE in pa',
+    `VBD bd 0 ${g(D.Vb)}`, `VPD bd bdp 0`, `VGD g in ${g(R.d.VG)}`,
+    cf ? 'XD bdp g dk KD_DRV' : 'XD dp g dk KD_DRV',
+    ...(cf ? [`RIP dk ip1 ${g(Math.max(D.Rip, 1e-6))}`, `LP ip1 0 ${g(L)}`] : [`RIP bdp ip1 ${g(Math.max(D.Rip, 1e-6))}`, `LP ip1 dp ${g(L)}`, `RK dk 0 ${g(R.d.Rk)}`, `CK dk 0 10`]),
+    `LS kk is1 ${g(L / (D.ni * D.ni))}`, `RIS is1 0 ${g(Math.max(D.Ris, 1e-6))}`, 'KI LP LS 1',
+    `VBO bo 0 ${g(D.out.Vb)}`, `VPO bo bop 0`, `LO bop op ${g(L)}`, 'CO op pa 10',
+    `BG og 0 V=${g(R.o.VG)}+${g(D.kfb)}*V(pa)`,
+    triO ? 'XO op og kk KD_OUT' : 'XO op op og kk KD_OUT', '.ENDS'];
+  return ['* Glass & Iron: single-ended cathode drive, ' + (cf ? 'cathode-follower' : 'common-cathode') + ' driver (ngspice)',
+    `* n_i ${g(D.ni)}, R_ip ${g(D.Rip)} ohm, R_is ${g(D.Ris)} ohm, k_fb ${g(D.kfb)}, R'_L ${g(D.out.RL)} ohm`,
+    sd, so, ...st,
+    'X1 in1 pa1 KD_STAGE', `RL1 pa1 0 ${g(D.out.RL)}`, 'VS1 in1 0 DC 0 AC 1',
+    'X2 in2 pa2 KD_STAGE', 'RL2 pa2 0 1e12', 'VS2 in2 0 DC 0 AC 0', 'IZ 0 pa2 DC 0 AC 1',
+    '.options gmin=1e-15', '.control', 'set numdgt=10', 'op',
+    'print i(v.x1.vpd) v(x1.dk) i(v.x1.vpo) v(x1.kk) v(x1.op)', cf ? 'print v(x1.bdp)' : 'print v(x1.dp)',
+    'ac lin 1 1000 1000', 'print vm(pa1) vm(pa2)', '.endc', '.end', ''].join('\n');
+}
 // coupling capacitor C between a source resistance Zo and a load R: complex transfer relative to the capacitor shorted
 const coupH = (C, Zo, R, f) => { const x = 2 * Math.PI * f * C * (Zo + R); return cdv(cplx(0, x), cplx(1, x)); };
 // preamp response: its own cathode bypass and input pole, then the coupling capacitor into the driver; relative to 1 kHz
@@ -892,6 +956,6 @@ function spiceSubckt(M, name) {
   out.push(`RAK A K 1G`, '.ENDS'); return out.join('\n');
 }
 
-return { drvStress, limitsFor, ratingsFor, builtIn, typeOf, LIMIT_KEYS, PRESETS, DRV_PRESETS, driver, driverBase, driverAt, drvResp, drvInputR, coupH, preResp, drvQ, drvLocus, prepBias, inputNet, cathSrc, stageResp, currents, state, run, solveBias, simulate, ideal, mono, fitModel, fitFamily, fitStats, extractLin, linPorts, smallSignal, isTri, sampleModel, convertModel, parseSpice, spiceSubckt };
+return { kdrvSmall, kdrvQ, kdrvNetlist, kdOutTri, drvStress, limitsFor, ratingsFor, builtIn, typeOf, LIMIT_KEYS, PRESETS, DRV_PRESETS, driver, driverBase, driverAt, drvResp, drvInputR, coupH, preResp, drvQ, drvLocus, prepBias, inputNet, cathSrc, stageResp, currents, state, run, solveBias, simulate, ideal, mono, fitModel, fitFamily, fitStats, extractLin, linPorts, smallSignal, isTri, sampleModel, convertModel, parseSpice, spiceSubckt };
 })();
 if (typeof module !== 'undefined') module.exports = TUBE;

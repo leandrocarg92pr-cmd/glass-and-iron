@@ -135,7 +135,7 @@ function updateTubeView() {
       ['Source R ' + (pp ? 'plate to plate' : 'at the plate') + ', this connection', SI(r.ss.Rsrc, 'Ω')], [tri ? 'Same without cathode winding' : 'Same tube as a plain pentode', SI(r.ssP.Rsrc, 'Ω')],
       ['Gain, grid to ' + (pp ? 'plate-to-plate' : 'plate'), fx(r.ss.gain, 2) + ' ×'], ['Local feedback from the windings', fx(20 * Math.log10(r.ssP.gain / r.ss.gain), 1) + ' dB'],
       ['Low −3 dB, this source / ' + (tri ? 'no cathode winding' : 'pentode source'), S.tube.link ? `${r.fL ? SI(r.fL, 'Hz') : '< 1 Hz'} / ${r.fLP ? SI(r.fLP, 'Hz') : '< 1 Hz'}` : 'turn on "Feed the transformer"']]) +
-    T('Straight-line model, same swing', [['Output power / plate dissipation per tube', `${SI(r.id.Pout, 'W')} / ${fx(r.id.Pd, 1)} W`], ...(pp ? [['Class-A share of the swing', fx(100 * r.id.classA, 0) + ' %'], ['α = v̂/V_q,  λ = I_q Z_aa / 2V_q', `${fx(r.id.alpha, 3)},  ${fx(r.id.lambda, 3)}`]] : [])]);
+    T('Straight-line model, same swing', [['Output power / plate dissipation per tube', `${SI(r.id.Pout, 'W')} / ${fx(r.id.Pd, 1)} W`], ...(pp ? [['Class-A share of the swing', fx(100 * r.id.classA, 0) + ' %'], ['α = v̂/V_q,  α* = I_q Z_aa / (2 V_q)', `${fx(r.id.alpha, 3)},  ${fx(r.id.lambda, 3)}`]] : [])]);
 }
 function setTube(k, v) {
   const t = S.tube; t[k] = v;
