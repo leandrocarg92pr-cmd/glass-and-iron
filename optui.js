@@ -151,7 +151,7 @@ function buildCheck(s, r) {
 }
 let optRes = null, optBusy = false, optStop = false, optPrev = null;
 const OPT_KEEP = 12;
-const optKey = () => { const { opt, ...d } = S; const { Bac, Bmax, ...el } = d.el; return JSON.stringify({ ...d, el }); };
+const optKey = () => { const { opt, zob, ...d } = S; const { Bac, Bmax, ...el } = d.el; return JSON.stringify({ ...d, el }); };
 const optAsk = () => JSON.stringify([S.opt.lim, S.opt.goal, S.opt.dir, S.opt.ax, S.opt.flux, S.opt.J, tradePick ? [...tradePick].sort() : null]);
 function optRun(done) {
   if (optBusy) return;

@@ -558,16 +558,30 @@ function respond(s, res) {
   const Rs0 = Rdc0[out1], Rp0 = Rdc0.reduce((a, v) => a + v, 0) - Rs0;
   // kcu: share of the primary copper outside the tube's feedback (1 = plain source; screen/cathode windings sense the core EMF behind the copper)
   const Rsrc = el.Rsrc, kcu = el.cuK != null && el.cuK !== '' && isFinite(+el.cuK) ? Math.min(1, Math.max(0, +el.cuK)) : 1, ref = RL / (Rsrc + kcu * Rp0 + Rs0 + RL);
-  const fr = [], mag = [], ph = [], rp = [], rs = [], va = [], magDC = [], magX = [], phX = [];
+  const fr = [], mag = [], ph = [], rp = [], rs = [], va = [], magDC = [], magX = [], phX = [], zin = [], vt = [];
   // two-node circuit: source → R_src + R_p → node A [Z_m ∥ R_hx, C_A] → L_l (bridged by C_AB) → node B [C_B] → R_s + R'_L
   const CA = res.CA != null ? res.CA : res.Csh, CB = res.CB || 0, CAB = res.CAB || 0;
   const csub = (a, b) => cx(a.r - b.r, a.i - b.i), cinv = a => cdiv(cx(1), a);
   // optional extra source impedance from the tube stage's cathode network (unbypassed below the C_k corner), for the combined response
   const kS = el.kSrc && typeof TUBE !== 'undefined' ? el.kSrc : null;
+  // optional speaker voice coil (el.spk: R_e Ω, L_e H, at the load winding) and a series R–C (el.zob: pos 'sec' across the load, 'pri' across the primary terminals; Ω, F)
+  const spk = el.spk && +el.spk.Re > 0 ? el.spk : null, zob = el.zob && +el.zob.R >= 0 && +el.zob.C > 0 ? el.zob : null;
+  const rc = (w, k) => cx(k * zob.R, -k / (w * zob.C));   // the network, scaled by k to the primary side
+  const loadZ = w => { let z = spk ? cx(n2 * spk.Re, n2 * w * (+spk.Le || 0)) : cx(RL); if (zob && zob.pos === 'sec') z = cpar(z, rc(w, n2)); return z; };
+  const plain = !spk && !(zob && zob.pos === 'sec');
   const solve = (w, Zm, Rp, Rs, Zx) => {
-    const Ys = Zx ? cdiv(cx(1), cx(Rsrc + kcu * Rp + Zx.r, Zx.i)) : cx(1 / (Rsrc + kcu * Rp)), YA = cadd(cinv(Zm), cx(0, w * CA)), Yl = cadd(cinv(cx(0, w * res.Ll)), cx(0, w * CAB)), YB = cx(1 / (Rs + RL), w * CB);
-    const YlB = cadd(Yl, YB), VA = cdiv(Ys, csub(cadd(cadd(Ys, YA), Yl), cdiv(cmul(Yl, Yl), YlB)));
-    return { VA, Vo: cmul(cmul(VA, cdiv(Yl, YlB)), cx(RL / (Rs + RL))) };
+    const Zz = zob && zob.pos === 'pri' ? rc(w, 1) : null, Z0 = Zx ? cx(Rsrc + Zx.r, Zx.i) : cx(Rsrc);
+    // a network across the primary terminals sits between the source resistance and the copper: use the Thevenin equivalent there
+    const Zs = Zz ? cadd(cpar(Z0, Zz), cx(kcu * Rp)) : null, ZL_ = plain ? null : loadZ(w);
+    const Ys = Zz ? cinv(Zs) : Zx ? cdiv(cx(1), cx(Rsrc + kcu * Rp + Zx.r, Zx.i)) : cx(1 / (Rsrc + kcu * Rp)), YA = cadd(cinv(Zm), cx(0, w * CA)), Yl = cadd(cinv(cx(0, w * res.Ll)), cx(0, w * CAB));
+    const YB = plain ? cx(1 / (Rs + RL), w * CB) : cadd(cinv(cadd(cx(Rs), ZL_)), cx(0, w * CB));
+    const YlB = cadd(Yl, YB); let VA = cdiv(Ys, csub(cadd(cadd(Ys, YA), Yl), cdiv(cmul(Yl, Yl), YlB)));
+    if (Zz) VA = cmul(VA, cdiv(Zz, cadd(Z0, Zz)));
+    const Vo = cmul(cmul(VA, cdiv(Yl, YlB)), plain ? cx(RL / (Rs + RL)) : cdiv(ZL_, cadd(cx(Rs), ZL_)));
+    if (!el.zq) return { VA, Vo };
+    // impedance at the primary terminals, and the terminal voltage for a unit source
+    let Zin = cadd(cx(Rp), cinv(csub(cadd(YA, Yl), cdiv(cmul(Yl, Yl), YlB)))); if (Zz) Zin = cpar(Zin, Zz);
+    return { VA, Vo, Zin, Vt: cdiv(Zin, cadd(Z0, Zin)) };
   };
   for (let i = 0; i <= 260; i++) {
     const f = Math.pow(10, 0 + 6.3 * i / 260), w = 2 * PI * f;
@@ -575,7 +589,8 @@ function respond(s, res) {
     const F = lamFactor(f, mur, m.rho, m.d * 1e-3), muc = cx(mur * F.r, mur * F.i);
     const Rc = cdiv(cx(geo.lc / (MU0 * geo.Ac)), muc), Rt = cadd(Rc, cx(res.Rgap));
     let Zm = cdiv(cx(0, w * Np * Np), Rt); if (isFinite(Rhx)) Zm = cpar(Zm, cx(Rhx));
-    const { VA, Vo } = solve(w, Zm, Rp, Rs), H = cx(Vo.r / ref, Vo.i / ref);
+    const sv = solve(w, Zm, Rp, Rs), { VA, Vo } = sv, H = cx(Vo.r / ref, Vo.i / ref);
+    if (el.zq) { zin.push(cabs(sv.Zin)); vt.push(cabs(sv.Vt)); }
     fr.push(f); mag.push(20 * Math.log10(cabs(H))); ph.push(Math.atan2(H.i, H.r) * 180 / PI); rp.push(Rp / Rp0); rs.push(Rs / Rs0); va.push(cabs(VA));
     magDC.push(20 * Math.log10(cabs(solve(w, Zm, Rp0, Rs0).Vo) / ref));   // DC copper, as a SPICE netlist with plain resistors sees it
     if (kS) { const z = TUBE.cathSrc(kS, f), Vx = solve(w, Zm, Rp, Rs, cx(z.r, z.i)).Vo; magX.push(20 * Math.log10(cabs(Vx) / ref)); phX.push(Math.atan2(Vx.i, Vx.r) * 180 / PI); }
@@ -593,7 +608,7 @@ function respond(s, res) {
   const tf = [], tFull = [], tLow = [];
   // (searches set _lite: they only need the figures, not the THD curve)
   for (let i = 0; i <= (s._lite ? -1 : 24); i++) { const f = Math.pow(10, 1 + 1.4 * i / 24); tf.push(f); tFull.push(thd(res.Vp, f)); tLow.push(thd(Vr, f)); }
-  return { fr, mag, ph, magX: kS ? magX : null, phX: kS ? phX : null, rp, rs, va: va.map(v => v / va[i1k]), fL: cross(-1), fH: cross(1), fHdc: cross(1, magDC), kcu, Lresp: Np * Np / (geo.lc / (MU0 * geo.Ac * mur) + res.Rgap), peak, Zout, DF: ZL / Zout, Raa_seen, ins, Rp0, Rs0, RL, mur, Rhx, tf, tFull, tLow, thdOp: thd(res.Vp, el.f), Req };
+  return { fr, mag, ph, magX: kS ? magX : null, phX: kS ? phX : null, rp, rs, va: va.map(v => v / va[i1k]), zin: el.zq ? zin : null, vt: el.zq ? vt : null, fL: cross(-1), fH: cross(1), fHdc: cross(1, magDC), kcu, Lresp: Np * Np / (geo.lc / (MU0 * geo.Ac * mur) + res.Rgap), peak, Zout, DF: ZL / Zout, Raa_seen, ins, Rp0, Rs0, RL, mur, Rhx, tf, tFull, tLow, thdOp: thd(res.Vp, el.f), Req };
 }
 
 function regulation(s, res) {

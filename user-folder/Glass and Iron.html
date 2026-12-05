@@ -219,6 +219,8 @@ tr.sp-ok td:last-child{color:var(--okt);font-weight:600}tr.sp-warn td:last-child
  table.res.diag tr.dgh{display:block}table.res.diag tr.dgh th{display:inline-block;border:0;padding:4px 0}
 }
 
+/* zobel */
+.zrow{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;padding-bottom:10px}.zrow .blk{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute)}.zrow .seg{align-self:flex-start;max-width:100%;flex-wrap:wrap}.zrow .seg button{white-space:normal}.zf{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute)}.zf b{font-weight:400}.zf>span{display:flex;gap:6px;align-items:center}.zf input{width:7em;min-height:40px}.zf i{font-style:normal;min-width:1.8em}.zf input[aria-invalid=true]{outline:2px solid var(--rdt)}
 /* optimization */
 table.res.olim td{text-align:left;vertical-align:middle}table.res.olim tr.off td{color:var(--mute)}table.res.olim td.num{text-align:right}
 table.res.olim{width:auto;min-width:min(100%,46em)}.olim input[data-ov]{width:6.5em;min-height:36px;display:inline-block}.olim select{min-height:36px;width:auto}.olim .chk,.oax .chk{display:inline-flex;flex-direction:row;align-items:center;gap:8px;min-height:36px;margin:0;color:var(--ink)}.olim tr.off .chk{color:var(--mute)}.olim input[type=checkbox],.oax input[type=checkbox]{margin:0;flex:none}.ov{white-space:nowrap}.ou{margin-left:6px;color:var(--mute)}
@@ -887,16 +889,30 @@ function respond(s, res) {
   const Rs0 = Rdc0[out1], Rp0 = Rdc0.reduce((a, v) => a + v, 0) - Rs0;
   // kcu: share of the primary copper outside the tube's feedback (1 = plain source; screen/cathode windings sense the core EMF behind the copper)
   const Rsrc = el.Rsrc, kcu = el.cuK != null && el.cuK !== '' && isFinite(+el.cuK) ? Math.min(1, Math.max(0, +el.cuK)) : 1, ref = RL / (Rsrc + kcu * Rp0 + Rs0 + RL);
-  const fr = [], mag = [], ph = [], rp = [], rs = [], va = [], magDC = [], magX = [], phX = [];
+  const fr = [], mag = [], ph = [], rp = [], rs = [], va = [], magDC = [], magX = [], phX = [], zin = [], vt = [];
   // two-node circuit: source → R_src + R_p → node A [Z_m ∥ R_hx, C_A] → L_l (bridged by C_AB) → node B [C_B] → R_s + R'_L
   const CA = res.CA != null ? res.CA : res.Csh, CB = res.CB || 0, CAB = res.CAB || 0;
   const csub = (a, b) => cx(a.r - b.r, a.i - b.i), cinv = a => cdiv(cx(1), a);
   // optional extra source impedance from the tube stage's cathode network (unbypassed below the C_k corner), for the combined response
   const kS = el.kSrc && typeof TUBE !== 'undefined' ? el.kSrc : null;
+  // optional speaker voice coil (el.spk: R_e Ω, L_e H, at the load winding) and a series R–C (el.zob: pos 'sec' across the load, 'pri' across the primary terminals; Ω, F)
+  const spk = el.spk && +el.spk.Re > 0 ? el.spk : null, zob = el.zob && +el.zob.R >= 0 && +el.zob.C > 0 ? el.zob : null;
+  const rc = (w, k) => cx(k * zob.R, -k / (w * zob.C));   // the network, scaled by k to the primary side
+  const loadZ = w => { let z = spk ? cx(n2 * spk.Re, n2 * w * (+spk.Le || 0)) : cx(RL); if (zob && zob.pos === 'sec') z = cpar(z, rc(w, n2)); return z; };
+  const plain = !spk && !(zob && zob.pos === 'sec');
   const solve = (w, Zm, Rp, Rs, Zx) => {
-    const Ys = Zx ? cdiv(cx(1), cx(Rsrc + kcu * Rp + Zx.r, Zx.i)) : cx(1 / (Rsrc + kcu * Rp)), YA = cadd(cinv(Zm), cx(0, w * CA)), Yl = cadd(cinv(cx(0, w * res.Ll)), cx(0, w * CAB)), YB = cx(1 / (Rs + RL), w * CB);
-    const YlB = cadd(Yl, YB), VA = cdiv(Ys, csub(cadd(cadd(Ys, YA), Yl), cdiv(cmul(Yl, Yl), YlB)));
-    return { VA, Vo: cmul(cmul(VA, cdiv(Yl, YlB)), cx(RL / (Rs + RL))) };
+    const Zz = zob && zob.pos === 'pri' ? rc(w, 1) : null, Z0 = Zx ? cx(Rsrc + Zx.r, Zx.i) : cx(Rsrc);
+    // a network across the primary terminals sits between the source resistance and the copper: use the Thevenin equivalent there
+    const Zs = Zz ? cadd(cpar(Z0, Zz), cx(kcu * Rp)) : null, ZL_ = plain ? null : loadZ(w);
+    const Ys = Zz ? cinv(Zs) : Zx ? cdiv(cx(1), cx(Rsrc + kcu * Rp + Zx.r, Zx.i)) : cx(1 / (Rsrc + kcu * Rp)), YA = cadd(cinv(Zm), cx(0, w * CA)), Yl = cadd(cinv(cx(0, w * res.Ll)), cx(0, w * CAB));
+    const YB = plain ? cx(1 / (Rs + RL), w * CB) : cadd(cinv(cadd(cx(Rs), ZL_)), cx(0, w * CB));
+    const YlB = cadd(Yl, YB); let VA = cdiv(Ys, csub(cadd(cadd(Ys, YA), Yl), cdiv(cmul(Yl, Yl), YlB)));
+    if (Zz) VA = cmul(VA, cdiv(Zz, cadd(Z0, Zz)));
+    const Vo = cmul(cmul(VA, cdiv(Yl, YlB)), plain ? cx(RL / (Rs + RL)) : cdiv(ZL_, cadd(cx(Rs), ZL_)));
+    if (!el.zq) return { VA, Vo };
+    // impedance at the primary terminals, and the terminal voltage for a unit source
+    let Zin = cadd(cx(Rp), cinv(csub(cadd(YA, Yl), cdiv(cmul(Yl, Yl), YlB)))); if (Zz) Zin = cpar(Zin, Zz);
+    return { VA, Vo, Zin, Vt: cdiv(Zin, cadd(Z0, Zin)) };
   };
   for (let i = 0; i <= 260; i++) {
     const f = Math.pow(10, 0 + 6.3 * i / 260), w = 2 * PI * f;
@@ -904,7 +920,8 @@ function respond(s, res) {
     const F = lamFactor(f, mur, m.rho, m.d * 1e-3), muc = cx(mur * F.r, mur * F.i);
     const Rc = cdiv(cx(geo.lc / (MU0 * geo.Ac)), muc), Rt = cadd(Rc, cx(res.Rgap));
     let Zm = cdiv(cx(0, w * Np * Np), Rt); if (isFinite(Rhx)) Zm = cpar(Zm, cx(Rhx));
-    const { VA, Vo } = solve(w, Zm, Rp, Rs), H = cx(Vo.r / ref, Vo.i / ref);
+    const sv = solve(w, Zm, Rp, Rs), { VA, Vo } = sv, H = cx(Vo.r / ref, Vo.i / ref);
+    if (el.zq) { zin.push(cabs(sv.Zin)); vt.push(cabs(sv.Vt)); }
     fr.push(f); mag.push(20 * Math.log10(cabs(H))); ph.push(Math.atan2(H.i, H.r) * 180 / PI); rp.push(Rp / Rp0); rs.push(Rs / Rs0); va.push(cabs(VA));
     magDC.push(20 * Math.log10(cabs(solve(w, Zm, Rp0, Rs0).Vo) / ref));   // DC copper, as a SPICE netlist with plain resistors sees it
     if (kS) { const z = TUBE.cathSrc(kS, f), Vx = solve(w, Zm, Rp, Rs, cx(z.r, z.i)).Vo; magX.push(20 * Math.log10(cabs(Vx) / ref)); phX.push(Math.atan2(Vx.i, Vx.r) * 180 / PI); }
@@ -922,7 +939,7 @@ function respond(s, res) {
   const tf = [], tFull = [], tLow = [];
   // (searches set _lite: they only need the figures, not the THD curve)
   for (let i = 0; i <= (s._lite ? -1 : 24); i++) { const f = Math.pow(10, 1 + 1.4 * i / 24); tf.push(f); tFull.push(thd(res.Vp, f)); tLow.push(thd(Vr, f)); }
-  return { fr, mag, ph, magX: kS ? magX : null, phX: kS ? phX : null, rp, rs, va: va.map(v => v / va[i1k]), fL: cross(-1), fH: cross(1), fHdc: cross(1, magDC), kcu, Lresp: Np * Np / (geo.lc / (MU0 * geo.Ac * mur) + res.Rgap), peak, Zout, DF: ZL / Zout, Raa_seen, ins, Rp0, Rs0, RL, mur, Rhx, tf, tFull, tLow, thdOp: thd(res.Vp, el.f), Req };
+  return { fr, mag, ph, magX: kS ? magX : null, phX: kS ? phX : null, rp, rs, va: va.map(v => v / va[i1k]), zin: el.zq ? zin : null, vt: el.zq ? vt : null, fL: cross(-1), fH: cross(1), fHdc: cross(1, magDC), kcu, Lresp: Np * Np / (geo.lc / (MU0 * geo.Ac * mur) + res.Rgap), peak, Zout, DF: ZL / Zout, Raa_seen, ins, Rp0, Rs0, RL, mur, Rhx, tf, tFull, tLow, thdOp: thd(res.Vp, el.f), Req };
 }
 
 function regulation(s, res) {
@@ -2021,6 +2038,7 @@ const MANUAL_HTML = `
 <li>Pentode sources (high R<sub>src</sub>) push f<sub>H</sub> up but make the resonance peak; triode and UL damp it.</li>
 </ul>
 
+<p><b>Zobel network</b> (card under the frequency response). A resistor and capacitor in series across the load, or across the whole primary. Choose the load model: a resistor, or a speaker voice coil (R<sub>e</sub> in series with L<sub>e</sub>). For a coil, "Calculate R and C" gives R = R<sub>e</sub> and C = L<sub>e</sub> / R<sub>e</sub>² (on the primary side, R = n²R<sub>e</sub> and C = L<sub>e</sub> / (n²R<sub>e</sub>²)), which makes the coil and network together look resistive. For a resistive load it searches for the widest response with at most 0.2 dB of peaking, and says so if there is no peak. The card plots the response and the impedance the tubes see, with and without the network, and gives the resistor dissipation and capacitor peak voltage for a full-power sine; with a network on, the main response plot shows the result too. The voice coil model has no mechanical resonance or eddy-current losses, and the headline figures, diagnostics, optimization and SPICE export keep the resistive load without a network.</p>
 <h3 data-sec="man-dist">8 · Distortion</h3>
 <ul>
 <li>The magnetizing current is nonlinear; its harmonics flow through R<sub>src</sub> ∥ R<sub>load</sub>. THD ≈ R<sub>par</sub>·|i<sub>harm</sub>|/V, so it rises at low frequency (i ∝ 1/f) and with source resistance.</li>
@@ -2251,6 +2269,7 @@ const MANUAL_HTML_ES = `
 <li>Las fuentes de pentodo (R_src alta) suben f_H pero hacen que la resonancia tenga pico; triodo y UL la amortiguan.</li>
 </ul>
 
+<p><b>Red de Zobel</b> (tarjeta bajo la respuesta en frecuencia). Una resistencia y un condensador en serie en paralelo con la carga, o con todo el primario. Elige el modelo de carga: una resistencia, o la bobina móvil de un altavoz (R<sub>e</sub> en serie con L<sub>e</sub>). Para la bobina, «Calcular R y C» da R = R<sub>e</sub> y C = L<sub>e</sub> / R<sub>e</sub>² (en el primario, R = n²R<sub>e</sub> y C = L<sub>e</sub> / (n²R<sub>e</sub>²)), con lo que bobina y red juntas se ven resistivas. Con carga resistiva busca la respuesta más ancha con un realce de 0,2 dB como máximo, y avisa si no hay pico. La tarjeta dibuja la respuesta y la impedancia que ven las válvulas, con y sin la red, y da la disipación de la resistencia y la tensión de pico del condensador para una senoide a plena potencia; con una red puesta, el gráfico principal de respuesta también muestra el resultado. El modelo de bobina no incluye la resonancia mecánica ni las pérdidas por corrientes parásitas, y las cifras principales, los diagnósticos, la optimización y la exportación a SPICE mantienen la carga resistiva sin red.</p>
 <h3 data-sec="man-dist">8 · Distorsión</h3>
 <ul>
 <li>La corriente de magnetización es no lineal; sus armónicos fluyen por R_src ∥ R_load. DAT ≈ R_par·|i_arm|/V, así que sube a baja frecuencia (i ∝ 1/f) y con la resistencia de fuente.</li>
@@ -3349,6 +3368,39 @@ Object.assign(I18N.es, {"Settings changed since this comparison; run it again.":
 Object.assign(I18N.es, {"Plate voltage max (V)": "Tensión de placa máx. (V)", "Screen voltage max (V)": "Tensión de pantalla máx. (V)", "Cathode current max, DC (mA)": "Corriente de cátodo máx., CC (mA)", "Cathode current max, peak (mA)": "Corriente de cátodo máx., pico (mA)", "Blank maximums: no published value on file. The others come from TDSL and manufacturer datasheets; check your own tube’s.": "Máximos en blanco: no hay valor publicado registrado. Los demás provienen de TDSL y de hojas de datos de fabricantes; verifique los de su válvula.", "V_a max ⟨n⟩ V": "V_a máx. ⟨n⟩ V", "I_k max DC ⟨n⟩ mA": "I_k máx. CC ⟨n⟩ mA", "I_k max peak ⟨n⟩ mA": "I_k máx. pico ⟨n⟩ mA", "Maximum ratings (V_a: DC; I_k solid: DC average, dashed: peak)": "Valores máximos (V_a: CC; I_k continua: media CC, a trazos: pico)", "Beyond this scale:": "Fuera de esta escala:", "No cathode current rating on file": "Sin máximo de corriente de cátodo registrado", "No peak cathode current rating on file": "Sin máximo de pico de corriente de cátodo registrado", "No DC cathode current rating on file": "Sin máximo de CC de corriente de cátodo registrado", "Cathode current, average (DC rating ⟨n⟩ mA)": "Corriente de cátodo, media (máx. CC ⟨n⟩ mA)", "Cathode current, average": "Corriente de cátodo, media", "Cathode current, peak (rating ⟨n⟩ mA)": "Corriente de cátodo, pico (máx. ⟨n⟩ mA)", "Cathode current, peak": "Corriente de cátodo, pico"});
 Object.assign(I18N.es, {"Plate and screen ratings and heaters are not in SPICE files: they come from a table of tube types built into the app (check the datasheet), or a 10 W placeholder marked “?”. Names already in your library start unticked; adding one replaces it.": "Los valores de placa y pantalla y los filamentos no están en los archivos SPICE: vienen de una tabla de tipos de válvula incluida en la app (verifique la hoja de datos), o un marcador de 10 W con «?». Los nombres que ya están en su biblioteca empiezan desmarcados; agregar uno lo reemplaza.", "Plate voltage against the rating": "Tensión de placa contra el máximo", "Peak plate voltage against the rating": "Tensión de pico de placa contra el máximo", "Cathode current against the DC rating": "Corriente de cátodo contra el máximo de CC", "Peak cathode current against the rating": "Corriente de cátodo de pico contra el máximo", "Preamp plate voltage against the rating": "Tensión de placa del preamplificador contra el máximo", "Preamp peak plate voltage against the rating": "Tensión de pico de placa del preamplificador contra el máximo", "Preamp cathode current against the DC rating": "Corriente de cátodo del preamplificador contra el máximo de CC", "Preamp peak cathode current against the rating": "Corriente de cátodo de pico del preamplificador contra el máximo", "Driver plate voltage against the rating": "Tensión de placa del excitador contra el máximo", "Driver peak plate voltage against the rating": "Tensión de pico de placa del excitador contra el máximo", "Driver cathode current against the DC rating": "Corriente de cátodo del excitador contra el máximo de CC", "Driver peak cathode current against the rating": "Corriente de cátodo de pico del excitador contra el máximo", "no rating on file": "sin máximo registrado", "no peak rating on file": "sin máximo de pico registrado", "If your datasheet gives one, enter it in the Connection tab.": "Si su hoja de datos lo da, ingréselo en la pestaña Conexión.", "Datasheets for audio use rarely give one; enter it in the Connection tab if yours does.": "Las hojas de datos para audio rara vez lo dan; ingréselo en la pestaña Conexión si la suya lo trae.", "Lower B+.": "Baje B+.", "Lower B+, less drive, or a smaller plate load.": "Baje B+, menos excitación o una carga de placa menor.", "Lower idle current, less drive, or a larger load.": "Baje la corriente de reposo, menos excitación o una carga mayor.", "Less drive or a larger load.": "Menos excitación o una carga mayor.", "idle plate-to-cathode voltage against the datasheet maximum": "tensión placa-cátodo en reposo contra el máximo de la hoja de datos", "highest plate-to-cathode voltage at full drive against the published peak rating": "mayor tensión placa-cátodo con excitación plena contra el máximo de pico publicado", "the larger of the idle and full-drive average cathode current": "la mayor entre la corriente de cátodo en reposo y la media con excitación plena", "highest instantaneous cathode current at full drive": "mayor corriente de cátodo instantánea con excitación plena", "⟨n⟩ V of ⟨n⟩ V": "⟨n⟩ V de ⟨n⟩ V", "⟨n⟩ mA of ⟨n⟩ mA": "⟨n⟩ mA de ⟨n⟩ mA", "V_a max peak ⟨n⟩ V": "V_a máx. pico ⟨n⟩ V", "Maximum ratings (solid: DC, dashed: peak)": "Valores máximos (continua: CC, a trazos: pico)", "Plate voltage max, DC (V)": "Tensión de placa máx., CC (V)", "Plate voltage max, peak (V)": "Tensión de placa máx., pico (V)", "Highest plate-to-cathode voltage": "Mayor tensión placa-cátodo", "Highest plate-to-cathode voltage (peak rating ⟨n⟩ V)": "Mayor tensión placa-cátodo (máx. de pico ⟨n⟩ V)"});
 Object.assign(I18N.es, {"The highest plate-to-cathode voltage the load line reaches at full drive, against the published peak maximum.": "La mayor tensión placa-cátodo que alcanza la recta de carga con excitación plena, contra el máximo de pico publicado.", "Average cathode current, plate plus screen: the larger of the idle value and the average at full drive.": "Corriente media de cátodo, placa más pantalla: la mayor entre el valor en reposo y la media con excitación plena.", "The highest instantaneous cathode current, plate plus screen, at full drive.": "La mayor corriente de cátodo instantánea, placa más pantalla, con excitación plena.", "Preamp plate-to-cathode voltage against the datasheet maximum, at idle or at the peak of the swing.": "Tensión placa-cátodo del preamplificador contra el máximo de la hoja de datos, en reposo o en el pico de la oscilación.", "Preamp cathode current against the datasheet maximum, average or peak.": "Corriente de cátodo del preamplificador contra el máximo de la hoja de datos, media o de pico.", "Driver plate-to-cathode voltage against the datasheet maximum, at idle or at the peak of the swing.": "Tensión placa-cátodo del excitador contra el máximo de la hoja de datos, en reposo o en el pico de la oscilación.", "Driver cathode current against the datasheet maximum, average or peak.": "Corriente de cátodo del excitador contra el máximo de la hoja de datos, media o de pico."});
+Object.assign(I18N.es, {
+"Zobel network": "Red de Zobel",
+"A resistor and capacitor in series, across the load or across the primary. With a speaker it cancels the rise of the voice coil’s impedance; with any load it can damp a high-frequency peak.": "Una resistencia y un condensador en serie, en paralelo con la carga o con el primario. Con un altavoz cancela la subida de impedancia de la bobina móvil; con cualquier carga puede amortiguar un pico de altas frecuencias.",
+"Network": "Posición de la red",
+"Off": "Sin red",
+"Across the load": "En la carga",
+"Across the primary": "En el primario",
+"Load model": "Modelo de carga",
+"Resistor": "Resistencia",
+"Speaker voice coil": "Bobina móvil del altavoz",
+"Zobel resistor": "Resistencia de Zobel",
+"Zobel capacitor": "Condensador de Zobel",
+"Voice coil resistance R_e": "Resistencia de la bobina móvil R_e",
+"Voice coil inductance L_e": "Inductancia de la bobina móvil L_e",
+"Calculate R and C": "Calcular R y C",
+"R = R_e and C = L_e / R_e², rounded to standard values.": "R = R_e y C = L_e / R_e², redondeados a valores normalizados.",
+"R = R_e and C = L_e / R_e² referred to the primary, rounded to standard values.": "R = R_e y C = L_e / R_e² referidos al primario, redondeados a valores normalizados.",
+"This response has no high-frequency peak, so with a resistive load it needs no Zobel network: switch it off, or choose the speaker load. Values are unchanged.": "Esta respuesta no tiene pico de altas frecuencias, así que con carga resistiva no necesita red de Zobel: quítala o elige la carga de altavoz. Los valores no cambian.",
+"Searched for the widest response with no more than ⟨n⟩ dB of peaking.": "Se buscó la respuesta más ancha con no más de ⟨n⟩ dB de realce.",
+"No R and C found that bring the peaking under ⟨n⟩ dB; these give the least. The other position may damp it better.": "No se hallaron R y C que bajen el realce de ⟨n⟩ dB; estos dan el menor. La otra posición puede amortiguarlo mejor.",
+"Response with this load": "Respuesta con esta carga",
+"Load the tubes see at": "Carga que ven las válvulas a",
+"With network": "Con la red",
+"Without network": "Sin la red",
+"Resistor dissipation at full power, ⟨n⟩ kHz sine": "Disipación de la resistencia a plena potencia, senoide de ⟨n⟩ kHz",
+"Resistor dissipation, worst from ⟨n⟩ Hz to ⟨n⟩ kHz": "Disipación de la resistencia, la peor entre ⟨n⟩ Hz y ⟨n⟩ kHz",
+"Capacitor peak voltage, full-power sine": "Tensión de pico del condensador, senoide a plena potencia",
+"Curves are relative to the ⟨n⟩ kHz level without the network. The headline figures, diagnostics, optimization and SPICE export stay with the resistive load and no network. Pick a non-polarised capacitor rated well above the peak shown: clipping and an open speaker raise it.": "Las curvas son relativas al nivel a ⟨n⟩ kHz sin la red. Las cifras principales, los diagnósticos, la optimización y la exportación a SPICE siguen con la carga resistiva y sin red. Elige un condensador no polarizado con una tensión muy superior al pico indicado: el recorte y un altavoz desconectado la elevan.",
+"Frequency response without and with the Zobel network": "Respuesta en frecuencia sin y con la red de Zobel",
+"Impedance at the primary without and with the Zobel network": "Impedancia en el primario sin y con la red de Zobel",
+"With speaker load and Zobel": "Con carga de altavoz y Zobel",
+"With Zobel network": "Con red de Zobel"
+});
 const I18N_RULES = { es: [
   [/^Sort by (.+)$/, m => 'Ordenar por ' + (i18nLookup(m[1]) ?? m[1])],
   [/^Highlight the inputs for (.+)$/, m => 'Resaltar las entradas de «' + (i18nLookup(m[1]) ?? m[1]) + '»'],
@@ -5033,11 +5085,12 @@ function render(r) {
     const rsel = rpp && rpp.st ? `<div class="row" style="padding:0 0 8px"><div class="seg" role="group" aria-label="Response of"><button data-rview="tx" aria-pressed="${rvw === 'tx'}">Transformer</button><button data-rview="st" aria-pressed="${rvw === 'st'}">Tube stage</button><button data-rview="all" aria-pressed="${rvw === 'all'}">Combined</button></div></div>` : '';
     const rtab = rpp && rpp.st ? tbl(['', 'Low / high −3 dB'], [['Transformer', f3(rpp.tx.fL, rpp.tx.fH)], [preOn() ? 'Tube stages (preamp, driver, input network, cathode part)' : drvOn() ? 'Tube stages (driver, input network, cathode part)' : 'Tube stage (input network, cathode part)', f3(rpp.st.fL, rpp.st.fH)], ['Combined', f3(rpp.all.fL, rpp.all.fH)]]) +
       `<p class="note">${rpp.coupled ? TR('Combined is coupled: the transformer is driven through the source impedance the cathode network adds below its bypass corner, then the input network is applied.') : TR('Combined multiplies the two responses; turn on “Feed the transformer” to couple the cathode network to the transformer.')}</p>` : '';
-    out.push(card('Frequency response, small signal', rsel + `<div class="fig"><canvas id="cResp" role="img" aria-label="Frequency response"></canvas></div>${legend(rvw === 'all' ? [['--acc', 'Combined (dB)'], ['--c3', 'Transformer', 1], ['--c6', 'Tube stage', 1], ['--c2', 'Phase (°)', 1]] : [['--acc', 'Gain (dB)'], ['--c2', 'Phase (°)', 1]])}` + rtab +
+    out.push(card('Frequency response, small signal', rsel + `<div class="fig"><canvas id="cResp" role="img" aria-label="Frequency response"></canvas></div>${legend([...(rvw === 'all' ? [['--acc', 'Combined (dB)'], ['--c3', 'Transformer', 1], ['--c6', 'Tube stage', 1], ['--c2', 'Phase (°)', 1]] : [['--acc', 'Gain (dB)'], ['--c2', 'Phase (°)', 1]]), ...(zobShown() && rvw !== 'st' ? [['--c4', zobLabel()]] : [])])}` + rtab +
       tbl(null, [['Low / high −3 dB', `${q.fL ? SI(q.fL, 'Hz') : '< 1 Hz'} / ${q.fH ? SI(q.fH, 'Hz') : '> 2 MHz'}`], ['HF peaking above midband', fx(q.peak, 2) + ' dB'], ['Output impedance at the speaker', SI(q.Zout, 'Ω') + `  (DF ${fx(q.DF, 1)})`],
         ['Load the tubes see', SI(q.Raa_seen, 'Ω')], ['Copper insertion loss', fx(q.ins, 2) + ' dB'], ['Leakage / shunt C used', `${SI(r.Ll, 'H')} / ${SI(r.Csh, 'F')}`], ['μ_Δ and L_p at test level', `${fx(q.mur, 0)} / ${SI(q.Lresp, 'H')}`],
         ['Source the core sees', `${SI(el.Rsrc + q.kcu * q.Rp0, 'Ω')}` + (q.kcu >= 0.999 ? ' (R_src + R_p)' : q.kcu < 0.01 ? ' (R_src alone: the screen or cathode windings feed back the core EMF, so the primary copper is inside the feedback)' : ` (R_src + ${fx(q.kcu * 100, 0)} % of R_p: the screen or cathode windings feed back the core EMF, so the rest of the primary copper is inside the feedback)`)],
         ['High −3 dB with copper at DC', q.fHdc ? SI(q.fHdc, 'Hz') : '> 2 MHz']]) + `<p class="note">−3 dB is read from the 1 kHz level. Winding capacitance and copper are both spread through the layers; lumping C ahead of or behind the primary copper brackets f_H within a few % for a pentode source, less for lower source resistance.</p>`));
+    out.push(card('Zobel network', zobHTML(r)));
     out.push(card('Distortion from the magnetizing current', `${sigControls(r)}<div class="fig"><canvas id="cThd" role="img" aria-label="THD versus frequency"></canvas></div>${legend([['--acc', 'At this drive'], ['--c2', `Full power ${fx(el.P, 1)} W`, 1], ['--mute', 'Selected frequency', 1]])}<div id="sigThd"></div><p class="note">Harmonics of the magnetizing current flowing through R_source ∥ R_load (${SI(q.Req, 'Ω')}), on the anhysteretic curve, with a sinusoidal primary voltage equal to the fundamental the drive produces.</p>`));
     const rv = racView();
     out.push(card('Copper: skin and proximity', `<div class="row" style="padding:0 0 8px"><div class="seg"><button data-rac="xlog" aria-pressed="${rv.xlog}">Log f</button><button data-rac="xlin" aria-pressed="${!rv.xlog}">Linear f</button></div><div class="seg"><button data-rac="ylin" aria-pressed="${!rv.ylog}">Linear R</button><button data-rac="ylog" aria-pressed="${rv.ylog}">Log R</button></div></div><div class="fig"><canvas id="cRac" role="img" aria-label="AC to DC resistance ratio versus frequency"></canvas></div>${legend([['--acc', 'Primary side'], ['--c2', 'Load winding']])}<p class="note">Generalized Dowell per layer, using the MMF on both faces of each layer.</p>`));
@@ -5076,7 +5129,7 @@ function render(r) {
     ['Efficiency' + (r.guitar ? ' (square wave)' : ''), fx(r.eff, 1) + ' %'], ['Temperature rise (surface ' + fx(r.As * 1e4, 0) + ' cm²)', fx(r.dT, 0) + ' °C'], ['Iron / copper mass', `${fx(r.massFe, 2)} / ${fx(r.massCu, 3)} kg`]])));
   const grp = { spec: [], build: [], freq: [], mag: [], par: [] };
   const route = id => /^(design-hierarchy|diagnostics|figures-of-merit)/.test(id) ? 'spec' : /^(winding-window|windings)/.test(id) ? 'build'
-    : /^(frequency-response|distortion|copper-skin|secondary-voltages)/.test(id) ? 'freq' : /^(leakage|capacitance|losses|efficiency)/.test(id) ? 'par' : 'mag';
+    : /^(frequency-response|zobel|distortion|copper-skin|secondary-voltages)/.test(id) ? 'freq' : /^(leakage|capacitance|losses|efficiency)/.test(id) ? 'par' : 'mag';
   out.forEach(hh => { const m = /data-cid="([^"]+)"/.exec(hh); grp[route(m ? m[1] : '')].push(hh); });
   $('#grpSpec').innerHTML = grp.spec.join(''); $('#grpBuild').innerHTML = grp.build.join(''); renderOpt(r);
   $('#grpFreq').innerHTML = grp.freq.join(''); $('#grpMag').innerHTML = grp.mag.join(''); $('#grpPar').innerHTML = grp.par.join('');
@@ -5154,12 +5207,16 @@ function draw(r) {
   const q = r.resp; if (!q) return;
   chart('cResp', cv => {
     const rp = respParts(q), v = rp && rp.st ? respView() : 'tx', cur = v === 'st' ? rp.st : v === 'all' ? rp.all : { mag: q.mag, ph: q.ph, fL: q.fL, fH: q.fH };
-    const yv = cur.mag.map((m, i) => q.fr[i] >= 1000 ? m : -1e9), lvl = v === 'tx' ? q.mag[q.fr.findIndex(f => f >= 1000)] : 0;
+    const i1k = q.fr.findIndex(f => f >= 1000), lvl = v === 'tx' ? q.mag[i1k] : 0;
+    // the Zobel card's load and network, laid over: the change it makes, added to the curve in view
+    let zy = null; if (zobShown() && v !== 'st') { const d = zobData(r), w = d.w || d.base, co = v === 'all' && rp.coupled && w.magX && q.magX, a = co ? w.magX : w.mag, b = co ? q.magX : q.mag; zy = cur.mag.map((m, i) => m + a[i] - b[i]); }
+    const yv = cur.mag.map((m, i) => q.fr[i] >= 1000 ? Math.max(m, zy ? zy[i] : m) : -1e9);
     const extra = v === 'all' ? [{ x: q.fr, y: rp.tx.mag, c: '--c3', w: 1.3, dash: 1, name: 'Transformer', unit: ' dB' }, { x: q.fr, y: rp.st.mag, c: '--c6', w: 1.3, dash: 1, name: 'Tube stage', unit: ' dB' }] : [];
     plot(cv, { x: { log: true, min: PL('respFmin', 1), max: PL('respFmax', 2e6), label: 'frequency (Hz)', cname: 'f', cfmt: v => SI(v, 'Hz') }, y: { min: PL('respYmin', -15), max: PL('respYmax', Math.max(3, Math.ceil(Math.max(...yv) + 1))), label: 'dB' }, y2: { min: -180, max: 180, label: 'phase (°)' },
-      series: [{ x: q.fr, y: cur.ph, c: '--c2', axis: 'y2', w: 1.2, dash: 1, name: 'Phase', unit: '°' }, ...extra, { x: q.fr, y: cur.mag, c: '--acc', w: 2.5, name: v === 'all' ? 'Combined' : 'Gain', unit: ' dB' }], hl: [{ y: lvl - 3 }], cursor: true,
+      series: [{ x: q.fr, y: cur.ph, c: '--c2', axis: 'y2', w: 1.2, dash: 1, name: 'Phase', unit: '°' }, ...extra, { x: q.fr, y: cur.mag, c: '--acc', w: 2.5, name: v === 'all' ? 'Combined' : 'Gain', unit: ' dB' }, ...(zy ? [{ x: q.fr, y: zy, c: '--c4', w: 2, name: zobLabel(), unit: ' dB' }] : [])], hl: [{ y: lvl - 3 }], cursor: true,
       pts: [...(cur.fL ? [{ x: cur.fL, y: lvl - 3, label: SI(cur.fL, 'Hz') }] : []), ...(cur.fH ? [{ x: cur.fH, y: lvl - 3, label: SI(cur.fH, 'Hz') }] : [])] });
   });
+  if (r.isOPT && q) zobCharts(r);
   chart('cThd', cv => { const d = sigNow && sigNow.thd, cl = v => Math.min(Math.max(v, 1e-4), 100);
     plot(cv, { x: { log: true, min: PL('thdFmin', 10), max: PL('thdFmax', 250), label: 'frequency (Hz)', cname: 'f', cfmt: v => SI(v, 'Hz') }, y: { log: true, min: PL('thdYmin', 1e-4), max: PL('thdYmax', 100), label: 'THD (%)' }, cursor: true,
       series: [{ x: q.tf, y: q.tFull.map(cl), c: '--c2', w: 1.4, dash: 1, name: 'Full power', fmt: v => fx(v, 3) + ' %' }, ...(d ? [{ x: d.f, y: d.y.map(cl), c: '--acc', w: 2.6, name: 'This drive', fmt: v => fx(v, 3) + ' %' }] : [])],
@@ -7157,7 +7214,7 @@ function buildCheck(s, r) {
 }
 let optRes = null, optBusy = false, optStop = false, optPrev = null;
 const OPT_KEEP = 12;
-const optKey = () => { const { opt, ...d } = S; const { Bac, Bmax, ...el } = d.el; return JSON.stringify({ ...d, el }); };
+const optKey = () => { const { opt, zob, ...d } = S; const { Bac, Bmax, ...el } = d.el; return JSON.stringify({ ...d, el }); };
 const optAsk = () => JSON.stringify([S.opt.lim, S.opt.goal, S.opt.dir, S.opt.ax, S.opt.flux, S.opt.J, tradePick ? [...tradePick].sort() : null]);
 function optRun(done) {
   if (optBusy) return;
@@ -7325,6 +7382,113 @@ $('#grpOpt').addEventListener('click', e => {
   if (e.target.id === 'oOwn') optOwn();
   const rec = e.target.closest && e.target.closest('[data-orec]'); if (rec) optRecipe(rec.dataset.orec);
   const u = e.target.closest && e.target.closest('[data-ouse]'); if (u) optUse(+u.dataset.ouse);
+});
+
+
+// ---------- Zobel network: a series R–C across the load or across the primary, against a resistive or a voice-coil load ----------
+const E12 = [1, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2], E24 = [1, 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 2, 2.2, 2.4, 2.7, 3, 3.3, 3.6, 3.9, 4.3, 4.7, 5.1, 5.6, 6.2, 6.8, 7.5, 8.2, 9.1];
+function stdVal(v, ser) { if (!(v > 0)) return v; const d = Math.pow(10, Math.floor(Math.log10(v))); let best = null; for (const k of [...ser.map(x => x * d / 10), ...ser.map(x => x * d), ...ser.map(x => x * d * 10)]) if (best == null || Math.abs(Math.log(k / v)) < Math.abs(Math.log(best / v))) best = k; return +best.toPrecision(2); }
+const ZOB_CU = { sec: 1e-6, pri: 1e-9 };   // the capacitor is typed in µF across the load, in nF across the primary
+const zobRatio = q => { const ZL = q.DF * q.Zout; return { ZL, n2: q.RL / ZL }; };
+// the textbook network for a voice coil: R = R_e and C = L_e / R_e², referred through the turns ratio on the primary side
+function zobCoil(q, z, pos) { const k = pos === 'pri' ? zobRatio(q).n2 : 1, Le = z.Le * 1e-3; return { R: stdVal(k * z.Re, E24), C: stdVal(Le / (k * z.Re * z.Re) / ZOB_CU[pos], E12) }; }
+function ensureZob(q) {
+  const { ZL } = zobRatio(q); if (!S.zob || typeof S.zob !== 'object') S.zob = {};
+  const z = S.zob; if (!['off', 'sec', 'pri'].includes(z.pos)) z.pos = 'off'; if (!['res', 'spk'].includes(z.load)) z.load = 'spk';
+  if (!(+z.Re > 0)) z.Re = +(0.8 * ZL).toPrecision(2); if (!(+z.Le >= 0) || z.Le === '') z.Le = +(0.6 * ZL / 8).toPrecision(2);
+  ['sec', 'pri'].forEach(p => { if (!z[p] || !(+z[p].R >= 0) || !(+z[p].C > 0)) z[p] = zobCoil(q, z, p); });
+  return z;
+}
+const zobShown = () => S.app === 'OPT' && !!S.zob && (S.zob.pos === 'sec' || S.zob.pos === 'pri');
+// the response with the chosen load, without and with the network
+function zobRun(r, z, net) {
+  const spk = z.load === 'spk' ? { Re: +z.Re, Le: z.Le * 1e-3 } : null;
+  const zob = net ? { pos: net.pos, R: +net.R, C: net.C * ZOB_CU[net.pos] } : null;
+  return TX.respond({ ...S, _lite: true, el: { ...S.el, spk, zob, zq: true } }, r);
+}
+const zobLabel = () => S.zob.load === 'spk' ? 'With speaker load and Zobel' : 'With Zobel network';
+const zobNet = z => z.pos === 'off' ? null : { pos: z.pos, ...z[z.pos] };
+let zobMemo = null;
+function zobData(r) {
+  const q = r.resp, z = ensureZob(q), k = JSON.stringify([z, S.el.kSrc]);
+  if (zobMemo && zobMemo.r === r && zobMemo.k === k) return zobMemo.v;
+  const base = zobRun(r, z, null), net = zobNet(z), w = net ? zobRun(r, z, net) : null;
+  const v = { z, base, w, net }; zobMemo = { r, k, v }; return v;
+}
+const zi = (d, f) => d.fr.findIndex(x => x >= f * 0.999);
+const zobPeak = d => d.peak - d.mag[zi(d, 1000)];
+// R dissipation and C voltage for a sine at full power: the largest between 20 Hz and 20 kHz
+function zobStress(r, d) {
+  const { ZL } = zobRatio(r.resp), i1 = zi(d.w, 1000), C = d.net.C * ZOB_CU[d.net.pos], R = +d.net.R;
+  const V1 = d.net.pos === 'sec' ? Math.sqrt(S.el.P * ZL) : r.Vp, sig = d.net.pos === 'sec' ? i => Math.pow(10, (d.w.mag[i] - d.w.mag[i1]) / 20) : i => d.w.vt[i] / d.w.vt[i1];
+  let P = 0, fP = 0, Vc = 0, P1 = 0;
+  d.w.fr.forEach((f, i) => { if (f < 20 || f > 20000) return; const V = V1 * sig(i), X = 1 / (2 * Math.PI * f * C), I = V / Math.hypot(R, X); if (I * I * R > P) { P = I * I * R; fP = f; } Vc = Math.max(Vc, I * X * Math.SQRT2); });
+  { const V = V1, X = 1 / (2 * Math.PI * 1000 * C); P1 = V * V * R / (R * R + X * X); }
+  return { P, fP, Vc, P1 };
+}
+// for a resistive load: the R and C that remove the high-frequency peak and keep the most bandwidth
+function zobSearch(r, z, pos) {
+  const base = zobRun(r, z, null); if (zobPeak(base) <= 0.1) return { none: true };
+  const { ZL, n2 } = zobRatio(r.resp), R0 = pos === 'pri' ? ZL * n2 : ZL, f0 = base.fH || 5e4;
+  let best = null;
+  for (let i = 0; i <= 15; i++) for (let j = 0; j <= 18; j++) {
+    const R = stdVal(R0 * Math.pow(10, -1.2 + 2 * i / 15), E24), f = f0 * Math.pow(10, -1 + 2.4 * j / 18), C = stdVal(1 / (2 * Math.PI * f * R) / ZOB_CU[pos], E12);
+    const d = zobRun(r, z, { pos, R, C }), pk = zobPeak(d), fH = d.fH || 2e6, over = Math.max(0, pk - 0.2), score = over > 0 ? -1e9 - over : fH;
+    if (!best || score > best.score) best = { score, R, C, pk, fH };
+  }
+  return best;
+}
+function zobCalc() {
+  const r = lastDesign; if (!r || !r.resp) return; const z = ensureZob(r.resp);
+  if (z.pos === 'off') z.pos = 'sec';
+  let msg;
+  if (z.load === 'spk') { z[z.pos] = zobCoil(r.resp, z, z.pos); msg = z.pos === 'sec' ? 'R = R_e and C = L_e / R_e², rounded to standard values.' : 'R = R_e and C = L_e / R_e² referred to the primary, rounded to standard values.'; }
+  else { const b = zobSearch(r, z, z.pos); if (b.none) msg = 'This response has no high-frequency peak, so with a resistive load it needs no Zobel network: switch it off, or choose the speaker load. Values are unchanged.'; else { z[z.pos] = { R: b.R, C: b.C }; msg = b.pk <= 0.2 ? 'Searched for the widest response with no more than 0.2 dB of peaking.' : 'No R and C found that bring the peaking under 0.2 dB; these give the least. The other position may damp it better.'; } }
+  zobSaid = msg; save(); compute(); const btn = document.getElementById('zCalc'); if (btn) btn.focus({ preventScroll: true });
+}
+let zobSaid = '';
+function zobOutHTML(r) {
+  const d = zobData(r), f = v => v ? SI(v, 'Hz') : '> 2 MHz', lo = v => v ? SI(v, 'Hz') : '< 1 Hz', two = !!d.w;
+  const col = fn => two ? [fn(d.base), fn(d.w)] : [fn(d.base)];
+  const rows = [[TR('Low −3 dB'), ...col(x => lo(x.fL))], [TR('High −3 dB'), ...col(x => f(x.fH))], [TR('HF peaking above midband'), ...col(x => fx(zobPeak(x), 2) + ' dB')],
+    ...[1000, 5000, 20000].map(fr => [`${TR('Load the tubes see at')} ${SI(fr, 'Hz')}`, ...col(x => SI(x.zin[zi(x, fr)], 'Ω'))])];
+  let parts = '';
+  if (two) { const st = zobStress(r, d); parts = tbl(null, [[TR('Resistor dissipation at full power, 1 kHz sine'), SI(st.P1, 'W')], [TR('Resistor dissipation, worst from 20 Hz to 20 kHz'), `${SI(st.P, 'W')} (${SI(st.fP, 'Hz')})`], [TR('Capacitor peak voltage, full-power sine'), fx(st.Vc, st.Vc < 100 ? 1 : 0) + ' V']]); }
+  return tbl(['', ...(two ? ['Without network', 'With network'] : ['Without network'])], rows) + parts;
+}
+function zobHTML(r) {
+  const d = zobData(r), z = d.z, seg = (label, attr, cur, opts) => `<div class="blk">${label}<div class="seg" role="group" aria-label="${label}">${opts.map(([v, t]) => `<button type="button" ${attr}="${v}" aria-pressed="${cur === v}">${t}</button>`).join('')}</div></div>`;
+  const fld = (k, label, u, v) => `<label class="zf"><b>${label}</b><span><input class="n" data-zv="${k}" inputmode="decimal" autocomplete="off" value="${esc(v)}"><i>${u}</i></span></label>`;
+  const pos = z.pos, two = pos !== 'off';
+  return `<p class="note" style="margin-top:0">A resistor and capacitor in series, across the load or across the primary. With a speaker it cancels the rise of the voice coil’s impedance; with any load it can damp a high-frequency peak.</p>` +
+    `<div class="zrow">${seg('Network', 'data-zpos', pos, [['off', 'Off'], ['sec', 'Across the load'], ['pri', 'Across the primary']])}${seg('Load model', 'data-zload', z.load, [['res', 'Resistor'], ['spk', 'Speaker voice coil']])}</div>` +
+    `<div class="zrow">${two ? fld(pos + '.R', 'Zobel resistor', 'Ω', z[pos].R) + fld(pos + '.C', 'Zobel capacitor', pos === 'sec' ? 'µF' : 'nF', z[pos].C) : ''}${z.load === 'spk' ? fld('Re', 'Voice coil resistance R_e', 'Ω', z.Re) + fld('Le', 'Voice coil inductance L_e', 'mH', z.Le) : ''}<button type="button" class="btn pri" id="zCalc">Calculate R and C</button></div>` +
+    `<p class="note" role="status" id="zSaid">${zobSaid}</p>` +
+    `<h4 class="fgrp">Response with this load</h4><div class="fig"><canvas id="cZ" role="img" aria-label="Frequency response without and with the Zobel network"></canvas></div>${legend(two ? [['--acc', 'With network'], ['--c3', 'Without network', 1]] : [['--c3', 'Without network']])}` +
+    `<h4 class="fgrp">Load the tubes see</h4><div class="fig"><canvas id="cZi" role="img" aria-label="Impedance at the primary without and with the Zobel network"></canvas></div>${legend(two ? [['--acc', 'With network'], ['--c3', 'Without network', 1]] : [['--c3', 'Without network']])}` +
+    `<div id="zOut">${zobOutHTML(r)}</div><p class="note">Curves are relative to the 1 kHz level without the network. The headline figures, diagnostics, optimization and SPICE export stay with the resistive load and no network. Pick a non-polarised capacitor rated well above the peak shown: clipping and an open speaker raise it.</p>`;
+}
+function zobCharts(r) {
+  const F = () => ({ log: true, min: PL('respFmin', 1), max: PL('respFmax', 2e6), label: 'frequency (Hz)', cname: 'f', cfmt: v => SI(v, 'Hz') });
+  chart('cZ', cv => { const d = zobData(r), b = d.base, ref = b.mag[zi(b, 1000)], rel = x => x.mag.map(m => m - ref), all = [...rel(b), ...(d.w ? rel(d.w) : [])].filter((v, i) => b.fr[i % b.fr.length] >= 200);
+    plot(cv, { x: F(), y: { min: PL('respYmin', -15), max: PL('respYmax', Math.max(3, Math.ceil(Math.max(...all) + 1))), label: 'dB' }, cursor: true, hl: [{ y: -3 }],
+      series: [{ x: b.fr, y: rel(b), c: '--c3', w: d.w ? 1.6 : 2.5, dash: d.w ? 1 : 0, name: 'Without network', unit: ' dB' }, ...(d.w ? [{ x: d.w.fr, y: rel(d.w), c: '--acc', w: 2.5, name: 'With network', unit: ' dB' }] : [])] }); });
+  chart('cZi', cv => { const d = zobData(r), b = d.base, ys = [...b.zin, ...(d.w ? d.w.zin : [])].filter((v, i) => { const f = b.fr[i % b.fr.length]; return f >= 20 && f <= 1e5; }), fm = v => SI(v, 'Ω');
+    plot(cv, { x: { ...F(), min: 20, max: 1e5 }, y: { log: true, min: Math.min(...ys) / 1.3, max: Math.max(...ys) * 1.3, label: 'Ω' }, cursor: true, hl: [{ y: r.resp.Raa_seen }],
+      series: [{ x: b.fr, y: b.zin, c: '--c3', w: d.w ? 1.6 : 2.5, dash: d.w ? 1 : 0, name: 'Without network', fmt: fm }, ...(d.w ? [{ x: d.w.fr, y: d.w.zin, c: '--acc', w: 2.5, name: 'With network', fmt: fm }] : [])] }); });
+}
+$('#out').addEventListener('click', e => {
+  const p = e.target.closest('button[data-zpos]'), l = e.target.closest('button[data-zload]');
+  if (p || l) { if (!S.zob) return; if (p) S.zob.pos = p.dataset.zpos; else S.zob.load = l.dataset.zload; zobSaid = ''; save(); compute(); const b = document.querySelector(p ? `[data-zpos="${S.zob.pos}"]` : `[data-zload="${S.zob.load}"]`); if (b) b.focus({ preventScroll: true }); return; }
+  if (e.target.id === 'zCalc') zobCalc();
+});
+// typing a value redraws the card's curves and table without rebuilding the fields
+$('#out').addEventListener('input', e => {
+  const k = e.target.dataset.zv; if (!k || !lastDesign || !S.zob) return;
+  const v = parseFloat(String(e.target.value).replace(',', '.')), [a, b] = k.split('.'), ok = isFinite(v) && (b === 'C' || a === 'Re' ? v > 0 : v >= 0);
+  e.target.setAttribute('aria-invalid', String(!ok)); if (!ok) return;
+  if (b) S.zob[a][b] = v; else S.zob[a] = v; zobSaid = ''; const s = $('#zSaid'); if (s) s.textContent = '';
+  onFrame('zob', () => { const o = $('#zOut'); if (o) o.innerHTML = zobOutHTML(lastDesign); ['cZ', 'cZi', 'cResp'].forEach(id => { const cv = document.getElementById(id), f = cv && charts.get(cv); if (f) f(); }); }); save();
 });
 
 $('#out').addEventListener('click', e => { if (e.target.id === 'goOpt') { const s = $('#optimize'); if (s.classList.contains('closed')) toggleCard(s, 'sec-optimize'); s.scrollIntoView({ block: 'start' }); const h = s.querySelector('.ctog'); if (h) h.focus({ preventScroll: true }); } });

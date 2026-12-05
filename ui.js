@@ -717,11 +717,12 @@ function render(r) {
     const rsel = rpp && rpp.st ? `<div class="row" style="padding:0 0 8px"><div class="seg" role="group" aria-label="Response of"><button data-rview="tx" aria-pressed="${rvw === 'tx'}">Transformer</button><button data-rview="st" aria-pressed="${rvw === 'st'}">Tube stage</button><button data-rview="all" aria-pressed="${rvw === 'all'}">Combined</button></div></div>` : '';
     const rtab = rpp && rpp.st ? tbl(['', 'Low / high −3 dB'], [['Transformer', f3(rpp.tx.fL, rpp.tx.fH)], [preOn() ? 'Tube stages (preamp, driver, input network, cathode part)' : drvOn() ? 'Tube stages (driver, input network, cathode part)' : 'Tube stage (input network, cathode part)', f3(rpp.st.fL, rpp.st.fH)], ['Combined', f3(rpp.all.fL, rpp.all.fH)]]) +
       `<p class="note">${rpp.coupled ? TR('Combined is coupled: the transformer is driven through the source impedance the cathode network adds below its bypass corner, then the input network is applied.') : TR('Combined multiplies the two responses; turn on “Feed the transformer” to couple the cathode network to the transformer.')}</p>` : '';
-    out.push(card('Frequency response, small signal', rsel + `<div class="fig"><canvas id="cResp" role="img" aria-label="Frequency response"></canvas></div>${legend(rvw === 'all' ? [['--acc', 'Combined (dB)'], ['--c3', 'Transformer', 1], ['--c6', 'Tube stage', 1], ['--c2', 'Phase (°)', 1]] : [['--acc', 'Gain (dB)'], ['--c2', 'Phase (°)', 1]])}` + rtab +
+    out.push(card('Frequency response, small signal', rsel + `<div class="fig"><canvas id="cResp" role="img" aria-label="Frequency response"></canvas></div>${legend([...(rvw === 'all' ? [['--acc', 'Combined (dB)'], ['--c3', 'Transformer', 1], ['--c6', 'Tube stage', 1], ['--c2', 'Phase (°)', 1]] : [['--acc', 'Gain (dB)'], ['--c2', 'Phase (°)', 1]]), ...(zobShown() && rvw !== 'st' ? [['--c4', zobLabel()]] : [])])}` + rtab +
       tbl(null, [['Low / high −3 dB', `${q.fL ? SI(q.fL, 'Hz') : '< 1 Hz'} / ${q.fH ? SI(q.fH, 'Hz') : '> 2 MHz'}`], ['HF peaking above midband', fx(q.peak, 2) + ' dB'], ['Output impedance at the speaker', SI(q.Zout, 'Ω') + `  (DF ${fx(q.DF, 1)})`],
         ['Load the tubes see', SI(q.Raa_seen, 'Ω')], ['Copper insertion loss', fx(q.ins, 2) + ' dB'], ['Leakage / shunt C used', `${SI(r.Ll, 'H')} / ${SI(r.Csh, 'F')}`], ['μ_Δ and L_p at test level', `${fx(q.mur, 0)} / ${SI(q.Lresp, 'H')}`],
         ['Source the core sees', `${SI(el.Rsrc + q.kcu * q.Rp0, 'Ω')}` + (q.kcu >= 0.999 ? ' (R_src + R_p)' : q.kcu < 0.01 ? ' (R_src alone: the screen or cathode windings feed back the core EMF, so the primary copper is inside the feedback)' : ` (R_src + ${fx(q.kcu * 100, 0)} % of R_p: the screen or cathode windings feed back the core EMF, so the rest of the primary copper is inside the feedback)`)],
         ['High −3 dB with copper at DC', q.fHdc ? SI(q.fHdc, 'Hz') : '> 2 MHz']]) + `<p class="note">−3 dB is read from the 1 kHz level. Winding capacitance and copper are both spread through the layers; lumping C ahead of or behind the primary copper brackets f_H within a few % for a pentode source, less for lower source resistance.</p>`));
+    out.push(card('Zobel network', zobHTML(r)));
     out.push(card('Distortion from the magnetizing current', `${sigControls(r)}<div class="fig"><canvas id="cThd" role="img" aria-label="THD versus frequency"></canvas></div>${legend([['--acc', 'At this drive'], ['--c2', `Full power ${fx(el.P, 1)} W`, 1], ['--mute', 'Selected frequency', 1]])}<div id="sigThd"></div><p class="note">Harmonics of the magnetizing current flowing through R_source ∥ R_load (${SI(q.Req, 'Ω')}), on the anhysteretic curve, with a sinusoidal primary voltage equal to the fundamental the drive produces.</p>`));
     const rv = racView();
     out.push(card('Copper: skin and proximity', `<div class="row" style="padding:0 0 8px"><div class="seg"><button data-rac="xlog" aria-pressed="${rv.xlog}">Log f</button><button data-rac="xlin" aria-pressed="${!rv.xlog}">Linear f</button></div><div class="seg"><button data-rac="ylin" aria-pressed="${!rv.ylog}">Linear R</button><button data-rac="ylog" aria-pressed="${rv.ylog}">Log R</button></div></div><div class="fig"><canvas id="cRac" role="img" aria-label="AC to DC resistance ratio versus frequency"></canvas></div>${legend([['--acc', 'Primary side'], ['--c2', 'Load winding']])}<p class="note">Generalized Dowell per layer, using the MMF on both faces of each layer.</p>`));
@@ -760,7 +761,7 @@ function render(r) {
     ['Efficiency' + (r.guitar ? ' (square wave)' : ''), fx(r.eff, 1) + ' %'], ['Temperature rise (surface ' + fx(r.As * 1e4, 0) + ' cm²)', fx(r.dT, 0) + ' °C'], ['Iron / copper mass', `${fx(r.massFe, 2)} / ${fx(r.massCu, 3)} kg`]])));
   const grp = { spec: [], build: [], freq: [], mag: [], par: [] };
   const route = id => /^(design-hierarchy|diagnostics|figures-of-merit)/.test(id) ? 'spec' : /^(winding-window|windings)/.test(id) ? 'build'
-    : /^(frequency-response|distortion|copper-skin|secondary-voltages)/.test(id) ? 'freq' : /^(leakage|capacitance|losses|efficiency)/.test(id) ? 'par' : 'mag';
+    : /^(frequency-response|zobel|distortion|copper-skin|secondary-voltages)/.test(id) ? 'freq' : /^(leakage|capacitance|losses|efficiency)/.test(id) ? 'par' : 'mag';
   out.forEach(hh => { const m = /data-cid="([^"]+)"/.exec(hh); grp[route(m ? m[1] : '')].push(hh); });
   $('#grpSpec').innerHTML = grp.spec.join(''); $('#grpBuild').innerHTML = grp.build.join(''); renderOpt(r);
   $('#grpFreq').innerHTML = grp.freq.join(''); $('#grpMag').innerHTML = grp.mag.join(''); $('#grpPar').innerHTML = grp.par.join('');
@@ -838,12 +839,16 @@ function draw(r) {
   const q = r.resp; if (!q) return;
   chart('cResp', cv => {
     const rp = respParts(q), v = rp && rp.st ? respView() : 'tx', cur = v === 'st' ? rp.st : v === 'all' ? rp.all : { mag: q.mag, ph: q.ph, fL: q.fL, fH: q.fH };
-    const yv = cur.mag.map((m, i) => q.fr[i] >= 1000 ? m : -1e9), lvl = v === 'tx' ? q.mag[q.fr.findIndex(f => f >= 1000)] : 0;
+    const i1k = q.fr.findIndex(f => f >= 1000), lvl = v === 'tx' ? q.mag[i1k] : 0;
+    // the Zobel card's load and network, laid over: the change it makes, added to the curve in view
+    let zy = null; if (zobShown() && v !== 'st') { const d = zobData(r), w = d.w || d.base, co = v === 'all' && rp.coupled && w.magX && q.magX, a = co ? w.magX : w.mag, b = co ? q.magX : q.mag; zy = cur.mag.map((m, i) => m + a[i] - b[i]); }
+    const yv = cur.mag.map((m, i) => q.fr[i] >= 1000 ? Math.max(m, zy ? zy[i] : m) : -1e9);
     const extra = v === 'all' ? [{ x: q.fr, y: rp.tx.mag, c: '--c3', w: 1.3, dash: 1, name: 'Transformer', unit: ' dB' }, { x: q.fr, y: rp.st.mag, c: '--c6', w: 1.3, dash: 1, name: 'Tube stage', unit: ' dB' }] : [];
     plot(cv, { x: { log: true, min: PL('respFmin', 1), max: PL('respFmax', 2e6), label: 'frequency (Hz)', cname: 'f', cfmt: v => SI(v, 'Hz') }, y: { min: PL('respYmin', -15), max: PL('respYmax', Math.max(3, Math.ceil(Math.max(...yv) + 1))), label: 'dB' }, y2: { min: -180, max: 180, label: 'phase (°)' },
-      series: [{ x: q.fr, y: cur.ph, c: '--c2', axis: 'y2', w: 1.2, dash: 1, name: 'Phase', unit: '°' }, ...extra, { x: q.fr, y: cur.mag, c: '--acc', w: 2.5, name: v === 'all' ? 'Combined' : 'Gain', unit: ' dB' }], hl: [{ y: lvl - 3 }], cursor: true,
+      series: [{ x: q.fr, y: cur.ph, c: '--c2', axis: 'y2', w: 1.2, dash: 1, name: 'Phase', unit: '°' }, ...extra, { x: q.fr, y: cur.mag, c: '--acc', w: 2.5, name: v === 'all' ? 'Combined' : 'Gain', unit: ' dB' }, ...(zy ? [{ x: q.fr, y: zy, c: '--c4', w: 2, name: zobLabel(), unit: ' dB' }] : [])], hl: [{ y: lvl - 3 }], cursor: true,
       pts: [...(cur.fL ? [{ x: cur.fL, y: lvl - 3, label: SI(cur.fL, 'Hz') }] : []), ...(cur.fH ? [{ x: cur.fH, y: lvl - 3, label: SI(cur.fH, 'Hz') }] : [])] });
   });
+  if (r.isOPT && q) zobCharts(r);
   chart('cThd', cv => { const d = sigNow && sigNow.thd, cl = v => Math.min(Math.max(v, 1e-4), 100);
     plot(cv, { x: { log: true, min: PL('thdFmin', 10), max: PL('thdFmax', 250), label: 'frequency (Hz)', cname: 'f', cfmt: v => SI(v, 'Hz') }, y: { log: true, min: PL('thdYmin', 1e-4), max: PL('thdYmax', 100), label: 'THD (%)' }, cursor: true,
       series: [{ x: q.tf, y: q.tFull.map(cl), c: '--c2', w: 1.4, dash: 1, name: 'Full power', fmt: v => fx(v, 3) + ' %' }, ...(d ? [{ x: d.f, y: d.y.map(cl), c: '--acc', w: 2.6, name: 'This drive', fmt: v => fx(v, 3) + ' %' }] : [])],
@@ -2417,6 +2422,7 @@ applyDisplay();
 function applySecState() { document.querySelectorAll('.sec[data-cid], .subgrp[data-cid]').forEach(n => { const c = !!uiPref.closed[n.dataset.cid]; n.classList.toggle('closed', c); const b = n.querySelector('.ctog'); if (b) { b.setAttribute('aria-expanded', String(!c)); const ch = b.querySelector('.chev'); if (ch) ch.textContent = c ? '▸' : '▾'; } }); }
 /*DRVUI*/
 /*OPTUI*/
+/*ZOBUI*/
 $('#out').addEventListener('click', e => { if (e.target.id === 'goOpt') { const s = $('#optimize'); if (s.classList.contains('closed')) toggleCard(s, 'sec-optimize'); s.scrollIntoView({ block: 'start' }); const h = s.querySelector('.ctog'); if (h) h.focus({ preventScroll: true }); } });
 applySecState();
 document.querySelectorAll('.secnav a').forEach(a => a.addEventListener('click', () => { const n = document.querySelector(a.getAttribute('href')); if (n && n.classList.contains('closed')) toggleCard(n, n.dataset.cid); }));

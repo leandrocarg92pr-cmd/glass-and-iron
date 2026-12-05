@@ -119,6 +119,7 @@ const MANUAL_HTML = `
 <li>Pentode sources (high R<sub>src</sub>) push f<sub>H</sub> up but make the resonance peak; triode and UL damp it.</li>
 </ul>
 
+<p><b>Zobel network</b> (card under the frequency response). A resistor and capacitor in series across the load, or across the whole primary. Choose the load model: a resistor, or a speaker voice coil (R<sub>e</sub> in series with L<sub>e</sub>). For a coil, "Calculate R and C" gives R = R<sub>e</sub> and C = L<sub>e</sub> / R<sub>e</sub>² (on the primary side, R = n²R<sub>e</sub> and C = L<sub>e</sub> / (n²R<sub>e</sub>²)), which makes the coil and network together look resistive. For a resistive load it searches for the widest response with at most 0.2 dB of peaking, and says so if there is no peak. The card plots the response and the impedance the tubes see, with and without the network, and gives the resistor dissipation and capacitor peak voltage for a full-power sine; with a network on, the main response plot shows the result too. The voice coil model has no mechanical resonance or eddy-current losses, and the headline figures, diagnostics, optimization and SPICE export keep the resistive load without a network.</p>
 <h3 data-sec="man-dist">8 · Distortion</h3>
 <ul>
 <li>The magnetizing current is nonlinear; its harmonics flow through R<sub>src</sub> ∥ R<sub>load</sub>. THD ≈ R<sub>par</sub>·|i<sub>harm</sub>|/V, so it rises at low frequency (i ∝ 1/f) and with source resistance.</li>
