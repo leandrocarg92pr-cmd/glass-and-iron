@@ -1565,7 +1565,9 @@ function applyWindings() {
   const oldP = S.W.find(w => w.role === 'pri') || { d: 0.3 }, d = oldP.d;
   const outs = S.W.filter(w => w.role !== 'pri' && !/^(K[ab]?|G2[ab]?)$/.test(w.id));
   const md = TUBE.isTri(S.tube.model) ? 'pent' : g2Mode(S.tube), sepW = md === 'wind' && x > 0.001;
-  const split = md === 'ul' && x > 0.005 && x < 0.995, plate = split || sepW || md === 'pent' ? wd.plate : wd.screenPart;
+  const split = md === 'ul' && x > 0.005 && x < 0.995;
+  // the primary carries the screen current only when the screen sits on its plate end (triode, or a 100 % tap); at a 0 % tap it comes straight from B+
+  const plate = md === 'tri' || (md === 'ul' && x >= 0.995) ? wd.screenPart : wd.plate;
   const pri = (id, share, src, sg) => ({ id, role: 'pri', spec: 'share', share: +share.toFixed(3), val: '', d, st: 1, par: false, pol: 1, I: f4(src.ac), Idc: f4(sg * src.dc) });
   const W = [];
   if (pp) {

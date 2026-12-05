@@ -98,9 +98,10 @@ const SCHEM = (() => {
       parts.push(T.svg); gridIn(T.T.g1, 40, TR('Input'), 0);
       parts.push(wire([T.T.p, [T.T.p[0], pTop], [primX, pTop]]), coil(primX, pTop, pBot, 6, 'right'));
       parts.push(wire([[primX, pBot], [primX, BR], [xS, BR]]), supply(xS, BR, 'B+ ' + o.Vb + ' V', 'bp'));
-      if (pent && o.mode === 'ul' && o.x > 0.005) {
-        const ty = pTop + (pBot - pTop) * (1 - o.x), ch = T.T.g2[0] + 22;
-        parts.push(dot([primX, ty]), wire([T.T.g2, [ch, T.T.g2[1]], [ch, ty], [primX, ty]]), lbl(ch + 4, ty - 8, `${TR('UL tap')} ${Math.round(o.x * 100)} %`, 'sm'));
+      if (pent && o.mode === 'ul') {   // at 0 % the tap is the B+ end of the primary: the screen sits on B+
+        const at0 = o.x <= 0.005, ty = pTop + (pBot - pTop) * (at0 ? 1 : 1 - o.x), ch = T.T.g2[0] + 22;
+        parts.push(dot([primX, ty]), wire([T.T.g2, [ch, T.T.g2[1]], [ch, ty], [primX, ty]]), lbl(ch + 4, ty - (at0 ? 22 : 8), `${TR('UL tap')} ${Math.round(o.x * 100)} %`, 'sm'));
+        if (at0) parts.push(lbl(ch + 4, ty - 8, TR('screen → B+'), 'sm'));
       } else if (pent && o.mode === 'pent') vsRail(T.T.g2[0] + 24, T.T.g2[1]), parts.push(wire([T.T.g2, [T.T.g2[0] + 24, T.T.g2[1]]]));
       else if (wind) {
         const wX = coreX2 + 26, wTop = pTop, wBot = pTop + 60, ch = T.T.g2[0] + 24, yo = TR_ + 22;
@@ -118,10 +119,12 @@ const SCHEM = (() => {
       parts.push(wire([TA.T.p, [TA.T.p[0], pTop], [primX, pTop]]), wire([TB.T.p, [xRB, TB.T.p[1]], [xRB, pBot], [primX, pBot]]));
       parts.push(coil(primX, pTop, pMid, 3, 'right'), coil(primX, pMid, pBot, 3, 'right'), dot([primX, pMid]));
       parts.push(wire([[primX, pMid], [chB, pMid], [chB, BR], [xS, BR]]), supply(xS, BR, 'B+ ' + o.Vb + ' V', 'bp'));
-      if (pent && o.mode === 'ul' && o.x > 0.005) {
-        const tyA = pMid - (pMid - pTop) * o.x, tyB = pMid + (pBot - pMid) * o.x, ch = TA.T.g2[0] + 20;
-        parts.push(dot([primX, tyA]), dot([primX, tyB]), wire([TA.T.g2, [ch, TA.T.g2[1]], [ch, tyA], [primX, tyA]]), wire([TB.T.g2, [ch, TB.T.g2[1]], [ch, tyB], [primX, tyB]]));
-        parts.push(lbl(ch + 4, pMid + (kb && !shared ? 26 : 4), `${TR('UL taps')} ${Math.round(o.x * 100)} %`, 'sm'));
+      if (pent && o.mode === 'ul') {   // at 0 % both screens meet on the centre tap, which is B+
+        const at0 = o.x <= 0.005, x = at0 ? 0 : o.x, tyA = pMid - (pMid - pTop) * x, tyB = pMid + (pBot - pMid) * x, ch = TA.T.g2[0] + 20;
+        const chA = at0 && kb && !shared ? ch + 64 : ch;   // at 0 % tube A's screen lead comes down past its own cathode part
+        parts.push(dot([primX, tyA]), dot([primX, tyB]), wire([TA.T.g2, [chA, TA.T.g2[1]], [chA, tyA], [primX, tyA]]), wire([TB.T.g2, [ch, TB.T.g2[1]], [ch, tyB], [primX, tyB]]));
+        if (at0) parts.push(dot([chA, pMid]), lbl(chA + 4, pMid - 8, `${TR('UL taps')} ${Math.round(o.x * 100)} %`, 'sm'), lbl(chA + 4, pMid + 18, TR('screens → B+'), 'sm'));
+        else parts.push(lbl(ch + 4, pMid + (kb && !shared ? 26 : 4), `${TR('UL taps')} ${Math.round(o.x * 100)} %`, 'sm'));
       } else if (pent && o.mode === 'pent') {
         const ch = TA.T.g2[0] + 24;
         parts.push(wire([TA.T.g2, [ch, TA.T.g2[1]]]), wire([TB.T.g2, [ch, TB.T.g2[1]], [ch, TA.T.g2[1]]]), dot([ch, TA.T.g2[1]]));

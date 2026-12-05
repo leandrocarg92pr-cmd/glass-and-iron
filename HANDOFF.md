@@ -1,10 +1,11 @@
 # Handoff (keep under 30 lines; overwrite, do not append)
 Updated 2026-12-05.
 ## State
-- Task 002 (linear pentode two-port, plate and screen rows, usable with screen windings) finished on branch
-  `task-002`, pushed, NOT published and NOT merged to main. See tasks/002-result.md.
-  To do from a chat session: publish index.html to the artifact, write docs/08 to project claude/08-app-features.md,
-  merge task-002 into main, copy the changed source files to Leandro's Source folder.
+- Task 002 (linear pentode two-port, plate and screen rows, usable with screen windings): merged into main
+  (d3cf1ce) and published. See tasks/002-result.md.
+- UL tap at 0 % fix (schem.js, ui.js applyWindings, i18n.js): built, ALL GREEN (48/48), checked by screenshot
+  (SE, PP shared and separate R_k), pushed to main. NOT yet published to the artifact, docs/08 NOT written to
+  project claude/08-app-features.md, source NOT copied to Leandro's Source folder. No check covers it yet.
 - Task 001 (push-pull class AB design card, abui.js) built, tested, published, pushed.
 - Roadmap: docs/11-roadmap.md (= project claude/11-roadmap.md). Next: SE cathode drive
   (driver common cathode OR cathode follower), then interstage transformer design.
