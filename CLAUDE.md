@@ -6,7 +6,7 @@ How we work on this app. Read this first in every new session.
 - **Source:** this repository, in any folder (Claude's sandbox uses `/home/claude/tx` by habit; nothing depends on it). Paths come from `txpaths.py`: never hardcode the repo folder or `/tmp` in a script; use `APP`, `repo()`, `tmp()`, `fr()`.
 - **Live app:** artifact slug `2a0b4204-0a50-4d8a-b75b-61065faaf583` (one self-contained `index.html`).
 - **Copy on Leandro's computer:** `C:\Users\User\Documents\Glass and Iron\Source` (next to the app's own `Sessions` and `Tube library` folders).
-- **Design notes:** the claude.ai project "Tube amp design station", docs `claude/01…08`. Chapter 8 (`docs/08-app-features.md` here) is the app-feature log; update it with every change and write it back to the project.
+- **Design notes:** the claude.ai project "Tube amp design station", docs `claude/01…10`. Chapter 8 (`docs/08-app-features.md` here) is the app-feature log; update it with every change and write it back to the project.
 
 ## Sessions and economy
 Read `HANDOFF.md` at the start and follow `docs/10-workflow.md` (project doc `claude/10-workflow.md`). Suggest a new session as soon as this one has been compacted, has shipped two features, or changes topic after shipping; write `HANDOFF.md` first.
@@ -28,7 +28,7 @@ I18N (i18n.js), SCHEM (schem.js), LIBUI (libui.js), FOM (fomui.js), SPICEUI (spi
 - **In chat:** maths in LaTeX.
 
 ## Ship (build → test → publish)
-1. `./ship.sh` (about 15 min; `./ship.sh quick` for a smoke run), or `python release.py` for failures and a summary only. Both run `release.py` and must end with `ALL GREEN`. Works on Linux and Windows; requirements are in README.md.
+1. `./ship.sh` (about 20 min on Linux, 30 on Windows; `./ship.sh quick` for a smoke run), or `python release.py` for failures and a summary only. Both run `release.py` and must end with `ALL GREEN`. Works on Linux and Windows; requirements are in README.md.
 2. Screenshot what changed (Playwright, `txpaths.APP`, the built `index.html`) and look at it.
 3. Publish: get the artifact's current version, then publish `index.html` with that as the base version and a short label.
 4. Update `docs/08-app-features.md`, write it to the project as `claude/08-app-features.md`.
