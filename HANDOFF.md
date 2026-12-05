@@ -9,6 +9,7 @@ Updated 2026-12-05.
 - Last full runs ALL GREEN, 46 steps: Windows PC ~30 min (ngspice 47); Linux 1146 s (ngspice 42).
 - Many checks only print values: ALL GREEN mostly means no crash, page error or failed assertion.
 - Grid current for A2 agreed in two stages (see roadmap).
+- Note corrections worked and agreed; SE overdrive uses the clipped sine (roadmap, 3b).
 ## Windows notes
 - saved.py takes ~440 s there; release.py gives it 900 s (others 300 s).
 - harvest.py uses Edge on Windows (headless shell crashes on cath/ltp in Spanish) and skips the PP output-transformer

@@ -8,7 +8,7 @@
 ## Then
 - Solid-state parts: BJT/FET two-terminal network for cathode bias; CCS on the long-tailed-pair tail; regulated supplies with MOSFET current limiter (voltages and currents to be asked).
 - Screen follower, pseudo-UL, UL cathode follower.
-- Single-ended asymmetric overdrive (after redoing $P_o$, $\eta$).
+- Single-ended asymmetric overdrive card, clipped-sine waveform (below).
 - Push-pull cathode drive.
 
 ## Item 2: reference equations
@@ -38,7 +38,29 @@ Large signal, A2: needs a tube model with grid current (Ayumi has it; the app's 
 
 The tubes for the cathode-drive default and test case are Claude's choice (not a blocker).
 
-## Corrections to the handwritten notes
-- Upper limit of $\alpha$ is $(B-V_s)/B$ (two pages write $/V_s$).
-- Doubly transformer-coupled page: $\mu_2+1$ in $Z_{in2}$ and $Z_{out}$.
-- SE asymmetric page: the unequal half-sines have mean $\alpha(I_qR_L-B)/\pi$, which a transformer primary cannot hold unless $\zeta=1$.
+## Corrections to the handwritten notes (worked and agreed 2026-12-05)
+1. **Class AB range:** $0\le\alpha\le1-V_s/B$ (two pages divide by $V_s$).
+2. **Doubly transformer-coupled page:** cathode current $i(r_{p2}+\alpha_2^2R_L)=(\mu_2+1)v_k$, so
+   $Z_{in2}=\frac{r_{p2}+\alpha_2^2R_L}{\mu_2+1}$, $Z_{out}=\frac{r_{p2}+(\mu_2+1)r_{p1}/\alpha_1^2}{\alpha_2^2}$.
+3. **SE asymmetric page:** the primary voltage must average $B$, so the load line shifts: $v=B-R_L(i-\bar I)$.
+   Notation $\zeta=B/(I_qR_L)$; powers below in units of $BI_q$; resistive load, fixed or zener bias, ideal knee at 0 V.
+
+### 3a. Idealised half-sines (peaks $\alpha\zeta I_q$ up, $\alpha I_q$ down), $\vartheta=(\zeta+1/\zeta)/2$
+$\bar I/I_q=1+\alpha(\zeta-1)/\pi$, $P_o=\alpha^2[\vartheta/2-2(\vartheta-1)/\pi^2]$, $P_D=\bar I/I_q-P_o$, $\eta=P_oI_q/\bar I$.
+$\zeta=2+\sqrt3$, $\alpha=1$: $P_o$ 0.797, $P_D$ 1.072, $\eta$ 42.7 % (notes: 1.000, 0.637, 61.1 %). Check: tasks/se-halfsine-ref.py.
+
+### 3b. Clipped sine, for the app card: $i=\max(0,I_q+\hat I\sin\omega t)$, $k=\hat I/I_q$
+$k\le1$: $\bar I=I_q$, $P_o=k^2/(2\zeta)$, $P_D=1-P_o$.
+$k>1$, $\varphi=\sin^{-1}(1/k)$: $\bar I/I_q=\frac12+\frac\varphi\pi+\frac{k\cos\varphi}\pi=m_1$,
+$\overline{i^2}/I_q^2=\frac{(\pi+2\varphi)(1+k^2/2)+3k\cos\varphi}{2\pi}=m_2$, $P_o=(m_2-m_1^2)/\zeta$, $P_D=m_1-P_o$, $\eta=P_o/m_1$.
+Full drive (plate reaches 0 V): $\zeta=1+k_{max}-m_1(k_{max})$ for $\zeta>1$; $k_{max}=\zeta$ for $\zeta\le1$.
+Stationary dissipation: $\cos\varphi\,(\zeta+2m_1-1)=k(\pi/2+\varphi)$. It exceeds idle only for $\zeta>4.639$.
+
+| $\zeta$ | $k_{max}$ | $P_o$ | $P_D$ | $\bar I/I_q$ | $\eta$ % | worst $P_D$ |
+|---|---|---|---|---|---|---|
+| 1 | 1 | 0.500 | 0.500 | 1 | 50.0 | 1 (idle) |
+| 2 | 2.304 | 0.820 | 0.483 | 1.304 | 62.9 | 1 (idle) |
+| 3.732 | 4.790 | 1.359 | 0.699 | 2.058 | 66.0 | 1 (idle) |
+| 6 | 8.097 | 2.078 | 1.019 | 3.097 | 67.1 | 1.217 at k = 5.23 |
+
+Closed forms equal numerical integration (tasks/se-clipped-ref.py). Design the transformer core for the DC at drive, $\bar I$, not only $I_q$.
