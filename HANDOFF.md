@@ -5,8 +5,8 @@ Updated 2026-12-05.
   (d3cf1ce) and published. See tasks/002-result.md.
 - UL tap at 0 % fix (schem.js, ui.js applyWindings, i18n.js): built, ALL GREEN (48/48), checked by screenshot
   (SE, PP shared and separate R_k), pushed to main, published (artifact version 1796507764-6696).
-  Still to do from a chat session: write docs/08 to project claude/08-app-features.md (Claude Code has no tool
-  for project docs). Source NOT copied to Leandro's Source folder. No check covers the 0 % case yet.
+  Project doc claude/08-app-features.md is up to date. Source NOT copied to Leandro's Source folder.
+  No check covers the 0 % case yet.
 - Task 001 (push-pull class AB design card, abui.js) built, tested, published, pushed.
 - Roadmap: docs/11-roadmap.md (= project claude/11-roadmap.md). Next: SE cathode drive
   (driver common cathode OR cathode follower), then interstage transformer design.
