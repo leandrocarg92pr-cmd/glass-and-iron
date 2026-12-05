@@ -8,6 +8,9 @@ How we work on this app. Read this first in every new session.
 - **Copy on Leandro's computer:** `C:\Users\User\Documents\Glass and Iron\Source` (next to the app's own `Sessions` and `Tube library` folders).
 - **Design notes:** the claude.ai project "Tube amp design station", docs `claude/01…08`. Chapter 8 (`docs/08-app-features.md` here) is the app-feature log; update it with every change and write it back to the project.
 
+## Sessions and economy
+Read `HANDOFF.md` at the start and follow `docs/10-workflow.md` (project doc `claude/10-workflow.md`). Suggest a new session as soon as this one has been compacted, has shipped two features, or changes topic after shipping; write `HANDOFF.md` first.
+
 ## Build
 `python3 build.py` splices the parts into `index.html` at markers in `shell.html`:
 ENGINE (engine.js), TUBE (tube.js), TEMPLATES (templates.js), MANUAL (manual.js), MANUALES (manual_es.js), UI (ui.js), and inside ui.js:
