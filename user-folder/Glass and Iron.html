@@ -224,7 +224,7 @@ table.res.olim td{text-align:left;vertical-align:middle}table.res.olim tr.off td
 table.res.olim{width:auto;min-width:min(100%,46em)}.olim input[data-ov]{width:6.5em;min-height:36px;display:inline-block}.olim select{min-height:36px;width:auto}.olim .chk,.oax .chk{display:inline-flex;flex-direction:row;align-items:center;gap:8px;min-height:36px;margin:0;color:var(--ink)}.olim tr.off .chk{color:var(--mute)}.olim input[type=checkbox],.oax input[type=checkbox]{margin:0;flex:none}.ov{white-space:nowrap}.ou{margin-left:6px;color:var(--mute)}
 .ook,.obad{position:relative;font-weight:700}.ook{color:var(--okt)}.obad{color:var(--rdt)}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .ogoal{padding:10px 0 0;gap:8px;flex-wrap:wrap;align-items:center}.ogoal select{min-height:36px;width:auto;display:inline-block}.ogoal label{display:flex;flex-direction:row;flex-wrap:wrap;gap:8px;align-items:center}
-.ospace{padding-top:12px}.ospace h3{margin:0 0 6px;font-size:1em}.oax{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;min-height:40px}.oax>.chk{min-width:13em}.oax input[data-otxt]{width:10em;min-height:36px;display:inline-block}table.res.ores td:has(.obuild){text-align:left}
+.orec{padding:2px 0 8px}.orec h3{margin:6px 0;font-size:1em}.orec .row{padding:0}.orec #oOwn{margin-left:12px;border-style:dashed}.orec .orun{margin-top:8px}.orec .orun[hidden]{display:none}.orec .btn[aria-pressed=true]{border-color:var(--acct);color:var(--acct);box-shadow:inset 0 0 0 1px var(--acct);font-weight:600}.orec .note{margin:6px 0 0}.ospace{padding-top:12px}.ospace h3{margin:0 0 6px;font-size:1em}.oax{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;min-height:40px}.oax>.chk{min-width:13em}.oax input[data-otxt]{width:10em;min-height:36px;display:inline-block}table.res.ores td:has(.obuild){text-align:left}
 .osum{font-weight:600;margin:12px 0 4px}table.res.ores .obuild{font-size:.9em}table.res.ores .omiss{display:block;min-width:16em;white-space:normal;text-align:left;color:var(--rdt)}table.res.olims{margin-top:10px}
 .onow{display:none}
 @media(max-width:600px){table.res.olim,table.res.olim tbody{display:block;width:100%;min-width:0}table.res.olim tr{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--rule)}table.res.olim tr:first-child{display:none}table.res.olim td{border:0;padding:0;white-space:nowrap}table.res.olim td:first-child{grid-area:1/1/2/3;white-space:normal}table.res.olim td.num{grid-area:1/3;justify-self:end}table.res.olim td:nth-child(2){grid-area:2/1}table.res.olim td.ov{grid-area:2/2/3/4}.olim input[data-ov]{width:5em}.onow{display:inline;color:var(--mute)}.ou{margin-left:4px}.oax>.chk{min-width:100%}}
@@ -1917,6 +1917,7 @@ const MANUAL_HTML = `
 <li><b>Material</b>: J<sub>s</sub>, permeability, loss and your usable flux limit B<sub>lim</sub>. The AC flux and the peak flux are set as percentages of B<sub>lim</sub>, so changing material keeps the same margin.</li>
 <li><b>Turns</b>: the larger of the flux rule and the f<sub>L</sub> rule. For push-pull output transformers the flux rule almost always wins.</li>
 <li><b>Core</b>: in the <b>Optimization</b> section, "Find the lightest core" or "Find the smallest core" (outside volume), across the ticked materials, sizes and stacks, designed as specified; or "Compare cores and materials" (weight or volume against bass, with losses, efficiency, inductance and low-level THD).</li>
+<li><b>Recipes</b> (top of the combined search): one click fills in the limits and the aim and runs the search. Output transformers: Guitar amp (lightest, 70 Hz to 10 kHz, 85 % efficiency), Hi-fi bandwidth (lightest, 20 Hz to 40 kHz, at most 1 dB peaking), 92 % efficiency (lightest), Low distortion (lowest THD at full power within 1.5 times the present weight), Smallest box (85 % efficiency). Power transformers: Lightest (85 % efficiency, 10 % regulation), Stiff supply and Cool running (lowest regulation or temperature rise within 1.5 times the present weight), Smallest box (85 % efficiency). What the search may change is left as you set it, every limit stays editable, and "Back to my own limits" returns the ones you had.</li>
 <li><b>Combined search</b> (same section): tick the limits the design must meet (weight, volume, efficiency, temperature rise, the −3 dB corners, HF peaking, insertion loss, damping factor, inductances, THD; for power transformers regulation and no-load current), set each as at most or at least, and choose the one figure to make lowest or highest. One button then tries core material, size and stack, interleaving (build orders with different numbers of sections), flux density and current density; untick whatever must stay as it is. Window fill, peak flux and ΔT<sub>max</sub> are always enforced. "Use" applies a row, and the design before it can be restored. If nothing meets every limit, the closest designs are listed with what each misses, and a table shows how many designs met each limit and the best value seen, which tells you which limit to relax. For a bandwidth window, tick both −3 dB rows and set their directions.</li>
 <li><b>Diagnostics</b>: the card at the top of the design section (button in the section bar) grades the result against good practice and flags inputs that make no sense.</li>
 <li><b>Gap</b> (single-ended): Auto gives the most inductance that keeps B<sub>dc</sub> + B<sub>ac</sub> under the peak limit.</li>
@@ -2160,6 +2161,7 @@ const MANUAL_HTML_ES = `
 <li><b>Material</b>: J_s, permeabilidad, pérdidas y tu límite de flujo utilizable B_lim. El flujo de CA y el flujo pico se fijan como porcentajes de B_lim, así que cambiar de material mantiene el mismo margen.</li>
 <li><b>Espiras</b>: el mayor entre la regla de flujo y la regla de f_L. Para transformadores de salida push-pull casi siempre gana la regla de flujo.</li>
 <li><b>Núcleo</b>: en la sección <b>Optimización</b>, «Buscar el núcleo más liviano» o «Buscar el más pequeño» (volumen exterior), entre los materiales, tamaños y apilados marcados, diseñados como se especifica; o «Comparar núcleos y materiales» (peso o volumen frente a graves, con pérdidas, rendimiento, inductancia y DAT a bajo nivel).</li>
+<li><b>Recetas</b> (arriba en la búsqueda combinada): un clic rellena los límites y el objetivo y ejecuta la búsqueda. Transformadores de salida: Amplificador de guitarra (el más liviano, 70 Hz a 10 kHz, 85 % de rendimiento), Banda de alta fidelidad (el más liviano, 20 Hz a 40 kHz, realce de hasta 1 dB), 92 % de rendimiento (el más liviano), Baja distorsión (menor DAT a plena potencia con hasta 1,5 veces el peso actual), Menor volumen (85 % de rendimiento). Transformadores de alimentación: El más liviano (85 % de rendimiento, 10 % de regulación), Fuente firme y Trabajo en frío (menor regulación o calentamiento con hasta 1,5 veces el peso actual), Menor volumen (85 % de rendimiento). Lo que la búsqueda puede cambiar queda como lo dejaste, todos los límites se pueden editar y «Volver a mis límites» recupera los que tenías.</li>
 <li><b>Búsqueda combinada</b> (misma sección): marca los límites que el diseño debe cumplir (peso, volumen, rendimiento, aumento de temperatura, las frecuencias a −3 dB, pico de AF, pérdida de inserción, factor de amortiguamiento, inductancias, DAT; en transformadores de alimentación, regulación y corriente en vacío), fija cada uno como máximo o mínimo y elige la única magnitud que quieres hacer mínima o máxima. Un solo botón prueba material, tamaño y apilado, intercalado (órdenes de bobinado con distinto número de secciones), densidad de flujo y densidad de corriente; desmarca lo que deba quedar como está. El llenado de ventana, el flujo pico y ΔT<sub>max</sub> se exigen siempre. «Usar» aplica una fila, y se puede recuperar el diseño anterior. Si nada cumple todos los límites, se listan los diseños más cercanos con lo que le falta a cada uno, y una tabla muestra cuántos diseños cumplieron cada límite y el mejor valor visto, lo que indica qué límite relajar. Para una ventana de ancho de banda, marca las dos filas de −3 dB y ajusta sus sentidos.</li>
 <li><b>Diagnóstico</b>: la tarjeta al inicio de la sección de diseño (botón en la barra de sección) califica el resultado frente a la buena práctica y señala entradas sin sentido.</li>
 <li><b>Entrehierro</b> (single-ended): Auto da la mayor inductancia que mantiene B_dc + B_ac bajo el límite pico.</li>
@@ -3265,6 +3267,26 @@ Object.assign(I18N.es, {
 "B peak, % of B_lim": "B pico, % de B_lim",
 "turns are typed by hand, so flux cannot vary": "las espiras se escriben a mano, así que el flujo no puede variar",
 "wire sizes are typed by hand": "los diámetros de hilo se escriben a mano",
+"Recipes": "Recetas",
+"Guitar amp": "Amplificador de guitarra",
+"Hi-fi bandwidth": "Banda de alta fidelidad",
+"⟨n⟩ % efficiency": "⟨n⟩ % de rendimiento",
+"Low distortion": "Baja distorsión",
+"Smallest box": "Menor volumen",
+"Lightest": "El más liviano",
+"Stiff supply": "Fuente firme",
+"Cool running": "Trabajo en frío",
+"Back to my own limits": "Volver a mis límites",
+"See the results": "Ver los resultados",
+"A recipe fills in the limits and the goal below and runs the search. What the search may change stays as you set it.": "Una receta rellena los límites y el objetivo de abajo y ejecuta la búsqueda. Lo que la búsqueda puede cambiar queda como lo dejaste.",
+"The lightest transformer that passes ⟨n⟩ Hz to ⟨n⟩ kHz (⟨n⟩ dB) at ⟨n⟩ % efficiency or better.": "El transformador más liviano que pasa de ⟨n⟩ Hz a ⟨n⟩ kHz (⟨n⟩ dB) con ⟨n⟩ % de rendimiento o más.",
+"The lightest transformer that passes ⟨n⟩ Hz to ⟨n⟩ kHz (⟨n⟩ dB) with no more than ⟨n⟩ dB of peaking.": "El transformador más liviano que pasa de ⟨n⟩ Hz a ⟨n⟩ kHz (⟨n⟩ dB) con no más de ⟨n⟩ dB de realce.",
+"The lightest transformer with ⟨n⟩ % efficiency or better.": "El transformador más liviano con ⟨n⟩ % de rendimiento o más.",
+"The lowest THD at full power, weighing at most ⟨n⟩ times the design in view, at ⟨n⟩ % efficiency or better.": "La menor DAT a plena potencia, con un peso de hasta ⟨n⟩ veces el diseño en pantalla y ⟨n⟩ % de rendimiento o más.",
+"The smallest outside volume with ⟨n⟩ % efficiency or better.": "El menor volumen exterior con ⟨n⟩ % de rendimiento o más.",
+"The lightest transformer with ⟨n⟩ % efficiency or better and ⟨n⟩ % regulation or better.": "El transformador más liviano con ⟨n⟩ % de rendimiento o más y ⟨n⟩ % de regulación o mejor.",
+"The lowest regulation, weighing at most ⟨n⟩ times the design in view.": "La menor regulación, con un peso de hasta ⟨n⟩ veces el diseño en pantalla.",
+"The lowest temperature rise, weighing at most ⟨n⟩ times the design in view.": "El menor calentamiento, con un peso de hasta ⟨n⟩ veces el diseño en pantalla.",
 "Run combined search": "Ejecutar búsqueda combinada",
 "Stop": "Detener",
 "Restore the design from before Use": "Recuperar el diseño anterior a Usar",
@@ -7006,6 +7028,50 @@ const OPT_M = [
   { k: 'reg', n: 'Worst regulation', u: '%', app: 'PT', op: '<=', d: 1, def: () => 10, get: r => Math.max(...r.reg.filter(Boolean).map(g => g.reg)) },
   { k: 'i0', n: 'No-load current', u: 'mA', app: 'PT', op: '<=', d: 1, def: v => Math.ceil(v), get: r => 1000 * Math.hypot(r.wave.rms, r.Pcore / r.Vp) }
 ];
+// recipes: one click fills in the limits and the goal, then runs the search; `now` limits are scaled from the design in view
+const optNow = (r, k, x) => { const m = OPT_M.find(q => q.k === k), v = r ? optVal(m, r, S) : NaN; return isFinite(v) && v > 0 ? m.def(x * v) : null; };
+const OPT_R = [
+  { k: 'guitar', app: 'OPT', n: 'Guitar amp', goal: 'mass', d: 'The lightest transformer that passes 70 Hz to 10 kHz (−3 dB) at 85 % efficiency or better.', lim: () => [['fL', '<=', 70], ['fH', '>=', 10], ['eff', '>=', 85]] },
+  { k: 'hifi', app: 'OPT', n: 'Hi-fi bandwidth', goal: 'mass', d: 'The lightest transformer that passes 20 Hz to 40 kHz (−3 dB) with no more than 1 dB of peaking.', lim: () => [['fL', '<=', 20], ['fH', '>=', 40], ['peak', '<=', 1]] },
+  { k: 'eff', app: 'OPT', n: '92 % efficiency', goal: 'mass', d: 'The lightest transformer with 92 % efficiency or better.', lim: () => [['eff', '>=', 92]] },
+  { k: 'thd', app: 'OPT', n: 'Low distortion', goal: 'thdP', d: 'The lowest THD at full power, weighing at most 1.5 times the design in view, at 85 % efficiency or better.', lim: r => [['mass', '<=', optNow(r, 'mass', 1.5)], ['eff', '>=', 85]] },
+  { k: 'small', app: 'OPT', n: 'Smallest box', goal: 'vol', d: 'The smallest outside volume with 85 % efficiency or better.', lim: () => [['eff', '>=', 85]] },
+  { k: 'light', app: 'PT', n: 'Lightest', goal: 'mass', d: 'The lightest transformer with 85 % efficiency or better and 10 % regulation or better.', lim: () => [['eff', '>=', 85], ['reg', '<=', 10]] },
+  { k: 'stiff', app: 'PT', n: 'Stiff supply', goal: 'reg', d: 'The lowest regulation, weighing at most 1.5 times the design in view.', lim: r => [['mass', '<=', optNow(r, 'mass', 1.5)]] },
+  { k: 'cool', app: 'PT', n: 'Cool running', goal: 'dT', d: 'The lowest temperature rise, weighing at most 1.5 times the design in view.', lim: r => [['mass', '<=', optNow(r, 'mass', 1.5)]] },
+  { k: 'ptsmall', app: 'PT', n: 'Smallest box', goal: 'vol', d: 'The smallest outside volume with 85 % efficiency or better.', lim: () => [['eff', '>=', 85]] }
+];
+const optRecipes = () => OPT_R.filter(x => x.app === S.app);
+const optSig = o => JSON.stringify([optMetrics().filter(m => o.lim[m.k].on).map(m => [m.k, o.lim[m.k].op, +o.lim[m.k].v]), o.goal, o.dir]);
+const optActive = () => { const o = S.opt; return o.rec && o.recSig === optSig(o) ? optRecipes().find(x => x.k === o.rec) : null; };
+function optRecipe(k) {
+  const x = optRecipes().find(q => q.k === k); if (!x || optBusy) return;
+  const o = ensureOpt(lastDesign), set = x.lim(lastDesign).filter(l => l[2] != null);
+  if (!optActive()) o.own = { app: S.app, v: JSON.stringify([o.lim, o.goal, o.dir]) };   // what you had typed, so it can be put back
+  optMetrics().forEach(m => o.lim[m.k].on = false);
+  set.forEach(([m, op, v]) => o.lim[m] = { on: true, op, v });
+  o.goal = x.goal; o.dir = 'min'; o.rec = k; o.recSig = optSig(o);
+  renderOpt(lastDesign); save(); optRun();
+  const b = document.querySelector(`[data-orec="${k}"]`); if (b) { b.focus({ preventScroll: true }); }
+}
+function optOwn() {
+  const o = S.opt; if (!o.own || o.own.app !== S.app || optBusy) return;
+  [o.lim, o.goal, o.dir] = JSON.parse(o.own.v); delete o.own; delete o.rec; delete o.recSig; renderOpt(lastDesign); save();
+}
+const optRecipeNote = () => { const x = optActive(); return x ? x.d : 'A recipe fills in the limits and the goal below and runs the search. What the search may change stays as you set it.'; };
+function recipeHTML() {
+  const act = optActive(), o = S.opt;
+  return `<div class="orec" role="group" aria-label="Recipes"><h3>Recipes</h3><div class="row">${optRecipes().map(x => `<button class="btn" data-orec="${x.k}" aria-pressed="${act === x}" ${optBusy ? 'disabled' : ''}>${x.n}</button>`).join('')}` +
+    `<button class="btn" id="oOwn" ${act && o.own && o.own.app === S.app ? '' : 'hidden'}>Back to my own limits</button></div><p class="note" id="oRecNote">${optRecipeNote()}</p>` +
+    `<div class="row orun" id="oRecRun" ${act && (optBusy || optRes) ? '' : 'hidden'}><button class="btn" id="oSee" ${optBusy ? 'hidden' : ''}>See the results</button><button class="btn" id="oStopR" ${optBusy ? '' : 'hidden'}>Stop</button><span class="note" id="oRecProg" role="status"></span></div></div>`;
+}
+function recipeRefresh() {
+  const act = optActive(), o = S.opt;
+  document.querySelectorAll('[data-orec]').forEach(b => { b.setAttribute('aria-pressed', !!act && act.k === b.dataset.orec); b.disabled = optBusy; });
+  const own = $('#oOwn'); if (own) { own.hidden = !(act && o.own && o.own.app === S.app); own.disabled = optBusy; }
+  const run = $('#oRecRun'); if (run) { run.hidden = !(act && (optBusy || optRes)); $('#oSee').hidden = optBusy; $('#oStopR').hidden = !optBusy; if (!optBusy) $('#oRecProg').textContent = ''; }
+  const n = $('#oRecNote'); if (n) { const t = TR(optRecipeNote()); if (n.textContent !== t) n.textContent = t; }
+}
 const optLow = n => /^.[A-Z0-9]/.test(n) ? n : n[0].toLowerCase() + n.slice(1);
 const optMetrics = () => OPT_M.filter(m => !m.app || m.app === S.app);
 const optFmt = (m, v) => v == null || Number.isNaN(v) ? '—' : v === Infinity ? TR('saturates') : m.k === 'fL' && v < 1 ? '< 1' : m.k === 'fH' && v >= 2000 ? '> 2000' : v >= 1e5 ? v.toExponential(2) : fx(v, v >= 100 ? 0 : m.d);
@@ -7154,6 +7220,7 @@ function optRun(done) {
     while (!end && !optStop && performance.now() - t0 < 40) end = it.next().done;
     if (S.app !== baseS.app || S.core !== baseS.core || S.topo !== baseS.topo) { optBusy = false; optShow(); return; }   // the design in view changed: drop the search
     const m = $('#optMsg'); if (m) m.textContent = `Searching… core ${Math.min(ji + 1, jobs.length)} of ${jobs.length}, ${tried} designs tried, ${nPass} meet the limits.`;
+    const rp = $('#oRecProg'); if (rp && m) rp.textContent = m.textContent;
     if (end || optStop) return finish();
     setTimeout(step, 0);
   };
@@ -7202,13 +7269,14 @@ function combinedHTML(r) {
     axis('flux', 'Flux density', `<input data-otxt="flux" aria-label="Flux values, percent of B_lim" value="${esc(o.flux === undefined || o.flux === '' ? optFluxDef() : o.flux)}" autocomplete="off"><span class="note">${S.app === 'OPT' ? 'B_ac' : 'B peak'}, % of B_lim</span>`, sp.manual ? 'turns are typed by hand, so flux cannot vary' : '') +
     axis('J', 'Current density', `<input data-otxt="J" aria-label="Current density values, A per square millimetre" value="${esc(o.J === undefined || o.J === '' ? optJDef() : o.J)}" autocomplete="off"><span class="note">A/mm²</span>`, el.wireAuto ? '' : 'wire sizes are typed by hand') + `</div>`;
   return `<p class="note">Tick what the design must meet, choose what to aim for, and run one search over every combination. Every design must also fit the window (${el.fill} % fill) and stay within the peak flux and ΔT limits (${el.dTmax} °C).</p>` +
-    `<div class="scroll"><table class="res olim"><tr><th>Must meet</th><th>Direction</th><th>Limit</th><th>This design</th></tr>${rows}</table></div>` + goal + space +
+    recipeHTML() + `<div class="scroll"><table class="res olim"><tr><th>Must meet</th><th>Direction</th><th>Limit</th><th>This design</th></tr>${rows}</table></div>` + goal + space +
     `<div class="row" style="padding:10px 0 0"><button class="btn pri" id="oRun">Run combined search</button><button class="btn" id="oStop" hidden>Stop</button>${optPrev && optPrev.core === S.core && optPrev.app === S.app ? '<button class="btn" id="oUndo">Restore the design from before Use</button>' : ''}<span class="note" id="optMsg">${optCountText()}</span></div><div id="optBox">${optResultsHTML()}</div>`;
 }
 function optShow() {
   const box = $('#optBox'); if (box) box.innerHTML = optResultsHTML();
   const run = $('#oRun'), stop = $('#oStop'); if (run) run.disabled = optBusy; if (stop) stop.hidden = !optBusy;
   const m = $('#optMsg'); if (m && !optBusy) m.textContent = optCountText();
+  recipeRefresh();
 }
 function renderOpt(r) {
   const el = $('#grpOpt'); if (!el) return;
@@ -7251,8 +7319,11 @@ $('#grpOpt').addEventListener('change', e => {
 });
 $('#grpOpt').addEventListener('click', e => {
   if (e.target.id === 'oRun') optRun();
-  if (e.target.id === 'oStop') optStop = true;
+  if (e.target.id === 'oStop' || e.target.id === 'oStopR') optStop = true;
+  if (e.target.id === 'oSee') $('#oRun').closest('.row').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   if (e.target.id === 'oUndo') optUndo();
+  if (e.target.id === 'oOwn') optOwn();
+  const rec = e.target.closest && e.target.closest('[data-orec]'); if (rec) optRecipe(rec.dataset.orec);
   const u = e.target.closest && e.target.closest('[data-ouse]'); if (u) optUse(+u.dataset.ouse);
 });
 

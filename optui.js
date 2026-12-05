@@ -22,6 +22,50 @@ const OPT_M = [
   { k: 'reg', n: 'Worst regulation', u: '%', app: 'PT', op: '<=', d: 1, def: () => 10, get: r => Math.max(...r.reg.filter(Boolean).map(g => g.reg)) },
   { k: 'i0', n: 'No-load current', u: 'mA', app: 'PT', op: '<=', d: 1, def: v => Math.ceil(v), get: r => 1000 * Math.hypot(r.wave.rms, r.Pcore / r.Vp) }
 ];
+// recipes: one click fills in the limits and the goal, then runs the search; `now` limits are scaled from the design in view
+const optNow = (r, k, x) => { const m = OPT_M.find(q => q.k === k), v = r ? optVal(m, r, S) : NaN; return isFinite(v) && v > 0 ? m.def(x * v) : null; };
+const OPT_R = [
+  { k: 'guitar', app: 'OPT', n: 'Guitar amp', goal: 'mass', d: 'The lightest transformer that passes 70 Hz to 10 kHz (−3 dB) at 85 % efficiency or better.', lim: () => [['fL', '<=', 70], ['fH', '>=', 10], ['eff', '>=', 85]] },
+  { k: 'hifi', app: 'OPT', n: 'Hi-fi bandwidth', goal: 'mass', d: 'The lightest transformer that passes 20 Hz to 40 kHz (−3 dB) with no more than 1 dB of peaking.', lim: () => [['fL', '<=', 20], ['fH', '>=', 40], ['peak', '<=', 1]] },
+  { k: 'eff', app: 'OPT', n: '92 % efficiency', goal: 'mass', d: 'The lightest transformer with 92 % efficiency or better.', lim: () => [['eff', '>=', 92]] },
+  { k: 'thd', app: 'OPT', n: 'Low distortion', goal: 'thdP', d: 'The lowest THD at full power, weighing at most 1.5 times the design in view, at 85 % efficiency or better.', lim: r => [['mass', '<=', optNow(r, 'mass', 1.5)], ['eff', '>=', 85]] },
+  { k: 'small', app: 'OPT', n: 'Smallest box', goal: 'vol', d: 'The smallest outside volume with 85 % efficiency or better.', lim: () => [['eff', '>=', 85]] },
+  { k: 'light', app: 'PT', n: 'Lightest', goal: 'mass', d: 'The lightest transformer with 85 % efficiency or better and 10 % regulation or better.', lim: () => [['eff', '>=', 85], ['reg', '<=', 10]] },
+  { k: 'stiff', app: 'PT', n: 'Stiff supply', goal: 'reg', d: 'The lowest regulation, weighing at most 1.5 times the design in view.', lim: r => [['mass', '<=', optNow(r, 'mass', 1.5)]] },
+  { k: 'cool', app: 'PT', n: 'Cool running', goal: 'dT', d: 'The lowest temperature rise, weighing at most 1.5 times the design in view.', lim: r => [['mass', '<=', optNow(r, 'mass', 1.5)]] },
+  { k: 'ptsmall', app: 'PT', n: 'Smallest box', goal: 'vol', d: 'The smallest outside volume with 85 % efficiency or better.', lim: () => [['eff', '>=', 85]] }
+];
+const optRecipes = () => OPT_R.filter(x => x.app === S.app);
+const optSig = o => JSON.stringify([optMetrics().filter(m => o.lim[m.k].on).map(m => [m.k, o.lim[m.k].op, +o.lim[m.k].v]), o.goal, o.dir]);
+const optActive = () => { const o = S.opt; return o.rec && o.recSig === optSig(o) ? optRecipes().find(x => x.k === o.rec) : null; };
+function optRecipe(k) {
+  const x = optRecipes().find(q => q.k === k); if (!x || optBusy) return;
+  const o = ensureOpt(lastDesign), set = x.lim(lastDesign).filter(l => l[2] != null);
+  if (!optActive()) o.own = { app: S.app, v: JSON.stringify([o.lim, o.goal, o.dir]) };   // what you had typed, so it can be put back
+  optMetrics().forEach(m => o.lim[m.k].on = false);
+  set.forEach(([m, op, v]) => o.lim[m] = { on: true, op, v });
+  o.goal = x.goal; o.dir = 'min'; o.rec = k; o.recSig = optSig(o);
+  renderOpt(lastDesign); save(); optRun();
+  const b = document.querySelector(`[data-orec="${k}"]`); if (b) { b.focus({ preventScroll: true }); }
+}
+function optOwn() {
+  const o = S.opt; if (!o.own || o.own.app !== S.app || optBusy) return;
+  [o.lim, o.goal, o.dir] = JSON.parse(o.own.v); delete o.own; delete o.rec; delete o.recSig; renderOpt(lastDesign); save();
+}
+const optRecipeNote = () => { const x = optActive(); return x ? x.d : 'A recipe fills in the limits and the goal below and runs the search. What the search may change stays as you set it.'; };
+function recipeHTML() {
+  const act = optActive(), o = S.opt;
+  return `<div class="orec" role="group" aria-label="Recipes"><h3>Recipes</h3><div class="row">${optRecipes().map(x => `<button class="btn" data-orec="${x.k}" aria-pressed="${act === x}" ${optBusy ? 'disabled' : ''}>${x.n}</button>`).join('')}` +
+    `<button class="btn" id="oOwn" ${act && o.own && o.own.app === S.app ? '' : 'hidden'}>Back to my own limits</button></div><p class="note" id="oRecNote">${optRecipeNote()}</p>` +
+    `<div class="row orun" id="oRecRun" ${act && (optBusy || optRes) ? '' : 'hidden'}><button class="btn" id="oSee" ${optBusy ? 'hidden' : ''}>See the results</button><button class="btn" id="oStopR" ${optBusy ? '' : 'hidden'}>Stop</button><span class="note" id="oRecProg" role="status"></span></div></div>`;
+}
+function recipeRefresh() {
+  const act = optActive(), o = S.opt;
+  document.querySelectorAll('[data-orec]').forEach(b => { b.setAttribute('aria-pressed', !!act && act.k === b.dataset.orec); b.disabled = optBusy; });
+  const own = $('#oOwn'); if (own) { own.hidden = !(act && o.own && o.own.app === S.app); own.disabled = optBusy; }
+  const run = $('#oRecRun'); if (run) { run.hidden = !(act && (optBusy || optRes)); $('#oSee').hidden = optBusy; $('#oStopR').hidden = !optBusy; if (!optBusy) $('#oRecProg').textContent = ''; }
+  const n = $('#oRecNote'); if (n) { const t = TR(optRecipeNote()); if (n.textContent !== t) n.textContent = t; }
+}
 const optLow = n => /^.[A-Z0-9]/.test(n) ? n : n[0].toLowerCase() + n.slice(1);
 const optMetrics = () => OPT_M.filter(m => !m.app || m.app === S.app);
 const optFmt = (m, v) => v == null || Number.isNaN(v) ? '—' : v === Infinity ? TR('saturates') : m.k === 'fL' && v < 1 ? '< 1' : m.k === 'fH' && v >= 2000 ? '> 2000' : v >= 1e5 ? v.toExponential(2) : fx(v, v >= 100 ? 0 : m.d);
@@ -170,6 +214,7 @@ function optRun(done) {
     while (!end && !optStop && performance.now() - t0 < 40) end = it.next().done;
     if (S.app !== baseS.app || S.core !== baseS.core || S.topo !== baseS.topo) { optBusy = false; optShow(); return; }   // the design in view changed: drop the search
     const m = $('#optMsg'); if (m) m.textContent = `Searching… core ${Math.min(ji + 1, jobs.length)} of ${jobs.length}, ${tried} designs tried, ${nPass} meet the limits.`;
+    const rp = $('#oRecProg'); if (rp && m) rp.textContent = m.textContent;
     if (end || optStop) return finish();
     setTimeout(step, 0);
   };
@@ -218,13 +263,14 @@ function combinedHTML(r) {
     axis('flux', 'Flux density', `<input data-otxt="flux" aria-label="Flux values, percent of B_lim" value="${esc(o.flux === undefined || o.flux === '' ? optFluxDef() : o.flux)}" autocomplete="off"><span class="note">${S.app === 'OPT' ? 'B_ac' : 'B peak'}, % of B_lim</span>`, sp.manual ? 'turns are typed by hand, so flux cannot vary' : '') +
     axis('J', 'Current density', `<input data-otxt="J" aria-label="Current density values, A per square millimetre" value="${esc(o.J === undefined || o.J === '' ? optJDef() : o.J)}" autocomplete="off"><span class="note">A/mm²</span>`, el.wireAuto ? '' : 'wire sizes are typed by hand') + `</div>`;
   return `<p class="note">Tick what the design must meet, choose what to aim for, and run one search over every combination. Every design must also fit the window (${el.fill} % fill) and stay within the peak flux and ΔT limits (${el.dTmax} °C).</p>` +
-    `<div class="scroll"><table class="res olim"><tr><th>Must meet</th><th>Direction</th><th>Limit</th><th>This design</th></tr>${rows}</table></div>` + goal + space +
+    recipeHTML() + `<div class="scroll"><table class="res olim"><tr><th>Must meet</th><th>Direction</th><th>Limit</th><th>This design</th></tr>${rows}</table></div>` + goal + space +
     `<div class="row" style="padding:10px 0 0"><button class="btn pri" id="oRun">Run combined search</button><button class="btn" id="oStop" hidden>Stop</button>${optPrev && optPrev.core === S.core && optPrev.app === S.app ? '<button class="btn" id="oUndo">Restore the design from before Use</button>' : ''}<span class="note" id="optMsg">${optCountText()}</span></div><div id="optBox">${optResultsHTML()}</div>`;
 }
 function optShow() {
   const box = $('#optBox'); if (box) box.innerHTML = optResultsHTML();
   const run = $('#oRun'), stop = $('#oStop'); if (run) run.disabled = optBusy; if (stop) stop.hidden = !optBusy;
   const m = $('#optMsg'); if (m && !optBusy) m.textContent = optCountText();
+  recipeRefresh();
 }
 function renderOpt(r) {
   const el = $('#grpOpt'); if (!el) return;
@@ -267,7 +313,10 @@ $('#grpOpt').addEventListener('change', e => {
 });
 $('#grpOpt').addEventListener('click', e => {
   if (e.target.id === 'oRun') optRun();
-  if (e.target.id === 'oStop') optStop = true;
+  if (e.target.id === 'oStop' || e.target.id === 'oStopR') optStop = true;
+  if (e.target.id === 'oSee') $('#oRun').closest('.row').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   if (e.target.id === 'oUndo') optUndo();
+  if (e.target.id === 'oOwn') optOwn();
+  const rec = e.target.closest && e.target.closest('[data-orec]'); if (rec) optRecipe(rec.dataset.orec);
   const u = e.target.closest && e.target.closest('[data-ouse]'); if (u) optUse(+u.dataset.ouse);
 });
