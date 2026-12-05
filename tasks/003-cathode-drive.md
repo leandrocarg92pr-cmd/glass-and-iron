@@ -1,5 +1,5 @@
 # Task 003: single-ended cathode drive, operating points and small signal
-Do not start until docs/12-notation.md is marked APPROVED. Notation below follows it.
+Notation follows docs/12-notation.md (approved 2026-12-05).
 
 ## Part A: notation and two small fixes (separate commit)
 - Apply docs/12-notation.md to every displayed symbol: class AB card, manual (both languages), Spanish keys,

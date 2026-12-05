@@ -3,15 +3,15 @@ Updated 2026-12-05.
 ## State
 - Task 002 (linear pentode two-port, plate and screen rows, usable with screen windings): merged into main
   (d3cf1ce) and published. See tasks/002-result.md.
-- UL tap at 0 % fix (schem.js, ui.js applyWindings, i18n.js): built, ALL GREEN (48/48), checked by screenshot
-  (SE, PP shared and separate R_k), pushed to main, published (artifact version 1796507764-6696).
-  Project doc claude/08-app-features.md is up to date. Source NOT copied to Leandro's Source folder.
-  No check covers the 0 % case yet.
-- Task 001 (push-pull class AB design card, abui.js) built, tested, published, pushed.
+- UL tap 0 % fix: ALL GREEN, pushed, published (version 1796507764-6696), project doc 08 up to date.
+  Source NOT copied to Leandro's Source folder. Task 001 (class AB card) done and published.
 - Roadmap: docs/11-roadmap.md (= project claude/11-roadmap.md). Next: SE cathode drive
   (driver common cathode OR cathode follower), then interstage transformer design.
 - Many checks only print values: ALL GREEN mostly means no crash, page error or failed assertion.
 - Grid current for A2 agreed in two stages (see roadmap). SE overdrive uses the clipped sine (roadmap, 3b).
+- Notation registry docs/12-notation.md approved (one symbol, one meaning; report new clashes to Leandro).
+- tasks/003-cathode-drive.md (notation rename, two small fixes, SE cathode drive small signal): ready for
+  Claude Code. When done, chat: "check task 003", publish if needed, write project docs 08, 11, 12.
 ## Windows notes
 - saved.py takes ~440 s there; release.py gives it 900 s (others 300 s).
 - harvest.py uses Edge on Windows (headless shell crashes on cath/ltp in Spanish) and skips the PP output-transformer
