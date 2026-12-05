@@ -2423,6 +2423,7 @@ function applySecState() { document.querySelectorAll('.sec[data-cid], .subgrp[da
 /*DRVUI*/
 /*OPTUI*/
 /*ZOBUI*/
+/*ABUI*/
 $('#out').addEventListener('click', e => { if (e.target.id === 'goOpt') { const s = $('#optimize'); if (s.classList.contains('closed')) toggleCard(s, 'sec-optimize'); s.scrollIntoView({ block: 'start' }); const h = s.querySelector('.ctog'); if (h) h.focus({ preventScroll: true }); } });
 applySecState();
 document.querySelectorAll('.secnav a').forEach(a => a.addEventListener('click', () => { const n = document.querySelector(a.getAttribute('href')); if (n && n.classList.contains('closed')) toggleCard(n, n.dataset.cid); }));

@@ -147,6 +147,7 @@ table.res.wrap td{white-space:normal;text-align:left;vertical-align:top;line-hei
 .slr .sv{width:86px;flex:none;padding:5px 6px;min-height:36px;font-size:15px}
 .tctl details{margin-top:8px;border-top:1px solid var(--rule)}.tctl details>summary{cursor:pointer;padding:10px 0;font-weight:500;min-height:40px}
 .tctl .fields{padding:0 0 10px}
+#abBox .abf{padding:0 0 6px;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}#abBox input[aria-invalid=true]{border-color:var(--c3)}#abBox .warns{margin:6px 0}#abSum,#abDes{max-width:620px}
 .fig.plate{height:clamp(360px,46vw,540px);background:var(--panel);border:1px solid var(--rule);border-radius:10px;touch-action:none}
 .tread table.res td{font-size:13.5px}.tread h3{font-size:14px;margin:14px 0 4px;color:var(--mute);font-weight:500}
 #tubeBand .tgop{display:block}
@@ -2089,6 +2090,7 @@ const MANUAL_HTML = `
 <p>It also fails inputs that cannot be physical (B<sub>lim</sub> above J<sub>s</sub>, AC limit above the peak limit, ID ≥ OD, negative insulation, a bobbin wall that fills the window, single-ended DC with no gap) and repeats every calculation warning, such as copper that does not fit the window.</p>
 <h3 data-sec="man-tubes">11 · Tube lab, library and sessions</h3>
 <p><b>Tube stage tabs</b>, in the order the decisions are made: <b>Connection</b> (topology, tube and model, screen feed, UL tap and cathode winding, bias, input network, with the schematic beside them), <b>Load line and quiescent point</b> (B+, idle current, load, drive, the feed to the transformer), <b>Preamp</b>, <b>Driver</b> and <b>Voltage gain</b>, <b>Interpolation lab</b> and <b>Tube library</b> (to bring in or refit a tube, then go back to Connection), and <b>Analysis</b> last (power, distortion, dissipation, bias and input network, small-signal figures).</p>
+<p><b>Class AB design</b> (Analysis tab, push-pull). Ideal straight-line tubes with R<sub>L</sub> = Z<sub>aa</sub>/4, plate-to-cathode supply B, λ = 2I<sub>q</sub>R<sub>L</sub>/B and α = v̂/B, from 0 to ᾱ = 1 − V<sub>s</sub>/B (V<sub>s</sub>: knee voltage). Output P = α²B²/(2R<sub>L</sub>). Dissipation per tube D = BI<sub>q</sub>(1 − α²/2λ) for α ≤ λ, and above it D = BI<sub>q</sub>[(2/π) asin(λ/α) + (2/πλ)√(α² − λ²) − α²/2λ]. Efficiency η = P/(2D + P). Class A lasts the fraction λ/ᾱ of the signal, (λ/ᾱ)² of the power. For λ ≤ 1/π, D has a local maximum at α′ = (√2/π)√(1 + √(1 − π²λ²)), where D = BI<sub>q</sub> f(λ) and f = asin(πλ)/π + (1 + √(1 − π²λ²))/(π²λ). Only for λ &lt; 0.23065 does it exceed the idle value BI<sub>q</sub>. <i>Design from the dissipation:</i> for γW per tube at idle and ρW at the worst drive (ρ &gt; γ), solve f(λ) = ρ/γ; then B = (γW/λI<sub>s</sub>)[1 + √(1 − 2λV<sub>s</sub>I<sub>s</sub>/γW)], I<sub>q</sub> = γW/B and Z<sub>aa</sub> = 4(B − V<sub>s</sub>)/I<sub>s</sub>. The card draws these against the full simulation at the same α; its efficiency counts the plate supply only.</p>
 <p><b>Bias.</b> Fixed bias returns each grid to a negative supply. Cathode bias puts R<sub>k</sub> (bypassed by C<sub>k</sub>) under the cathode: the grids return to ground, V<sub>g1k</sub> = −V<sub>k</sub> and the plates and screens see B+ − V<sub>k</sub>, so the load line is drawn in plate-to-cathode volts (also whenever a cathode winding moves the cathode, so the datasheet curves, the V<sub>g1k</sub> = 0 boundary and the locus share one axis). In push-pull the bias part (bias supply, R<sub>k</sub> ∥ C<sub>k</sub> or zener) is shared or separate for each tube. A zener in the cathode holds V<sub>k</sub> fixed (its dynamic resistance r<sub>z</sub> and an optional capacitor set its small-signal impedance). Leave R<sub>k</sub> or V<sub>z</sub> blank to make the idle current the decision and the part follow; type a value to make the part the decision and the idle current follow. Under drive the bypass capacitor holds V<sub>k</sub> at R<sub>k</sub> × the average cathode current, which rises in class AB: the bias shifts more negative and the output falls (the app iterates this at each drive level). A zener does not shift.</p>
 <p><b>Maximum ratings on the plots.</b> The output, driver and preamp load-line plots draw the tube’s maximum plate voltage as a vertical line and its maximum cathode current as horizontal lines (solid: DC average; dashed: peak). The plate voltage and DC current maximums limit averages, so the instantaneous locus may cross them during a cycle; the table under the plot gives the average and peak cathode current (plate plus screen) to compare, while the horizontal line on a pentode plot ignores the screen current. Values come from TDSL and manufacturer datasheets, can be edited under <b>Model and ratings</b>, and stay blank where none is on file: most tubes publish no peak figure.</p>
 <p><b>Plate voltage and cathode current in Diagnostics.</b> The output, preamp and driver stages are each checked four ways. Plate voltage: plate-to-cathode at idle against the DC maximum. Peak plate voltage: the highest value reached at full drive against the peak maximum. DC cathode current (plate plus screen): the larger of the idle value and the average at full drive. Peak cathode current: the highest instantaneous value at full drive. Where no rating is on file the row only reports the value, in grey; type the rating under <b>Model and ratings</b> to have it graded. The few peak plate voltage figures on file are mostly television pulse ratings, so passing that row says little about an audio stage. The 6V6 carries no cathode current figure: the 35 or 40 mA found in some tables belongs to triode-connected television vertical deflection service.</p>
@@ -2322,6 +2324,7 @@ const MANUAL_HTML_ES = `
 
 <h3 data-sec="man-tubes">11 · Laboratorio de válvulas, biblioteca y sesiones</h3>
 <p><b>Pestañas de la etapa de válvulas</b>, en el orden en que se toman las decisiones: <b>Conexión</b> (topología, válvula y modelo, alimentación de pantalla, toma UL y bobinado de cátodo, polarización, red de entrada, con el esquema al lado), <b>Recta de carga y punto de reposo</b> (B+, corriente de reposo, carga, excitación, alimentación del transformador), <b>Preamplificador</b>, <b>Excitador</b> y <b>Ganancia de tensión</b>, <b>Laboratorio de interpolación</b> y <b>Biblioteca de válvulas</b> (para traer o reajustar una válvula y volver a Conexión), y <b>Análisis</b> al final (potencia, distorsión, disipación, polarización y red de entrada, valores de pequeña señal).</p>
+<p><b>Diseño en clase AB</b> (pestaña Análisis, push-pull). Válvulas ideales de rectas con R<sub>L</sub> = Z<sub>aa</sub>/4, alimentación entre placa y cátodo B, λ = 2I<sub>q</sub>R<sub>L</sub>/B y α = v̂/B, desde 0 hasta ᾱ = 1 − V<sub>s</sub>/B (V<sub>s</sub>: tensión de rodilla). Salida P = α²B²/(2R<sub>L</sub>). Disipación por válvula D = BI<sub>q</sub>(1 − α²/2λ) para α ≤ λ, y por encima D = BI<sub>q</sub>[(2/π) asin(λ/α) + (2/πλ)√(α² − λ²) − α²/2λ]. Rendimiento η = P/(2D + P). La clase A abarca la fracción λ/ᾱ de la señal y (λ/ᾱ)² de la potencia. Para λ ≤ 1/π, D tiene un máximo local en α′ = (√2/π)√(1 + √(1 − π²λ²)), donde D = BI<sub>q</sub> f(λ) y f = asin(πλ)/π + (1 + √(1 − π²λ²))/(π²λ). Solo para λ &lt; 0.23065 supera el valor de reposo BI<sub>q</sub>. <i>Diseño a partir de la disipación:</i> para γW por válvula en reposo y ρW en la peor excitación (ρ &gt; γ), se resuelve f(λ) = ρ/γ; entonces B = (γW/λI<sub>s</sub>)[1 + √(1 − 2λV<sub>s</sub>I<sub>s</sub>/γW)], I<sub>q</sub> = γW/B y Z<sub>aa</sub> = 4(B − V<sub>s</sub>)/I<sub>s</sub>. La tarjeta las compara con la simulación completa a la misma α; su rendimiento cuenta solo la alimentación de placa.</p>
 <p><b>Polarización.</b> La polarización fija lleva cada rejilla a una fuente negativa. La polarización por cátodo pone R<sub>k</sub> (desacoplada con C<sub>k</sub>) bajo el cátodo: las rejillas vuelven a masa, V<sub>g1k</sub> = −V<sub>k</sub> y placas y pantallas ven B+ − V<sub>k</sub>, por eso la recta de carga se dibuja en tensión placa-cátodo (también cuando un bobinado de cátodo mueve el cátodo, para que las curvas de hoja de datos, el límite V<sub>g1k</sub> = 0 y el lugar compartan un eje). En push-pull el elemento de polarización (fuente, R<sub>k</sub> ∥ C<sub>k</sub> o zener) es compartido o separado para cada válvula. Un zener en el cátodo mantiene V<sub>k</sub> fija (su resistencia dinámica r<sub>z</sub> y un capacitor opcional fijan su impedancia de pequeña señal). Deja R<sub>k</sub> o V<sub>z</sub> vacíos para que la corriente de reposo sea la decisión y la pieza la siga; escribe un valor para que la pieza sea la decisión y la corriente la siga. Con excitación, el capacitor de desacople mantiene V<sub>k</sub> en R<sub>k</sub> × la corriente media de cátodo, que sube en clase AB: la polarización se corre hacia más negativo y la salida cae (la app lo itera en cada nivel de excitación). Un zener no se corre.</p>
 <p><b>Valores máximos en los gráficos.</b> Los gráficos de recta de carga de salida, excitador y preamplificador dibujan la tensión máxima de placa como una línea vertical y la corriente máxima de cátodo como líneas horizontales (continua: media en CC; a trazos: pico). Los máximos de tensión de placa y de corriente continua limitan valores medios, así que el recorrido instantáneo puede cruzarlos dentro de un ciclo; la tabla bajo el gráfico da la corriente de cátodo media y de pico (placa más pantalla) para comparar, mientras que la línea horizontal de un gráfico de pentodo no incluye la corriente de pantalla. Los valores vienen de TDSL y de hojas de datos, se editan en <b>Modelo y valores nominales</b> y quedan vacíos cuando no hay dato: la mayoría de las válvulas no publica un valor de pico.</p>
 <p><b>Tensión de placa y corriente de cátodo en Diagnósticos.</b> Las etapas de salida, preamplificador y excitador se comprueban cada una de cuatro maneras. Tensión de placa: placa a cátodo en reposo contra el máximo de CC. Tensión de pico de placa: el mayor valor alcanzado con excitación plena contra el máximo de pico. Corriente de cátodo en CC (placa más pantalla): el mayor entre el valor en reposo y la media con excitación plena. Corriente de cátodo de pico: el mayor valor instantáneo con excitación plena. Donde no hay valor registrado la fila solo informa la magnitud, en gris; escriba el máximo en <b>Modelo y valores máximos</b> para que se califique. Las pocas tensiones de pico de placa registradas son en su mayoría valores de pulso de televisión, así que aprobar esa fila dice poco sobre una etapa de audio. La 6V6 no lleva cifra de corriente de cátodo: los 35 o 40 mA de algunas tablas corresponden al servicio de deflexión vertical de televisión conectada como triodo.</p>
@@ -3402,6 +3405,56 @@ Object.assign(I18N.es, {
 "With Zobel network": "Con red de Zobel"
 });
 Object.assign(I18N.es, {"This response has no high-frequency peak with this speaker, so these are the voice coil formula values, which flatten the load the tubes see.": "Con este altavoz la respuesta no tiene pico de altas frecuencias, así que estos son los valores de la fórmula de la bobina móvil, que aplanan la carga que ven las válvulas.", "Searched with the speaker load: the widest response that stays within 0.2 dB above and 0.5 dB below the 1 kHz level up to 20 kHz and keeps the load the tubes see above 60 % of nominal.": "Búsqueda con la carga de altavoz: la respuesta más ancha que no sube más de 0,2 dB ni baja más de 0,5 dB respecto del nivel a 1 kHz hasta 20 kHz y mantiene la carga que ven las válvulas por encima del 60 % de la nominal.", "No single R and C meet all of: within 0.2 dB above and 0.5 dB below the 1 kHz level up to 20 kHz, and a load on the tubes above 60 % of nominal. These come closest; compare the other position.": "Ningún par de R y C cumple todo: a menos de 0,2 dB por encima y 0,5 dB por debajo del nivel a 1 kHz hasta 20 kHz, y una carga en las válvulas por encima del 60 % de la nominal. Estos son los más cercanos; compara la otra posición."});
+Object.assign(I18N.es, {
+"Class AB design": "Diseño en clase AB",
+"Knee of the straight-line model": "Rodilla del modelo de rectas",
+"Knee voltage V_s (V)": "Tensión de rodilla V_s (V)",
+"Knee current I_s (mA)": "Corriente de rodilla I_s (mA)",
+"Blank: where the tube’s V_g1k = 0 curve, in this connection, meets the load line I = (B − v) / R_L with R_L = Z_aa / 4. B is the plate-to-cathode supply and α the peak swing of one half primary divided by B.": "En blanco: donde la curva V_g1k = 0 de la válvula, en esta conexión, corta la recta de carga I = (B − v) / R_L con R_L = Z_aa / 4. B es la alimentación entre placa y cátodo y α la excursión de pico de un semiprimario dividida por B.",
+"λ = 2 I_q R_L / B (end of class A)": "λ = 2 I_q R_L / B (fin de la clase A)",
+"ᾱ = 1 − V_s / B (full drive)": "ᾱ = 1 − V_s / B (excitación máxima)",
+"α′ (local maximum of the dissipation)": "α′ (máximo local de la disipación)",
+"Worst plate dissipation per tube": "Peor disipación de placa por válvula",
+"Where the worst case is": "Dónde está el peor caso",
+"at idle": "en reposo",
+"Class-A share of the full swing, signal / power": "Parte en clase A de la excursión máxima, señal / potencia",
+"The knee voltage V_s must be between 0 and the plate supply.": "La tensión de rodilla V_s debe estar entre 0 y la alimentación de placa.",
+"Output power, both tubes (W)": "Potencia de salida, ambas válvulas (W)",
+"Plate dissipation per tube (W)": "Disipación de placa por válvula (W)",
+"Plate efficiency (%, right axis)": "Rendimiento de placa (%, eje derecho)",
+"Solid: straight-line model. Dashed: full simulation at the same α, up to the grid-current onset": "Continua: modelo de rectas. Discontinua: simulación completa a la misma α, hasta el inicio de corriente de rejilla",
+"Output power, plate dissipation and efficiency against drive": "Potencia de salida, disipación de placa y rendimiento según la excitación",
+"Point": "Punto",
+"P_out full (W)": "P_out completa (W)",
+"D full (W)": "D completa (W)",
+"η full (%)": "η completa (%)",
+"this drive": "esta excitación",
+"* The full simulation reaches the grid-current onset just short of this α; its values there are shown.": "* La simulación completa llega al inicio de corriente de rejilla poco antes de esta α; se muestran sus valores allí.",
+"—: the full simulation reaches the grid-current onset well before this α.": "—: la simulación completa llega al inicio de corriente de rejilla mucho antes de esta α.",
+"The full output power is the fundamental: where the wave flattens it exceeds the sine value at the same peak.": "La potencia de salida completa es la fundamental: donde la onda se aplana supera el valor senoidal con el mismo pico.",
+"Design from the dissipation": "Diseño a partir de la disipación",
+"Rated dissipation W per tube (W)": "Disipación nominal W por válvula (W)",
+"Idle dissipation / W, γ": "Disipación en reposo / W, γ",
+"Worst-case dissipation / W, ρ": "Disipación en el peor caso / W, ρ",
+"Finds B+, I_q and Z_aa that give γ W per tube at idle and ρ W at the worst drive, with the load line through the knee (V_s, I_s). Blank W: the plate rating of the tube.": "Halla B+, I_q y Z_aa que dan γ W por válvula en reposo y ρ W en la peor excitación, con la recta de carga por la rodilla (V_s, I_s). W en blanco: el límite de placa de la válvula.",
+"Apply B+, I_q and Z_aa": "Aplicar B+, I_q y Z_aa",
+"How this is calculated": "Cómo se calcula",
+"Each tube is a straight line: no current below cutoff, class A while both conduct, then one tube alone driving Z_aa / 4. With λ = 2 I_q R_L / B, the swing stays in class A up to α = λ. The output is α² B² / (2 R_L). The dissipation falls from B I_q while α ≤ λ; if λ is below 0.2306 it rises again to a maximum at α′ that exceeds the idle value. ᾱ = 1 − V_s / B is the largest swing. Overdrive beyond ᾱ and grid current are not modelled. The formulas are in the manual, chapter 11.": "Cada válvula es una recta: sin corriente por debajo del corte, clase A mientras conducen las dos y después una sola válvula sobre Z_aa / 4. Con λ = 2 I_q R_L / B, la excursión permanece en clase A hasta α = λ. La salida es α² B² / (2 R_L). La disipación baja desde B I_q mientras α ≤ λ; si λ es menor que 0.2306 vuelve a subir hasta un máximo en α′ que supera el valor de reposo. ᾱ = 1 − V_s / B es la mayor excursión. No se modelan la sobreexcitación más allá de ᾱ ni la corriente de rejilla. Las fórmulas están en el manual, capítulo 11.",
+"Plate-to-cathode supply B": "Alimentación entre placa y cátodo B",
+"Idle current I_q, per tube": "Corriente de reposo I_q, por válvula",
+"Straight-line output at ᾱ": "Salida del modelo de rectas en ᾱ",
+"This supply is above the plate voltage rating of the tube.": "Esta alimentación supera la tensión de placa máxima de la válvula.",
+"Give positive numbers for V_s, I_s, the rated dissipation and both fractions.": "Dé números positivos para V_s, I_s, la disipación nominal y las dos fracciones.",
+"The worst-case fraction ρ must be larger than the idle fraction γ.": "La fracción del peor caso ρ debe ser mayor que la de reposo γ.",
+"No real supply voltage: the knee takes too much. Lower V_s or I_s, or raise γ W.": "No hay tensión de alimentación real: la rodilla se lleva demasiado. Baje V_s o I_s, o suba γ W.",
+"The local maximum of the dissipation would lie beyond full drive: the worst case is then at full drive, and this helper does not apply. Lower V_s or raise ρ / γ.": "El máximo local de la disipación quedaría más allá de la excitación máxima: el peor caso está entonces en la excitación máxima y este cálculo no se aplica. Baje V_s o suba ρ / γ.",
+"Not applied: B+, I_q or Z_aa falls outside the range of its slider. Change the inputs, or widen the range in Settings.": "No aplicado: B+, I_q o Z_aa quedan fuera del recorrido de su deslizador. Cambie los datos o amplíe el recorrido en Ajustes.",
+"Applied to the tube stage.": "Aplicado a la etapa de válvulas.",
+"Applied, but this tube cannot reach that idle current.": "Aplicado, pero esta válvula no alcanza esa corriente de reposo.",
+"P_out full": "P_out completa",
+"D full": "D completa",
+"η full": "η completa"
+});
 const I18N_RULES = { es: [
   [/^Sort by (.+)$/, m => 'Ordenar por ' + (i18nLookup(m[1]) ?? m[1])],
   [/^Highlight the inputs for (.+)$/, m => 'Resaltar las entradas de «' + (i18nLookup(m[1]) ?? m[1]) + '»'],
@@ -7512,6 +7565,191 @@ $('#out').addEventListener('input', e => {
   if (b) S.zob[a][b] = v; else S.zob[a] = v; zobSaid = ''; const s = $('#zSaid'); if (s) s.textContent = '';
   onFrame('zob', () => { const o = $('#zOut'); if (o) o.innerHTML = zobOutHTML(lastDesign); ['cZ', 'cZi', 'cResp'].forEach(id => { const cv = document.getElementById(id), f = cv && charts.get(cv); if (f) f(); }); }); save();
 });
+
+// ---------- push-pull class AB design card (tube stage, Analysis tab): closed forms of the ideal straight-line model ----------
+// R_L = Z_aa/4, λ = 2 I_q R_L / B, α = v̂/B, 0 ≤ α ≤ ᾱ = 1 − V_s/B. Same model as TUBE.ideal.
+const CLASSAB = (() => {
+  const fAlpha = l => Math.SQRT2 / Math.PI * Math.sqrt(1 + Math.sqrt(Math.max(0, 1 - (Math.PI * l) ** 2)));   // α′, the local maximum of D (λ ≤ 1/π)
+  const f = l => Math.asin(Math.PI * l) / Math.PI + (1 + Math.sqrt(1 - (Math.PI * l) ** 2)) / (Math.PI * Math.PI * l);   // D(α′) / B I_q
+  const bis = (g, lo, hi) => { const s = g(lo) > 0; for (let i = 0; i < 100; i++) { const m = 0.5 * (lo + hi); if ((g(m) > 0) === s) lo = m; else hi = m; } return 0.5 * (lo + hi); };
+  const lambdaStar = bis(l => f(l) - 1, 0.05, 1 / Math.PI - 1e-12);
+  // plate dissipation per tube
+  function D(a, B, Iq, RL) {
+    const l = 2 * Iq * RL / B;
+    if (!(l > 0)) return B * B / RL * (a / Math.PI - a * a / 4);
+    if (a <= l) return B * Iq * (1 - a * a / (2 * l));
+    return B * Iq * (2 / Math.PI * Math.asin(l / a) + 2 / (Math.PI * l) * Math.sqrt(a * a - l * l) - a * a / (2 * l));
+  }
+  const Pout = (a, B, RL) => a * a * B * B / (2 * RL);
+  const eta = (a, B, Iq, RL) => { const p = Pout(a, B, RL); return p > 0 ? p / (2 * D(a, B, Iq, RL) + p) : 0; };
+  function analyse(B, Iq, Raa, Vs) {
+    const RL = Raa / 4, lambda = 2 * Iq * RL / B, abar = 1 - Vs / B;
+    const aLoc = lambda <= 1 / Math.PI ? fAlpha(lambda) : null;
+    // worst case within 0…ᾱ: idle, unless the local maximum (or the end of the range on the way up to it) is higher
+    let worst = { a: 0, D: D(0, B, Iq, RL) };
+    if (lambda < lambdaStar) { const a = Math.min(fAlpha(lambda), abar), d = D(a, B, Iq, RL); if (d > worst.D) worst = { a, D: d }; }
+    const share = Math.min(1, lambda / abar);
+    return { RL, lambda, abar, aLoc, worst, shareSig: share, sharePow: share * share };
+  }
+  // design for idle dissipation γW and worst-case dissipation ρW per tube, knee point (V_s, I_s), rated dissipation W
+  function design(Vs, Is, W, g, r) {
+    if (![Vs, Is, W, g, r].every(isFinite) || !(Vs >= 0 && Is > 0 && W > 0 && g > 0 && r > 0)) return { err: 'values' };
+    if (!(r > g)) return { err: 'order' };
+    const lambda = bis(l => f(l) - r / g, 1e-9, lambdaStar), disc = 1 - 2 * lambda * Vs * Is / (g * W);
+    if (disc < 0) return { err: 'complex' };
+    const B = g * W / (lambda * Is) * (1 + Math.sqrt(disc)), Iq = g * W / B, RL = (B - Vs) / Is, abar = 1 - Vs / B, aLoc = fAlpha(lambda);
+    if (!(RL > 0) || aLoc > abar) return { err: 'full', lambda, aLoc, abar };
+    return { lambda, aLoc, abar, B, Iq, Raa: 4 * RL, RL, Dw: D(aLoc, B, Iq, RL), Pmax: Pout(abar, B, RL) };
+  }
+  return { D, Pout, eta, f, fAlpha, lambdaStar, analyse, design };
+})();
+window.CLASSAB = CLASSAB;
+const AB_ERR = {
+  values: 'Give positive numbers for V_s, I_s, the rated dissipation and both fractions.',
+  order: 'The worst-case fraction ρ must be larger than the idle fraction γ.',
+  complex: 'No real supply voltage: the knee takes too much. Lower V_s or I_s, or raise γ W.',
+  full: 'The local maximum of the dissipation would lie beyond full drive: the worst case is then at full drive, and this helper does not apply. Lower V_s or raise ρ / γ.'
+};
+const AB_FIELDS = [['Vs', 'Knee voltage V_s (V)'], ['Is', 'Knee current I_s (mA)'], ['W', 'Rated dissipation W per tube (W)'], ['g', 'Idle dissipation / W, γ'], ['r', 'Worst-case dissipation / W, ρ']];
+function abState() { const t = S.tube; if (!t.ab || typeof t.ab !== 'object') t.ab = {}; const a = t.ab; ['Vs', 'Is', 'W'].forEach(k => { if (a[k] === undefined) a[k] = ''; }); if (a.g === undefined) a.g = 0.6; if (a.r === undefined) a.r = 0.8; return a; }
+// where the tube's V_g1k = 0 curve, in this connection, meets the class B load line: winding voltage v_t with i_eff = v_t / R_L
+function abKnee(r) {
+  const T = { ...r.P, Vk: r.Vk || 0 }, B = r.P.Vb - T.Vk, RL = r.P.Raa / 4, c = +T.c || 0;
+  const h = vt => TUBE.state(T, vt, T.Vk + c * vt).ieff - vt / RL;
+  let lo = 0, hi = B; if (!(h(lo) > 0)) return null;
+  for (let i = 0; i < 60; i++) { const m = 0.5 * (lo + hi); if (h(m) > 0) lo = m; else hi = m; }
+  return { Vs: B - lo, Is: lo / RL };
+}
+// the full simulation against drive, up to the grid-current onset; a bypassed cathode resistor shifts the bias with drive
+function abSim(r) {
+  const B0 = TUBE.prepBias(r.P), T = B0.T, B = r.P.Vb - (T.Vk || 0), mean = a => a.reduce((p, q) => p + q, 0) / a.length, ik = s => s.ip + s.ig2;
+  const memo = new Map();
+  const at = Vd => {
+    if (memo.has(Vd)) return memo.get(Vd);
+    let V = T.Vk || 0, s;
+    if (B0.bm === 'cath' && Vd > 0) {
+      const R = B0.Rk, n = B0.n, g0 = Math.max(1e-6, ik(TUBE.state({ ...T, Vk: T.Vk - 0.5 }, 0, 0)) - ik(TUBE.state({ ...T, Vk: T.Vk + 0.5 }, 0, 0)));
+      for (let i = 0; i < 8; i++) { const q = TUBE.simulate({ ...T, Vk: V }, 0, Vd, 48), tgt = R * n * mean([...q.A, ...q.B].map(ik)), dV = (tgt - V) / (1 + R * n * g0); V = Math.max(0, V + dV); if (Math.abs(dV) < 0.005) break; }
+    }
+    s = TUBE.simulate({ ...T, Vk: V }, B0.bias, Vd, 96);
+    const N = s.v.length; let re = 0, im = 0; s.v.forEach((v, i) => { re += 2 * v * Math.cos(2 * Math.PI * i / N); im += 2 * v * Math.sin(2 * Math.PI * i / N); });
+    const h1 = 2 * Math.hypot(re, im) / N, P = h1 * h1 / 2 / r.P.Raa, D = mean(s.A.map(q => q.ip * q.vpk)), Ip = mean(s.A.map(q => q.ip));
+    // efficiency from the plate supply alone (plate-to-cathode volts), like the straight-line model
+    const o = { a: Math.max(...s.v.map(Math.abs)) / B, P, D, eta: P > 0 ? P / (2 * (r.P.Vb - V) * Ip) : 0 };
+    memo.set(Vd, o); return o;
+  };
+  const sweep = Array.from({ length: 25 }, (_, i) => at(r.Vmax * i / 24)), top = sweep.at(-1);
+  const atAlpha = a => {
+    // the cut-off tube still passes a little current, so the simulation reaches its onset slightly short of the straight-line ᾱ
+    if (a > top.a * 1.02) return null;
+    if (a > top.a) return { ...top, atOnset: true };
+    let lo = 0, hi = r.Vmax; for (let i = 0; i < 30; i++) { const m = 0.5 * (lo + hi); if (at(m).a < a) lo = m; else hi = m; }
+    return at(0.5 * (lo + hi));
+  };
+  return { sweep, top, atAlpha };
+}
+let abMemo = null;
+function abData() {
+  const r = tubeRes; if (!r || r.P.topo !== 'PP') return null;
+  const st = abState(), B = r.P.Vb - (r.Vk || 0), Iq = r.Iq ?? r.P.Iq, Raa = r.P.Raa;
+  const key = JSON.stringify([r.P.model, r.P.Vb, r.P.Vs, Iq, Raa, r.P.x, r.P.c, r.P.bmode, r.P.Rk, r.P.Vz, r.P.kshare, r.Vk, st.Vs]);
+  if (!abMemo || abMemo.key !== key) {
+    const knee = abKnee(r), Vs = num0(st.Vs) ? +st.Vs : knee ? knee.Vs : NaN, ok = isFinite(Vs) && Vs >= 0 && Vs < B;
+    const A = ok ? CLASSAB.analyse(B, Iq, Raa, Vs) : null, sim = abSim(r);
+    let rows = [];
+    if (A) {
+      const lv = [1, 2, 3, 4, 5].map(k => ({ a: A.abar * k / 5, mark: ['ᾱ / 5', '2ᾱ / 5', '3ᾱ / 5', '4ᾱ / 5', 'ᾱ'][k - 1] }));
+      if (A.lambda < A.abar) lv.push({ a: A.lambda, mark: 'λ' });
+      if (A.aLoc != null && A.aLoc < A.abar) lv.push({ a: A.aLoc, mark: 'α′' });
+      rows = lv.sort((p, q) => p.a - q.a).map(o => ({ ...o, s: sim.atAlpha(o.a) }));
+    }
+    abMemo = { key, B, Iq, Raa, RL: Raa / 4, Vs, knee, A, sim, rows };
+  }
+  const knee = abMemo.knee, IsUse = num0(st.Is) ? +st.Is / 1000 : knee ? knee.Is : NaN, W = num0(st.W) ? +st.W : r.P.model.Pa;
+  const des = CLASSAB.design(abMemo.Vs, IsUse, W, st.g === '' ? NaN : +st.g, st.r === '' ? NaN : +st.r);
+  return { ...abMemo, des, W, Is: IsUse, now: r.vpk / abMemo.B };
+}
+function abBodyHTML() {
+  const st = abState(), fld = ([k, l]) => `<label>${l}<input data-ab="${k}" inputmode="decimal" autocomplete="off" value="${esc(String(st[k]))}"></label>`;
+  return `<h4 class="fgrp" style="margin-top:0">Knee of the straight-line model</h4><div class="fields abf">${AB_FIELDS.slice(0, 2).map(fld).join('')}</div>` +
+    `<p class="note">Blank: where the tube’s V_g1k = 0 curve, in this connection, meets the load line I = (B − v) / R_L with R_L = Z_aa / 4. B is the plate-to-cathode supply and α the peak swing of one half primary divided by B.</p>` +
+    `<div id="abSum"></div><div class="fig tall"><canvas id="cAB" role="img" aria-label="Output power, plate dissipation and efficiency against drive"></canvas></div>` +
+    legend([['--acc', 'Output power, both tubes (W)'], ['--c3', 'Plate dissipation per tube (W)'], ['--c4', 'Plate efficiency (%, right axis)'], ['--mute', 'Solid: straight-line model. Dashed: full simulation at the same α, up to the grid-current onset', 1]]) +
+    `<div id="abTab"></div>` +
+    `<h4 class="fgrp">Design from the dissipation</h4><div class="fields abf">${AB_FIELDS.slice(2).map(fld).join('')}</div>` +
+    `<p class="note">Finds B+, I_q and Z_aa that give γ W per tube at idle and ρ W at the worst drive, with the load line through the knee (V_s, I_s). Blank W: the plate rating of the tube.</p>` +
+    `<div id="abDes"></div><div style="padding:6px 0"><button type="button" class="btn pri" id="abApply">Apply B+, I_q and Z_aa</button></div><p class="note" role="status" id="abSaid"></p>` +
+    `<details><summary>How this is calculated</summary><p class="note">Each tube is a straight line: no current below cutoff, class A while both conduct, then one tube alone driving Z_aa / 4. With λ = 2 I_q R_L / B, the swing stays in class A up to α = λ. The output is α² B² / (2 R_L). The dissipation falls from B I_q while α ≤ λ; if λ is below 0.2306 it rises again to a maximum at α′ that exceeds the idle value. ᾱ = 1 − V_s / B is the largest swing. Overdrive beyond ᾱ and grid current are not modelled. The formulas are in the manual, chapter 11.</p></details>`;
+}
+function abDraw() {
+  const box = $('#abBox'); if (!box) return;
+  const d = abData(); if (!d) return;
+  const st = abState(), ph = { Vs: d.knee ? fx(d.knee.Vs, 1) : '', Is: d.knee ? fx(d.knee.Is * 1000, 0) : '', W: String(tubeRes.P.model.Pa) };
+  box.querySelectorAll('[data-ab]').forEach(n => { const k = n.dataset.ab; if (ph[k] !== undefined) n.placeholder = ph[k]; if (document.activeElement !== n && n.value !== String(st[k])) n.value = st[k]; });
+  const A = d.A, put = (id, h) => { const n = $(id); if (n && n._h !== h) { n._h = h; n.innerHTML = h; } };
+  if (!A) { put('#abSum', '<p class="note">The knee voltage V_s must be between 0 and the plate supply.</p>'); put('#abTab', ''); }
+  else {
+    const alone = A.lambda >= A.abar;
+    put('#abSum', tbl(null, [['λ = 2 I_q R_L / B (end of class A)', fx(A.lambda, 4)], ['ᾱ = 1 − V_s / B (full drive)', fx(A.abar, 4)],
+      ['α′ (local maximum of the dissipation)', A.aLoc == null ? '—' : fx(A.aLoc, 4)], ['Worst plate dissipation per tube', fx(A.worst.D, 3) + ' W'], ['Where the worst case is', A.worst.a === 0 ? TR('at idle') : 'α = ' + fx(A.worst.a, 4)],
+      ['Class-A share of the full swing, signal / power', alone ? '100 % / 100 %' : `${fx(100 * A.shareSig, 1)} % / ${fx(100 * A.sharePow, 1)} %`]]));
+    const star = s => s.atOnset ? ' *' : '';
+    const row = (name, a, s) => [name, fx(a, 4), fx(CLASSAB.Pout(a, d.B, d.RL), 3), s ? fx(s.P, 3) + star(s) : '—', fx(CLASSAB.D(a, d.B, d.Iq, d.RL), 3), s ? fx(s.D, 3) : '—', fx(100 * CLASSAB.eta(a, d.B, d.Iq, d.RL), 2), s ? fx(100 * s.eta, 2) : '—'];
+    const rows = d.rows.map(o => row(o.mark, o.a, o.s));
+    rows.push(row(TR('this drive'), d.now, d.sim.atAlpha(d.now)));
+    const all = [...d.rows.map(o => o.s), d.sim.atAlpha(d.now)];
+    put('#abTab', tbl(['Point', 'α', 'P_out ideal (W)', 'P_out full (W)', 'D ideal (W)', 'D full (W)', 'η ideal (%)', 'η full (%)'], rows) +
+      (all.some(s => s && s.atOnset) ? `<p class="note">* The full simulation reaches the grid-current onset just short of this α; its values there are shown.</p>` : '') +
+      (all.some(s => !s) ? '<p class="note">—: the full simulation reaches the grid-current onset well before this α.</p>' : '') +
+      '<p class="note">The full output power is the fundamental: where the wave flattens it exceeds the sine value at the same peak.</p>');
+  }
+  const q = d.des;
+  const vmax = TUBE.limitsFor(S.tube.model).Va;
+  put('#abDes', q.err ? `<ul class="warns"><li>${AB_ERR[q.err]}</li></ul>` : (vmax && q.B > vmax ? '<ul class="warns"><li>This supply is above the plate voltage rating of the tube.</li></ul>' : '') + tbl(null, [['λ', fx(q.lambda, 5)], ['α′ / ᾱ', `${fx(q.aLoc, 4)} / ${fx(q.abar, 4)}`], ['Plate-to-cathode supply B', fx(q.B, 1) + ' V'], ['Idle current I_q, per tube', fx(q.Iq * 1000, 2) + ' mA'], ['Plate-to-plate load Z_aa', fx(q.Raa, 0) + ' Ω'], ['Worst plate dissipation per tube', fx(q.Dw, 3) + ' W'], ['Straight-line output at ᾱ', fx(q.Pmax, 2) + ' W']]));
+  const b = $('#abApply'); if (b) b.disabled = !!q.err;
+  chart('cAB', abPlot);
+}
+function abPlot(cv) {
+  const d = abData(); if (!d || !d.A) { const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); return; }
+  const A = d.A, x = Array.from({ length: 201 }, (_, i) => A.abar * i / 200), sw = d.sim.sweep, xs = sw.map(o => o.a);
+  const P = x.map(a => CLASSAB.Pout(a, d.B, d.RL)), D = x.map(a => CLASSAB.D(a, d.B, d.Iq, d.RL)), E = x.map(a => 100 * CLASSAB.eta(a, d.B, d.Iq, d.RL));
+  const top = Math.max(...P, ...D, ...sw.map(o => o.P), ...sw.map(o => o.D));
+  const marks = [['λ', A.lambda], ['α′', A.aLoc], ['ᾱ', A.abar]].filter(m => m[1] != null && m[1] <= A.abar * 1.0001);
+  plot(cv, {
+    x: { min: 0, max: Math.max(A.abar, d.sim.top.a) * 1.04, label: 'α = v̂ / B', cname: 'α', cfmt: v => fx(v, 3) }, y: { min: 0, max: top * 1.1, label: 'W' }, y2: { min: 0, max: 100, label: 'efficiency (%)' }, cursor: true,
+    series: [{ x, y: P, c: '--acc', w: 2.5, name: 'P_out', unit: ' W' }, { x, y: D, c: '--c3', w: 2.5, name: 'D', unit: ' W' }, { x, y: E, c: '--c4', w: 2.5, axis: 'y2', name: 'η', unit: ' %' },
+      { x: xs, y: sw.map(o => o.P), c: '--acc', w: 1.8, dash: 1, name: 'P_out full', unit: ' W' }, { x: xs, y: sw.map(o => o.D), c: '--c3', w: 1.8, dash: 1, name: 'D full', unit: ' W' }, { x: xs, y: sw.map(o => 100 * o.eta), c: '--c4', w: 1.8, dash: 1, axis: 'y2', name: 'η full', unit: ' %' }],
+    vl: marks.map(m => ({ x: m[1] })),
+    over: (g, X, Y, Y2, b) => { g.font = '12px Geist, sans-serif'; g.fillStyle = css('--ink'); g.textAlign = 'left'; marks.forEach((m, i) => g.fillText(m[0], X(m[1]) + 3, b.y1 + 12 + 13 * (i % 2))); }
+  });
+}
+function abApply() {
+  const d = abData(); if (!d || d.des.err) return;
+  const q = d.des, t = S.tube, say = s => { const n = $('#abSaid'); if (n) n.textContent = s; };
+  const lim = k => sliders().find(s => s[0] === k), inside = (k, v) => { const s = lim(k); return !s || (v / s[5] >= s[2] - 1e-9 && v / s[5] <= s[3] + 1e-9); };
+  const bm = t.bmode || 'fixed', old = { Vb: t.Vb, Vs: t.Vs, Iq: t.Iq, Raa: t.Raa, loadMode: t.loadMode, Rk: t.Rk, Vz: t.Vz };
+  t.Iq = +q.Iq.toFixed(5); t.Raa = Math.round(q.Raa); t.loadMode = 'Raa'; if (bm === 'cath') t.Rk = ''; if (bm === 'zener') t.Vz = '';
+  // with a cathode part the plates see B+ − V_k, so B+ = B + V_k at the new operating point
+  setTube('Vb', +q.B.toFixed(1));
+  if (bm !== 'fixed') for (let i = 0; i < 6; i++) setTube('Vb', +(q.B + TUBE.prepBias(tubeParams()).Vk).toFixed(1));
+  if (!['Vb', 'Iq', 'Raa'].every(k => inside(k, t[k]))) { Object.assign(t, old); say('Not applied: B+, I_q or Z_aa falls outside the range of its slider. Change the inputs, or widen the range in Settings.'); return; }
+  ['Vb', 'Iq', 'Raa', 'Vs'].forEach(syncSlider); quickTube(); save();
+  say(tubeRes && TUBE.prepBias(tubeParams()).ok ? 'Applied to the tube stage.' : 'Applied, but this tube cannot reach that idle current.');
+}
+{ const rT = renderTube; renderTube = function () {
+  rT();
+  const rd = $('#tRead'); if (!rd || S.topo !== 'PP' || !tubeOn() || $('#abBox')) return;
+  const host = rd.parentNode, box = document.createElement('div'); box.id = 'abBox'; box.style.cssText = 'margin-top:14px';
+  box.innerHTML = card('Class AB design', abBodyHTML()); host.appendChild(box); abDraw();
+};
+  const uT = updateTubeView; updateTubeView = function () { uT(); onFrame('classab', abDraw); }; }
+tubeBand.addEventListener('input', e => {
+  const k = e.target.dataset && e.target.dataset.ab; if (!k) return;
+  const raw = e.target.value.trim().replace(',', '.'), v = raw === '' ? '' : Number(raw), ok = raw === '' || (isFinite(v) && v >= 0);
+  e.target.setAttribute('aria-invalid', String(!ok)); if (!ok) return;
+  abState()[k] = v; const s = $('#abSaid'); if (s) s.textContent = ''; onFrame('classab', abDraw); save();
+});
+tubeBand.addEventListener('click', e => { if (e.target.closest('#abApply')) abApply(); });
 
 $('#out').addEventListener('click', e => { if (e.target.id === 'goOpt') { const s = $('#optimize'); if (s.classList.contains('closed')) toggleCard(s, 'sec-optimize'); s.scrollIntoView({ block: 'start' }); const h = s.querySelector('.ctog'); if (h) h.focus({ preventScroll: true }); } });
 applySecState();

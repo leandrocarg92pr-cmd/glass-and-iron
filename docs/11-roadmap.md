@@ -1,7 +1,7 @@
 # Chapter 11: Roadmap from the "Analysis topologies" notes (agreed 2026-12-05)
 
 ## Agreed order
-1. **Push-pull class AB design card** (tasks/001-classab-card.md).
+1. **Push-pull class AB design card** (tasks/001-classab-card.md). **Done 2026-12-05** (tasks/001-result.md).
 2. **Cathode drive through an interstage transformer, single-ended first.** The driver is either common cathode (plate feeds the primary) or cathode follower (cathode feeds the primary), a selector.
 3. **Interstage transformer design:** new magnetics case; DC cancellation $n_pI_1=n_kI_2$, no gap.
 

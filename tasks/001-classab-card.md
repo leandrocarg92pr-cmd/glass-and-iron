@@ -29,7 +29,7 @@ A. B 430 V, I_q 50 mA, R_aa 6.6 k, V_s 50 V: λ 0.38372, ᾱ 0.88372.
    α=λ: P 8.250 W, D 17.375 W, η 19.19 %. α=0.6: 20.171 W, 15.865 W, 38.86 %. α=ᾱ: 43.758 W, 12.665 W, 63.34 %.
    Worst D = 21.500 W at idle. Class A share: signal 43.4 %, power 18.9 %.
 B. Same with I_q 30 mA: λ 0.23023, α' 0.5853, D(α') 12.917 W (idle 12.900 W).
-C. Helper V_s 50 V, I_s 0.40 A, W 25 W, γ 0.6, ρ 0.8: λ 0.16206, α' 0.6141, B 405.8 V, I_q 36.97 mA, R_aa 3558 Ω, D(α') 20.000 W.
+C. Helper V_s 50 V, I_s 0.40 A, W 25 W, γ 0.6, ρ 0.8: λ 0.16206, α' 0.6140 (0.614047; first written 0.6141 by double rounding), B 405.8 V, I_q 36.97 mA, R_aa 3558 Ω, D(α') 20.000 W.
 - Card values equal TUBE.ideal within 0.1 % at five drive levels.
 - New check37.py asserts A, B, C. ./ship.sh ALL GREEN; classic designs unchanged; screenshot and design pass.
 
