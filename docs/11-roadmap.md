@@ -29,6 +29,15 @@ $\beta=0.70$ at $\lambda=0$.
 
 Large signal, A2: needs a tube model with grid current (Ayumi has it; the app's Koren does not). Acceptance against ngspice: small signal within 1 %, power within 5 %.
 
+## Grid current for A2 (agreed 2026-12-05, two stages)
+1. **With item 2:** A2 only for Ayumi models, labelled "from model file" or "assumed ($K_g=C/2$)"; other models stop at the grid-current onset.
+   $I_g=K_gV_g^{3/2}(1.2\,V_g/(V_p+V_g)+0.4)$ for $V_g>0$. `currents()` in tube.js subtracts it from the cathode current but does not return it: expose it.
+   Shipped library: 252 Ayumi tubes, 145 with their own $K_g$, 107 at $C/2$ (neither checked against datasheet grid curves).
+2. **Next, in the Interpolation lab:** a grid-current trace type and a fit that any plate model can carry; fit $K_g$ alone first, free the other constants only if the curves need it.
+   Check plate and screen fits at $V_{gk}>0$ and low $V_{pk}$. Without positive-grid datasheet curves, A2 results stay marked as estimates.
+
+The tubes for the cathode-drive default and test case are Claude's choice (not a blocker).
+
 ## Corrections to the handwritten notes
 - Upper limit of $\alpha$ is $(B-V_s)/B$ (two pages write $/V_s$).
 - Doubly transformer-coupled page: $\mu_2+1$ in $Z_{in2}$ and $Z_{out}$.

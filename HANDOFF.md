@@ -8,6 +8,7 @@ Updated 2026-12-05.
   show Leandro the numbers and get his OK first.
 - Last full runs ALL GREEN, 46 steps: Windows PC ~30 min (ngspice 47); Linux 1146 s (ngspice 42).
 - Many checks only print values: ALL GREEN mostly means no crash, page error or failed assertion.
+- Grid current for A2 agreed in two stages (see roadmap).
 ## Windows notes
 - saved.py takes ~440 s there; release.py gives it 900 s (others 300 s).
 - harvest.py uses Edge on Windows (headless shell crashes on cath/ltp in Spanish) and skips the PP output-transformer
@@ -17,6 +18,6 @@ Updated 2026-12-05.
 ## Waiting on Leandro
 - OK on task 001 numbers.
 - Filled tube ratings: data/filled.csv, then `python3 data/make_ratings.py`, `node data/apply_library.js`, rebuild.
-- Later: voltages and currents for the regulated supply; tubes for the cathode-drive stage.
+- Later: voltages and currents for the regulated supply.
 ## Ideas, not requested
 - Feedback tab (RC / local feedback, stability, THD). Headless-shell crash in Spanish on Windows. Shorter feature log.
