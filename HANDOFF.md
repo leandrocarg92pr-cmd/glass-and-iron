@@ -18,9 +18,11 @@ Updated 2026-12-05.
 ## Linux notes
 - harvest.py alone: 371 s, 575 strings, no page errors, no crash on cath/ltp, "opt" steps did not time out.
   Three 30 s skips: "bias cath each", "bias zener each", one click after the PP cathode driver.
+## Next session
+- Brainstorm a new batch of updates from the screenshots in project upload `Analysis topologies.zip` before coding.
 ## Waiting on Leandro
 - Filled tube ratings: save as data/filled.csv, then `python3 data/make_ratings.py`, `node data/apply_library.js`, rebuild.
 ## Ideas, not requested
 - Feedback tab: RC networks / local feedback, stability, THD, gain and response against open loop.
 - Find why the headless shell crashes in Spanish on Windows; fix the harvest "opt" skip there.
-- Shorter feature log. Project upload `Analysis topologies.zip` not yet discussed.
+- Shorter feature log.
