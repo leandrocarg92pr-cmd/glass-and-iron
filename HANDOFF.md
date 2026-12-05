@@ -4,6 +4,8 @@ Updated 2026-12-05.
 - Task 001 (push-pull class AB design card, abui.js) built, tested, published, pushed. See tasks/001-result.md.
   Then added: introduction with symbol definitions, and a plot selector (both / straight-line / full). Leandro confirmed
   the case C numbers in the app.
+- NEXT: tasks/002-linear-two-port.md (full linear pentode two-port, usable with screen windings). Brief only,
+  no code; confirm acceptance numbers and the (?) choices first.
 - Roadmap: docs/11-roadmap.md (= project claude/11-roadmap.md). Next: SE cathode drive
   (driver common cathode OR cathode follower), then interstage transformer design.
 - Last full runs ALL GREEN: Linux 47 steps, 1337 s (ngspice 42); Windows PC ~30 min, 46 steps before task 001 (ngspice 47).
