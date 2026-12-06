@@ -1,19 +1,13 @@
 # Handoff (keep under 30 lines; overwrite, do not append)
 Updated 2026-12-05.
 ## State
-- Task 002 (linear pentode two-port, plate and screen rows, usable with screen windings): merged into main
-  (d3cf1ce) and published. See tasks/002-result.md.
-- UL tap 0 % fix: ALL GREEN, pushed, published (version 1796507764-6696), project doc 08 up to date.
-  Task 001 (class AB card) done and published.
-- Roadmap: docs/11-roadmap.md (= project claude/11-roadmap.md).
+- Tasks 001-003 and the PP DC fix are merged and PUBLISHED (version 1796516760-eb85).
+- Task 004 (cathode-drive large signal): brief DRAFT in tasks/004-cathode-drive-large.md, ngspice reference
+  tasks/004-ref.py. Waiting for Leandro on symbol rows 14-23 (docs/12-notation.md, Proposed) and the (P) choices.
+  Once approved: update docs/12 and the brief's status, push, give the Claude Code line.
 - Many checks only print values: ALL GREEN mostly means no crash, page error or failed assertion.
-- Grid current for A2 agreed in two stages (see roadmap). SE overdrive uses the clipped sine (roadmap, 3b).
-- Notation registry docs/12-notation.md approved (one symbol, one meaning; report new clashes to Leandro).
-- Task 003 (notation, 0 % tap check, Analysis tables, SE cathode drive small signal) and the PP DC fix
-  (check41.py; 6v6pp classic S 35 mm) are merged and PUBLISHED (version 1796516760-eb85); project docs 06, 08,
-  11, 12 up to date. Source copied to Leandro's Source folder (2026-12-05).
-- Open: look at the cathode-drive screens; settle the new symbol clashes (tasks/003-result.md); Leandro to rerun
-  his two search cases. Next: cathode-drive large signal (task 004), then interstage transformer design.
+- Roadmap: docs/11-roadmap.md. After 004: interstage transformer design.
+- Open: Leandro to look at the cathode-drive screens and rerun his two search cases.
 ## Windows notes
 - saved.py takes ~440 s there; release.py gives it 900 s (others 300 s).
 - harvest.py uses Edge on Windows (headless shell crashes on cath/ltp in Spanish) and skips the PP output-transformer
