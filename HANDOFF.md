@@ -7,7 +7,7 @@ Updated 2026-12-06.
   PUBLISHED 2026-12-06, docs/08 written to the project, source copied to the Source folder.
 - Worked cathode-drive case DONE (project doc claude/13-cathode-drive-worked-case.md). Decisions 2026-12-06: flattened driver bias
   for the 300B classic, DC-residual optimization now (flux later), three densities, 300B preset unchanged.
-- READY: tasks/005-dc-balance.md (engine alpha option, DC balance card, defaults, classic). Not started.
+- READY: tasks/005-dc-balance.md (engine alpha option, DC balance card, defaults, classic); owner decisions above. In progress.
 - Many checks only print values: ALL GREEN mostly means no crash, page error or failed assertion.
 - Roadmap: docs/11-roadmap.md. After 004: interstage transformer design.
 - Open: Leandro to look at the cathode-drive screens (large signal, sense, A2) and decide on retuning the default.

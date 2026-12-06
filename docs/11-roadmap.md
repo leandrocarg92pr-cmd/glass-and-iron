@@ -5,7 +5,7 @@
 2. **Cathode drive through an interstage transformer, single-ended first.** The driver is either common cathode (plate feeds the primary) or cathode follower (cathode feeds the primary), a selector.
 3. **Interstage transformer design:** new magnetics case; DC cancellation $n_pI_1=n_kI_2$, no gap.
 
-## Cathode-drive presets: worked case DONE 2026-12-06, build in task 005
+## Cathode-drive presets: done in task 005 (design: claude/13-cathode-drive-worked-case.md)
 Worked case and numbers: project doc `claude/13-cathode-drive-worked-case.md` (300B 350 V / 70 mA / 3.5 k, EL34T driver 400 V, $n_i=2$, 10.9 W, THD 9.5 %). Decided with Leandro: new driver defaults; $I_{dq}$ set by an interstage DC balance card (cancel-point slider, three program densities plus minimax, DC residual now and core flux with the interstage transformer card); flattened driver bias (zener plus resistor) for the 300B classic; 300B preset unchanged. Brief: tasks/005-dc-balance.md.
 
 ## Then
