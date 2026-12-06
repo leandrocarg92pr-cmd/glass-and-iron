@@ -7,7 +7,7 @@ import { T, useT } from "../text";
 function DesignToggles() {
   const { S, proj } = useComputed(), st = getStore(), t = useT();
   return (
-    <div role="toolbar" aria-label={t("Design type")} className="flex flex-wrap gap-2.5">
+    <div role="toolbar" aria-label={t("Design type")} className="flex flex-wrap gap-2.5 py-4">
       <Seg label="Output stage topology" title={S.app === "PT" ? "Output stage this power transformer feeds" : "Output stage topology"}
         value={proj.topo} onChange={(v) => st.toggle("topo", v)} items={[["SE", "Single-ended"], ["PP", "Push-pull"]]} />
       <Seg label="Transformer" value={S.app} onChange={(v) => st.toggle("app", v)} items={[["OPT", "Output transformer"], ["PT", "Power transformer"]]} />
