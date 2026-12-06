@@ -107,8 +107,8 @@
 <h3 data-sec="man-se-pp" id="s-man-se-pp">6 · Single-ended, push-pull, gap and DC</h3>
 <ul>
 <li><b>Single-ended.</b> The full DC flows in one direction, so the core needs a gap: B<sub>dc</sub> = μ<sub>0</sub>NI<sub>dc</sub>/(l<sub>g</sub> + l<sub>c</sub>/μ). The gap sets L, and the material's μ barely matters; J<sub>s</sub> and B<sub>lim</sub> decide. Expect roughly twice the core of a push-pull of the same power.</li>
-<li><b>Push-pull.</b> DC cancels, apart from imbalance (default 5 %). Ungapped cores give huge L, but high-μ alloys saturate on a few milliamps of imbalance, more so with more turns.</li>
-<li><b>Gap modes.</b> Auto scans the gap for the largest L with the peak flux under the limit; Manual takes your gap; None means no gap and no residual.</li>
+<li><b>Push-pull.</b> DC cancels, apart from imbalance (default 5 %). The imbalance applies to the quiescent current and also to DC currents typed on windings (the positive one is tube A). Both primary halves always get the same turns: the primary total is rounded to an even number, and tapped halves mirror each other. Ungapped cores give huge L, but high-μ alloys saturate on a few milliamps of imbalance, more so with more turns.</li>
+<li><b>Gap modes.</b> Auto scans the gap for the largest L with the peak flux under the limit; Manual takes your gap; None adds no gap, but an EI core keeps its lamination joints, set by the joint residual field (0 = an ideal core). The joints cut the inductance a lot but keep the DC imbalance well away from saturation.</li>
 </ul>
 
 <h3 data-sec="man-hf" id="s-man-hf">7 · Bandwidth: leakage and capacitance</h3>

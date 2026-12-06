@@ -1102,6 +1102,10 @@ Object.assign(I18N.es, {
 "The cathode-drive netlist holds the driver, the interstage transformer (large coupled inductances with the copper resistances) and the output tube loaded by R′_L, with the same tube models. ngspice prints the operating points, the gain from the driver grid to the output plate and the output resistance at the plate, at 1 kHz.": "La netlist de excitación por cátodo contiene el excitador, el transformador interetapa (inductancias acopladas grandes con las resistencias del cobre) y la válvula de salida cargada con R′_L, con los mismos modelos de válvula. ngspice imprime los puntos de trabajo, la ganancia de la rejilla del excitador a la placa de salida y la resistencia de salida en la placa, a 1 kHz.",
 "This tube model has no SPICE form.": "Este modelo de válvula no tiene forma SPICE."
 });
+Object.assign(I18N.es, {
+"Joint residual gap of the laminations (mm), 0 = ideal core": "Entrehierro residual de las juntas de laminación (mm), 0 = núcleo ideal",
+"⟨n⟩ mm (joints only)": "⟨n⟩ mm (solo juntas)"
+});
 const I18N_RULES = { es: [
   [/^Sort by (.+)$/, m => 'Ordenar por ' + (i18nLookup(m[1]) ?? m[1])],
   [/^Highlight the inputs for (.+)$/, m => 'Resaltar las entradas de «' + (i18nLookup(m[1]) ?? m[1]) + '»'],
