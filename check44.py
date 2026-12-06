@@ -1,7 +1,8 @@
 # Cathode-driven output stage as a topology (task 006): a design saved by task 005 (Driver tab, topology 'kdrv') opens as
 # conn 'cd' with the same numbers, the topology selector, the stage result that specifies the output transformer
 # (P = P_o, R_src = Z_o), the Voltage driver tab in English and Spanish, the four diagnostic groups, the classic design,
-# and screenshots of the Connection card and the Load line card at 1450 and 700 px in both languages
+# and screenshots of the Connection card and the Load line card at 1450 and 700 px in both languages; task 006b: the DC balance
+# record, the out-of-balance marker and diagnostic, Rebalance, Restore previous, Keep balanced, a typed I_dq (en and es)
 import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tests'))
 from txpaths import APP, repo, fr
 from serve import app_url
@@ -79,6 +80,40 @@ async def main():
         await pg.click('[data-stopo=CD]'); await pg.wait_for_timeout(3000)
         back = await pg.evaluate("kdOn() && !!kdLarge()")
         need(back, 'Single-ended, cathode-driven: back to the cathode-driven stage')
+        # task 006b: the balance record, the out-of-balance marker, Rebalance, Restore previous, Keep balanced (in each language)
+        CD = "(() => { const d = ensureCd(); return { Iqd: +d.Iqd, kal: +d.kal, keep: !!d.keepBal, stale: !!document.querySelector('#kdStale'), txt: (document.querySelector('#kdStale') || {}).innerText || '', rest: !!document.querySelector('[data-kbr=restore]:not([disabled])') }; })()"
+        MM = "(() => { const r = kdRun(); return 1e3 * TUBE.kdrvBalance(r.D, r, 'minimax').Idq; })()"
+        async def tab(tb): await pg.evaluate(f"document.querySelector('[data-ttab={tb}]').click()"); await pg.wait_for_timeout(1500)
+        async def setcv(k, v): await tab('conn'); await pg.fill(f'[data-cv="{k}"]', str(v)); await pg.wait_for_timeout(2500); await tab('op')
+        async def diagrow(name):
+            await pg.evaluate("document.querySelector('#diagGo') && document.querySelector('#diagGo').click()"); await pg.wait_for_timeout(2000)
+            return [r for r in await pg.evaluate(DIAG) if name in r]
+        STALE = {'en': ('Out of balance: I_dq was set for other inputs.', 'Interstage balance out of date'),
+                 'es': ('Desbalanceado: I_dq se fijó para otras entradas.', 'Balance del interetapa desactualizado')}
+        async def balance_steps(lang):
+            msg, row = STALE[lang]
+            await pg.select_option('#classicD', '300bkd'); await pg.wait_for_timeout(6000); await tab('op')
+            c = await pg.evaluate(CD)
+            need(not c['stale'] and not await diagrow(row), f'[{lang}] 300B classic: balance record, not out of balance')
+            await pg.evaluate("kdRebalance()"); await pg.wait_for_timeout(5000); c = await pg.evaluate(CD)
+            need(abs(c['kal'] - 0.0879) < 5e-5 and abs(c['Iqd'] - 35.0) < 0.006 and not c['stale'], f"[{lang}] Rebalance on the flattened classic: alpha {c['kal']}, I_dq {c['Iqd']} mA (0.0879, 35.00)")
+            await pg.click('[data-kbal=minimax]'); await pg.wait_for_timeout(5000); c0 = await pg.evaluate(CD)
+            await setcv('ni', 2.5); c = await pg.evaluate(CD); dr = await diagrow(row)
+            need(c['stale'] and c['txt'].strip().endswith(msg.replace('I_dq', 'Idq')) and c['Iqd'] == c0['Iqd'] and dr and dr[0].startswith('dg-yellow'),
+                 f"[{lang}] Minimax, then n_i 2 -> 2.5: marker \"{c['txt'].strip()}\", I_dq kept {c['Iqd']} mA, diagnostic {dr[:1]}")
+            want = await pg.evaluate(MM)
+            await pg.click('[data-kbr=rebal]'); await pg.wait_for_timeout(5000); c = await pg.evaluate(CD); dr = await diagrow(row)
+            need(abs(c['Iqd'] - want) < 0.006 and not c['stale'] and not dr, f"[{lang}] Rebalance: I_dq {c['Iqd']} mA = minimax for n_i 2.5 ({want:.3f}), marker and diagnostic cleared")
+            await tab('op'); await pg.click('[data-kbr=restore]'); await pg.wait_for_timeout(4000); c = await pg.evaluate(CD)
+            need(c['Iqd'] == c0['Iqd'] and c['kal'] == c0['kal'] and c['stale'] and not c['rest'], f"[{lang}] Restore previous: I_dq {c['Iqd']} mA, alpha {c['kal']} back, marker back, nothing more to restore")
+            await pg.check('#kdKeep'); await pg.wait_for_timeout(5000); c = await pg.evaluate(CD)
+            need(c['keep'] and not c['stale'] and abs(c['Iqd'] - want) < 0.006, f"[{lang}] Keep balanced ticked: rebalanced to {c['Iqd']} mA, no marker")
+            await setcv('ni', 2); await pg.wait_for_timeout(3000); c = await pg.evaluate(CD); want2 = await pg.evaluate(MM)
+            need(not c['stale'] and abs(c['Iqd'] - want2) < 0.006, f"[{lang}] Keep balanced, n_i back to 2: I_dq {c['Iqd']} mA ({want2:.3f}), no marker")
+            await pg.uncheck('#kdKeep'); await pg.wait_for_timeout(1500)
+            await setcv('Iqd', 36); await setcv('ni', 2.2); c = await pg.evaluate(CD)
+            need(not c['stale'] and c['Iqd'] == 36 and not await diagrow(row), f"[{lang}] typed I_dq 36 mA, then n_i 2.2: no marker, no diagnostic")
+            await pg.select_option('#classicD', '300bkd'); await pg.wait_for_timeout(6000)
         # 5. Spanish, and screenshots in both languages at 1450 and 700 px
         for lang in ['en', 'es']:
             await pg.evaluate(f"(()=>{{const k='txdesign-ui';const u=JSON.parse(localStorage.getItem(k)||'{{}}');u.set=Object.assign(u.set||{{}},{{lang:'{lang}',bootLast:true}});localStorage.setItem(k,JSON.stringify(u));}})()")
@@ -86,6 +121,7 @@ async def main():
             if lang == 'es':
                 t = await pg.evaluate("document.querySelector('[data-ttab=drv]').innerText.trim()")
                 need(t == 'Excitador de tensión', f'Spanish tab reads "{t}"')
+            await balance_steps(lang)
             for w in [1450, 700]:
                 await pg.set_viewport_size({'width': w, 'height': 1100})
                 for tb in ['conn', 'op']:

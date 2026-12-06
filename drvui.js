@@ -19,7 +19,7 @@ const DRV_DEF = {
 // the cathode-driven stage's drive part: an EL34 wired as a triode (task 005: 400 V, n_i 2, 200 / 40 Ω); I_dq follows the
 // output stage (minimax) when the topology is chosen; kal = drive-stage bias split α (1 = bypassed R_k), kth = the last cancel
 // point θ ('' = none); Rgd / RgdMax = the drive stage's grid leak and its datasheet maximum (kΩ, '' = typical); Iqov = I_dq typed
-const CD_DEF = { key: 'EL34T', Vb: 400, kmode: 'cc', Iqd: 35, ni: 2, Rip: 200, Ris: 40, kfb: 0, ks: -1, ka2: false, kvmax: '', kvpk: '', kal: 1, kth: '', Rgd: 100, RgdMax: '', Iqov: false };
+const CD_DEF = { key: 'EL34T', Vb: 400, kmode: 'cc', Iqd: 35, ni: 2, Rip: 200, Ris: 40, kfb: 0, ks: -1, ka2: false, kvmax: '', kvpk: '', kal: 1, kth: '', Rgd: 100, RgdMax: '', Iqov: false, keepBal: false };
 function ensureCd() {
   const t = S.tube; if (!t) return null; if (!isObj(t.cd)) t.cd = {};
   Object.keys(CD_DEF).forEach(k => { if (t.cd[k] == null) t.cd[k] = CD_DEF[k]; });
@@ -392,6 +392,7 @@ function cdDiag(chk, add, ratingChecks, PB, el) {
     add('Interstage', 'info', 'Interstage DC (net)', `${fx(B.d[0], 2)} mA at idle, ${fx(B.d[B.d.length - 1], 2)} mA at maximum drive, max |Δ| ${fx(B.max, 2)} mA`, 'Δ per secondary turn; not graded: the limits come with the interstage transformer card', '');
     add('Interstage', 'info', 'Idle tolerance', `±${fx(B.tol, 1)} mA ${Math.abs(B.d[0]) <= B.tol ? 'covers' : 'does not cover'} Δ at idle (${fx(B.d[0], 2)} mA)`, '±10 % of n_i I_dq and of I_ok, worst case', '');
   }
+  if (B && kdStale()) { const b = ensureCd().bal; add('Interstage', 'yellow', 'Interstage balance out of date', `max |Δ| now ${fx(B.max, 2)} mA` + (b.max != null ? ` (was ${fx(b.max, 2)} mA at the last balance)` : ''), 'I_dq was set by the DC balance card for other inputs', 'Press Rebalance on the DC balance card.'); }
   if (D.s === 1) add('Interstage', 'yellow', 'Drive winding adds the DC', `n_i I_dq + I_ok = ${fx((D.ni * r.d.I + r.o.I) * 1e3, 1)} mA per secondary turn`, 'the cancelling sense keeps the core free of most of the DC', 'Reverse the drive winding (Cancels DC) unless the core is gapped for the sum.');
   const N = X.id.length, rmsAC = a => { const m = a.reduce((p, q) => p + q, 0) / N; return Math.sqrt(a.reduce((p, q) => p + (q - m) * (q - m), 0) / N); };
   const Pac = D.Rip * rmsAC(X.id) ** 2 + D.Ris * rmsAC(X.ik) ** 2, Pdc = D.Rip * X.id_.mean ** 2 + D.Ris * X.ik_.mean ** 2;
@@ -447,7 +448,8 @@ function kdSetIdq(mode) {
   try {
     const L = kdLarge(), o = typeof mode === 'number' && L && !L.a2 ? { vmax: L.m.vmax } : {};
     const B = TUBE.kdrvBalance(r.D, r, mode, o); if (!(B.Idq > 0)) return;
-    d.Iqd = +(B.Idq * 1e3).toFixed(2); d.kth = typeof mode === 'number' ? mode : ''; d.Iqov = false; kdBalMsg = '';
+    kdKeepPrev(d); d.Iqd = +(B.Idq * 1e3).toFixed(2); d.kth = typeof mode === 'number' ? mode : ''; d.Iqov = false; kdBalMsg = '';
+    kdRecord(d, typeof mode === 'number' ? 'theta' : mode, typeof mode === 'number' ? mode : '');
   } catch (e) { console.error(e); }
   quickTube(); drvRefresh(true); save();
 }
@@ -456,9 +458,53 @@ function kdFlatten() {
   try {
     const F = TUBE.kdrvFlatten(r.D, r);
     if (!F.ok) { kdBalMsg = { hint: F.hint, d0: F.dAt0 }; drvRefresh(true); return; }
-    d.kal = +F.alpha.toFixed(4); d.Iqd = +(F.Idq * 1e3).toFixed(2); d.kth = ''; d.Iqov = false; kdBalMsg = '';
+    kdKeepPrev(d); d.kal = +F.alpha.toFixed(4); d.Iqd = +(F.Idq * 1e3).toFixed(2); d.kth = ''; d.Iqov = false; kdBalMsg = '';
+    kdRecord(d, 'flat', '');
   } catch (e) { console.error(e); }
   quickTube(); drvRefresh(true); save();
+}
+// task 006b: the balance record. bal = { mode, theta, alpha, Idq, max, key } is saved by every card action that sets I_dq; key hashes
+// every input that moves Δ(v) (the composite's parameters but I_dq, A2, the drive maximum). A different key = out of balance: the card
+// offers Rebalance (the saved mode again) and Restore previous (prev: I_dq, α and the record before the last card action, one level).
+// No ghost curve: while out of balance I_dq is still the recorded one, so the plot already is that curve. No record (old sessions, a typed I_dq) = never stale. A record with key '' (classic designs) takes the current key on first look.
+const kdHash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36) + '.' + s.length.toString(36); };
+function kdBalKey() {
+  const r = kdRun(); if (!r) return null; const d = ensureCd(), D = { ...r.D }; delete D.Iq;
+  return kdHash(JSON.stringify([D, kdA2(d, D), d.kvmax === '' || d.kvmax == null ? '' : +d.kvmax]));
+}
+function kdKeepPrev(d) { d.prev = { Idq: d.Iqd, alpha: d.kal, kth: d.kth, Iqov: !!d.Iqov, bal: d.bal ? { ...d.bal } : null }; }
+function kdRecord(d, mode, theta) {
+  const k = kdBalKey(); if (!k) { d.bal = null; return; }
+  let max = null; try { const B = kdBal(); if (B) max = B.max; } catch (e) {}
+  d.bal = { mode, theta, alpha: d.kal, Idq: d.Iqd, max, key: k };
+}
+function kdStale() {
+  if (!kdOn()) return false; const d = ensureCd(), b = d.bal; if (!isObj(b) || d.Iqov) return false;
+  const k = kdBalKey(); if (!k) return false; if (!b.key) { b.key = k; if (b.max == null) { const B = kdBal(); if (B) b.max = B.max; } return false; }
+  return b.key !== k;
+}
+function kdRebalance() {
+  const d = ensureCd(), b = d.bal; if (!isObj(b)) return;
+  if (d.kmode !== 'cf' && +b.alpha < 1 && b.mode !== 'flat') d.kal = +b.alpha;   // same α for zener bias
+  if (b.mode === 'flat') kdFlatten(); else kdSetIdq(b.mode === 'theta' ? +b.theta : b.mode);
+}
+function kdRestore() {
+  const d = ensureCd(), p = d.prev; if (!isObj(p)) return;
+  d.Iqd = p.Idq; d.kal = p.alpha; d.kth = p.kth ?? ''; d.Iqov = !!p.Iqov; d.bal = p.bal ? { ...p.bal } : null; d.prev = null; kdBalMsg = '';
+  quickTube(); drvRefresh(true); save();
+}
+let kdAutoBusy = false;
+// Keep balanced: a changed input reruns the saved mode instead of showing the marker
+function kdAutoBalance() {
+  if (kdAutoBusy || !kdOn()) return false; const d = ensureCd(); if (!d.keepBal || !kdStale()) return false;
+  kdAutoBusy = true; try { const p = d.prev; kdRebalance(); d.prev = p; } finally { kdAutoBusy = false; } return true;
+}
+function kdStaleHTML(d) {
+  const p = isObj(d.prev), rest = `<button type="button" class="btn" data-kbr="restore" ${p ? '' : 'disabled'}>${TR('Restore previous')}</button>`;
+  const keep = `<label class="chk" style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="kdKeep" ${d.keepBal ? 'checked' : ''}> ${TR('Keep balanced')}</label>`;
+  if (!kdStale()) return `<div class="row" style="gap:10px;margin:2px 0 8px;align-items:center">${keep}${rest}</div>`;
+  return `<p class="warns" role="status" id="kdStale" style="margin:4px 0 6px"><span aria-hidden="true">⚠ </span><span>${TR('Out of balance: I_dq was set for other inputs.')}</span></p>
+    <div class="row" style="gap:10px;margin:2px 0 8px;align-items:center"><button type="button" class="btn pri" data-kbr="rebal">${TR('Rebalance')}</button>${rest}${keep}</div>`;
 }
 const KD_BAL = [['minimax', 'Minimax', 'the smallest worst-case residual over the whole range'], ['clean', 'Clean', 'equal time per dB from −40 dB to maximum'],
   ['uniform', 'Uniform', 'equal weight on every drive amplitude'], ['pushed', 'Pushed', 'weighted by power']];
@@ -480,7 +526,7 @@ function kdBalHTML() {
     [TR('Δ at idle / at maximum drive'), `${mA(B.d[0])} / ${mA(B.d[n - 1])}`], [TR('Largest |Δ| / rms over the sweep'), `${mA(B.max)} / ${mA(B.rms)}`],
     [TR('Cancel point θ'), B.th == null ? TR('the curve does not cross zero') : B.ths.map(t => fx(t, 2) + ' (' + fx(t * B.vmax, 2) + ' V pk)').join(', ')]];
   return head + `<p class="note">${TR('Δ = n_i mean(i_d) − mean(i_k), per secondary turn: the net DC in the interstage core is N_s Δ. It moves with drive because the output’s mean current rises with the signal.')}</p>
-    ${bias}${zpart}${flat}${slider}${btns}${opt}
+    ${bias}${zpart}${flat}${slider}${btns}${opt}${kdStaleHTML(d)}
     <div class="fig"><canvas id="cKdB" role="img" aria-label="${TR('Interstage DC residual against drive')}"></canvas></div><div class="legend" id="kdBLegend"></div>${tbl(null, rows)}</div>`;
 }
 function drawKdBal() {
@@ -681,6 +727,7 @@ function gainHTML() {
 // ---------- hooks: tabs, events, readouts, diagnostics, response ----------
 function drvTabHTML() { return `<div class="tgrid sgrid"><div id="drvCtl">${drvCtlHTML()}</div><div id="drvFig">${drvFigHTML()}</div></div>`; }
 function drvRefresh(full) {
+  if (kdAutoBalance()) return;
   const ctl = $('#drvCtl'), fig = $('#drvFig'), g = $('#gainBox');
   if (ctl && full) ctl.innerHTML = drvCtlHTML();
   if (fig) { fig.innerHTML = drvFigHTML(); const cv = $('#cDrv'); if (cv) { charts.delete(cv); drawDrv(); } }
@@ -707,7 +754,7 @@ tubeBand.addEventListener('input', e => {
   const tg = e.target; if (!tg.dataset.cv) return; const d = ensureCd(), k = tg.dataset.cv, raw = tg.value.trim(), n = parseFloat(raw);
   if (raw === '' ? k !== 'RgdMax' : !(isFinite(n) && n >= 0)) return;
   if (['Vb', 'Iqd', 'ni', 'Rgd'].includes(k) && !(n > 0) || (k === 'kfb' || k === 'kal') && n > 1) return;
-  d[k] = raw === '' ? '' : n; if (k === 'Iqd') { d.kth = ''; d.Iqov = true; } kdBalMsg = ''; quickTube();
+  d[k] = raw === '' ? '' : n; if (k === 'Iqd') { d.kth = ''; d.Iqov = true; d.bal = null; } kdBalMsg = ''; quickTube();
 });
 // the output tube's supply, idle current and load, typed in the Connection card (the tube stage's own fields)
 tubeBand.addEventListener('input', e => {
@@ -721,6 +768,7 @@ tubeBand.addEventListener('change', e => {
   else if (tg.id === 'dTube') d.key = tg.value;
   else if (tg.id === 'kA2') c.ka2 = tg.checked;
   else if (tg.id === 'cdTube') c.key = tg.value;
+  else if (tg.id === 'kdKeep') { c.keepBal = tg.checked; save(); }
   else return;
   quickTube(); drvRefresh(true);
 });
@@ -731,7 +779,9 @@ tubeBand.addEventListener('input', e => {
   clearTimeout(kdThT); kdThT = setTimeout(() => kdSetIdq(v), 350);
 });
 tubeBand.addEventListener('click', e => {
-  const b = e.target.closest('[data-kbal],[data-kbm],#kdFlat'); if (!b || b.disabled) return; const d = ensureCd();
+  const b = e.target.closest('[data-kbal],[data-kbm],[data-kbr],#kdFlat'); if (!b || b.disabled) return; const d = ensureCd();
+  if (b.dataset.kbr === 'rebal') { b.textContent = TR('Working…'); setTimeout(kdRebalance, 20); return; }
+  if (b.dataset.kbr === 'restore') { kdRestore(); return; }
   if (b.id === 'kdFlat') { b.textContent = TR('Working…'); setTimeout(kdFlatten, 20); return; }
   if (b.dataset.kbal) { b.textContent = TR('Working…'); setTimeout(() => kdSetIdq(b.dataset.kbal), 20); return; }
   if (b.dataset.kbm === 'rk') d.kal = 1; else if (+d.kal >= 1) d.kal = 0.5;
