@@ -18,6 +18,16 @@ Rule: one context, one meaning per symbol and term. A new clash is reported to L
 | 11 | $\varphi$ | SE clipping angle; copper share inside feedback | angle: $\theta_c$ |
 | 12 | $R_s$, $r_s$ | driver Thevenin resistance; screen resistance; secondary copper | Thevenin: $R_{th}$ |
 | 13 | $\mu_1,\mu_2,r_{p1},r_{p2}$ | numbered driver and output tubes, next to $R_1$, $C_1$ and permeability | $\mu_d,r_{pd}$ (driver), $\mu_o,r_{po}$ (output); interstage copper $R_{ip}$, $R_{is}$ |
+| 14 | $x$ | winding / UL fraction; Koren and power-law exponent; build depth in $MLT(x)$, $F(x)$ | fraction keeps $x$; exponent $\gamma$; build depth $z$ |
+| 15 | $V_k$ | cathode voltage; knee scale of power-law and Child-Langmuir models and of the linear knee line | cathode keeps $V_k$; model knee $V_{sat}$ |
+| 16 | $k$ | coupling coefficient; eddy-current complex argument; Jiles-Atherton pinning; separate screen winding ratio (chapter 3) | coupling keeps $k$; eddy $\Gamma_e$; pinning $k_{JA}$; screen winding $x$ (row 10) |
+| 17 | $c$ | cathode winding ratio; Jiles-Atherton reversibility | cathode keeps $c$; reversibility $c_{JA}$ |
+| 18 | $G$ | Ayumi shifted grid $v_{g1}+G_0$; two-port conductances | conductance keeps $G$; shifted grid $v'_g=v_{g1}+V_{G0}$ |
+| 19 | $K_2$, $k_2$ | Ayumi constant; constant screen ratio | keep both (Ayumi's published name, only in its model card) |
+| 20 | $\mu_s$ | screen amplification factor, next to subscripted permeabilities | keep (no permeability $\mu_s$ found) |
+| 21 | $\alpha$ | drive level; Child-Langmuir pentode plate share | drive level keeps $\alpha$; plate share $s_p$ |
+| 22 | $V_s$ | screen supply; voltage scale of the polynomial model | screen keeps $V_s$; scale $V_w$ |
+| 23 | $W$ | field energy; watt (upright) | closed: row 8 removed the other variable |
 
 Kept as they are (a subscript or context separates them): $\mu$ amplification factor against permeability $\mu_0,\mu_\Delta$; $\eta$ efficiency against Dowell porosity.
 
@@ -32,16 +42,4 @@ Kept as they are (a subscript or context separates them): $\mu$ amplification fa
 
 Not yet swept: manual.js, ui.js and the other UI files.
 
-## Proposed (2026-12-05, from tasks/003-result.md and a reading of chapters 2 and 3; NOT yet approved)
-| # | symbol | meanings found | proposed use |
-|---|---|---|---|
-| 14 | $x$ | winding / UL fraction; Koren and power-law exponent; build depth in $MLT(x)$, $F(x)$ | fraction keeps $x$; exponent $\gamma$; build depth $z$ |
-| 15 | $V_k$ | cathode voltage; knee scale of power-law and Child-Langmuir models and of the linear knee line | cathode keeps $V_k$; model knee $V_{sat}$ |
-| 16 | $k$ | coupling coefficient; eddy-current complex argument; Jiles-Atherton pinning; separate screen winding ratio (chapter 3) | coupling keeps $k$; eddy $\Gamma_e$; pinning $k_{JA}$; screen winding $x$ (row 10) |
-| 17 | $c$ | cathode winding ratio; Jiles-Atherton reversibility | cathode keeps $c$; reversibility $c_{JA}$ |
-| 18 | $G$ | Ayumi shifted grid $v_{g1}+G_0$; two-port conductances | conductance keeps $G$; shifted grid $v'_g=v_{g1}+V_{G0}$ |
-| 19 | $K_2$, $k_2$ | Ayumi constant; constant screen ratio | keep both (Ayumi's published name, only in its model card) |
-| 20 | $\mu_s$ | screen amplification factor, next to subscripted permeabilities | keep (no permeability $\mu_s$ found) |
-| 21 | $\alpha$ | drive level; Child-Langmuir pentode plate share | drive level keeps $\alpha$; plate share $s_p$ |
-| 22 | $V_s$ | screen supply; voltage scale of the polynomial model | screen keeps $V_s$; scale $V_w$ |
-| 23 | $W$ | field energy; watt (upright) | closed: row 8 removed the other variable |
+Rows 14-23 approved 2026-12-05 (from tasks/003-result.md and chapters 2 and 3); applied to the app by task 004.

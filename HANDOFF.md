@@ -2,9 +2,8 @@
 Updated 2026-12-05.
 ## State
 - Tasks 001-003 and the PP DC fix are merged and PUBLISHED (version 1796516760-eb85).
-- Task 004 (cathode-drive large signal): brief DRAFT in tasks/004-cathode-drive-large.md, ngspice reference
-  tasks/004-ref.py. Waiting for Leandro on symbol rows 14-23 (docs/12-notation.md, Proposed) and the (P) choices.
-  Once approved: update docs/12 and the brief's status, push, give the Claude Code line.
+- Task 004 (cathode-drive large signal, power-tube drivers): brief READY in tasks/004-cathode-drive-large.md,
+  ngspice reference tasks/004-ref.py. Notation rows 14-23 approved (docs/12-notation.md).
 - Many checks only print values: ALL GREEN mostly means no crash, page error or failed assertion.
 - Roadmap: docs/11-roadmap.md. After 004: interstage transformer design.
 - Open: Leandro to look at the cathode-drive screens and rerun his two search cases.

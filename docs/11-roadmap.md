@@ -10,6 +10,7 @@
 - Screen follower, pseudo-UL, UL cathode follower.
 - Single-ended asymmetric overdrive card, clipped-sine waveform (below).
 - Push-pull cathode drive.
+- Cathode drive with a pentode or ultralinear output stage (screen winding).
 
 ## Item 2: reference equations (notation of docs/12-notation.md)
 Driver Thevenin at the output cathode, $n_i$ = interstage ratio (primary : secondary), copper $R_{ip}$, $R_{is}$.
