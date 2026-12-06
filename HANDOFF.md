@@ -7,10 +7,11 @@ Updated 2026-12-06.
   PUBLISHED 2026-12-06, docs/08 written to the project, source copied to the Source folder.
 - Worked cathode-drive case DONE (project doc claude/13-cathode-drive-worked-case.md). Decisions 2026-12-06: flattened driver bias
   for the 300B classic, DC-residual optimization now (flux later), three densities, 300B preset unchanged.
-- Task 005 (DC balance card, bias split, new defaults, 300B cathode-drive classic) DONE and pushed, NOT published: tasks/005-result.md.
-  To approve: notation rows 24-27 (docs/12-notation.md); pushed balance 37.83 mA against the brief's 37.6.
+- Task 005 (DC balance card, bias split, new defaults, 300B cathode-drive classic) DONE: tasks/005-result.md.
+- Task 005 PUBLISHED 2026-12-06 (version 1796538174-72a9); notation rows 24-27 approved; docs/08 and Source folder done.
+- READY: tasks/006-cathode-driven-ops.md (cathode-driven stage as a topology, triode; design docs/14-cathode-driven-ops.md). Then tasks/007-cathode-driven-pentode.md. Not started.
 - Many checks only print values: ALL GREEN mostly means no crash, page error or failed assertion.
-- Roadmap: docs/11-roadmap.md. After 004: interstage transformer design.
+- Roadmap: docs/11-roadmap.md. After 007: interstage transformer design.
 - Open: Leandro to look at the cathode-drive screens (large signal, sense, A2) and decide on retuning the default.
 ## Windows notes
 - saved.py takes ~440 s there; release.py gives it 900 s (others 300 s).

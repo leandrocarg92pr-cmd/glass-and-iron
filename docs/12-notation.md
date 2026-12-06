@@ -43,6 +43,11 @@ Kept as they are (a subscript or context separates them): $\mu$ amplification fa
 | cathode drive | signal applied at the output cathode |
 | cathode follower | driver whose cathode feeds the interstage primary |
 | drive level | $\alpha$ (card) ; grid or driver volts are "drive voltage" |
+| cathode-driven output stage (OPS) | the output tube plus the drive stage; a topology of the Connection card (docs/14) |
+| drive stage | the power driver tube and its interstage transformer, inside the cathode-driven output stage |
+| voltage driver | the Driver tab (voltage-gain stages before the output stage); renamed 2026-12-06 |
+
+Terms rows for the cathode-driven output stage approved 2026-12-06 ("drive stage" is a power stage; "drive winding" and "drive level" keep their meanings).
 
 Not yet swept: manual.js, ui.js and the other UI files.
 

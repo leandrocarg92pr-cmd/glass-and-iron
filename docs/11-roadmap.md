@@ -8,12 +8,14 @@
 ## Cathode-drive presets: done in task 005 (design: claude/13-cathode-drive-worked-case.md)
 Worked case and numbers: project doc `claude/13-cathode-drive-worked-case.md` (300B 350 V / 70 mA / 3.5 k, EL34T driver 400 V, $n_i=2$, 10.9 W, THD 9.5 %). Decided with Leandro: new driver defaults; $I_{dq}$ set by an interstage DC balance card (cancel-point slider, three program densities plus minimax, DC residual now and core flux with the interstage transformer card); flattened driver bias (zener plus resistor) for the 300B classic; 300B preset unchanged. Brief: tasks/005-dc-balance.md.
 
+## Cathode-driven output stage as a topology: decided 2026-12-06 (design: docs/14-cathode-driven-ops.md)
+Task 006: topology in the Connection card, own Load line card (output tube, drive tube, interaction), transformer specified from the composite, Driver tab renamed Voltage driver, diagnostics regrouped, saved-design migration. Task 007: pentode and tetrode output with every screen feed. Brief files tasks/006-cathode-driven-ops.md, tasks/007-cathode-driven-pentode.md.
+
 ## Then
 - Solid-state parts: BJT/FET two-terminal network for cathode bias; CCS on the long-tailed-pair tail; regulated supplies with MOSFET current limiter (voltages and currents to be asked).
 - Screen follower, pseudo-UL, UL cathode follower.
 - Single-ended asymmetric overdrive card, clipped-sine waveform (below).
 - Push-pull cathode drive.
-- Cathode drive with a pentode or ultralinear output stage (screen winding).
 
 ## Item 2: reference equations (notation of docs/12-notation.md)
 Driver Thevenin at the output cathode, $n_i$ = interstage ratio (primary : secondary), copper $R_{ip}$, $R_{is}$.
