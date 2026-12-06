@@ -4,7 +4,7 @@
   limited by driver cutoff (5 % of I_dq); P_o 8.71 W, THD 12.8 %, shares driver/output 25.3/74.7 %.
   Grid-driven compare: 10.64 W at 87.1 V pk. Not retuned.
 - In the app the 300B preset is 300 V/75 mA: there the limit is the A1 onset at 17.38 V pk, P_o 7.27 W;
-  the cancelling I_dq is 50 mA, and "Driver current for the output swing" is yellow at the defaults (ratio 1.0).
+  cancelling I_dq 50 mA. "Driver current for the output swing" (I_ok/(n_i I_dq)): preset 1.25, red; default 1.0, yellow.
 - Engine against both reference tables within tolerance; v̂_i → 0 matches kdrvSmall within 1 %.
   One reference row (el5k, mean i_p 72.7 mA) was not settled: a 4 s ngspice run gives 73.51; check42 uses 73.5.
 - Part A: the 2V_q glitch was already fixed in 4e62256; SUBRE hardened for number-glued subscripts.

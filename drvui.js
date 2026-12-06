@@ -254,7 +254,7 @@ function kdDiag(chk, add, ratingChecks, PB) {
     { Vq: r.o.Vp - r.o.Vk, Vpk: X.vpko_.max, Iq: r.o.I, Iavg: X.ik_.mean, Ipk: X.ik_.max });
   // the driver carries the output cathode current divided by n_i: its idle current must exceed the output swing / n_i
   const need = r.o.I / D.ni, ratio = Math.round(1e6 * need / Math.max(r.d.I, 1e-12)) / 1e6;
-  chk('Cathode drive', 'Driver current for the output swing', ratio, `I_ok / n_i ${fx(need * 1e3, 1)} mA against I_dq ${fx(r.d.I * 1e3, 1)} mA`, [0.8, 0.9, 1.0], ' ×', true, null, 'A higher driver idle current I_dq, or a higher ratio n_i (with I_dq ≥ I_ok / n_i).', 'the driver supplies the output cathode current divided by n_i; above 1 × the driver cuts off before the output swings to its own cutoff');
+  chk('Cathode drive', 'Driver current for the output swing', ratio, `I_ok / n_i ${fx(need * 1e3, 1)} mA against I_dq ${fx(r.d.I * 1e3, 1)} mA`, [0.8, 0.9, 1.0], ' ×', true, null, 'A higher driver idle current I_dq, or a higher ratio n_i (with I_dq ≥ I_ok / n_i).', 'the driver supplies the output cathode current divided by n_i; the ratio is for a full swing to output cutoff, I_ok / (n_i I_dq): above 1 × the driver would cut off first. In A2, or when the DC adds, the upward swing can exceed I_ok, so it is not a bound there');
   if (L.m.why.includes('cutoff')) add('Cathode drive', 'info', 'Drive limit', `${fx(L.vlim, 2)} V pk, P_o ${SI(L.Lmax.Po, 'W')}`, 'limited by driver cutoff (5 % of I_dq)', '');
   if (X.a2) add('Cathode drive', 'yellow', 'Output grid current at maximum drive', `${fx(X.igMax * 1e3, 1)} mA peak, ${SI(X.Pgrid, 'W')} into the grid`, 'class A2', 'The drive winding supplies the grid current; check the grid dissipation rating.');
 }

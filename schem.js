@@ -205,6 +205,8 @@ const SCHEM = (() => {
   function kdrive(o) {
     const parts = [], W = 640, H = 316, cf = o.mode === 'cf', xP = 284, xS = 320, yT = 60, yB = 150;
     const vR = (x, y0, y1, lab, left) => { parts.push(wire([[x, y0], [x, y0 + 8]]), `<rect x="${x - 6}" y="${y0 + 8}" width="12" height="${y1 - y0 - 16}" class="res"/>`, wire([[x, y1 - 8], [x, y1]])); if (lab) parts.push(lbl(left ? x - 10 : x + 10, (y0 + y1) / 2 + 4, lab, left ? 'sm end' : 'sm')); };
+    // X_ab in a label is set as a subscript (dy, not baseline-shift, which Firefox ignores)
+    const sub = t => t.replace(/\b([nRVk])_(ip|is|i|k|G,o|G|fb)(?![A-Za-z0-9_])/g, '$1<tspan dy="0.25em" font-size="75%">$2</tspan><tspan dy="-0.1875em">&#8203;</tspan>');
     // interstage transformer: primary left, drive winding right
     parts.push(`<line x1="${xP + 15}" y1="${yT - 8}" x2="${xP + 15}" y2="${yB + 8}" class="core"/><line x1="${xP + 21}" y1="${yT - 8}" x2="${xP + 21}" y2="${yB + 8}" class="core"/>`);
     parts.push(coil(xP, yT, yB, 4, 'left'), coil(xS, yT, yB, 4, 'right'));
@@ -234,8 +236,9 @@ const SCHEM = (() => {
     parts.push(wire([[xS, yB], [xS, 292], [560, 292], O.T.k]));
     parts.push(wire([O.T.p, [560, 40]]), `<polygon points="${556},${48} ${560},${40} ${564},${48}" class="arr"/>`, lbl(552, 80, TR('to the output transformer'), 'sm end'));
     parts.push(wire([O.T.g1, [420, O.T.g1[1]]]), dot([420, O.T.g1[1]])); vR(420, O.T.g1[1], O.T.g1[1] + 58, ''); parts.push(supply(420, O.T.g1[1] + 64, `V_G,o ${o.VGo}`));
-    if (o.kfb > 0) parts.push(lbl(430, O.T.g1[1] - 10, `+ k_fb ${o.kfb} × ${TR('plate signal')}`, 'sm'));
-    return `<svg viewBox="0 0 ${W} ${H}" class="schem" role="img" aria-label="${TR('Cathode drive')}">${parts.join('')}</svg>`;
+    // ends left of the output tube's envelope, in the free space between the drive winding and the tube
+    if (o.kfb > 0) parts.push(lbl(505, O.T.g1[1] - 10, `+ k_fb ${o.kfb} × ${TR('plate signal')}`, 'sm end'));
+    return `<svg viewBox="0 0 ${W} ${H}" class="schem" role="img" aria-label="${TR('Cathode drive')}">${sub(parts.join(''))}</svg>`;
   }
   return { draw, driver, kdrive };
 })();

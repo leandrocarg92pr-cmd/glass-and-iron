@@ -1,8 +1,9 @@
 # Handoff (keep under 30 lines; overwrite, do not append)
-Updated 2026-12-05.
+Updated 2026-12-06.
 ## State
 - Tasks 001-003 and the PP DC fix are merged and PUBLISHED (version 1796516760-eb85).
-- Task 004 (cathode-drive large signal, power-tube drivers) DONE and pushed, NOT published: see tasks/004-result.md.
+- Task 004 (cathode-drive large signal, power-tube drivers) and 004b (review fixes) DONE and pushed, NOT published:
+  see tasks/004-result.md, tasks/004b-result.md.
   Next: publish, write docs/08 to the project, copy source to the Source folder.
 - Many checks only print values: ALL GREEN mostly means no crash, page error or failed assertion.
 - Roadmap: docs/11-roadmap.md. After 004: interstage transformer design.
