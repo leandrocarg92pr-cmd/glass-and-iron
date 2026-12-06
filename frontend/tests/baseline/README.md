@@ -10,7 +10,31 @@ pnpm baseline:capture   # rerun the legacy engines and rewrite fixtures/
 ```
 
 Capture only when the legacy code changes on purpose, or when cases are added. A capture runs the legacy code twice
-and fails if the two runs differ.
+and writes nothing if the two runs differ.
+
+## Before and after changing legacy code
+
+1. Before: `pnpm test:baseline` must show 0 failed for `legacy`.
+2. Change `engine.js`, `tube.js`, `templates.js` or the grading and healing parts of `ui.js`.
+3. `pnpm test:baseline` now fails on **fixtures were captured from the current legacy sources**: `fixtures/_meta.json`
+   holds a SHA-256 of every legacy text the cases read (CRLF counted as LF), so an edit can't leave the fixtures stale
+   silently. The other failures show what your change moved.
+4. `pnpm baseline:capture`, then review `git diff fixtures/`: **the recapture diff is what you review**. Every changed
+   line should be explained by your change. Commit the fixtures in their own commit naming the groups and the cause.
+
+The current fixtures were captured on Windows 11 x64, Node 26.14 (`_meta.json` records it).
+
+## Tolerances
+
+Default: \|a − b\| ≤ 1e-12 + 1e-9 · max(\|a\|, \|b\|). A case may pass `tol` as the fourth argument of `add()` in
+`cases.ts`: `rel`, `abs`, and `scaleRel`, which compares a value near zero against the largest magnitude in its own
+array or object (+ scaleRel · scale). Rules: loosen only with a comment giving the measured maximum difference (two
+platforms or two runs) and the reason (iterative solver, fit, near-zero); set it to about 10 times that difference;
+nothing above 1e-4 without the owner's approval. Cases that pass at the default keep it.
+
+Known sensitive output: `resp.tFull` (THD of the magnetizing current at full power, 10 to 250 Hz) in `tx-design`. A
+one-ulp change in `Math.sin`, `exp`, `pow` or `log` moves it by up to 27 %, probably through the Jiles–Atherton loop fit
+(`kNode` stops at a 2 % threshold). It is exact on one machine but may not match across platforms (task 008).
 
 | File | Role |
 |---|---|
@@ -18,9 +42,11 @@ and fails if the two runs differ.
 | `legacy.ts` | Loads the legacy files unchanged, with their globals passed in explicitly |
 | `cases.ts` | 163 cases in 8 groups (domain, tx-material, tx-geometry, tx-design, tube-model, tube-run, tube-stage, tube-driver) |
 | `normalize.ts` | Drops functions, rounds to 12 significant digits, tags NaN and ±Infinity |
-| `compare.ts` | Tolerant comparison: \|a − b\| ≤ 1e-12 + 1e-9 · max(\|a\|, \|b\|); reports the path of each difference |
-| `impls.ts` | Implementations under test: `legacy` now; add the TypeScript engines here |
+| `compare.ts` | Tolerant comparison (see Tolerances); reports the path of each difference |
+| `impls.ts` | Implementations under test: `legacy` and the TypeScript port |
 | `fixtures/*.json` | The captured outputs, one case per line |
+| `fixtures/_meta.json` | Hash of the legacy sources at capture, OS and Node version |
+| `capture.mjs` | Runs the suite with `UPDATE_BASELINE=1` on any OS |
 
 ## Adding the TypeScript port
 

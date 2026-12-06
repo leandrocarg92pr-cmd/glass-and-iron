@@ -11,7 +11,8 @@
     "test:run": "vitest run",
     "typecheck": "next typegen && tsc --noEmit",
     "test:baseline": "vitest run tests/baseline",
-    "baseline:capture": "UPDATE_BASELINE=1 vitest run tests/baseline"
+    "baseline:capture": "node tests/baseline/capture.mjs",
+    "check": "pnpm typecheck && eslint && vitest run"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

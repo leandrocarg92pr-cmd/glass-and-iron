@@ -3,6 +3,7 @@
 // Each case returns plain data; normalize() turns it into what the fixtures store.
 // Cases cover what the old Node scripts printed (test.js, tests/extra/eng.js, regr.js, drv.js, pre.js) and more.
 import { readFileSync, readdirSync } from "node:fs";
+import type { Tolerance } from "./compare";
 import type { Engines } from "./engines";
 import { LEGACY_ROOT } from "./legacy";
 
@@ -11,10 +12,12 @@ export interface BaselineCase {
   group: string;
   id: string;
   run: (E: Engines) => unknown;
+  /** overrides of DEFAULT_TOLERANCE; a loosened case says why and gives the measured maximum difference */
+  tol?: Partial<Tolerance>;
 }
 
 const cases: BaselineCase[] = [];
-const add = (group: string, id: string, run: (E: Engines) => unknown) => cases.push({ group, id, run });
+const add = (group: string, id: string, run: (E: Engines) => unknown, tol?: Partial<Tolerance>) => cases.push({ group, id, run, tol });
 const clone = <T>(o: T): T => JSON.parse(JSON.stringify(o));
 const logGrid = (lo: number, hi: number, n: number) => Array.from({ length: n }, (_, i) => lo * Math.pow(hi / lo, i / (n - 1)));
 const linGrid = (lo: number, hi: number, n: number) => Array.from({ length: n }, (_, i) => lo + ((hi - lo) * i) / (n - 1));

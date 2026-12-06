@@ -4,10 +4,10 @@
 //   pnpm baseline:capture     rerun the legacy engines and rewrite fixtures/ (only when the legacy code changes)
 import { describe, expect, test } from "vitest";
 import { cases } from "./cases";
-import { diff, formatMismatches } from "./compare";
-import { readFixtures, writeFixtures, type Group } from "./fixtures";
+import { diff, formatMismatches, tolerance } from "./compare";
+import { readFixtures, readMeta, writeFixtures, writeMeta, type Group } from "./fixtures";
 import { impls } from "./impls";
-import { loadLegacy } from "./legacy";
+import { legacySourceHash, loadLegacy } from "./legacy";
 import { normalize } from "./normalize";
 
 const CAPTURE = process.env.UPDATE_BASELINE === "1";
@@ -17,13 +17,20 @@ if (CAPTURE) {
     const E = loadLegacy();
     const groups: Record<string, Group> = {};
     for (const c of cases) (groups[c.group] ??= {})[c.id] = normalize(c.run(E));
-    writeFixtures(groups);
     // the capture is only trusted if a second, fresh run gives the same data
     const again = loadLegacy();
     for (const c of cases) expect(diff(normalize(c.run(again)), groups[c.group][c.id]), c.id).toEqual([]);
+    writeFixtures(groups);
+    writeMeta({ legacySha256: legacySourceHash(), capturedOn: `${process.platform} ${process.arch}`, node: process.version });
   }, 600_000);
 } else {
   const fixtures = readFixtures();
+
+  test("fixtures were captured from the current legacy sources", () => {
+    const meta = readMeta();
+    if (meta?.legacySha256 !== legacySourceHash())
+      expect.fail("legacy engine changed since the baseline was captured: run pnpm baseline:capture");
+  });
 
   test("every case has a baseline and every baseline has a case", () => {
     const want = new Set(cases.map((c) => `${c.group}/${c.id}`));
@@ -38,7 +45,7 @@ if (CAPTURE) {
         test(`${c.group} › ${c.id}`, () => {
           const expected = fixtures[c.group]?.[c.id];
           if (expected === undefined) return; // reported by the coverage test above
-          const ms = diff(normalize(c.run(impl.engines)), expected);
+          const ms = diff(normalize(c.run(impl.engines)), expected, tolerance(c.tol));
           if (ms.length) expect.fail(`${ms.length}${ms.length >= 25 ? "+" : ""} differences from the baseline:\n${formatMismatches(ms)}`);
         });
     });
