@@ -9,11 +9,11 @@ Updated 2026-12-05.
 - Many checks only print values: ALL GREEN mostly means no crash, page error or failed assertion.
 - Grid current for A2 agreed in two stages (see roadmap). SE overdrive uses the clipped sine (roadmap, 3b).
 - Notation registry docs/12-notation.md approved (one symbol, one meaning; report new clashes to Leandro).
-- Task 003 (notation applied, 0 % tap check, Analysis tables, SE cathode drive small signal) done and pushed:
-  see tasks/003-result.md. NOT published, project docs 08/11/12 not written back, Source not copied:
-  chat "check task 003". Next: cathode-drive large signal, then interstage transformer design.
-- PP DC fix (branch fix-pp-dc, merged into main): imbalance on typed winding DC, equal primary halves, joint
-  gap with "No gap" (check41.py); 6v6pp classic S 50 -> 35 mm. NOT published.
+- Task 003 (notation, 0 % tap check, Analysis tables, SE cathode drive small signal) and the PP DC fix
+  (check41.py; 6v6pp classic S 35 mm) are merged and PUBLISHED (version 1796516760-eb85); project docs 06, 08,
+  11, 12 up to date. Source NOT copied to Leandro's Source folder.
+- Open: look at the cathode-drive screens; settle the new symbol clashes (tasks/003-result.md); Leandro to rerun
+  his two search cases. Next: cathode-drive large signal (task 004), then interstage transformer design.
 ## Windows notes
 - saved.py takes ~440 s there; release.py gives it 900 s (others 300 s).
 - harvest.py uses Edge on Windows (headless shell crashes on cath/ltp in Spanish) and skips the PP output-transformer
