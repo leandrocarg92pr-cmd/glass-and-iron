@@ -4,7 +4,8 @@ Updated 2026-12-06.
 - Tasks 001-003 and the PP DC fix are merged and PUBLISHED (version 1796516760-eb85).
 - Task 004 (cathode-drive large signal, power-tube drivers) and 004b (review fixes) DONE and pushed, NOT published:
   see tasks/004-result.md, tasks/004b-result.md.
-  Next: publish, write docs/08 to the project, copy source to the Source folder.
+  PUBLISHED 2026-12-06, docs/08 written to the project, source copied to the Source folder.
+- PENDING: choose presets with a worked cathode-drive case (docs/11-roadmap.md, "Pending"); the 300B preset is red at 1.25.
 - Many checks only print values: ALL GREEN mostly means no crash, page error or failed assertion.
 - Roadmap: docs/11-roadmap.md. After 004: interstage transformer design.
 - Open: Leandro to look at the cathode-drive screens (large signal, sense, A2) and decide on retuning the default.

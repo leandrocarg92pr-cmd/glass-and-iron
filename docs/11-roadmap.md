@@ -5,6 +5,9 @@
 2. **Cathode drive through an interstage transformer, single-ended first.** The driver is either common cathode (plate feeds the primary) or cathode follower (cathode feeds the primary), a selector.
 3. **Interstage transformer design:** new magnetics case; DC cancellation $n_pI_1=n_kI_2$, no gap.
 
+## Pending (added 2026-12-06)
+- **Choose the cathode-drive presets with a worked case.** The app's 300B preset (300 V, 75 mA) gives a driver-current check of 1.25 (red) with the default EL34T driver at 40 mA, $n_i=1.5$; the cancelling $I_{dq}$ there is 50 mA. Work one complete cathode-drive design (output tube, supply, load, driver, $n_i$, $R_{ip}$, $R_{is}$, sense, drive level, $P_o$, THD, ratings), then set the presets and the new-design default to it. Decide with Leandro before retuning; nothing was retuned in task 004.
+
 ## Then
 - Solid-state parts: BJT/FET two-terminal network for cathode bias; CCS on the long-tailed-pair tail; regulated supplies with MOSFET current limiter (voltages and currents to be asked).
 - Screen follower, pseudo-UL, UL cathode follower.
