@@ -9,9 +9,9 @@ Updated 2026-12-06.
   for the 300B classic, DC-residual optimization now (flux later), three densities, 300B preset unchanged.
 - Task 005 (DC balance card, bias split, new defaults, 300B cathode-drive classic) DONE: tasks/005-result.md.
 - Task 005 PUBLISHED 2026-12-06 (version 1796538174-72a9); notation rows 24-27 approved; docs/08 and Source folder done.
-- Task 006 (cathode-driven stage as a topology, triode) DONE 2026-12-06, NOT published: tasks/006-result.md. Next: tasks/007-cathode-driven-pentode.md.
-- To publish (006 and 006b): docs/08 entries written, still to write to the project; copy Source.
-- Task 006b (stale marker, Rebalance, Restore previous, Keep balanced) DONE 2026-12-06, NOT published: tasks/006b-result.md.
+- Task 006 (cathode-driven stage as a topology, triode) DONE 2026-12-06: tasks/006-result.md. Next: tasks/007-cathode-driven-pentode.md.
+- Tasks 006 and 006b PUBLISHED 2026-12-06 (version 1796554735-161a); docs/08 written to the project; Source copied. On Linux check44's migration comparison needs 1e-6 (float noise ~1e-8; also on the 006 commit); Windows still matches to 1e-9.
+- Task 006b (stale marker, Rebalance, Restore previous, Keep balanced) DONE 2026-12-06: tasks/006b-result.md.
 - Many checks only print values: ALL GREEN mostly means no crash, page error or failed assertion. Roadmap: docs/11-roadmap.md; after 007 the interstage transformer.
 - Open: Leandro to look at the cathode-drive screens (large signal, sense, A2) and decide on retuning the default.
 ## Windows notes
