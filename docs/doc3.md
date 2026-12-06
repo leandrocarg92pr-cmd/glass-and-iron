@@ -3,15 +3,15 @@
 ## Tube models (Koren)
 Pentode / beam tetrode (electrode voltages to cathode):
 E1 = (V_g2k/k_P) ln(1 + exp(k_P (1/μ + V_g1k/V_g2k)))
-I_p = 2 E1^x / k_G1 · atan(V_pk/k_VB),   I_g2 = (V_g1k + V_g2k/μ)^x / k_G2
-Triode: E1 = (V_pk/k_P) ln(1 + exp(k_P (1/μ + V_g1k/√(k_VB + V_pk²)))), I_p = 2 E1^x / k_G1.
+I_p = 2 E1^γ / k_G1 · atan(V_pk/k_VB),   I_g2 = (V_g1k + V_g2k/μ)^γ / k_G2
+Triode: E1 = (V_pk/k_P) ln(1 + exp(k_P (1/μ + V_g1k/√(k_VB + V_pk²)))), I_p = 2 E1^γ / k_G1.
 Presets (Koren's published table; verify against datasheet curves): EL34 11/1.35/650/4200/60/24, 6L6GC 8.7/1.35/1460/4500/48/12, KT88 8.8/1.35/730/4200/32/16, 6550 7.9/1.35/890/4200/60/24, 300B 3.95/1.4/1550/–/65/300, 2A3 4.2/1.4/1500/–/60/300 (μ/x/k_G1/k_G2/k_P/k_VB). Heaters: EL34 6.3 V 1.5 A, 6L6GC 6.3 V 0.9 A, KT88 and 6550 6.3 V 1.6 A, 300B 5 V 1.2 A, 2A3 2.5 V 2.5 A.
 Known limits: soft remote cutoff (k_P sets sharpness), screen current independent of V_p (screen dissipation near the knee underestimated).
 
 ## Linear tube model (toggle "Tube model: Full / Linear")
 i_p = g_m·(v_g1k − V_co + (v_g2k − V_g2,ref)/μ_s) + v_pk/r_p, clamped to 0 ≤ i_p ≤ v_pk/R_knee; I_g2 = k_2·i_p (pentodes). Triodes drop the screen term.
 - Two equivalent circuits between plate and cathode: voltage source μ·v_gk in series with r_p (Thévenin), or current source g_m·v_gk in parallel with r_p (Norton); μ = g_m r_p. The form only changes which pair is typed (μ, r_p or g_m, r_p).
-- Knee line through the origin (pentodes; optional for triodes, 0 = none) models the low-voltage V_g1k = 0 curve and cuts the grid lines short: R_knee = V_k / I_p(0, V_k), V_k where the full V_g1k = 0 curve reaches 90 % of its current at the idle plate voltage.
+- Knee line through the origin (pentodes; optional for triodes, 0 = none) models the low-voltage V_g1k = 0 curve and cuts the grid lines short: R_knee = V_sat / I_p(0, V_sat), V_sat where the full V_g1k = 0 curve reaches 90 % of its current at the idle plate voltage.
 - Extraction from the full model at Q (plain connection, idle): r_p = 1/∂I_p/∂V_p, μ_s = g_m,tangent/(∂I_p/∂V_g2), k_2 = I_g2/I_p, V_co so the model passes through Q.
   - Small signal (tangent): g_m = ∂I_p/∂V_g1 at Q.
   - Large signal (secant, default): g_m chosen so the V_g1k = 0 line hits the full model's peak current at its lowest plate voltage at full drive.
@@ -32,7 +32,7 @@ Check (PP, 430 V, 50 mA, Z_aa 6.6 kΩ, full drive), output power full / linear-s
 ## Interpolation lab: model families
 The same digitized points (V_g1k, V_g2k, V_p, quantity, I) can be fitted by any family; "Compare all models" fits all six and lists parameters, RMS and worst-point error (current, mA).
 - **Koren**: as above (5 parameters, +k_G2 with screen data).
-- **Power law**: I = K (v_g1 + v_x/μ + V_0)^x, v_x = v_p (triode) or v_g2 (pentode); pentodes × (1 − e^(−v_p/V_k))(1 + λ v_p), I_g2 = (v_g1 + v_g2/μ)^x / k_G2. Nelder–Mead on (ln K, ln μ, x, V_0[, ln V_k, λ]), 3 starts, penalty 1 ≤ x ≤ 2.5.
+- **Power law**: I = K (v_g1 + v_x/μ + V_0)^γ, v_x = v_p (triode) or v_g2 (pentode); pentodes × (1 − e^(−v_p/V_sat))(1 + λ v_p), I_g2 = (v_g1 + v_g2/μ)^γ / k_G2. Nelder–Mead on (ln K, ln μ, γ, V_0[, ln V_sat, λ]), 3 starts, penalty 1 ≤ γ ≤ 2.5.
 - **Polynomial surface, degree d = 2, 3, 4**: control u = v_g1 + (v_g2 − V_g2,ref)/μ_s (V_g2,ref = most common traced screen voltage, μ_s from the start model), w = √(v_p/V_s) for pentodes (follows the knee) or v_p/V_s for triodes. Fit y = I^(2/3) = Σ_{i+j≤d} c_ij ũ^i w^j (ũ normalized), so the 3/2 law is low order; I = max(0, y)^(3/2). Iteratively reweighted least squares (3 passes, weight 1.5·ŷ^(1/2)) so the residual is in current, not in I^(2/3). Zero below u_cut = u_min − ¼ u-span. I_g2 = k_2 I_p, k_2 from screen points.
 - **Interpolated table**: plate traces at one screen voltage; monotone cubic along each trace (with (0, 0) added), then monotone cubic across V_g1k; zero below the lowest trace minus one trace step; other screen voltages shifted by μ_s. Exact on the points, no extrapolation.
 - μ for families without one (polynomial, table) is estimated at (V_p0, V_g0) as g_m/g_x (g_x = ∂I/∂v_p for triodes, ∂I/∂v_g2 for pentodes); it sets the grid steps and cutoff of the plate plot only.
@@ -61,13 +61,13 @@ The separate winding decouples screen supply from B+ (lower V_s for screen dissi
 The plot follows the mode: "This connection" curves use V_g2 = V_s − x·v (V_g1 to ground, cathode winding included); the faint background family is at the screen supply V_s; the legend names the feed. For the power transformer link the screen current is still lumped with the B+ current (a separate screen supply derived from B+ by a dropper or regulator).
 
 ## More model families: Ayumi and Child–Langmuir
-**Ayumi (Nakabayashi, v3.x)**, with v_x = v_p (triode) or v_g2 (pentode), G = v_g1 + G_0:
-- G ≥ 0: I_k = C·(G + v_x/μ)^1.5
-- G < 0: I_k = K_2·(a_1 v_x)^b_1·(a_2(G + v_x/μ_2))^e_2 with e_2 = 1.5 − b_1, continuous at G = 0 (K_2 a_1^b_1 a_2^e_2 μ_2^(−e_2) = C μ^(−1.5), checked on the EL34 and 300B files to 1e-8)
+**Ayumi (Nakabayashi, v3.x)**, with v_x = v_p (triode) or v_g2 (pentode), v′_g = v_g1 + V_G0:
+- v′_g ≥ 0: I_k = C·(v′_g + v_x/μ)^1.5
+- v′_g < 0: I_k = K_2·(a_1 v_x)^b_1·(a_2(v′_g + v_x/μ_2))^e_2 with e_2 = 1.5 − b_1, continuous at v′_g = 0 (K_2 a_1^b_1 a_2^e_2 μ_2^(−e_2) = C μ^(−1.5), checked on the EL34 and 300B files to 1e-8)
 - grid current I_g = K_g v_g^1.5 (v_g/(v_p+v_g)·1.2 + 0.4), subtracted; plate limited by the diode line K_d v_p^1.5
 - pentode: I_k2 = (I_k − I_g)(1 − 0.4(e^(−15 v_p/v_g2) − e^(−15))); screen share I_k2(Y_2(1 − v_p/(v_p+10))^1.5 + Y_3); plate slope ×(v_p + E_A)/(v_g2 + E_A); diode-line limits; I_g2 = I_k4 − I_p.
 Fitted in the lab with a_1 = a_2 = 1, K_2 from continuity, Y_3 = 1 − Y_2, K_g = C/2 (6 parameters triode, 8 pentode).
-**Child–Langmuir**: triode K(v_g + v_p/μ)^1.5; pentode in the Leach/Rydel form, cathode K(v_g + v_g2/μ + v_p/μ_p)^1.5, plate α·min(cathode, K(v_g2/μ)^1.5·v_p/V_k), screen the rest. A Rydel file "V(P,K) + a V(S,K) + b V(G,K)", "K'(…)^1.5", "/V_k", "0.92·" maps to K = K' b^1.5, μ = b/a, μ_p = b.
+**Child–Langmuir**: triode K(v_g + v_p/μ)^1.5; pentode in the Leach/Rydel form, cathode K(v_g + v_g2/μ + v_p/μ_p)^1.5, plate s_p·min(cathode, K(v_g2/μ)^1.5·v_p/V_sat), screen the rest. A Rydel file "V(P,K) + a V(S,K) + b V(G,K)", "K'(…)^1.5", "/V_k", "0.92·" maps to K = K' b^1.5, μ = b/a, μ_p = b.
 **Family selector** (Tube model: own | Koren | Ayumi | Child–Langmuir | Linear): another family is refitted to the tube's own model on points over 0…plate axis, 0…current axis, screen at 0.85 and 1.1 × V_s; the fit and its RMS error are stored with the design.
 Cross-family check, EL34 PP UL 430 V, 50 mA, 6.6 kΩ at the onset: Koren 49.9 W 3.1 % THD; the Ayumi EL34 file 47.1 W 0.88 %; Koren refitted as Ayumi 54 W 3.6 % (RMS 10 mA), as Child–Langmuir 53 W 4.7 % (RMS 20 mA). Screen dissipation differs most (Koren 1.5 W, Ayumi 5.2 W): Koren's screen current ignores the plate voltage. The model choice moves distortion more than power.
 

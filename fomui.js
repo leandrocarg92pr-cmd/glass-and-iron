@@ -167,7 +167,8 @@ document.addEventListener('input', e => { const t = e.target; if (t && t.id) { c
 
 // ---------- subscripts: X_Y shows as X with Y subscripted (Settings → Display; off shows the plain X_Y) ----------
 const subOn = () => SET().subs !== false;
-const SUBRE = /(^|[^A-Za-z0-9])([A-Za-zΑ-Ωα-ωµ][′']?)_([A-Za-z0-9]+(?:,[A-Za-z0-9]+)*)/g;
+// a number coefficient glued to the symbol (2V_q) keeps the digits as text and still subscripts the symbol
+const SUBRE = /(^|[^A-Za-z0-9]|(?<![A-Za-z0-9.])\d+(?:\.\d+)?)([A-Za-zΑ-Ωα-ωµ][′']?)_([A-Za-z0-9]+(?:,[A-Za-z0-9]+)*)/g;
 const SUBSKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'CODE', 'PRE', 'SUB', 'SUP', 'CANVAS']);
 // option text cannot hold markup: use Unicode subscripts where every character has one
 const USUB = { a: 'ₐ', e: 'ₑ', h: 'ₕ', i: 'ᵢ', j: 'ⱼ', k: 'ₖ', l: 'ₗ', m: 'ₘ', n: 'ₙ', o: 'ₒ', p: 'ₚ', r: 'ᵣ', s: 'ₛ', t: 'ₜ', u: 'ᵤ', v: 'ᵥ', x: 'ₓ', '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉', ',': ',' };

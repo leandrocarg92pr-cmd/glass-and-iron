@@ -4,8 +4,8 @@ App: "Transformer Designer" artifact (single HTML page, JavaScript engine `TX.de
 Toggles: Output / Power, EI / Toroid, Single-ended / Push-pull, DC on / off, Gap auto / manual / none. Each combination keeps its own design state.
 
 ## 1. Geometry
-- EI (scrapless default: window w = a/2, h = 1.5a): A_c = a·S·k_st, l_c = 2(w+h) + (π/2)a (gives 5.57a for scrapless), MLT(x) = 2(a+S) + 2πx, x = distance from the leg.
-- Toroid: A_c = (OD−ID)/2·HT·k_st, l_c = π(OD−ID)/ln(OD/ID), MLT(x) = 2((OD−ID)/2 + HT) + 2πx; turns per layer shrink with the inner circumference 2π(ID/2 − x).
+- EI (scrapless default: window w = a/2, h = 1.5a): A_c = a·S·k_st, l_c = 2(w+h) + (π/2)a (gives 5.57a for scrapless), MLT(z) = 2(a+S) + 2πz, z = distance from the leg.
+- Toroid: A_c = (OD−ID)/2·HT·k_st, l_c = π(OD−ID)/ln(OD/ID), MLT(z) = 2((OD−ID)/2 + HT) + 2πz; turns per layer shrink with the inner circumference 2π(ID/2 − z).
 
 ## 2. Material and the vacuum/material split
 B = μ0 H + J(H), J = μ0 M = J_s u/(1+u^p)^(1/p), u = χ(H) μ0 H / J_s,
@@ -21,9 +21,9 @@ Fringing: F_f = 1 + (g/√A_c) ln(2G/g), g = l_g/2 (two gaps in the path).
 - Auto gap: scan l_g, keep the largest L with B_dc + B_ac ≤ B_max (Hanna-type optimum, computed rather than charted).
 
 ## 4. Leakage (energy method)
-F(x) = enclosed ampere-turns from the core outward, with Σ N_k i_k = 0.
-W = ½ μ0 ∫ F(x)² g(x) dx, L = 2W/i².
-- EI: g = MLT(x)/h_w (H = F/h_w).
+F(z) = enclosed ampere-turns from the core outward, with Σ N_k i_k = 0.
+W = ½ μ0 ∫ F(z)² g(z) dz, L = 2W/i².
+- EI: g = MLT(z)/h_w (H = F/h_w).
 - Toroid: H = F/(2πr) around the ring, g = (1/2π)[h/r_i + h/r_o + 2 ln(r_o/r_i)], with h, r_i, r_o at build depth x.
 Outputs: primary group → load, each primary half → load, primary → each auxiliary winding, all short-circuit pairs, and the (M−1)×(M−1) matrix L′_kj = μ0 ∫ F_k F_j g dx relative to the first primary.
 
@@ -35,7 +35,7 @@ G1 = (sinh 2Δ + sin 2Δ)/(cosh 2Δ − cos 2Δ), G2 = (sinh Δ cos Δ + cosh Δ
 Limits: Δ→0 gives R_dc I²; F_a = (m−1)NI, F_b = mNI gives classic Dowell. Includes proximity loss in idle windings. This handles any interleaving pattern.
 
 ## 6. Lamination eddy currents (frequency-dependent L_m)
-1D diffusion in a sheet: μ_eff = μ tanh(k)/k, k = (1+j) d/(2δ_Fe), δ_Fe = √(2ρ/(ω μ0 μ)).
+1D diffusion in a sheet: μ_eff = μ tanh(Γ_e)/Γ_e, Γ_e = (1+j) d/(2δ_Fe), δ_Fe = √(2ρ/(ω μ0 μ)).
 Low-frequency limit gives the classical loss π² σ d² f² B²/6 per m³.
 
 ## 7. Core loss

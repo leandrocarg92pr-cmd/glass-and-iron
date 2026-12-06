@@ -39,7 +39,7 @@ Source: Internet Archive OCR text (wolpert-audio-xfmr-design-manual-1). Some OCR
 - Not in the engine: longitudinal balance, shielding/hum. Not in Wolpert: capacitance, Dowell R_ac, lamination eddy μ(f), nonlinear B–H under DC, hysteresis loop shape, tube-stage coupling, feedback windings.
 
 ## Hysteresis model (Jiles–Atherton, B-driven)
-- M = (1−c)M_irr + c·M_an(H), M_an = J(H)/μ0 from the material curve; dM_irr/dH = (M_an − M_irr)/(δk) when δ(M_an − M_irr) > 0, else 0 (α = 0).
+- M = (1−c_JA)M_irr + c_JA·M_an(H), M_an = J(H)/μ0 from the material curve; dM_irr/dH = (M_an − M_irr)/(δk_JA) when δ(M_an − M_irr) > 0, else 0 (α = 0).
 - k is calibrated per material so the loop energy at B_ref = min(1 T, 0.6 J_s) equals the Steinmetz k_h·B_ref^β·ρ, then re-tuned per amplitude so the loop follows W(B̂) = k_h ρ B̂^β · B̂/(B̂ + B_R) · (B_ref + B_R)/B_ref (Rayleigh ∝ B³ below B_R; B_R = 0.1 T steels, 0.05 T nickel). The same Rayleigh factor is applied to the Steinmetz hysteresis term in the core-loss sum.
 - Material fields: hyst on/off, k (0 = auto), c (0.2 steels, 0.3 nickel), B_R.
 - Check: default SE guitar design, JA loop power 310 mW vs Steinmetz 312 mW (after the cached-k speed-up).
