@@ -132,7 +132,7 @@ function fCore() {
   const man = S.gapMode === 'manual';
   if (S.core === 'EI') return [G('Lamination and stack'), F('ei.a', 'Centre leg width a (mm)'), F('ei.S', 'Stack height S (mm)'), F('ei.kst', 'Stacking factor'),
     F('ei.custom', 'Custom window (otherwise scrapless EI)', { chk: 1 }), ...(S.ei.custom ? [F('ei.w', 'Window width (mm)'), F('ei.h', 'Window height (mm)')] : []),
-    G('Gap'), F('gap.resid', 'Smallest gap Auto may use, joint residual (mm)'), ...(man ? [F('gap.lg', 'Total gap in path (mm) = 2 × spacer')] : []),
+    G('Gap'), F('gap.resid', S.gapMode === 'none' ? 'Joint residual gap of the laminations (mm), 0 = ideal core' : 'Smallest gap Auto may use, joint residual (mm)'), ...(man ? [F('gap.lg', 'Total gap in path (mm) = 2 × spacer')] : []),
     G('Size search'), F('ei.ratio', 'Extra S / a to include when sizing')];
   return [G('Core'), F('tor.OD', 'Outer diameter (mm)'), F('tor.ID', 'Inner diameter (mm)'), F('tor.HT', 'Height (mm)'), F('tor.kst', 'Stacking factor'),
     ...(man ? [G('Gap'), F('gap.lg', 'Total gap, cut core (mm)')] : [])];
@@ -510,7 +510,7 @@ function hierHTML(r) {
     ...(h.NL ? [['3 · Turns: f_L rule', `${h.NL} turns give L_p ${SI(h.Lreq, 'H')} for ${el.fLt} Hz into ${SI(h.Rpar, 'Ω')}`]] : []),
     ['Turns used', `${r.Np}${h.mode === 'manual' ? ' (manual)' : h.bind === 'fL' ? ' — set by the f_L target' : ' — set by the flux limit'}`],
     ['4 · Core', `${size}; build ${fill}`],
-    ['5 · Gap', S.gapMode === 'none' ? 'none' : `${fx(r.lg * mm, 3)} mm (${S.gapMode})`],
+    ['5 · Gap', S.gapMode === 'none' ? (r.lg > 0 ? `${fx(r.lg * mm, 3)} mm (joints only)` : 'none') : `${fx(r.lg * mm, 3)} mm (${S.gapMode})`],
     ['6 · Wire', el.wireAuto ? `${el.J} A/mm²: ` + r.W.map(w => `${esc(w.id)} ${w.d} mm`).join(', ') : 'sizes typed in the windings table'],
     ['Result', opt && q ? `f_L ${q.fL ? SI(q.fL, 'Hz') : '< 1 Hz'}, f_H ${q.fH ? SI(q.fH, 'Hz') : '> 2 MHz'}, L_p ${SI(r.Lm, 'H')}, B_peak ${fx(r.Bpk, 2)} of ${el.Bmax} T, ΔT ${fx(r.dT, 0)} °C, ${fx(r.eff, 1)} %` : `B_peak ${fx(r.Bpk, 2)} of ${el.Bmax} T, ΔT ${fx(r.dT, 0)} °C, ${fx(r.eff, 1)} %`]];
   let note = '';

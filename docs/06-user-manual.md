@@ -121,8 +121,8 @@ Effect of **raising** each parameter with everything else fixed. ↑ more, ↓ l
 ### 6 · Single-ended, push-pull, gap and DC
 
 - **Single-ended.** The full DC flows in one direction, so the core needs a gap: B_dc = μ_0NI_dc/(l_g + l_c/μ). The gap sets L, and the material's μ barely matters; J_s and B_lim decide. Expect roughly twice the core of a push-pull of the same power.
-- **Push-pull.** DC cancels, apart from imbalance (default 5 %). Ungapped cores give huge L, but high-μ alloys saturate on a few milliamps of imbalance, more so with more turns.
-- **Gap modes.** Auto scans the gap for the largest L with the peak flux under the limit; Manual takes your gap; None means no gap and no residual.
+- **Push-pull.** DC cancels, apart from imbalance (default 5 %). The imbalance applies to the quiescent current and also to DC currents typed on windings (the positive one is tube A). Both primary halves always get the same turns: the primary total is rounded to an even number, and tapped halves mirror each other. Ungapped cores give huge L, but high-μ alloys saturate on a few milliamps of imbalance, more so with more turns.
+- **Gap modes.** Auto scans the gap for the largest L with the peak flux under the limit; Manual takes your gap; None adds no gap, but an EI core keeps its lamination joints, set by the joint residual field (0 = an ideal core). The joints cut the inductance a lot but keep the DC imbalance well away from saturation.
 
 ### 7 · Bandwidth: leakage and capacitance
 

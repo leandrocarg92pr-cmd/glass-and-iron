@@ -720,12 +720,21 @@ function evaluate(s, corr) {
   const guitar = isOPT && el.rating === 'guitar', od = guitar ? overdrive(el.od === undefined || el.od === '' || el.od === 'inf' || !isFinite(+el.od) ? Infinity : +el.od) : overdrive(0), kf = od.kf, kI = od.kI;
   const duty = guitar ? Math.min(1, Math.max(0, (isFinite(+el.duty) ? +el.duty : 100) / 100)) : 1;
   if (W0check(s)) throw new Error('Every winding needs a wire diameter.');
-  const setup = Np => {
+  // push-pull with mirrored primary sections: both halves get the same turns, so the total is even
+  const priS = s.W.filter(x => x.role === 'pri').map(x => (+x.share > 0 ? +x.share : 1));
+  const mirror = PP && priS.length > 1 && priS.length % 2 === 0 && priS.every((v, i) => Math.abs(v - priS[priS.length - 1 - i]) < 1e-9);
+  const evenN = N => mirror ? 2 * Math.max(priS.length / 2, Math.ceil(N / 2)) : N;
+  const setup = N0 => {
+    const Np = evenN(N0);
     const W = s.W.map(x => ({ ...x }));
     const pri = W.filter(x => x.role === 'pri');
     if (!pri.length) throw new Error('Define at least one winding with role "pri".');
     const sh = pri.reduce((a, x) => a + (+x.share > 0 ? +x.share : 1), 0);
-    let acc = 0; pri.forEach((x, i) => { x.N = i < pri.length - 1 ? Math.round(Np * (+x.share > 0 ? +x.share : 1) / sh) : Np - acc; acc += x.N; });
+    let acc = 0;
+    if (mirror) {
+      const n = pri.length / 2; let cum = 0, prev = 0;
+      for (let i = 0; i < n; i++) { cum += priS[i]; const e = Math.round(Np / 2 * cum / (sh / 2)); pri[i].N = pri[pri.length - 1 - i].N = e - prev; prev = e; }
+    } else pri.forEach((x, i) => { x.N = i < pri.length - 1 ? Math.round(Np * (+x.share > 0 ? +x.share : 1) / sh) : Np - acc; acc += x.N; });
     W.forEach((x, k) => {
       if (x.role === 'pri') return; const v = +x.val;
       if (x.spec === 'Z') x.N = Math.round(Np * Math.sqrt(v / (isOPT ? el.Raa : 1)));
@@ -744,12 +753,14 @@ function evaluate(s, corr) {
         else if (isOPT) { if (PP) { const sg = i < pri.length / 2 ? 1 : -1; x.Idc_ = sg * el.Idc * (1 + sg * el.imb / 200); } else x.Idc_ = el.Idc; }
       });
       W.forEach(x => { if (x.role !== 'pri' && num(x.Idc)) x.Idc_ = +x.Idc; });
+      // push-pull imbalance also applies to typed winding currents (the positive side is tube A)
+      if (PP) W.forEach(x => { if (x.role !== 'out' && num(x.Idc)) x.Idc_ *= 1 + Math.sign(x.Idc_) * (+el.imb || 0) / 200; });
     }
     return { W, pri, loadRef, Fdc: W.reduce((a, x) => a + x.N * x.Idc_, 0) };
   };
   const residG = s.core === 'EI' ? (+s.gap.resid || 0) * mm : 0;
   const pickGap = (N, Fdc, Bacf, coarse) => {
-    if (s.gapMode === 'none') return 0;
+    if (s.gapMode === 'none') return residG;
     if (s.gapMode === 'manual') return Math.max(residG, (+s.gap.lg || 0) * mm);
     if (Math.abs(Fdc) < 1e-9) return residG;
     const sc = gapScan(N, Fdc, Bacf, geo, m, residG, coarse ? 28 : 120), ok = sc.filter(p => p.Bpk <= el.Bmax);
@@ -761,7 +772,7 @@ function evaluate(s, corr) {
   else if (mode === 'fL' && isOPT && el.fLt > 0) {
     const Rpar = el.Rsrc * el.Raa / (el.Rsrc + el.Raa), Lreq = Rpar / (2 * PI * el.fLt);
     const Vr = Math.sqrt(Math.max(1e-6, el.Presp) * el.Raa);
-    const Ltest = N => { const u = setup(N), Bacf = kf * Vp * SQ2 / (w * N * geo.Ac), lg = pickGap(N, u.Fdc, Bacf, true), Bdc = solveBdc(u.Fdc, lg, geo, m);
+    const Ltest = N0 => { const N = evenN(N0), u = setup(N), Bacf = kf * Vp * SQ2 / (w * N * geo.Ac), lg = pickGap(N, u.Fdc, Bacf, true), Bdc = solveBdc(u.Fdc, lg, geo, m);
       return inductance(N, muDelta(Bdc, Vr * SQ2 / (w * N * geo.Ac), m), lg, geo); };
     let lo = Math.log(20), hi = Math.log(60000);
     if (Ltest(Math.exp(hi)) < Lreq) lo = hi;
@@ -769,6 +780,7 @@ function evaluate(s, corr) {
     const NL = Math.round(Math.exp(hi));
     Np = Math.max(NB, NL); hier = { mode, NB, NL, Lreq, Rpar, bind: NL >= NB ? 'fL' : 'flux' };
   } else Np = NB;
+  Np = evenN(Np);
   if (!isFinite(Np) || Np > 100000) throw new Error(`Primary would need ${isFinite(Np) ? Np : '∞'} turns: power, load or core size is out of range.`);
   const { W, pri, loadRef, Fdc } = setup(Np);
   // gap
@@ -776,7 +788,7 @@ function evaluate(s, corr) {
   const Bac = kf * Vp * SQ2 / (w * Np * geo.Ac);
   let lg, scan = null;
   if (Math.abs(Fdc) > 1e-9 && s.gapMode !== 'none' && !s._quick) scan = gapScan(Np, Fdc, Bac, geo, m, resid);
-  if (s.gapMode === 'none') lg = 0;   // no gap at all: the residual joint gap applies only to Auto
+  if (s.gapMode === 'none') lg = resid;   // no added gap: the lamination joints remain (residual 0 = ideal core)
   else if (s.gapMode === 'manual') lg = Math.max(resid, (+s.gap.lg || 0) * mm);
   else {
     if (!scan) lg = resid;
@@ -2008,6 +2020,7 @@ const CLASSICS = {
       drv: { on: true, coupling: 'cap', inMode: 'se', Rs: 1, sens: 1, Cgk: '', Cga: '', Vhk: '', topo: 'ltp', key: '12AT7', Vb: 320, Ra: 82, Ra2: 105, Rk: 1000, Rt: 10, Rl: 47, Rb: 1500, Ck: 22 },
       pre: { on: true, key: '12AT7', Vb: 300, Ra: 47, Rk: 1500, Ck: 0, Cc: 0.1, Rg: 1000, Rs: 10, Cgk: '', Cga: '', Vhk: '' } };
     d.el = { ...d.el, Raa: 12000, Idc: 0.03 };
+    d.ei = { ...d.ei, S: 35 };   // a 50 mm stack runs the No-gap joint residual into the yellow band
     return d;
   } }
 };
@@ -2124,8 +2137,8 @@ const MANUAL_HTML = `
 <h3 data-sec="man-se-pp">6 · Single-ended, push-pull, gap and DC</h3>
 <ul>
 <li><b>Single-ended.</b> The full DC flows in one direction, so the core needs a gap: B<sub>dc</sub> = μ<sub>0</sub>NI<sub>dc</sub>/(l<sub>g</sub> + l<sub>c</sub>/μ). The gap sets L, and the material's μ barely matters; J<sub>s</sub> and B<sub>lim</sub> decide. Expect roughly twice the core of a push-pull of the same power.</li>
-<li><b>Push-pull.</b> DC cancels, apart from imbalance (default 5 %). Ungapped cores give huge L, but high-μ alloys saturate on a few milliamps of imbalance, more so with more turns.</li>
-<li><b>Gap modes.</b> Auto scans the gap for the largest L with the peak flux under the limit; Manual takes your gap; None means no gap and no residual.</li>
+<li><b>Push-pull.</b> DC cancels, apart from imbalance (default 5 %). The imbalance applies to the quiescent current and also to DC currents typed on windings (the positive one is tube A). Both primary halves always get the same turns: the primary total is rounded to an even number, and tapped halves mirror each other. Ungapped cores give huge L, but high-μ alloys saturate on a few milliamps of imbalance, more so with more turns.</li>
+<li><b>Gap modes.</b> Auto scans the gap for the largest L with the peak flux under the limit; Manual takes your gap; None adds no gap, but an EI core keeps its lamination joints, set by the joint residual field (0 = an ideal core). The joints cut the inductance a lot but keep the DC imbalance well away from saturation.</li>
 </ul>
 
 <h3 data-sec="man-hf">7 · Bandwidth: leakage and capacitance</h3>
@@ -2358,8 +2371,8 @@ const MANUAL_HTML_ES = `
 <h3 data-sec="man-se-pp">6 · Single-ended, push-pull, entrehierro y CC</h3>
 <ul>
 <li><b>Single-ended.</b> Toda la CC fluye en un sentido, así que el núcleo necesita entrehierro: B_dc = μ_0NI_dc/(l_g + l_c/μ). El entrehierro fija L, y la μ del material casi no importa; deciden J_s y B_lim. Espera cerca del doble de núcleo que un push-pull de la misma potencia.</li>
-<li><b>Push-pull.</b> La CC se cancela, salvo el desequilibrio (5 % por defecto). Los núcleos sin entrehierro dan mucha L, pero las aleaciones de alta μ saturan con unos pocos miliamperios de desequilibrio, más aún con más espiras.</li>
-<li><b>Modos de entrehierro.</b> Auto barre el entrehierro para la mayor L con el flujo pico bajo el límite; Manual toma tu entrehierro; Ninguno significa sin entrehierro ni residual.</li>
+<li><b>Push-pull.</b> La CC se cancela, salvo el desequilibrio (5 % por defecto). El desequilibrio se aplica a la corriente de reposo y también a las corrientes de CC escritas en los bobinados (la positiva es la válvula A). Las dos mitades del primario tienen siempre las mismas espiras: el total del primario se redondea a un número par y las mitades con tomas son simétricas. Los núcleos sin entrehierro dan mucha L, pero las aleaciones de alta μ saturan con unos pocos miliamperios de desequilibrio, más aún con más espiras.</li>
+<li><b>Modos de entrehierro.</b> Auto barre el entrehierro para la mayor L con el flujo pico bajo el límite; Manual toma tu entrehierro; Ninguno no añade entrehierro, pero un núcleo EI conserva las juntas de la laminación, fijadas por el campo del residual de junta (0 = núcleo ideal). Las juntas bajan mucho la inductancia, pero alejan de la saturación el desequilibrio de CC.</li>
 </ul>
 
 <h3 data-sec="man-hf">7 · Ancho de banda: inductancia dispersa y capacitancia</h3>
@@ -3660,6 +3673,10 @@ Object.assign(I18N.es, {
 "The cathode-drive netlist holds the driver, the interstage transformer (large coupled inductances with the copper resistances) and the output tube loaded by R′_L, with the same tube models. ngspice prints the operating points, the gain from the driver grid to the output plate and the output resistance at the plate, at 1 kHz.": "La netlist de excitación por cátodo contiene el excitador, el transformador interetapa (inductancias acopladas grandes con las resistencias del cobre) y la válvula de salida cargada con R′_L, con los mismos modelos de válvula. ngspice imprime los puntos de trabajo, la ganancia de la rejilla del excitador a la placa de salida y la resistencia de salida en la placa, a 1 kHz.",
 "This tube model has no SPICE form.": "Este modelo de válvula no tiene forma SPICE."
 });
+Object.assign(I18N.es, {
+"Joint residual gap of the laminations (mm), 0 = ideal core": "Entrehierro residual de las juntas de laminación (mm), 0 = núcleo ideal",
+"⟨n⟩ mm (joints only)": "⟨n⟩ mm (solo juntas)"
+});
 const I18N_RULES = { es: [
   [/^Sort by (.+)$/, m => 'Ordenar por ' + (i18nLookup(m[1]) ?? m[1])],
   [/^Highlight the inputs for (.+)$/, m => 'Resaltar las entradas de «' + (i18nLookup(m[1]) ?? m[1]) + '»'],
@@ -4801,7 +4818,7 @@ function fCore() {
   const man = S.gapMode === 'manual';
   if (S.core === 'EI') return [G('Lamination and stack'), F('ei.a', 'Centre leg width a (mm)'), F('ei.S', 'Stack height S (mm)'), F('ei.kst', 'Stacking factor'),
     F('ei.custom', 'Custom window (otherwise scrapless EI)', { chk: 1 }), ...(S.ei.custom ? [F('ei.w', 'Window width (mm)'), F('ei.h', 'Window height (mm)')] : []),
-    G('Gap'), F('gap.resid', 'Smallest gap Auto may use, joint residual (mm)'), ...(man ? [F('gap.lg', 'Total gap in path (mm) = 2 × spacer')] : []),
+    G('Gap'), F('gap.resid', S.gapMode === 'none' ? 'Joint residual gap of the laminations (mm), 0 = ideal core' : 'Smallest gap Auto may use, joint residual (mm)'), ...(man ? [F('gap.lg', 'Total gap in path (mm) = 2 × spacer')] : []),
     G('Size search'), F('ei.ratio', 'Extra S / a to include when sizing')];
   return [G('Core'), F('tor.OD', 'Outer diameter (mm)'), F('tor.ID', 'Inner diameter (mm)'), F('tor.HT', 'Height (mm)'), F('tor.kst', 'Stacking factor'),
     ...(man ? [G('Gap'), F('gap.lg', 'Total gap, cut core (mm)')] : [])];
@@ -5179,7 +5196,7 @@ function hierHTML(r) {
     ...(h.NL ? [['3 · Turns: f_L rule', `${h.NL} turns give L_p ${SI(h.Lreq, 'H')} for ${el.fLt} Hz into ${SI(h.Rpar, 'Ω')}`]] : []),
     ['Turns used', `${r.Np}${h.mode === 'manual' ? ' (manual)' : h.bind === 'fL' ? ' — set by the f_L target' : ' — set by the flux limit'}`],
     ['4 · Core', `${size}; build ${fill}`],
-    ['5 · Gap', S.gapMode === 'none' ? 'none' : `${fx(r.lg * mm, 3)} mm (${S.gapMode})`],
+    ['5 · Gap', S.gapMode === 'none' ? (r.lg > 0 ? `${fx(r.lg * mm, 3)} mm (joints only)` : 'none') : `${fx(r.lg * mm, 3)} mm (${S.gapMode})`],
     ['6 · Wire', el.wireAuto ? `${el.J} A/mm²: ` + r.W.map(w => `${esc(w.id)} ${w.d} mm`).join(', ') : 'sizes typed in the windings table'],
     ['Result', opt && q ? `f_L ${q.fL ? SI(q.fL, 'Hz') : '< 1 Hz'}, f_H ${q.fH ? SI(q.fH, 'Hz') : '> 2 MHz'}, L_p ${SI(r.Lm, 'H')}, B_peak ${fx(r.Bpk, 2)} of ${el.Bmax} T, ΔT ${fx(r.dT, 0)} °C, ${fx(r.eff, 1)} %` : `B_peak ${fx(r.Bpk, 2)} of ${el.Bmax} T, ΔT ${fx(r.dT, 0)} °C, ${fx(r.eff, 1)} %`]];
   let note = '';

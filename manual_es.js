@@ -92,8 +92,8 @@ const MANUAL_HTML_ES = `
 <h3 data-sec="man-se-pp">6 · Single-ended, push-pull, entrehierro y CC</h3>
 <ul>
 <li><b>Single-ended.</b> Toda la CC fluye en un sentido, así que el núcleo necesita entrehierro: B_dc = μ_0NI_dc/(l_g + l_c/μ). El entrehierro fija L, y la μ del material casi no importa; deciden J_s y B_lim. Espera cerca del doble de núcleo que un push-pull de la misma potencia.</li>
-<li><b>Push-pull.</b> La CC se cancela, salvo el desequilibrio (5 % por defecto). Los núcleos sin entrehierro dan mucha L, pero las aleaciones de alta μ saturan con unos pocos miliamperios de desequilibrio, más aún con más espiras.</li>
-<li><b>Modos de entrehierro.</b> Auto barre el entrehierro para la mayor L con el flujo pico bajo el límite; Manual toma tu entrehierro; Ninguno significa sin entrehierro ni residual.</li>
+<li><b>Push-pull.</b> La CC se cancela, salvo el desequilibrio (5 % por defecto). El desequilibrio se aplica a la corriente de reposo y también a las corrientes de CC escritas en los bobinados (la positiva es la válvula A). Las dos mitades del primario tienen siempre las mismas espiras: el total del primario se redondea a un número par y las mitades con tomas son simétricas. Los núcleos sin entrehierro dan mucha L, pero las aleaciones de alta μ saturan con unos pocos miliamperios de desequilibrio, más aún con más espiras.</li>
+<li><b>Modos de entrehierro.</b> Auto barre el entrehierro para la mayor L con el flujo pico bajo el límite; Manual toma tu entrehierro; Ninguno no añade entrehierro, pero un núcleo EI conserva las juntas de la laminación, fijadas por el campo del residual de junta (0 = núcleo ideal). Las juntas bajan mucho la inductancia, pero alejan de la saturación el desequilibrio de CC.</li>
 </ul>
 
 <h3 data-sec="man-hf">7 · Ancho de banda: inductancia dispersa y capacitancia</h3>

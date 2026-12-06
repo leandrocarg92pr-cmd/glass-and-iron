@@ -12,6 +12,8 @@ Updated 2026-12-05.
 - Task 003 (notation applied, 0 % tap check, Analysis tables, SE cathode drive small signal) done and pushed:
   see tasks/003-result.md. NOT published, project docs 08/11/12 not written back, Source not copied:
   chat "check task 003". Next: cathode-drive large signal, then interstage transformer design.
+- PP DC fix (branch fix-pp-dc, merged into main): imbalance on typed winding DC, equal primary halves, joint
+  gap with "No gap" (check41.py); 6v6pp classic S 50 -> 35 mm. NOT published.
 ## Windows notes
 - saved.py takes ~440 s there; release.py gives it 900 s (others 300 s).
 - harvest.py uses Edge on Windows (headless shell crashes on cath/ltp in Spanish) and skips the PP output-transformer

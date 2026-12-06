@@ -56,6 +56,7 @@ const CLASSICS = {
       drv: { on: true, coupling: 'cap', inMode: 'se', Rs: 1, sens: 1, Cgk: '', Cga: '', Vhk: '', topo: 'ltp', key: '12AT7', Vb: 320, Ra: 82, Ra2: 105, Rk: 1000, Rt: 10, Rl: 47, Rb: 1500, Ck: 22 },
       pre: { on: true, key: '12AT7', Vb: 300, Ra: 47, Rk: 1500, Ck: 0, Cc: 0.1, Rg: 1000, Rs: 10, Cgk: '', Cga: '', Vhk: '' } };
     d.el = { ...d.el, Raa: 12000, Idc: 0.03 };
+    d.ei = { ...d.ei, S: 35 };   // a 50 mm stack runs the No-gap joint residual into the yellow band
     return d;
   } }
 };
