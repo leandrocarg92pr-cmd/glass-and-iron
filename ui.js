@@ -36,8 +36,18 @@ function healStore(s, k) {
     if (P) t.tube.model = { ...P }; else if (isObj(s.tube.model)) delete t.tube.model; else if (s.tube.key !== undefined) s.tube.key = t.tube.key;
   }
   if (hadW && s.build === undefined) { s.build = s.W.map(w => w.id).join(', '); healed.push('build'); }
+  migrateKd(s.tube);
   healFill(s, t, '');
   return s;
+}
+// task 006: a design saved with the driver topology 'kdrv' (cathode drive, a Driver-tab option until then) moves to the
+// cathode-driven topology: S.tube.conn = 'cd', the same fields (same names) in S.tube.cd, and the voltage driver back to its
+// defaults, switched off. The preamp is left as saved. Silent, like the rest of the healing.
+const KD_KEYS = ['key', 'Vb', 'kmode', 'Iqd', 'ni', 'Rip', 'Ris', 'kfb', 'ks', 'ka2', 'kvmax', 'kvpk', 'kal', 'kth'];
+function migrateKd(t) {
+  if (!isObj(t) || !isObj(t.drv) || t.drv.topo !== 'kdrv') return;
+  const d = t.drv; t.conn = 'cd'; t.cd = {}; KD_KEYS.forEach(k => { if (d[k] !== undefined) t.cd[k] = d[k]; });
+  t.drv = { on: false, coupling: 'cap', inMode: 'se', Rs: d.Rs ?? 1, sens: d.sens ?? 1, Cgk: '', Cga: '', Vhk: '', topo: 'cc', key: '12AX7', Vb: 300, Ra: 100, Rk: 1500, Ck: 22 };
 }
 function healAll(all, cur) { healed = []; Object.keys(all).forEach(k => healStore(all[k], k)); return all[cur]; }
 function healProj(p, s) { const d = { topo: s.app === 'OPT' ? s.topo : 'SE', cores: { OPT: s.app === 'OPT' ? s.core : 'EI', PT: s.app === 'PT' ? s.core : 'EI' } }; return isObj(p) ? { ...d, ...p, cores: { ...d.cores, ...(p.cores || {}) } } : d; }
@@ -357,7 +367,7 @@ const bandHead = (id, title) => { const c = isClosed(id); return `<h2><button cl
 
 // ---------- signal: frequency + drive, shared by the B–H and magnetizing cards ----------
 let sigNow = null, sigR = null;
-function sigMode() { return S.app === 'PT' ? 'line' : (tubeOn() && tubeRes ? 'grid' : 'prim'); }
+function sigMode() { return S.app === 'PT' ? 'line' : (tubeOn() && tubeRes && !isCd() ? 'grid' : 'prim'); }   // cathode-driven: the grid-driven run does not drive the transformer
 function sigRange(r) {
   const m = sigMode();
   if (m === 'grid') return { lo: 0, hi: vpkMax(), st: 0.1, label: 'Grid drive V_gk peak', u: 'V pk' };
@@ -901,11 +911,12 @@ function effModel(t) {
   return { ...t.conv.M, ...Object.fromEntries(TUBE.LIMIT_KEYS.filter(k => t.model[k] > 0).map(k => [k, t.model[k]])), Pa: t.model.Pa, Pg2: t.model.Pg2, Vh: t.model.Vh, Ih: t.model.Ih, ...(t.model.notice ? { notice: t.model.notice } : {}), name: (t.model.name || '') + ' (' + (CONV_FAMS.find(q => q[0] === sel) || [0, sel])[1] + ' fit)' };
 }
 function tubeParamsFull(st = S) {
-  const S = st, t = S.tube, pp = S.topo === 'PP', tri = TUBE.isTri(t.model);
+  const S = st, t = S.tube, pp = S.topo === 'PP', tri = TUBE.isTri(t.model), cd = t.conn === 'cd' && !pp;
   const Raa = t.loadMode === 'Vpmax' ? Math.max(50, (pp ? 2 : 1) * (t.Vpmax - t.Vb) / Math.max(t.Iq, 1e-4)) : t.Raa;
   const md = g2Mode(t), Vs = tri ? 0 : md === 'ul' || md === 'tri' || t.sameVs ? t.Vb : t.Vs, x = tri || md === 'pent' ? 0 : md === 'tri' ? 1 : t.x;
-  const bm = t.bmode || 'fixed';
-  return { model: effModel(t), topo: S.topo, Vb: t.Vb, Vs, Iq: t.Iq, Raa, x, scrCu: !tri && (md === 'ul' || md === 'tri'), c: t.c, drive: t.drive ?? 1, vpk: t.vpk, vfull: t.vmax >= 0 ? t.vmax : null,
+  // cathode-driven: no cathode winding on the output transformer and no cathode bias part (the cathode returns through R_is)
+  const bm = cd ? 'fixed' : t.bmode || 'fixed';
+  return { model: effModel(t), topo: S.topo, Vb: t.Vb, Vs, Iq: t.Iq, Raa, x, scrCu: !tri && (md === 'ul' || md === 'tri'), c: cd ? 0 : t.c, drive: t.drive ?? 1, vpk: t.vpk, vfull: t.vmax >= 0 ? t.vmax : null,
     bmode: bm, Rk: bm === 'cath' && +t.Rk > 0 ? +t.Rk : null, Vz: bm === 'zener' && +t.Vz > 0 ? +t.Vz : null, kshare: t.kshare };
 }
 // linearized tube: μ (or g_m) and r_p with an offset, an optional knee line through the origin; extracted from the full model at Q or typed
@@ -990,7 +1001,7 @@ function stageCurve(r, fr = RESP_FR) {
 function respParts(q) {
   if (!q) return null; const i1k = q.fr.findIndex(f => f >= 1000), rel = a => a.map(v => v - a[i1k]), wrap = a => a.map(v => ((v + 540) % 360) - 180);
   const tx = { mag: rel(q.mag), ph: q.ph, fL: q.fL, fH: q.fH };
-  if (!tubeOn() || !tubeRes) return { tx };
+  if (!tubeOn() || !tubeRes || isCd()) return { tx };   // the cathode-driven stage has no grid network model yet: the transformer alone
   const sc = stageCurve(tubeRes, q.fr), coupled = !!(q.magX && S.tube.link);
   const base = coupled ? rel(q.magX) : tx.mag, bph = coupled ? q.phX : q.ph, m = base.map((v, i) => v + (coupled ? sc.inMag[i] : sc.mag[i]));
   const all = { mag: rel(m), ph: wrap(bph.map((v, i) => v + (coupled ? sc.inPh[i] : sc.ph[i]))) };
@@ -1013,11 +1024,28 @@ function runTube() {
   if (tubeRes && !(S.tube.vpk >= 0)) S.tube.vpk = +tubeRes.Vd.toFixed(2);
   return tubeRes;
 }
+// the output stage as the transformer sees it (task 006). Grid-driven: the tube stage's own run, unchanged. Cathode-driven:
+// the composite at its maximum drive: P_o there, R'_L, Z_o as the source, the output tube's idle and plate currents. The copper
+// share inside the cathode feedback is not modelled (phi = 1). null when the composite cannot be solved.
+const isCd = () => !!S.tube && S.tube.conn === 'cd' && S.topo !== 'PP';
+let soMemo = { L: null, tr: null, o: null };
+function stageOut() {
+  if (!tubeRes || !isCd()) return tubeRes;
+  const L = typeof kdLarge === 'function' ? kdLarge() : null; if (!L) return null;
+  if (soMemo.L === L.Lmax && soMemo.tr === tubeRes) return soMemo.o;
+  const X = L.Lmax, R = L.r, D = L.D, N = X.ip.length, m = X.ip_.mean, ac = Math.sqrt(X.ip.reduce((p, i) => p + (i - m) * (i - m), 0) / N);
+  const pl = { dc: m, ac }, Zo = R.ss.Zo;
+  const o = { ...tubeRes, cd: true, P1max: X.Po, P: { ...tubeRes.P, Raa: D.out.RL, c: 0 }, ss: { ...tubeRes.ss, Rsrc: Zo, phi: 1 }, ssP: { ...tubeRes.ssP, Rsrc: Zo, phi: 1 },
+    Iq: R.o.I, Idc: R.o.I, condMax: 360 * X.ip.filter(i => i > 1e-6).length / N, Vmax: L.vmax, Vf: L.vmax,
+    wind: { plate: pl, screen: { dc: 0, ac: 0 }, screenPart: pl, cath: { dc: 0, ac: 0 } }, phiNote: 'copper share inside the cathode feedback not modelled' };
+  soMemo = { L: X, tr: tubeRes, o }; return o;
+}
 function linkTube() {
   if (!tubeRes || !S.tube.link) return;
-  const r = tubeRes, el = S.el;
+  const r = stageOut(), el = S.el; if (!r) return;
   el.Raa = Math.round(r.P.Raa); el.P = +r.P1max.toPrecision(4); el.Rsrc = Math.round(r.ss.Rsrc); el.cuK = r.ss.phi != null ? +r.ss.phi.toFixed(4) : 1; el.Idc = +(r.Iq ?? r.P.Iq).toFixed(4); el.ppClass = r.condMax < 300 ? 'B' : 'A';
   ['P', 'Raa', 'Rsrc', 'Idc', 'ppClass'].forEach(k => { const n = document.getElementById('f_el_' + k); if (n) n.value = el[k]; });
+  if (r.cd) { el.kSrc = null; return; }
   try { const o = stageNet(r); el.kSrc = o.bm !== 'fixed' && !o.shared ? { bm: o.bm, Rk: o.Rk, C: o.C, rz: o.rz, np: o.np, mu: o.mu, kk: o.kk } : null; } catch (e) { el.kSrc = null; }
 }
 const onsetPk = () => tubeRes ? tubeRes.Vmax : null;
@@ -1079,7 +1107,7 @@ function renderTube() {
   let ALL = false; try { ALL = localStorage.getItem('txdesign-test-alltabs') === '1' && ['conn', 'op', 'ana'].includes(tab0); } catch (e) {}
   const tab = ALL ? 'op' : tab0;
   tubeBand.dataset.cid = 'band-tube'; tubeBand.classList.toggle('closed', isClosed('band-tube'));
-  const head = `<div class="thead">${bandHead('band-tube', 'Tube stage')}${t.on ? `<div class="seg ttabs" role="group" aria-label="Tube stage views" style="flex-wrap:wrap"><button data-ttab="conn" aria-pressed="${tab === 'conn'}">Connection</button><button data-ttab="op" aria-pressed="${tab === 'op'}">Load line and quiescent point</button><button data-ttab="pre" aria-pressed="${tab === 'pre'}">Preamp</button><button data-ttab="drv" aria-pressed="${tab === 'drv'}">Driver</button><button data-ttab="gain" aria-pressed="${tab === 'gain'}">Voltage gain</button><button data-ttab="fit" aria-pressed="${tab === 'fit'}">Interpolation lab</button><button data-ttab="lib" aria-pressed="${tab === 'lib'}">Tube library (${libAll().length})</button><button data-ttab="ana" aria-pressed="${tab === 'ana'}">Analysis</button></div>` : ''}<label class="chk"><input type="checkbox" id="tOn" ${t.on ? 'checked' : ''}> Use a tube stage</label></div>`;
+  const head = `<div class="thead">${bandHead('band-tube', 'Tube stage')}${t.on ? `<div class="seg ttabs" role="group" aria-label="Tube stage views" style="flex-wrap:wrap"><button data-ttab="conn" aria-pressed="${tab === 'conn'}">Connection</button><button data-ttab="op" aria-pressed="${tab === 'op'}">Load line and quiescent point</button><button data-ttab="pre" aria-pressed="${tab === 'pre'}">Preamp</button><button data-ttab="drv" aria-pressed="${tab === 'drv'}">Voltage driver</button><button data-ttab="gain" aria-pressed="${tab === 'gain'}">Voltage gain</button><button data-ttab="fit" aria-pressed="${tab === 'fit'}">Interpolation lab</button><button data-ttab="lib" aria-pressed="${tab === 'lib'}">Tube library (${libAll().length})</button><button data-ttab="ana" aria-pressed="${tab === 'ana'}">Analysis</button></div>` : ''}<label class="chk"><input type="checkbox" id="tOn" ${t.on ? 'checked' : ''}> Use a tube stage</label></div>`;
   if (!t.on) { tubeBand.innerHTML = head; return; }
   if (tab === 'fit') { tubeBand.innerHTML = head + fitHTML(); fitMount(); return; }
   if (tab === 'lib') { tubeBand.innerHTML = head + `<div id="libBox" style="padding:0 14px 14px">${libHTML()}</div>`; return; }
@@ -1088,6 +1116,8 @@ function renderTube() {
   if (tab === 'pre') { ensureDrv(); ensurePre(); tubeBand.innerHTML = head + preTabHTML(); drawPre(); return; }
   if (tab === 'drv') { ensureDrv(); tubeBand.innerHTML = head + drvTabHTML(); drawDrv(); return; }
   if (tab === 'gain') { ensureDrv(); tubeBand.innerHTML = head + `<div id="gainBox">${gainHTML()}</div>`; return; }
+  // cathode-driven: the Load line card is the composite's (output tube, drive tube, interaction)
+  if (tab === 'op' && isCd()) { ensureDrv(); ensureCd(); tubeBand.innerHTML = head + `<div id="cdOp">${cdOpHTML()}</div>`; if (ALL) { tubeBand.insertAdjacentHTML('beforeend', `<div class="tgrid sgrid"><div id="schemCtl">${schemCtlHTML()}</div><div id="schemFig">${schemFigHTML()}</div></div><div class="tgrid tgop"><div class="tread" id="tRead"></div></div>`); tubeBand.dataset.skey = schemKey(); } cdDraw(); if (tubeRes) updateTubeView(); return; }
   const pOpts = tubeOptsHTML(t);
   if ((!(t.axV > 0) || !(t.axI > 0)) && tubeRes && tubeRes.key === key) { const a = autoAxes(); t.axV = a.V; t.axI = a.I; }
   const slHTML = list => list.map(([k, l, mn, mx, st, sc, u]) => { const v = (t[k] ?? 0) / sc; return `<div class="sl"><label for="ts_${k}">${l}</label><div class="slr"><input type="range" id="ts_${k}" data-tk="${k}" data-sc="${sc}" min="${mn}" max="${mx}" step="${st}" value="${v}" ${k === 'vmax' ? 'list="tOnset"' : ''}><input class="sv" id="tn_${k}" data-tk="${k}" data-sc="${sc}" inputmode="decimal" autocomplete="off" value="${+v.toPrecision(5)}" aria-label="${l} (${u})"><span class="svu">${u}</span></div>${k === 'vmax' ? `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px"><button class="btn" id="tSnap" aria-pressed="${!!t.snap}" style="${t.snap ? 'background:var(--ink);color:var(--bg)' : ''}" title="When on, the maximum snaps to the grid-current onset and follows it as the operating point changes">Hold maximum at grid-current onset</button></div>${onsetUI('t')}` : ''}${k === 'vpk' ? '<p class="note" data-onset style="margin:4px 0 0"></p>' : ''}</div>`; }).join('');
@@ -1336,6 +1366,7 @@ function updateTubeView() {
   if (tubeRes) drawPlate();
   const el = $('#tRead'); if (!el) return;
   const r = tubeRes; if (!r) { el.innerHTML = '<p class="fatal">The tube stage could not be solved with these values.</p>'; return; }
+  if (isCd()) { el.innerHTML = cdAnaHTML(r); return; }
   const pp = r.P.topo === 'PP', P = { ...r.P, Iq: r.Iq ?? r.P.Iq }, M = P.model, tri = TUBE.isTri(M);
   const out = S.W.find(w => w.role === 'out'), Z = out && out.spec === 'Z' ? +out.val : 8;
   const hs = r.hs, h = k => fx(100 * hs[k - 1] / hs[0], 2);
@@ -1348,7 +1379,7 @@ function updateTubeView() {
     T2('Power and distortion', [['Output power (fundamental)', SI(r.P1, 'W'), SI(r.P1max, 'W')], ['THD, no global feedback', fx(r.thd, 2) + ' %', fx(r.thdF, 2) + ' %'], ['H2 / H3 / H5 (%)', `${h(2)} / ${h(3)} / ${h(5)}`, `${hF(2)} / ${hF(3)} / ${hF(5)}`], ['Efficiency, plate + screen supply', fx(r.eff, 0) + ' %', fx(r.effF, 0) + ' %']]) +
     T2('Grid drive', [['Drive per grid, peak', fx(r.Vd, 2) + ' V', fx(r.Vf, 2) + ' V'], ['Against the grid-current onset (' + fx(r.Vmax, 1) + ' V)', rel(r.Vd), rel(r.Vf)],
       ['Highest V_g1k reached', fx(Math.max(...r.sim.A.map(a => a.vg1k)), 2) + ' V', fx(Math.max(...r.simF.A.map(a => a.vg1k)), 2) + ' V'], ...(r.bp && r.bp.bm !== 'fixed' ? [['Cathode voltage V_k (bias −V_k)', fx(r.bp.VkA, 1) + ' V', fx(r.bp.VkF, 1) + ' V']] : [['Grid bias, to ground', fx(r.bias, 1) + ' V', '']])]) +
-    biasTable(r) + (drvOn() ? preTable(preOn() ? (drvRun() || {}).pre : null) + drvTable(drvRun()) + (kdOn() ? kdTable(kdRun()) : '') + gainSummary() : '') +
+    biasTable(r) + (drvOn() ? preTable(preOn() ? (drvRun() || {}).pre : null) + drvTable(drvRun()) + gainSummary() : '') +
     T2('Plate and screen', [['Plate dissipation (idle ' + fx(r.q.ip * r.q.vpk, 1) + ' W)', fx(r.tA.Pa, 1) + ' W', fx(tF.Pa, 1) + ' W'], ...(tri ? [] : [['Screen dissipation', fx(r.tA.Pg2, 2) + ' W', fx(tF.Pg2, 2) + ' W']]),
       ['Peak plate current', fx(r.tA.ipk * 1e3, 0) + ' mA', fx(tF.ipk * 1e3, 0) + ' mA'], ...cathodeRows(r), [(v => v ? `Highest plate-to-cathode voltage (peak rating ${v} V)` : 'Highest plate-to-cathode voltage')(TUBE.limitsFor(S.tube.model).Vap), fx(Math.max(...r.sim.A.map(a => a.vpk)), 0) + ' V', fx(Math.max(...(r.simF || r.sim).A.map(a => a.vpk)), 0) + ' V'], ['Lowest plate voltage', fx(r.tA.vmin, 0) + ' V', fx(tF.vmin, 0) + ' V'], ['Conduction per tube', `${fx(r.tA.cond, 0)}° ${cls(r.tA)}`, `${fx(tF.cond, 0)}° ${cls(tF)}`]]) +
     T('Load', [[(pp ? 'Z_aa' : 'Z_a') + ' / V_p,max', `${SI(P.Raa, 'Ω')} / ${fx(VpA, 0)} V`], ['Turns ratio for ' + Z + ' Ω', fx(Math.sqrt(P.Raa / Z), 2) + ' : 1'],
@@ -1365,7 +1396,7 @@ const SCH_KEYS = ['x', 'c'];
 const BIAS_NAME = { fixed: 'fixed bias', cath: 'cathode bias', zener: 'zener cathode bias' };
 const fmtR = v => !(v > 0) ? '0' : v >= 1e6 ? +(v / 1e6).toPrecision(3) + 'M' : v >= 1e3 ? +(v / 1e3).toPrecision(3) + 'k' : +v.toPrecision(3) + '';
 const fmtC = v => !(v > 0) ? '' : v >= 1e-6 ? +(v * 1e6).toPrecision(3) + 'µ' : v >= 1e-9 ? +(v * 1e9).toPrecision(3) + 'n' : +(v * 1e12).toPrecision(3) + 'p';
-function schemKey() { const t = S.tube; return [S.topo, TUBE.isTri(t.model) ? 'tri' : g2Mode(t), !!t.sameVs, t.key, t.bmode, t.kshare, !!(t.lin && t.lin.on), t.famSel || ''].join('|'); }
+function schemKey() { const t = S.tube; return [S.topo, isCd() ? 'cd' : 'ge', TUBE.isTri(t.model) ? 'tri' : g2Mode(t), !!t.sameVs, t.key, t.bmode, t.kshare, !!(t.lin && t.lin.on), t.famSel || ''].join('|'); }
 function schemCtlHTML() {
   const t = S.tube, pp = S.topo === 'PP', tri = TUBE.isTri(t.model), md = tri ? 'tri' : g2Mode(t), bm = t.bmode || 'fixed', r = tubeRes, v = stageVals(t);
   const sl = sliders().filter(q => SCH_KEYS.includes(q[0])).map(([k, l, mn, mx, st, sc, u]) => { const val = (t[k] ?? 0) / sc;
@@ -1380,8 +1411,18 @@ function schemCtlHTML() {
   const biasF = bm === 'cath' ? `${f('Rk', 'R_k (Ω, blank = from I_q)', autoRk)}${f('Ck', 'Bypass C_k (µF)')}${f('Prate', 'R_k power rating (W)')}`
     : bm === 'zener' ? `${f('Vz', 'V_z (V, blank = from I_q)', autoVz)}${f('rz', 'Zener dynamic r_z (Ω)')}${f('Cz', 'Capacitor across it (µF, 0 = none)')}${f('Prate', 'Zener power rating (W)')}` : '';
   const dsNote = v.d ? TR('Blank capacitances and the R_g limit use typical datasheet values for this tube; check yours.') : TR('This tube has no built-in capacitances: enter C_in and C_ga from its datasheet, or the grid-stopper roll-off is left out.');
+  const cd = isCd(), topoSeg = `<div class="blk">Topology<div class="seg" role="group" aria-label="Topology" style="flex-wrap:wrap"><button type="button" data-stopo="SE" aria-pressed="${!pp && !cd}">Single-ended</button><button type="button" data-stopo="PP" aria-pressed="${pp}">Push-pull</button><button type="button" data-stopo="CD" aria-pressed="${cd}">Single-ended, cathode-driven</button></div></div>`;
+  // cathode-driven: output tube and its model, the screen feed (triode connection), then the composite's own fields
+  if (cd) return `<div class="tctl">${topoSeg}
+    <label class="blk">${TR('Output tube')}<select id="sPreset">${tubeOptsHTML(t)}</select></label>
+    <details><summary>${TR('Model and ratings')}: ${esc(FAM_NAME[famOf(t.model)] || t.model.type)}</summary><div class="fields">
+      ${famOf(t.model) === 'koren' ? `${mp('mu', 'μ')}${mp('ex', 'Exponent')}${mp('kg1', 'k_G1')}${tri ? '' : mp('kg2', 'k_G2')}${mp('kp', 'k_P')}${mp('kvb', 'k_VB')}` : `<p class="note full" style="margin:0">${famDescribe(t.model)} Refit it in the interpolation lab to change it.</p>`}
+      ${mp('Pa', 'Plate rating (W)')}${tri ? '' : mp('Pg2', 'Screen rating (W)')}${ml('Va', 'Plate voltage max, DC (V)')}${ml('Vap', 'Plate voltage max, peak (V)')}${tri ? '' : ml('Vg2', 'Screen voltage max (V)')}${ml('Ik', 'Cathode current max, DC (mA)')}${ml('Ikp', 'Cathode current max, peak (mA)')}${mp('Vh', 'Heater (V)')}${mp('Ih', 'Heater current (A)')}
+    </div></details>
+    ${tri ? '' : `<label class="blk">Screen feed<select id="sG2">${G2MODES.map(([k, l]) => `<option value="${k}" ${md === k ? 'selected' : ''} ${k === 'tri' ? '' : 'disabled'}>${l}${k === 'tri' ? '' : ' · ' + TR('pentode output: task 007')}</option>`).join('')}</select></label>`}
+    ${cdConnHTML(f)}</div>`;
   return `<div class="tctl">
-    <div class="blk">Topology<div class="seg" role="group" aria-label="Topology"><button type="button" data-stopo="SE" aria-pressed="${!pp}">Single-ended</button><button type="button" data-stopo="PP" aria-pressed="${pp}">Push-pull</button></div></div>
+    ${topoSeg}
     <label class="blk">Tube<select id="sPreset">${tubeOptsHTML(t)}</select></label>
     <details><summary>${TR('Model and ratings')}: ${esc(FAM_NAME[famOf(t.model)] || t.model.type)}</summary><div class="fields">
       ${famOf(t.model) === 'koren' ? `${mp('mu', 'μ')}${mp('ex', 'Exponent')}${mp('kg1', 'k_G1')}${tri ? '' : mp('kg2', 'k_G2')}${mp('kp', 'k_P')}${mp('kvb', 'k_VB')}` : `<p class="note full" style="margin:0">${famDescribe(t.model)} Refit it in the interpolation lab to change it.</p>`}
@@ -1403,6 +1444,7 @@ function schemCtlHTML() {
     <p class="note" style="margin:6px 0 0">Same settings as the tube stage: a change here changes the design.</p></div>`;
 }
 function schemFigHTML() {
+  if (isCd()) return cdSchemHTML();
   const r = tubeRes; if (!r) return '<p class="fatal">The tube stage could not be solved with these values.</p>';
   const P = r.P, tri = TUBE.isTri(P.model), t = S.tube, md = tri ? 'tri' : g2Mode(t), bm = (r.bp && r.bp.bm) || 'fixed', pp = P.topo === 'PP';
   const out = S.W.find(w => w.role === 'out'), Z = out && out.spec === 'Z' ? +out.val : 8;
@@ -1451,7 +1493,12 @@ tubeBand.addEventListener('change', e => {
   quickTube(); renderTube();
 });
 tubeBand.addEventListener('click', e => {
-  const b = e.target.closest('[data-stopo]'); if (b && b.dataset.stopo !== S.topo) { switchTo(S.app, b.dataset.stopo, S.core); return; }
+  // the cathode-driven stage is a single-ended design with conn = 'cd' (the transformer stays single-ended)
+  const b = e.target.closest('[data-stopo]');
+  if (b) { const want = b.dataset.stopo, cd = want === 'CD', topo = cd ? 'SE' : want;
+    if (topo !== S.topo) switchTo(S.app, topo, S.core);
+    if (topo === 'SE' && S.tube && (S.tube.conn === 'cd') !== cd) { S.tube.conn = cd ? 'cd' : 'ge'; ensureCd(); quickTube(); if (cd && kdOutOk() && !S.tube.cd.Iqov) kdSetIdq('minimax'); renderTube(); save(); }
+    return; }
   const k = e.target.closest('[data-ksh]'); if (k && S.tube.kshare !== k.dataset.ksh) { S.tube.kshare = k.dataset.ksh; quickTube(); renderSchemBand(true); }
 });
 const M_NAME = P => { const m = P.model; return (m && (m.name || m.type)) ? (m.name || '') : ''; };
@@ -1560,7 +1607,7 @@ tubeBand.addEventListener('pointermove', e => {
 const endDrag = () => { if (dragQ) { dragQ = false; schedule(); } };
 tubeBand.addEventListener('pointerup', endDrag); tubeBand.addEventListener('pointercancel', endDrag);
 function applyWindings() {
-  const r = tubeRes; if (!r) return;
+  const r = stageOut(); if (!r) return;
   const pp = S.topo === 'PP', x = r.P.x, c = r.P.c, wd = r.wind, f4 = v => +v.toFixed(4);
   const oldP = S.W.find(w => w.role === 'pri') || { d: 0.3 }, d = oldP.d;
   const outs = S.W.filter(w => w.role !== 'pri' && !/^(K[ab]?|G2[ab]?)$/.test(w.id));
@@ -2233,7 +2280,7 @@ function diagnostics(r) {
   // results that cannot be physical: a model pushed outside its range, or bad inputs that slipped through
   const insane = [['Efficiency', r.eff, v => v > 0 && v <= 100, '%'], ['Temperature rise', r.dT, v => v >= 0, '°C'], ['Peak flux', r.Bpk, v => v > 0, 'T'], ['Primary inductance', r.Lm, v => v > 0, 'H'], ['Primary turns', r.Np, v => v >= 1, ''],
     ['Copper loss', r.Pcu, v => v >= 0, 'W'], ['Core loss', r.Pcore, v => v >= 0, 'W'], ...(opt && q ? [['Leakage inductance', r.Ll, v => v >= 0, 'H'], ['Insertion loss', -q.ins, v => v >= 0, 'dB']] : []),
-    ...(opt && tubeRes && S.tube && S.tube.on ? [['Output power', tubeRes.P1max, v => v >= 0, 'W'], ['Idle current', tubeRes.Iq ?? tubeRes.P.Iq, v => v > 0, 'A'], ['Plate efficiency', tubeRes.effF, v => !(v > 100), '%']] : [])];
+    ...(opt && tubeRes && S.tube && S.tube.on && stageOut() ? (so => [['Output power', so.P1max, v => v >= 0, 'W'], ['Idle current', so.Iq ?? so.P.Iq, v => v > 0, 'A'], ...(so.cd ? [] : [['Plate efficiency', so.effF, v => !(v > 100), '%']])])(stageOut()) : [])];
   insane.forEach(([nm, v, ok, u]) => { if (typeof v !== 'number' || !isFinite(v) || !ok(v)) add('Inputs', 'rainbow', 'Result that cannot be physical', `${TR(nm)} = ${typeof v === 'number' && isFinite(v) ? fx(v, 3) : String(v)} ${u}`, 'must hold for a physical design', 'Check the inputs that feed it; a model pushed far outside its range can return nonsense.'); });
   // thermal and efficiency
   const Tg = Math.min(40, el.dTmax);
@@ -2287,7 +2334,10 @@ function diagnostics(r) {
     one(nm[3], v.Ipk * 1e3, L.Ikp, `${fx(v.Ipk * 1e3, d)} mA`, 'mA', 'Less drive or a larger load.', 'highest instantaneous cathode current at full drive');
   };
   // tube
-  if (opt && tubeRes && S.tube && S.tube.on) { const t = tubeRes, Pa = t.P.model.Pa, tri = TUBE.isTri(t.P.model), PB = [60, 70, 85], dsv = TUBE.limitsFor(S.tube.model);
+  if (opt && tubeRes && S.tube && S.tube.on) { const t = tubeRes, Pa = t.P.model.Pa, tri = TUBE.isTri(t.P.model), PB = [60, 70, 85], dsv = TUBE.limitsFor(S.tube.model), cd = isCd();
+    // cathode-driven: the grid-driven run is only the comparison; the stage's own groups come from cdDiag
+    if (cd) { const so = stageOut(); add('Inputs', 'info', 'Specification source: cathode-driven stage', so ? `P ${SI(so.P1max, 'W')}, R_src ${SI(so.ss.Rsrc, 'Ω')}` : '—', 'P, R_src, winding currents at maximum drive', 'The output transformer is specified from the composite at its maximum drive; the copper share inside the cathode feedback is not modelled.'); cdDiag(chk, add, ratingChecks, PB, el); }
+    if (!cd) {
     chk('Tube stage', 'Plate dissipation at maximum drive', 100 * t.tF.Pa / Pa, `${fx(t.tF.Pa, 1)} W of ${Pa} W`, PB, ' %', true, 100, 'Lower idle current or B+.', '% of the rating');
     chk('Tube stage', 'Plate dissipation idle', 100 * t.q.ip * t.q.vpk / Pa, `${fx(t.q.ip * t.q.vpk, 1)} W of ${Pa} W`, PB, ' %', true, 100, 'Lower idle current.', '% of the rating');
     if (!tri && t.P.model.Pg2 > 0) { const Pg = Math.max(t.tA.Pg2, t.tF.Pg2); chk('Tube stage', 'Screen dissipation', 100 * Pg / t.P.model.Pg2, `${fx(Pg, 2)} W of ${t.P.model.Pg2} W`, PB, ' %', true, 100, 'A screen resistor, lower screen voltage, or less drive into the knee.', '% of the rating'); }
@@ -2311,6 +2361,7 @@ function diagnostics(r) {
     if (q) { const rp = respParts(q); if (rp && rp.all) {
       chk('Response', 'Combined low −3 dB', rp.all.fL ? rp.all.fL / el.f : 0, rp.all.fL ? `${SI(rp.all.fL, 'Hz')} (${fx(rp.all.fL / el.f, 2)} × f_pw)` : '< 1 Hz', [0.35, 0.5, 1], ' × f_pw', true, null, 'Whichever corner is highest: the transformer, the coupling capacitor or the cathode bypass.');
       chk('Response', 'Combined high −3 dB', rp.all.fH ? rp.all.fH / 1e3 : 2000, rp.all.fH ? SI(rp.all.fH, 'Hz') : '> 2 MHz', [30, 20, 10], ' kHz', false, null, 'Whichever corner is lowest: transformer leakage and capacitance, or the grid stopper with the Miller capacitance.', '10 kHz is enough for guitar'); } }
+    }
     if (drvOn()) { const dr = drvRun(); if (dr) {
       const pr = dr.pre; if (pr) {
         const ph = 20 * Math.log10(pr.outMax / Math.max(pr.need, 1e-9)), pm = 100 * pr.Pa[0] / pr.D.model.Pa, pt = pr.thd[0] || 0;
@@ -2330,7 +2381,6 @@ function diagnostics(r) {
       const c = gainChain(); if (c) { const sens = c.vin / Math.SQRT2, tgt = +(S.tube.drv.sens) || 1, mg = 20 * Math.log10(tgt / sens);
         chk('Driver', 'Input sensitivity', mg, `${fx(sens, 3)} V rms for full power (target ${fx(tgt, 2)} V)`, [6, 0, -6], ' dB', false, null, mg >= 0 ? `${fx(mg, 1)} dB to spare for global feedback.` : `Add about ${fx(-mg, 1)} dB of gain: a preamp stage, more preamp gain, or a higher-μ driver.`, 'margin against the target'); }
     } }
-    if (kdOn()) kdDiag(chk, add, ratingChecks, PB);
     if (t.a2F && !kdOn()) add('Tube stage', 'yellow', 'Maximum drive past grid-current onset', `${fx(t.Vf - t.Vmax, 1)} V (${fx(20 * Math.log10(t.Vf / t.Vmax), 1)} dB) past the onset`, 'class A1 unless the driver supplies grid current', 'Lower the maximum drive, or design the driver for grid current (cathode follower, low-impedance drive); the model ignores grid current.'); }
   return D;
 }

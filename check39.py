@@ -31,7 +31,7 @@ for k, c in o['cases'].items():
 need(o['cases']['cc']['Pd'] < 3.5 and o['cases']['cf']['Pd'] < 3.5 and o['cases']['cc']['Po'] < 40 and o['cases']['cc']['d']['Rk'] > 0 and o['cases']['cf']['d']['VG'] < 0,
      f"default operating points within ratings: driver {o['cases']['cc']['Pd']:.2f} / {o['cases']['cf']['Pd']:.2f} W of 3.5 W, 300B {o['cases']['cc']['Po']:.1f} W of 40 W")
 
-READ = "[...document.querySelectorAll('#drvFig .tblk tr')].map(r => [r.cells[0].innerText, r.cells[1].innerText])"
+READ = "[...document.querySelectorAll('#tRead .tblk tr')].map(r => [r.cells[0].innerText, r.cells[1].innerText])"
 ENG = "(() => { const D = kdParams(), R = TUBE.kdrvQ(D); return { A: R.ss.A, Zo: R.ss.Zo, Zk: R.ss.Zk, Ld: R.ss.Ld, Id: R.d.I, Io: R.o.I, VG: R.o.VG }; })()"
 async def main():
     async with async_playwright() as p:
@@ -43,31 +43,33 @@ async def main():
         await pg.evaluate("document.querySelector('[data-ttab=conn]').click()"); await pg.wait_for_timeout(500)
         await pg.select_option('#sPreset', '300B'); await pg.wait_for_timeout(2000)
         run0 = await pg.evaluate("(() => { const r = TUBE.run({ ...tubeParams(), vpk: null, drive: 1 }); return [r.P1max, r.thd] })()")
-        await pg.evaluate("document.querySelector('[data-ttab=drv]').click()"); await pg.wait_for_timeout(800)
-        if not await pg.is_checked('#dOn'): await pg.check('#dOn'); await pg.wait_for_timeout(800)
-        opts = await pg.evaluate("[...document.querySelectorAll('#dTopo option')].map(o => [o.value, o.disabled])")
-        need(['kdrv', False] in opts, 'single-ended: cathode drive offered in the driver topology list')
-        await pg.select_option('#dTopo', 'kdrv'); await pg.wait_for_timeout(1500)
+        # task 006: the cathode-driven stage is a topology of the Connection card (it was a Driver-tab option)
+        need(await pg.locator('[data-stopo=CD]').count() == 1, 'single-ended: the cathode-driven topology offered in the Connection card')
+        await pg.click('[data-stopo=CD]'); await pg.wait_for_timeout(3000)
         for mode in ('cc', 'cf'):
+            await pg.evaluate("document.querySelector('[data-ttab=conn]').click()"); await pg.wait_for_timeout(500)
             await pg.click(f'[data-dkm="{mode}"]'); await pg.wait_for_timeout(1200)
             for kfb in ('0', '0.1'):
-                await pg.fill('[data-dv="kfb"]', kfb); await pg.wait_for_timeout(1200)
+                await pg.evaluate("document.querySelector('[data-ttab=conn]').click()"); await pg.wait_for_timeout(500)
+                await pg.fill('[data-cv="kfb"]', kfb); await pg.wait_for_timeout(1200)
+                sch = await pg.locator('#schemFig svg.schem').count()
+                await pg.evaluate("document.querySelector('[data-ttab=ana]').click()"); await pg.wait_for_timeout(1200)
                 rows = dict(await pg.evaluate(READ)); e = await pg.evaluate(ENG)
                 num = lambda key: float(re.sub(r'[^0-9.\-]', '', rows[key].split('×')[0].split('(')[0].replace('k', '')))
                 A = num('Gain A, driver grid to output plate')
-                need(rel(A, e['A']) < 2e-3 and await pg.locator('#drvFig svg.schem').count() == 1 and 'Cathode drive, large signal' in await pg.inner_text('body'),
+                need(rel(A, e['A']) < 2e-3 and sch == 1 and 'Cathode drive, large signal' in await pg.inner_text('body'),
                      f"app, {mode}, k_fb {kfb}: table A {A} against the engine {e['A']:.4f}; schematic and the large-signal table shown")
-            if mode == 'cc': await pg.locator('#drvFig').screenshot(path=fr('c39_cc.png'))
+            if mode == 'cc': await pg.locator('#tRead').screenshot(path=fr('c39_cc.png'))
         run1 = await pg.evaluate("(() => { const r = TUBE.run({ ...tubeParams(), vpk: null, drive: 1 }); return [r.P1max, r.thd] })()")
         need(run0 == run1, f'the output stage results do not change with cathode drive ({run0[0]:.3f} W)')
         await pg.evaluate("document.querySelector('[data-ttab=ana]').click()"); await pg.wait_for_timeout(1500)
         ana = await pg.inner_text('#tubeBand')
-        need('Cathode drive' in ana and 'Driver stage' not in ana, 'Analysis tab: the cathode-drive table replaces the driver table')
+        need('Cathode drive' in ana and 'Drive stage' in ana and 'Whole stage' in ana, 'Analysis tab: the cathode-driven tables, grouped (drive stage, whole stage)')
         # a pentode output (not triode-connected) is refused with a message
         await pg.evaluate("document.querySelector('[data-ttab=conn]').click()"); await pg.wait_for_timeout(500)
         await pg.select_option('#sPreset', '6V6GT'); await pg.wait_for_timeout(2000)
-        await pg.evaluate("document.querySelector('[data-ttab=drv]').click()"); await pg.wait_for_timeout(800)
-        need('needs a triode or a triode-connected output tube' in await pg.inner_text('#drvFig'), 'a pentode output asks for a triode or triode connection')
+        await pg.evaluate("document.querySelector('[data-ttab=op]').click()"); await pg.wait_for_timeout(800)
+        need('needs a triode or a triode-connected output tube' in await pg.inner_text('#tubeBand'), 'a pentode output asks for a triode or triode connection')
         need(not errs, f'no page errors {errs}')
         await b.close()
 asyncio.run(main())

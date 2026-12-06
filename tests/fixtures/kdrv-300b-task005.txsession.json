@@ -1,0 +1,710 @@
+{
+ "kind": "txdesign-session",
+ "v": 1,
+ "name": "300B cathode drive, saved by task 005",
+ "saved": "2026-12-06T07:19:11.176Z",
+ "stores": {
+  "OPT-PP-EI": {
+   "app": "OPT",
+   "topo": "PP",
+   "core": "EI",
+   "dc": true,
+   "gapMode": "none",
+   "ei": {
+    "a": 38,
+    "S": 35,
+    "w": 16,
+    "h": 48,
+    "kst": 0.95,
+    "custom": false,
+    "ratio": 1.25
+   },
+   "tor": {
+    "OD": 100,
+    "ID": 55,
+    "HT": 40,
+    "kst": 0.95
+   },
+   "gap": {
+    "lg": 0.3,
+    "resid": 0.02
+   },
+   "ins": {
+    "tb": 1,
+    "marg": 2,
+    "tl": 0.05,
+    "ts": 0.15,
+    "to": 0.2,
+    "er": 3,
+    "grade": 2,
+    "pf": 1.03,
+    "T": 60
+   },
+   "Csh": "",
+   "tube": {
+    "on": true,
+    "link": true,
+    "key": "6V6GT",
+    "model": {
+     "name": "6V6GT (beam)",
+     "type": "pent",
+     "mu": 9.75,
+     "ex": 1.41,
+     "kg1": 2612,
+     "kg2": 7990,
+     "kp": 48.7,
+     "kvb": 21.6,
+     "Pa": 14,
+     "Pg2": 2.2,
+     "Vh": 6.3,
+     "Ih": 0.45
+    },
+    "Vb": 322,
+    "Vs": 262,
+    "sameVs": false,
+    "Iq": 0.03,
+    "Raa": 12000,
+    "Vpmax": 450,
+    "loadMode": "Raa",
+    "x": 0.43,
+    "c": 0,
+    "drive": 1,
+    "axV": 500,
+    "axI": 0.25,
+    "img": null,
+    "Vg2ref": 250,
+    "gstep": 0,
+    "curves": "vs",
+    "g2mode": "pent",
+    "curvesV2": true,
+    "bmode": "fixed",
+    "Rk": "",
+    "Ck": 100,
+    "kshare": "shared",
+    "Vz": "",
+    "rz": 5,
+    "Cz": 0,
+    "Prate": 5,
+    "Rd": 10,
+    "Cc": 0.1,
+    "Rg": 82,
+    "Rgs": 1000,
+    "Cin": "",
+    "Cga": "",
+    "RgMax": "",
+    "tab": "conn",
+    "atOnset": true,
+    "snap": true,
+    "drv": {
+     "on": true,
+     "coupling": "cap",
+     "inMode": "se",
+     "Rs": 1,
+     "sens": 1,
+     "Cgk": "",
+     "Cga": "",
+     "Vhk": "",
+     "topo": "ltp",
+     "key": "12AT7",
+     "Vb": 320,
+     "Ra": 82,
+     "Ra2": 105,
+     "Rk": 1000,
+     "Rt": 10,
+     "Rl": 47,
+     "Rb": 1500,
+     "Ck": 22,
+     "kmode": "cc",
+     "Iqd": 35,
+     "ni": 2,
+     "Rip": 200,
+     "Ris": 40,
+     "kfb": 0,
+     "ks": -1,
+     "ka2": false,
+     "kvmax": "",
+     "kvpk": "",
+     "kal": 1,
+     "kth": ""
+    },
+    "pre": {
+     "on": true,
+     "key": "12AT7",
+     "Vb": 300,
+     "Ra": 47,
+     "Rk": 1500,
+     "Ck": 0,
+     "Cc": 0.1,
+     "Rg": 1000,
+     "Rs": 10,
+     "Cgk": "",
+     "Cga": "",
+     "Vhk": ""
+    },
+    "lin": {
+     "on": false,
+     "form": "thev",
+     "method": "secant",
+     "auto": true,
+     "srow": "own"
+    },
+    "vmax": 17.67,
+    "vpk": 17.67
+   },
+   "matKey": "GO-EI",
+   "mat": {
+    "name": "Grain-oriented 0.35 mm in EI stack",
+    "Js": 1.95,
+    "mui": 1200,
+    "mum": 15000,
+    "Hr": 15,
+    "p": 2,
+    "rho": 4.8e-07,
+    "d": 0.35,
+    "dens": 7650,
+    "kh": 0.008,
+    "beta": 1.9,
+    "kex": 0.0003,
+    "Blim": 1.6,
+    "hyst": true,
+    "jaK": 0,
+    "jaC": 0.2,
+    "jaBR": 0.1
+   },
+   "el": {
+    "rating": "guitar",
+    "duty": 100,
+    "leakCorr": "rogowski",
+    "leakK": 0.87,
+    "P": 14.64,
+    "Raa": 12000,
+    "Rsrc": 483405,
+    "f": 65,
+    "Bac": 0.992,
+    "Bmax": 1.504,
+    "BacPct": 62,
+    "BpkPct": 94,
+    "Idc": 0.03,
+    "imb": 5,
+    "ppClass": "B",
+    "Presp": 1,
+    "autoN": true,
+    "nMode": "fL",
+    "fLt": 35,
+    "wireAuto": true,
+    "J": 2.5,
+    "fill": 85,
+    "dTmax": 40,
+    "Np": 2800,
+    "Vline": 0,
+    "Rline": 0,
+    "od": "inf",
+    "cuK": 1,
+    "kSrc": null
+   },
+   "W": [
+    {
+     "id": "Pa",
+     "role": "pri",
+     "spec": "share",
+     "share": 1,
+     "val": "",
+     "d": 0.3,
+     "st": 1,
+     "par": false,
+     "pol": 1,
+     "I": "",
+     "Idc": ""
+    },
+    {
+     "id": "Pb",
+     "role": "pri",
+     "spec": "share",
+     "share": 1,
+     "val": "",
+     "d": 0.3,
+     "st": 1,
+     "par": false,
+     "pol": 1,
+     "I": "",
+     "Idc": ""
+    },
+    {
+     "id": "S",
+     "role": "out",
+     "spec": "Z",
+     "val": 8,
+     "d": 0.85,
+     "st": 1,
+     "par": true,
+     "pol": -1,
+     "I": "",
+     "Idc": ""
+    }
+   ],
+   "build": "Pa, S, Pb, S, Pa, S, Pb",
+   "zob": {
+    "pos": "off",
+    "load": "spk",
+    "Re": 6.4,
+    "Le": 0.6,
+    "sec": {
+     "R": 6.2,
+     "C": 15
+    },
+    "pri": {
+     "R": 10000,
+     "C": 10
+    }
+   },
+   "sig": {
+    "mode": "grid",
+    "f": 65,
+    "fpw": 65,
+    "a": 17.67
+   },
+   "racv": {
+    "xlog": true,
+    "ylog": false
+   },
+   "bh": {
+    "mode": "lin",
+    "H": 0
+   },
+   "opt": {
+    "lim": {
+     "mass": {
+      "on": false,
+      "op": "<=",
+      "v": 2.4
+     },
+     "vol": {
+      "on": false,
+      "op": "<=",
+      "v": 540
+     },
+     "eff": {
+      "on": true,
+      "op": ">=",
+      "v": 90
+     },
+     "dT": {
+      "on": false,
+      "op": "<=",
+      "v": 40
+     },
+     "fL": {
+      "on": false,
+      "op": "<=",
+      "v": 35
+     },
+     "fH": {
+      "on": true,
+      "op": ">=",
+      "v": 20
+     },
+     "peak": {
+      "on": false,
+      "op": "<=",
+      "v": 1
+     },
+     "ins": {
+      "on": false,
+      "op": "<=",
+      "v": 0.5
+     },
+     "DF": {
+      "on": false,
+      "op": ">=",
+      "v": 0.022
+     },
+     "Lp": {
+      "on": false,
+      "op": ">=",
+      "v": 130
+     },
+     "Ll": {
+      "on": false,
+      "op": "<=",
+      "v": 1.3
+     },
+     "thdP": {
+      "on": false,
+      "op": "<=",
+      "v": 3
+     },
+     "thdS": {
+      "on": false,
+      "op": "<=",
+      "v": 0.5
+     }
+    },
+    "ax": {
+     "mat": true,
+     "size": true,
+     "il": true,
+     "flux": true,
+     "J": true
+    },
+    "goal": "mass",
+    "dir": "min"
+   },
+   "spice": {
+    "f": 1000,
+    "cycles": 40
+   }
+  },
+  "OPT-SE-EI": {
+   "app": "OPT",
+   "topo": "SE",
+   "core": "EI",
+   "dc": true,
+   "gapMode": "auto",
+   "ei": {
+    "a": 50,
+    "S": 75,
+    "w": 16,
+    "h": 48,
+    "kst": 0.95,
+    "custom": false,
+    "ratio": 1.25
+   },
+   "tor": {
+    "OD": 100,
+    "ID": 55,
+    "HT": 40,
+    "kst": 0.95
+   },
+   "gap": {
+    "lg": 0.3,
+    "resid": 0.02
+   },
+   "ins": {
+    "tb": 1,
+    "marg": 2,
+    "tl": 0.05,
+    "ts": 0.15,
+    "to": 0.2,
+    "er": 3,
+    "grade": 2,
+    "pf": 1.03,
+    "T": 60
+   },
+   "Csh": "",
+   "tube": {
+    "on": true,
+    "link": true,
+    "key": "lib:classic-300B-ayumi",
+    "model": {
+     "type": "ayumi",
+     "tri": true,
+     "G0": 0.99996017,
+     "a1": 0.038949013,
+     "b1": -0.25159159,
+     "a2": 0.85636401,
+     "mu2": 3.6877954,
+     "e2": 1.7515916,
+     "C": 0.0011156138,
+     "mu": 4.3063409,
+     "K2": 0.00071191966,
+     "Kg": 0.00055780691,
+     "Kd": 0.00096815606,
+     "Pa": 40,
+     "Vh": 5,
+     "Ih": 1.2,
+     "ratingsFrom": "built-in table",
+     "name": "300B (Ayumi)",
+     "notice": "Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved."
+    },
+    "Vb": 350,
+    "Vs": 350,
+    "sameVs": true,
+    "Iq": 0.07,
+    "Raa": 3500,
+    "Vpmax": 450,
+    "loadMode": "Raa",
+    "x": 0.43,
+    "c": 0,
+    "drive": 1,
+    "axV": 600,
+    "axI": 0.2,
+    "img": null,
+    "Vg2ref": 250,
+    "gstep": 0,
+    "curves": "vs",
+    "tab": "drv",
+    "drv": {
+     "on": true,
+     "coupling": "cap",
+     "inMode": "se",
+     "Rs": 1,
+     "sens": 1,
+     "Cgk": "",
+     "Cga": "",
+     "Vhk": "",
+     "topo": "kdrv",
+     "key": "EL34T",
+     "Vb": 400,
+     "kmode": "cc",
+     "Iqd": 35,
+     "ni": 2,
+     "Rip": 200,
+     "Ris": 40,
+     "kfb": 0,
+     "ks": -1,
+     "ka2": false,
+     "kvmax": "",
+     "kvpk": "",
+     "kal": 0.0879,
+     "kth": "",
+     "Ra2": 100,
+     "Rt": 10,
+     "Rl": 47,
+     "Rb": 1500,
+     "Ck": 22
+    },
+    "Rg": 47,
+    "lin": {
+     "on": false,
+     "form": "thev",
+     "method": "secant",
+     "auto": true,
+     "srow": "own"
+    },
+    "bmode": "fixed",
+    "Rk": "",
+    "Ck": 100,
+    "kshare": "shared",
+    "Vz": "",
+    "rz": 5,
+    "Cz": 0,
+    "Prate": 5,
+    "Rd": 10,
+    "Cc": 0.1,
+    "Rgs": 1000,
+    "Cin": "",
+    "Cga": "",
+    "RgMax": "",
+    "pre": {
+     "on": false,
+     "key": "12AX7",
+     "Vb": 300,
+     "Ra": 100,
+     "Rk": 1500,
+     "Ck": 22,
+     "Cc": 0.047,
+     "Rg": 1000,
+     "Rs": 10,
+     "Cgk": "",
+     "Cga": "",
+     "Vhk": ""
+    },
+    "curvesV2": true,
+    "g2mode": "ul",
+    "vmax": 72.58,
+    "atOnset": true,
+    "snap": true,
+    "vpk": 72.58
+   },
+   "matKey": "GO-EI",
+   "mat": {
+    "name": "Grain-oriented 0.35 mm in EI stack",
+    "Js": 1.95,
+    "mui": 1200,
+    "mum": 15000,
+    "Hr": 15,
+    "p": 2,
+    "rho": 4.8e-07,
+    "d": 0.35,
+    "dens": 7650,
+    "kh": 0.008,
+    "beta": 1.9,
+    "kex": 0.0003,
+    "Blim": 1.6,
+    "hyst": true,
+    "jaK": 0,
+    "jaC": 0.2,
+    "jaBR": 0.1
+   },
+   "el": {
+    "rating": "guitar",
+    "duty": 100,
+    "leakCorr": "rogowski",
+    "leakK": 0.87,
+    "P": 7.492,
+    "Raa": 3500,
+    "Rsrc": 727,
+    "f": 65,
+    "Bac": 0.544,
+    "Bmax": 1.504,
+    "BacPct": 34,
+    "BpkPct": 94,
+    "Idc": 0.07,
+    "imb": 0,
+    "ppClass": "A",
+    "Presp": 1,
+    "autoN": true,
+    "nMode": "fL",
+    "fLt": 5,
+    "wireAuto": true,
+    "J": 1.2,
+    "fill": 85,
+    "dTmax": 40,
+    "Np": 1700,
+    "Vline": 0,
+    "Rline": 0,
+    "od": "inf",
+    "cuK": 1,
+    "kSrc": null
+   },
+   "W": [
+    {
+     "id": "P",
+     "role": "pri",
+     "spec": "share",
+     "share": 1,
+     "val": "",
+     "d": 0.3,
+     "st": 1,
+     "par": false,
+     "pol": 1,
+     "I": "",
+     "Idc": ""
+    },
+    {
+     "id": "S",
+     "role": "out",
+     "spec": "Z",
+     "val": 8,
+     "d": 0.8,
+     "st": 1,
+     "par": true,
+     "pol": -1,
+     "I": "",
+     "Idc": ""
+    }
+   ],
+   "build": "P, S, P, S, P",
+   "zob": {
+    "pos": "off",
+    "load": "spk",
+    "Re": 6.4,
+    "Le": 0.6,
+    "sec": {
+     "R": 6.2,
+     "C": 15
+    },
+    "pri": {
+     "R": 2700,
+     "C": 33
+    }
+   },
+   "sig": {
+    "mode": "grid",
+    "f": 65,
+    "fpw": 65,
+    "a": 72.58
+   },
+   "racv": {
+    "xlog": true,
+    "ylog": false
+   },
+   "bh": {
+    "mode": "lin",
+    "H": 0
+   },
+   "opt": {
+    "lim": {
+     "mass": {
+      "on": false,
+      "op": "<=",
+      "v": 8.6
+     },
+     "vol": {
+      "on": false,
+      "op": "<=",
+      "v": 1690
+     },
+     "eff": {
+      "on": true,
+      "op": ">=",
+      "v": 90
+     },
+     "dT": {
+      "on": false,
+      "op": "<=",
+      "v": 40
+     },
+     "fL": {
+      "on": false,
+      "op": "<=",
+      "v": 5
+     },
+     "fH": {
+      "on": true,
+      "op": ">=",
+      "v": 20
+     },
+     "peak": {
+      "on": false,
+      "op": "<=",
+      "v": 1
+     },
+     "ins": {
+      "on": false,
+      "op": "<=",
+      "v": 0.5
+     },
+     "DF": {
+      "on": false,
+      "op": ">=",
+      "v": 3.4
+     },
+     "Lp": {
+      "on": false,
+      "op": ">=",
+      "v": 21
+     },
+     "Ll": {
+      "on": false,
+      "op": "<=",
+      "v": 1.3
+     },
+     "thdP": {
+      "on": false,
+      "op": "<=",
+      "v": 3
+     },
+     "thdS": {
+      "on": false,
+      "op": "<=",
+      "v": 0.5
+     }
+    },
+    "ax": {
+     "mat": true,
+     "size": true,
+     "il": true,
+     "flux": true,
+     "J": true
+    },
+    "goal": "mass",
+    "dir": "min"
+   },
+   "spice": {
+    "f": 1000,
+    "cycles": 40
+   }
+  }
+ },
+ "key": "OPT-SE-EI",
+ "proj": {
+  "topo": "SE",
+  "cores": {
+   "OPT": "EI",
+   "PT": "EI"
+  }
+ },
+ "settings": null,
+ "images": {}
+}

@@ -3,7 +3,7 @@
 # on the app's transient netlist with the zener (table 3), and the Driver tab: the DC balance card, the classic design,
 # the bias selector, Flatten, the balance buttons, the cancel-point slider, the diagnostic bands, English and Spanish
 from txpaths import APP, tmp, fr, NGSPICE
-import asyncio, json, re, subprocess, sys
+import asyncio, json, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from playwright.async_api import async_playwright
 bad = []
@@ -99,7 +99,8 @@ with ThreadPoolExecutor(2) as ex:
 ROWS = "[...document.querySelectorAll('#diagBox tr[class^=dg-]')].map(r=>r.className.split(' ')[0]+' | '+r.innerText.replace(/[ \\t\\n]+/g,' ').slice(0,160))"
 async def main():
     async with async_playwright() as p:
-        b = await p.chromium.launch(); pg = await b.new_page(viewport={'width': 1450, 'height': 1100}); errs = []
+        # Windows: Edge, as in harvest.py (headless Chromium shell crashes there in Spanish mode)
+        b = await p.chromium.launch(**({'channel': 'msedge'} if os.name == 'nt' else {})); pg = await b.new_page(viewport={'width': 1450, 'height': 1100}); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)[:300])); pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
         pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
         await pg.goto(APP); await pg.wait_for_timeout(2000)
@@ -112,18 +113,18 @@ async def main():
         need(any('Interstage DC (net)' in r and r.startswith('dg-info') for r in rows), 'diagnostics: the Interstage DC (net) info row')
         rr = [r for r in rows if 'Driver current for the output swing' in r]
         need(rr and 'Blue ≤ 0.95 ×' in rr[0] and 'Yellow ≤ 1.1 ×' in rr[0] and rr[0].startswith('dg-green'), f'driver-current diagnostic: bands 0.95 / 1.0 / 1.1, green at 1.0 ({rr[:1]})')
-        await pg.evaluate("document.querySelector('[data-ttab=drv]').click()"); await pg.wait_for_timeout(3000)
-        st = await pg.evaluate("(() => { const d = ensureDrv(), L = kdLarge(); return [d.kal, d.Iqd, L.vlim, L.Lmax.Po, !!document.querySelector('#kdBal'), !!document.querySelector('#cKdB'), document.querySelector('#drvFig svg').innerHTML.includes('class=\"zen\"')]; })()")
+        await pg.evaluate("document.querySelector('[data-ttab=op]').click()"); await pg.wait_for_timeout(3000)
+        st = await pg.evaluate("(() => { const d = ensureCd(), L = kdLarge(); return [d.kal, d.Iqd, L.vlim, L.Lmax.Po, !!document.querySelector('#kdBal'), !!document.querySelector('#cKdB'), cdSchemHTML().includes('class=\"zen\"')]; })()")
         need(abs(st[0] - 0.0879) < 1e-6 and st[1] == 35 and abs(st[2] - 23.01) < 0.02 and abs(st[3] - 10.859) < 0.01 and st[4] and st[5] and st[6],
-             f'classic in the Driver tab: alpha {st[0]}, I_dq {st[1]} mA, maximum {st[2]:.2f} V pk, P_o {st[3]:.3f} W; card, plot and the zener in the schematic')
+             f'classic in the Load line card: alpha {st[0]}, I_dq {st[1]} mA, maximum {st[2]:.2f} V pk, P_o {st[3]:.3f} W; card, plot and the zener in the schematic')
         await pg.locator('#kdBal').scroll_into_view_if_needed(); await pg.wait_for_timeout(400)
-        await pg.locator('#kdBal').screenshot(path=fr('c43_flat_en.png')); await pg.locator('#drvFig .schembox').screenshot(path=fr('c43_schem_zener.png'))
+        await pg.locator('#kdBal').screenshot(path=fr('c43_flat_en.png'))
         # self-bias, then the balance buttons
         await pg.click('[data-kbm=rk]'); await pg.wait_for_timeout(2500)
-        need(await pg.evaluate("+ensureDrv().kal === 1 && !document.querySelector('#drvFig svg').innerHTML.includes('class=\"zen\"')"), 'Self-bias: alpha 1, the schematic back to R_k')
+        need(await pg.evaluate("+ensureCd().kal === 1 && !cdSchemHTML().includes('class=\"zen\"')"), 'Self-bias: alpha 1, the schematic back to R_k')
         for m, ref in (('minimax', 37.16), ('uniform', 36.51), ('clean', 35.62)):
             await pg.click(f'[data-kbal={m}]'); await pg.wait_for_timeout(9000)
-            v = await pg.evaluate("+ensureDrv().Iqd")
+            v = await pg.evaluate("+ensureCd().Iqd")
             need(abs(v - ref) < 0.05, f'{m} button: I_dq {v} mA (engine {ref})')
         await pg.click('[data-kbal=minimax]'); await pg.wait_for_timeout(9000)
         await pg.locator('#kdBal').screenshot(path=fr('c43_minimax_en.png'))
@@ -131,13 +132,15 @@ async def main():
         need('Cancel point θ' in txt and '0.70' in txt and 'Δ at idle / at maximum drive' in txt, 'card readouts after Minimax: cancel point 0.70')
         # the slider: theta 1 sets I_dq near 39.4 and keeps the mark; a typed I_dq clears it
         await pg.evaluate("(() => { const s = document.querySelector('#ks_kth'); s.value = '1'; s.dispatchEvent(new Event('input', { bubbles: true })); })()"); await pg.wait_for_timeout(8000)
-        v = await pg.evaluate("[+ensureDrv().Iqd, ensureDrv().kth]")
+        v = await pg.evaluate("[+ensureCd().Iqd, ensureCd().kth]")
         need(39.2 < v[0] < 39.8 and v[1] == 1, f'cancel-point slider at full drive: I_dq {v[0]} mA, mark {v[1]}')
-        await pg.fill('[data-dv=Iqd]', '36'); await pg.wait_for_timeout(3000)
-        need(await pg.evaluate("ensureDrv().kth === '' && +ensureDrv().Iqd === 36"), 'a typed I_dq clears the slider mark')
+        await pg.evaluate("document.querySelector('[data-ttab=conn]').click()"); await pg.wait_for_timeout(1500)
+        await pg.fill('[data-cv=Iqd]', '36'); await pg.wait_for_timeout(3000)
+        need(await pg.evaluate("ensureCd().kth === '' && +ensureCd().Iqd === 36 && ensureCd().Iqov === true"), 'a typed I_dq (Connection card) clears the slider mark and marks the override')
+        await pg.evaluate("document.querySelector('[data-ttab=op]').click()"); await pg.wait_for_timeout(2500)
         # Flatten
         await pg.click('#kdFlat'); await pg.wait_for_timeout(9000)
-        v = await pg.evaluate("[+ensureDrv().kal, +ensureDrv().Iqd]")
+        v = await pg.evaluate("[+ensureCd().kal, +ensureCd().Iqd]")
         need(abs(v[0] - 0.0879) < 0.001 and v[1] == 35, f'Flatten: alpha {v[0]}, I_dq {v[1]} mA')
         need(await pg.locator('[data-kbal]').count() == 4 and await pg.locator('#kdBal button[disabled]', has_text='Core flux').count() == 1, 'four balance buttons; Core flux disabled')
         # Spanish
@@ -148,7 +151,7 @@ async def main():
         await pg.add_init_script("(() => { const k = 'txdesign-ui', u = JSON.parse(localStorage.getItem(k) || '{}'); u.set = Object.assign(u.set || {}, { lang: 'es' }); localStorage.setItem(k, JSON.stringify(u)); })()")
         await pg.goto(APP); await pg.wait_for_timeout(2000)
         await pg.select_option('#classicD', '300bkd'); await pg.wait_for_timeout(6000)
-        await pg.evaluate("document.querySelector('[data-ttab=drv]').click()"); await pg.wait_for_timeout(3000)
+        await pg.evaluate("document.querySelector('[data-ttab=op]').click()"); await pg.wait_for_timeout(3000)
         txt = await pg.inner_text('#kdBal')
         need('Balance de CC en el interetapa' in txt and 'Aplanar' in txt and 'Punto de cancelación θ' in txt and 'Optimizar para' in txt, 'Spanish: the card is translated')
         await pg.locator('#kdBal').scroll_into_view_if_needed(); await pg.wait_for_timeout(400); await pg.locator('#kdBal').screenshot(path=fr('c43_flat_es.png'))

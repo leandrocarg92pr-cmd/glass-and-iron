@@ -71,6 +71,14 @@ async def main():
             if topo=='PP':
                 for sh in ['each','shared']: await safe(pg.click(f'[data-ksh={sh}]')); await snap(f'PP share {sh}')
             for tab in ['fit','lib','ana','conn','op']: await safe(pg.evaluate(f"document.querySelector('[data-ttab={tab}]').click()")); await snap(f'{topo} tab {tab}')
+            # task 006: the cathode-driven topology (triode output), its Load line card, the voltage driver and gain in that mode
+            if topo=='SE':
+                await safe(pg.evaluate("document.querySelector('[data-ttab=conn]').click()")); await safe(pg.select_option('#sPreset', '300B'))
+                await safe(pg.click('[data-stopo=CD]')); await pg.wait_for_timeout(4000); await snap('SE cd conn')
+                for tab in ['op','drv','gain','ana']: await safe(pg.evaluate(f"document.querySelector('[data-ttab={tab}]').click()")); await pg.wait_for_timeout(1500); await snap(f'SE cd {tab}')
+                await safe(pg.evaluate("document.querySelector('[data-ttab=conn]').click()")); await safe(pg.click('[data-kbm=zr]')); await safe(pg.click('[data-dks=\"1\"]')); await pg.wait_for_timeout(2500); await snap('SE cd zener adds')
+                await safe(pg.evaluate("document.querySelector('[data-ttab=op]').click()")); await snap('SE cd op adds')
+                await safe(pg.evaluate("document.querySelector('[data-ttab=conn]').click()")); await safe(pg.click('[data-dks=\"-1\"]')); await safe(pg.click('[data-stopo=SE]')); await pg.wait_for_timeout(2000)
             # diagnostics popups
             rows = await pg.evaluate("document.querySelectorAll('[data-di]').length")
             for i in range(rows):

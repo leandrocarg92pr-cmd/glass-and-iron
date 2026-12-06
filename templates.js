@@ -59,15 +59,17 @@ const CLASSICS = {
     d.ei = { ...d.ei, S: 35 };   // a 50 mm stack runs the No-gap joint residual into the yellow band
     return d;
   } },
-  // task 005: single-ended 300B, cathode drive from an EL34 triode (n_i 2), driver bias flattened with a zener plus resistor
+  // task 005: single-ended 300B, cathode drive from an EL34 triode (n_i 2), driver bias flattened with a zener plus resistor.
+  // Task 006 layout: the cathode-driven topology (conn 'cd', the drive part in tube.cd), the voltage driver off; same numbers
   '300bkd': { label: '300B cathode drive, about 11 W', app: 'OPT', topo: 'SE', core: 'EI', make() {
     const d = template('OPT', 'SE', 'EI');
-    d.tube = { ...tubeDefault('SE'), key: 'lib:classic-300B-ayumi', model: { ...AYUMI_300B }, Vb: 350, Vs: 350, Iq: 0.07, Raa: 3500, Vpmax: 450, axV: 600, axI: 0.2, tab: 'drv',
-      drv: { on: true, coupling: 'cap', inMode: 'se', Rs: 1, sens: 1, Cgk: '', Cga: '', Vhk: '', topo: 'kdrv', key: 'EL34T', Vb: 400, kmode: 'cc', Iqd: 35, ni: 2, Rip: 200, Ris: 40, kfb: 0, ks: -1,
-        ka2: false, kvmax: '', kvpk: '', kal: 0.0879, kth: '' } };
+    d.tube = { ...tubeDefault('SE'), key: 'lib:classic-300B-ayumi', model: { ...AYUMI_300B }, Vb: 350, Vs: 350, Iq: 0.07, Raa: 3500, Vpmax: 450, axV: 600, axI: 0.2, tab: 'op', conn: 'cd',
+      cd: { key: 'EL34T', Vb: 400, kmode: 'cc', Iqd: 35, ni: 2, Rip: 200, Ris: 40, kfb: 0, ks: -1, ka2: false, kvmax: '', kvpk: '', kal: 0.0879, kth: '' },
+      drv: { on: false, coupling: 'cap', inMode: 'se', Rs: 1, sens: 1, Cgk: '', Cga: '', Vhk: '', topo: 'cc', key: '12AX7', Vb: 300, Ra: 100, Rk: 1500, Ck: 22 } };
     d.tube.Rg = 47;   // the 300B's grid-leak maximum is 50 kΩ (fixed bias)
-    // a large core: 70 mA DC, and the f_L rule would otherwise follow the 300B's low source resistance to a small inductance
-    d.el = { ...d.el, P: 11, Raa: 3500, Idc: 0.07, fLt: 5, J: 1.2 };
+    // a large core: 70 mA DC. Task 006: the source is the stage's Z_o (about 3 kΩ, not the 300B's r_p), so f_L 13 Hz gives about
+    // the inductance the 5 Hz target gave against r_p
+    d.el = { ...d.el, P: 11, Raa: 3500, Idc: 0.07, fLt: 13, J: 1.2 };
     d.ei = { ...d.ei, a: 50, S: 75 };
     return d;
   } }
