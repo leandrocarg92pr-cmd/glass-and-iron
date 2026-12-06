@@ -33,7 +33,7 @@ function currents(M, vg1, vg2, vp) {
     return [ip, il > 0 ? R0(M.gms * (vg1 - M.Vcs) + M.gss * (vg2 - M.V2r) + M.gsp * vp) : 0];
   }
   if (M.type === 'pow') {
-    // power law (Child–Langmuir with a fitted exponent): I = K·(v_g1 + v_x/μ + V_0)^x; pentodes add the knee (1 − e^(−v_p/V_k)) and a plate slope (1 + λ v_p)
+    // power law (Child–Langmuir with a fitted exponent): I = K·(v_g1 + v_x/μ + V_0)^γ (γ = M.ex); pentodes add the knee (1 − e^(−v_p/V_sat), V_sat = M.Vk) and a plate slope (1 + λ v_p)
     if (vp <= 0) return [0, 0];
     const s = vg1 + (M.tri ? vp : vg2) / M.mu + (M.V0 || 0); if (s <= 0) return [0, 0];
     const base = M.K * Math.pow(s, M.ex);
@@ -49,22 +49,23 @@ function currents(M, vg1, vg2, vp) {
     ip = Math.max(0, ip); return [ip, M.tri ? 0 : (M.k2 || 0) * ip];
   }
   if (M.type === 'ayumi') {
-    // Ayumi Nakabayashi's model (v3.x): 3/2 law above the shifted grid GG = v_g1 + G_0 ≥ 0, a remote-cutoff power below it,
+    // Ayumi Nakabayashi's model (v3.x): 3/2 law above the shifted grid v′_g = v_g1 + V_G0 ≥ 0 (GG, M.G0), a remote-cutoff power below it,
     // the cathode current limited by the diode line K_d·v_p^1.5; pentodes split it between plate and screen with a knee and plate slope
     const va = R0(vp), vs = M.tri ? va : R0(vg2), GG = vg1 + M.G0;
     const IK = GG >= 0 ? M.C * Math.pow(R0(GG + vs / M.mu), 1.5) : M.K2 * Math.pow(M.a1 * (vs + 1e-10), M.b1) * Math.pow(M.a2 * R0(GG + vs / M.mu2), M.e2);
     const g = R0(vg1), IG = g > 0 ? (M.Kg || 0) * Math.pow(g, 1.5) * (g / (va + g) * 1.2 + 0.4) : 0;
-    if (M.tri) { const ik = IK - IG; return [R0(ik - R0(ik - M.Kd * Math.pow(va, 1.5))), 0]; }
-    if (vs <= 0) return [0, 0];
+    // third element: the control-grid current I_g = K_g v_g^1.5 (1.2 v_g/(v_p+v_g) + 0.4), zero when the model file has no K_g
+    if (M.tri) { const ik = IK - IG; return [R0(ik - R0(ik - M.Kd * Math.pow(va, 1.5))), 0, IG]; }
+    if (vs <= 0) return [0, 0, IG];
     const IK2 = (IK - IG) * (1 - 0.4 * (Math.exp(-va / vs * 15) - Math.exp(-15)));
     const IG2T = IK2 * (M.Y2 * Math.pow(1 - va / (va + 10), 1.5) + M.Y3);
     const IK3 = IK2 * (va + M.EA) / (vs + M.EA);
     const IK4 = IK3 - R0(IK3 - M.Kd * Math.pow(va + R0(vs - va), 1.5));
     const x = IK4 - IG2T, IP = R0(x - R0(x - M.Kd * Math.pow(va, 1.5)));
-    return [IP, R0(IK4 - IP)];
+    return [IP, R0(IK4 - IP), IG];
   }
   if (M.type === 'cl') {
-    // Child–Langmuir: I_k = K·(v_g1 + v_x/μ (+ v_p/μ_p))^(3/2); pentodes (Leach/Rydel form): plate takes α of it, limited below the knee by K·(v_g2/μ)^(3/2)·v_p/V_k
+    // Child–Langmuir: I_k = K·(v_g1 + v_x/μ (+ v_p/μ_p))^(3/2); pentodes (Leach/Rydel form): plate takes s_p (M.alpha) of it, limited below the knee by K·(v_g2/μ)^(3/2)·v_p/V_sat (M.Vk)
     if (vp <= 0) return [0, 0];
     if (M.tri) { const s0 = vg1 + vp / M.mu; return [s0 > 0 ? M.K * Math.pow(s0, 1.5) : 0, 0]; }
     const s0 = vg1 + vg2 / M.mu + (M.mup > 0 ? vp / M.mup : 0); if (s0 <= 0) return [0, 0];
@@ -323,6 +324,11 @@ const DRV_PRESETS = {
   '12AU7': { type: 'tri', name: '12AU7 / ECC82', mu: 21.5, ex: 1.3, kg1: 1180, kp: 84, kvb: 300, Pa: 2.75, Cgk: 1.6, Cga: 1.5, Vhk: 200 },
   'ECC99': { type: 'tri', name: 'ECC99', mu: 23.33, ex: 1.48, kg1: 448.5, kp: 172.65, kvb: 79.57, Pa: 5, Cgk: 6, Cga: 5, Vhk: 200 }
 };
+// power-tube drivers for cathode drive (task 004): the default EL34 wired as a triode, Ayumi's model file EL34T.inc
+const KD_POWER = {
+  'EL34T': { type: 'ayumi', tri: true, name: 'EL34T (Ayumi)', G0: 0.29360503, a1: 0.040003405, b1: -0.73308055, a2: 0.67171782, mu2: 8.2063559, e2: 2.2330806, C: 0.0033402929, mu: 12.216969,
+    K2: 0.0019762451, Kg: 0.0016701465, Kd: 0.0020885491, Pa: 25, Pg2: 8, Vh: 6.3, Ih: 1.5, Cgk: 9.1, Cga: 7.2, Vhk: 100, notice: 'Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.' }
+};
 const ipT = (M, vgk, vpk) => currents(M, vgk, 0, vpk)[0];
 // solve i = ip(vg − vk(i), vp(i) − vk(i)) for a monotone case by bisection on i
 function solveI(f, hi) { let lo = 0; hi = hi || 0.2; for (let k = 0; k < 40 && f(hi) > 0; k++) hi *= 2; for (let k = 0; k < 32; k++) { const m = 0.5 * (lo + hi); if (f(m) > 0) lo = m; else hi = m; } return 0.5 * (lo + hi); }
@@ -450,7 +456,7 @@ function vgkFor(f, I, V) { let lo = -Math.max(50, V), hi = 0; if (f(hi, V) < I) 
 function slopesO(f, vgk, vpk) { const d = 0.02, dv = 0.2, gm = (f(vgk + d, vpk) - f(vgk - d, vpk)) / (2 * d), gp = Math.max(1e-12, (f(vgk, vpk + dv) - f(vgk, vpk - dv)) / (2 * dv)); return { gm, rp: 1 / gp, mu: gm / gp }; }
 // D: { mode, model, Vb, Iq, ni, Rip, Ris, kfb, out: { model, Vb, Iq, RL } }; DC drops: R_ip carries the driver current, R_is the output current
 function kdrvQ(D) {
-  const Md = D.model, fd = (g, v) => ipT(Md, g, v), O = D.out, fo = (g, v) => ipO(O.model, g, v), I = D.Iq, Io = O.Iq;
+  const Md = D.model, fd = (g, v) => ipO(Md, g, v), O = D.out, fo = (g, v) => ipO(O.model, g, v), I = D.Iq, Io = O.Iq;
   let d;
   if (D.mode === 'cf') {
     // cathode follower: plate on B+, cathode at I R_ip above ground through the primary; the grid returns to V_G = V_k + V_gk
@@ -472,25 +478,161 @@ function kdrvQ(D) {
 // ngspice netlist of the same circuit with the same tube laws: operating points, gain (driver grid to output plate) and the
 // output impedance at the plate (a second copy without the load, driven by 1 A). Large inductances make the interstage and the
 // output feed ideal at 1 kHz; inductors are shorts at DC, so the DC drops are R_ip and R_is alone.
+// D.s: drive-winding sense, +1 when both DC currents enter the dots (they add), −1 when they cancel. A pentode driver is
+// triode-connected (screen on the plate); an Ayumi output without K_g gets the assumed K_g = C/2 (no effect at idle)
 function kdrvNetlist(D, R) {
-  const g = v => (+v).toPrecision(9), sd = spiceSubckt(D.model, 'KD_DRV'), so = spiceSubckt(D.out.model, 'KD_OUT'), L = 1e4, cf = D.mode === 'cf', triO = isTri(D.out.model);
+  const g = v => (+v).toPrecision(9), sd = spiceSubckt(D.model, 'KD_DRV'), so = spiceSubckt(kdGridModel(D.out.model), 'KD_OUT'), L = 1e4, cf = D.mode === 'cf', triO = isTri(D.out.model), triD = isTri(D.model);
   if (!sd || !so) return null;
   const st = ['.SUBCKT KD_STAGE in pa',
     `VBD bd 0 ${g(D.Vb)}`, `VPD bd bdp 0`, `VGD g in ${g(R.d.VG)}`,
-    cf ? 'XD bdp g dk KD_DRV' : 'XD dp g dk KD_DRV',
+    `XD ${cf ? 'bdp' : 'dp'}${triD ? '' : cf ? ' bdp' : ' dp'} g dk KD_DRV`,
     ...(cf ? [`RIP dk ip1 ${g(Math.max(D.Rip, 1e-6))}`, `LP ip1 0 ${g(L)}`] : [`RIP bdp ip1 ${g(Math.max(D.Rip, 1e-6))}`, `LP ip1 dp ${g(L)}`, `RK dk 0 ${g(R.d.Rk)}`, `CK dk 0 10`]),
-    `LS kk is1 ${g(L / (D.ni * D.ni))}`, `RIS is1 0 ${g(Math.max(D.Ris, 1e-6))}`, 'KI LP LS 1',
+    `${D.s === -1 ? 'LS is1 kk' : 'LS kk is1'} ${g(L / (D.ni * D.ni))}`, `RIS is1 0 ${g(Math.max(D.Ris, 1e-6))}`, 'KI LP LS 1',
     `VBO bo 0 ${g(D.out.Vb)}`, `VPO bo bop 0`, `LO bop op ${g(L)}`, 'CO op pa 10',
     `BG og 0 V=${g(R.o.VG)}+${g(D.kfb)}*V(pa)`,
     triO ? 'XO op og kk KD_OUT' : 'XO op op og kk KD_OUT', '.ENDS'];
   return ['* Glass & Iron: single-ended cathode drive, ' + (cf ? 'cathode-follower' : 'common-cathode') + ' driver (ngspice)',
-    `* n_i ${g(D.ni)}, R_ip ${g(D.Rip)} ohm, R_is ${g(D.Ris)} ohm, k_fb ${g(D.kfb)}, R'_L ${g(D.out.RL)} ohm`,
+    `* n_i ${g(D.ni)}, R_ip ${g(D.Rip)} ohm, R_is ${g(D.Ris)} ohm, k_fb ${g(D.kfb)}, R'_L ${g(D.out.RL)} ohm, drive winding ${D.s === -1 ? 'cancels' : 'adds'} DC`,
     sd, so, ...st,
     'X1 in1 pa1 KD_STAGE', `RL1 pa1 0 ${g(D.out.RL)}`, 'VS1 in1 0 DC 0 AC 1',
     'X2 in2 pa2 KD_STAGE', 'RL2 pa2 0 1e12', 'VS2 in2 0 DC 0 AC 0', 'IZ 0 pa2 DC 0 AC 1',
     '.options gmin=1e-15', '.control', 'set numdgt=10', 'op',
     'print i(v.x1.vpd) v(x1.dk) i(v.x1.vpo) v(x1.kk) v(x1.op)', cf ? 'print v(x1.bdp)' : 'print v(x1.dp)',
     'ac lin 1 1000 1000', 'print vm(pa1) vm(pa2)', '.endc', '.end', ''].join('\n');
+}
+// ---------- cathode drive, large signal (task 004): quasi-static, resistive load, no inductances or capacitances ----------
+// The output grid current is modelled for Ayumi models only (their own K_g, or K_g = C/2 assumed); other models stop at its onset.
+const kdGridModel = M => M && M.type === 'ayumi' && !(M.Kg > 0) ? { ...M, Kg: M.C / 2 } : M;
+const kdA2able = M => !!M && M.type === 'ayumi';
+// root of a decreasing f, starting at x0 with step h, inside [lo, hi]: bracket, then Illinois false position
+function rootDec(f, x0, h, lo, hi, tol) {
+  x0 = Math.min(hi, Math.max(lo, x0)); let f0 = f(x0); if (f0 === 0) return x0;
+  let a, fa, b, fb;
+  if (f0 > 0) { a = x0; fa = f0; for (;;) { b = Math.min(hi, a + h); fb = f(b); if (fb <= 0) break; if (b >= hi) return hi; a = b; fa = fb; h *= 3; } }
+  else { b = x0; fb = f0; for (;;) { a = Math.max(lo, b - h); fa = f(a); if (fa >= 0) break; if (a <= lo) return lo; b = a; fb = fa; h *= 3; } }
+  if (fa === 0) return a; if (fb === 0) return b;
+  let side = 0, c = a;
+  for (let k = 0; k < 100; k++) {
+    c = (fa * b - fb * a) / (fa - fb); if (!(c > a && c < b)) c = 0.5 * (a + b);
+    const fc = f(c);
+    if (fc === 0 || b - a < tol) return c;
+    if (fc > 0) { a = c; fa = fc; if (side === 1) fb /= 2; side = 1; } else { b = c; fb = fc; if (side === -1) fa /= 2; side = -1; }
+    if (b - a < tol) break;
+  }
+  return 0.5 * (a + b);
+}
+// D as for kdrvQ plus s (−1 cancels, +1 adds), R = kdrvQ(D), vi = peak drive at the driver grid.
+// Constants: ampere-turns C (i_k + s n_i i_d = C), mean output plate current, and the bypassed driver cathode voltage (CC)
+function kdrvLarge(D, R, vi, o = {}) {
+  const N = o.N || 128, s = D.s === -1 ? -1 : 1, ni = D.ni, cf = D.mode === 'cf', Md = D.model, O = D.out, Mo = kdGridModel(O.model), triO = isTri(Mo);
+  const Ebd = D.Vb, Ebo = O.Vb, RL = O.RL, Rip = D.Rip, Ris = D.Ris, kfb = D.kfb || 0, VGo = R.o.VG, VGd = R.d.VG, Rk = R.d.Rk;
+  const fd = (g, v) => ipO(Md, g, v);
+  const fo = (g, v) => { const c = triO ? currents(Mo, g, 0, v) : currents(Mo, g, v, v); return triO ? [c[0], c[2] || 0] : [c[0] + c[1], c[2] || 0]; };
+  const Emax = 4 * (Ebd + ni * Ebo + 100), th = Array.from({ length: N }, (_, k) => 2 * Math.PI * k / N), vin = th.map(t => vi * Math.sin(t));
+  const g0 = o.guess, gep = g0 ? g0.ep.slice() : new Array(N).fill(0), gid = g0 ? g0.id.slice() : new Array(N).fill(R.d.I), gip = g0 ? g0.ip.slice() : new Array(N).fill(R.o.I);
+  const drvAt = (v, ep, Vdk, i0) => cf ? rootDec(i => fd(VGd + v - ep - Rip * i, Ebd - ep - Rip * i) - i, i0, Math.max(1e-4, 0.05 * i0), 0, 50, 1e-10)
+    : rootDec(i => fd(v - Vdk, Ebd - Rip * i - ep - Vdk) - i, i0, Math.max(1e-4, 0.05 * i0), 0, 50, 1e-10);
+  const outAt = (vk, Ipm, i0) => rootDec(i => fo(VGo - kfb * RL * (i - Ipm) - vk, Ebo - RL * (i - Ipm) - vk)[0] - i, i0, Math.max(1e-4, 0.05 * i0), 0, 50, 1e-10);
+  // one pass over the cycle at fixed constants
+  const pass = (x, keep) => {
+    const [C, Ipm, Vdk] = x, ep = new Array(N), id = new Array(N), ip = new Array(N), ig = new Array(N);
+    for (let k = 0; k < N; k++) {
+      const v = vin[k]; let di = gid[k], oi = gip[k], lastG = 0;
+      const F = e => { di = drvAt(v, e, Vdk, di); const ikr = C - s * ni * di, vk = s * e / ni + Ris * ikr; oi = outAt(vk, Ipm, oi);
+        lastG = fo(VGo - kfb * RL * (oi - Ipm) - vk, Ebo - RL * (oi - Ipm) - vk)[1]; return s * (oi + lastG - ikr); };
+      const e = rootDec(F, gep[k], Math.max(0.5, 0.02 * Math.abs(gep[k])), -Emax, Emax, 1e-7); F(e);
+      ep[k] = e; id[k] = di; ip[k] = oi; ig[k] = lastG;
+    }
+    if (keep) for (let k = 0; k < N; k++) { gep[k] = ep[k]; gid[k] = id[k]; gip[k] = ip[k]; }
+    const m = a => a.reduce((p, q) => p + q, 0) / N;
+    return { ep, id, ip, ig, r: [m(ep), m(ip) - Ipm, cf ? 0 : Rk * m(id) - Vdk] };
+  };
+  const keepG = Q => { for (let k = 0; k < N; k++) { gep[k] = Q.ep[k]; gid[k] = Q.id[k]; gip[k] = Q.ip[k]; } };
+  let x = o.x0 ? o.x0.slice() : [R.o.I + s * ni * R.d.I, R.o.I, cf ? 0 : R.d.Vk], P = pass(x, true), it = 0;
+  const nU = cf ? 2 : 3, dx = [1e-6, 1e-6, 1e-4];
+  const norm = r => Math.abs(r[0]) * 1e-3 + Math.abs(r[1]) + Math.abs(r[2]) * 1e-6;
+  const solve = (J, r) => {   // J[i][j] = d r_i / d x_j
+    const A = J.map(row => row.slice()), b = r.map(v => -v), d = new Array(nU);
+    for (let c = 0; c < nU; c++) { let pv = c; for (let q = c + 1; q < nU; q++) if (Math.abs(A[q][c]) > Math.abs(A[pv][c])) pv = q; [A[c], A[pv]] = [A[pv], A[c]]; [b[c], b[pv]] = [b[pv], b[c]];
+      for (let q = c + 1; q < nU; q++) { const f = A[q][c] / A[c][c]; for (let w = c; w < nU; w++) A[q][w] -= f * A[c][w]; b[q] -= f * b[c]; } }
+    for (let q = nU - 1; q >= 0; q--) { let t = b[q]; for (let w = q + 1; w < nU; w++) t -= A[q][w] * d[w]; d[q] = t / A[q][q]; }
+    return d;
+  };
+  const jac = () => { const J = Array.from({ length: nU }, () => new Array(nU)); for (let j = 0; j < nU; j++) { const xp = x.slice(); xp[j] += dx[j]; const Pj = pass(xp, false); for (let i = 0; i < nU; i++) J[i][j] = (Pj.r[i] - P.r[i]) / dx[j]; } return J; };
+  let J = null, fresh = false;
+  for (; it < 40 && norm(P.r) > 1e-10; it++) {
+    if (!J) { J = jac(); fresh = true; }
+    const d = solve(J, P.r.slice(0, nU)); if (!d.every(isFinite)) { if (fresh) break; J = null; continue; }
+    let lam = 1, Pn, xn;
+    for (let t = 0; t < 6; t++) { xn = x.map((v, j) => j < nU ? v + lam * d[j] : v); Pn = pass(xn, false); if (norm(Pn.r) < norm(P.r)) break; lam /= 2; }
+    if (!(norm(Pn.r) < norm(P.r))) { if (fresh) break; J = null; continue; }
+    // Broyden update of the Jacobian with the accepted step
+    const sx = xn.slice(0, nU).map((v, j) => v - x[j]), dy = Pn.r.slice(0, nU).map((v, i) => v - P.r[i]), ss = sx.reduce((p, q) => p + q * q, 0);
+    if (ss > 0) for (let i = 0; i < nU; i++) { const Js = J[i].reduce((p, q, j) => p + q * sx[j], 0), u = (dy[i] - Js) / ss; for (let j = 0; j < nU; j++) J[i][j] += u * sx[j]; }
+    if (norm(Pn.r) > 0.3 * norm(P.r)) J = null;   // slow progress: a fresh Jacobian next time
+    x = xn; P = Pn; keepG(P); fresh = false;
+  }
+  const ok = norm(P.r) < 1e-7, Ipm = x[1], Vdk = cf ? 0 : x[2];
+  const mean = a => a.reduce((p, q) => p + q, 0) / N, mn = a => Math.min(...a), mx = a => Math.max(...a);
+  const ik = P.ip.map((v, k) => v + P.ig[k]), vk = P.ep.map((e, k) => s * e / ni + Ris * ik[k]);
+  const vop = P.ip.map(i => Ebo - RL * (i - Ipm)), vog = vop.map(v => VGo + kfb * (v - Ebo)), vgko = vog.map((g, k) => g - vk[k]), vpko = vop.map((v, k) => v - vk[k]);
+  const dk = cf ? P.ep.map((e, k) => e + Rip * P.id[k]) : new Array(N).fill(Vdk), dp = cf ? new Array(N).fill(Ebd) : P.ep.map((e, k) => Ebd - Rip * P.id[k] - e);
+  const vgkd = vin.map((v, k) => (cf ? VGd + v : v) - dk[k]), vpkd = dp.map((v, k) => v - dk[k]);
+  const ipm = mean(P.ip), iac = P.ip.map(i => i - ipm), vac = vop.map(v => v - mean(vop)), Po = mean(vac.map(v => v * v)) / RL;
+  const H = harmonics(vop, 7), thd = 100 * Math.sqrt(H.slice(1).reduce((p, h) => p + h * h, 0)) / Math.max(H[0], 1e-30);
+  const ac = a => { const m0 = mean(a); return a.map(v => v - m0); }, vkac = ac(vk), vpkac = ac(vpko);
+  const shD = -mean(vkac.map((v, k) => v * iac[k])) / Math.max(Po, 1e-30), shO = -mean(vpkac.map((v, k) => v * iac[k])) / Math.max(Po, 1e-30);
+  const idm = mean(P.id), ikm = mean(ik);
+  return { ok, it, x, vi, s, N, th, vin, ep: P.ep, id: P.id, ip: P.ip, ig: P.ig, ik, vk, vop, vog, vgko, vpko, dk, dp, vgkd, vpkd,
+    Po, fund: H[0], H, thd, h2: 100 * H[1] / H[0], h3: 100 * H[2] / H[0], shD, shO,
+    id_: { min: mn(P.id), mean: idm, max: mx(P.id) }, ip_: { min: mn(P.ip), mean: ipm, max: mx(P.ip) }, ik_: { min: mn(ik), mean: ikm, max: mx(ik) },
+    vgkoMax: mx(vgko), vgkdMax: mx(vgkd), a2: mx(vgko) > 0, igMax: mx(P.ig), Pgrid: mean(P.ig.map((g, k) => g * vgko[k])),
+    Pdd: mean(P.id.map((i, k) => i * vpkd[k])), Pdo: mean(P.ip.map((i, k) => i * vpko[k])), vpkd_: { min: mn(vpkd), max: mx(vpkd) }, vpko_: { min: mn(vpko), max: mx(vpko) },
+    dcAT: ni * idm + s * ikm, guess: { ep: P.ep, id: P.id, ip: P.ip } };
+}
+// largest drive before the first limit: driver grid at 0 V, driver current down to 5 % of I_dq, output grid onset (unless A2 is allowed)
+function kdrvMax(D, R, o = {}) {
+  const a2 = !!o.a2 && kdA2able(D.out.model), N = o.N || 96, Iq = R.d.I;
+  let last = null;
+  const at = v => { const L = kdrvLarge(D, R, v, { N, x0: last && last.x, guess: last && last.guess }); last = L; return L; };
+  const hit = L => { const w = []; if (L.vgkdMax >= 0) w.push('grid'); if (L.id_.min <= 0.05 * Iq) w.push('cutoff'); if (!a2 && L.vgkoMax >= 0) w.push('a1'); return w; };
+  let lo = 0, hi = Math.max(0.5, 0.5 * Math.abs(R.d.Vgk)), Lhi = null, Llo = null;
+  for (let k = 0; k < 14; k++) { const L = at(hi); if (hit(L).length) { Lhi = L; break; } lo = hi; Llo = L; hi *= 2; }
+  if (!Lhi) return { vmax: lo, why: [], L: Llo };
+  for (let k = 0; k < 22 && hi - lo > 1e-3 * hi; k++) { const m = 0.5 * (lo + hi), L = at(m); if (hit(L).length) { hi = m; Lhi = L; } else { lo = m; Llo = L; } }
+  // the binding limit: the one met at the bracket's upper end
+  return { vmax: lo, why: hit(Lhi), L: Llo || at(lo) };
+}
+// output onset of grid current alone (A2 allowed): the drive where the output grid reaches 0 V
+function kdrvA1(D, R, vtop, o = {}) {
+  let lo = 0, hi = vtop, Llo = null; const N = o.N || 96;
+  const Ltop = kdrvLarge(D, R, hi, { N }); if (Ltop.vgkoMax < 0) return null;
+  for (let k = 0; k < 22 && hi - lo > 1e-3 * hi; k++) { const m = 0.5 * (lo + hi), L = kdrvLarge(D, R, m, { N, x0: Llo && Llo.x }); if (L.vgkoMax >= 0) hi = m; else { lo = m; Llo = L; } }
+  return { v: lo, L: Llo };
+}
+// compare: the same output tube, load and bias, driven at its grid (cathode held at its idle voltage) up to its own A1 onset
+function kdGridCompare(D, R, N = 96) {
+  const O = D.out, M = O.model, tri = isTri(M), RL = O.RL, Vk = R.o.Vk, VG = R.o.VG, vg = Math.max(0, Vk - VG);
+  const f = (g, v) => tri ? currents(M, g, 0, v)[0] : (c => c[0] + c[1])(currents(M, g, v, v));
+  let Ipm = R.o.I, ip = [];
+  for (let it = 0; it < 40; it++) {
+    ip = Array.from({ length: N }, (_, k) => rootDec(i => f(VG + vg * Math.sin(2 * Math.PI * k / N) - Vk, O.Vb - RL * (i - Ipm) - Vk) - i, Ipm, 1e-3, 0, 50, 1e-11));
+    const m = ip.reduce((p, q) => p + q, 0) / N; if (Math.abs(m - Ipm) < 1e-9) { Ipm = m; break; } Ipm = m;
+  }
+  const v = ip.map(i => -RL * (i - Ipm)), Po = v.reduce((p, q) => p + q * q, 0) / N / RL;
+  return { vg, Po, ipMax: Math.max(...ip), swing: Math.max(...v) - Math.min(...v) };
+}
+// transient netlist (as tasks/004-ref.py): L 100 H, C 100 µF, 700 ms, the last 10 ms measured, Fourier of the output plate
+function kdrvTranNetlist(D, R, vi, f = 1000) {
+  const net = kdrvNetlist(D, R); if (!net) return null;
+  const g = v => (+v).toPrecision(9), RL = D.out.RL, ni = D.ni;
+  let t = net.split('X1 in1 pa1 KD_STAGE')[0].replace(/^\* Glass & Iron: single-ended cathode drive, /m, '* Glass & Iron: single-ended cathode drive, transient at ' + g(vi) + ' V pk, ');
+  t = t.replace(/^(LP \S+ \S+ ).*$/m, '$1100').replace(/^(LO \S+ \S+ ).*$/m, '$1100').replace(/^(LS \S+ \S+ ).*$/m, '$1' + g(100 / (ni * ni)))
+    .replace(/^(CK \S+ \S+ ).*$/m, '$1100u').replace(/^(CO \S+ \S+ ).*$/m, '$1100u');
+  return t + ['X1 in1 pa1 KD_STAGE', `RL1 pa1 0 ${g(RL)}`, `VS1 in1 0 SIN(0 ${g(vi)} ${g(f)})`, '.options reltol=1e-5', '.control', 'set numdgt=8', 'set nfreqs=8',
+    `tran ${g(2e-3 / f)} 700m 690m ${g(2e-3 / f)}`, 'let vgk=v(x1.og)-v(x1.kk)', 'let id=i(v.x1.vpd)', `let io=i(v.x1.vpo)-v(pa1)/${g(RL)}`, `let pl=v(pa1)*v(pa1)/${g(RL)}`,
+    'meas tran po AVG pl', 'meas tran vgkmax MAX vgk', 'meas tran idmin MIN id', 'meas tran idavg AVG id', 'meas tran ioavg AVG io', 'meas tran iomin MIN io', 'meas tran iomax MAX io',
+    `fourier ${g(f)} v(pa1)`, '.endc', '.end', ''].join('\n');
 }
 // coupling capacitor C between a source resistance Zo and a load R: complex transfer relative to the capacitor shorted
 const coupH = (C, Zo, R, f) => { const x = 2 * Math.PI * f * C * (Zo + R); return cdv(cplx(0, x), cplx(1, x)); };
@@ -956,6 +1098,6 @@ function spiceSubckt(M, name) {
   out.push(`RAK A K 1G`, '.ENDS'); return out.join('\n');
 }
 
-return { kdrvSmall, kdrvQ, kdrvNetlist, kdOutTri, drvStress, limitsFor, ratingsFor, builtIn, typeOf, LIMIT_KEYS, PRESETS, DRV_PRESETS, driver, driverBase, driverAt, drvResp, drvInputR, coupH, preResp, drvQ, drvLocus, prepBias, inputNet, cathSrc, stageResp, currents, state, run, solveBias, simulate, ideal, mono, fitModel, fitFamily, fitStats, extractLin, linPorts, smallSignal, isTri, sampleModel, convertModel, parseSpice, spiceSubckt };
+return { KD_POWER, kdrvSmall, kdrvQ, kdrvNetlist, kdrvLarge, kdrvMax, kdrvA1, kdGridCompare, kdrvTranNetlist, kdGridModel, kdA2able, ipO, kdOutTri, drvStress, limitsFor, ratingsFor, builtIn, typeOf, LIMIT_KEYS, PRESETS, DRV_PRESETS, driver, driverBase, driverAt, drvResp, drvInputR, coupH, preResp, drvQ, drvLocus, prepBias, inputNet, cathSrc, stageResp, currents, state, run, solveBias, simulate, ideal, mono, fitModel, fitFamily, fitStats, extractLin, linPorts, smallSignal, isTri, sampleModel, convertModel, parseSpice, spiceSubckt };
 })();
 if (typeof module !== 'undefined') module.exports = TUBE;

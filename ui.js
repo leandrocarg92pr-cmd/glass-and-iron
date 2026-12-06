@@ -2330,7 +2330,8 @@ function diagnostics(r) {
       const c = gainChain(); if (c) { const sens = c.vin / Math.SQRT2, tgt = +(S.tube.drv.sens) || 1, mg = 20 * Math.log10(tgt / sens);
         chk('Driver', 'Input sensitivity', mg, `${fx(sens, 3)} V rms for full power (target ${fx(tgt, 2)} V)`, [6, 0, -6], ' dB', false, null, mg >= 0 ? `${fx(mg, 1)} dB to spare for global feedback.` : `Add about ${fx(-mg, 1)} dB of gain: a preamp stage, more preamp gain, or a higher-μ driver.`, 'margin against the target'); }
     } }
-    if (t.a2F) add('Tube stage', 'yellow', 'Maximum drive past grid-current onset', `${fx(t.Vf - t.Vmax, 1)} V (${fx(20 * Math.log10(t.Vf / t.Vmax), 1)} dB) past the onset`, 'class A1 unless the driver supplies grid current', 'Lower the maximum drive, or design the driver for grid current (cathode follower, low-impedance drive); the model ignores grid current.'); }
+    if (kdOn()) kdDiag(chk, add, ratingChecks, PB);
+    if (t.a2F && !kdOn()) add('Tube stage', 'yellow', 'Maximum drive past grid-current onset', `${fx(t.Vf - t.Vmax, 1)} V (${fx(20 * Math.log10(t.Vf / t.Vmax), 1)} dB) past the onset`, 'class A1 unless the driver supplies grid current', 'Lower the maximum drive, or design the driver for grid current (cathode follower, low-impedance drive); the model ignores grid current.'); }
   return D;
 }
 const DIAG_ICON = { blue: '✓', green: '✓', yellow: '!', red: '✕', black: '⚠', rainbow: '?', info: 'i' }, DIAG_NAME = { rainbow: 'Rainbow: nonsensical, an input or a result that cannot be physical', info: 'Info: not graded, a value to know (such as the hi-pot test voltage)', blue: 'Blue: fine, room to spare', green: 'Green: fine, near the limit', yellow: 'Yellow: acceptable, under spec', red: 'Red: significantly under spec', black: 'Black: hazard, an absolute maximum broken', info: 'Information' };

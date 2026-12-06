@@ -55,8 +55,8 @@ async def main():
                 rows = dict(await pg.evaluate(READ)); e = await pg.evaluate(ENG)
                 num = lambda key: float(re.sub(r'[^0-9.\-]', '', rows[key].split('×')[0].split('(')[0].replace('k', '')))
                 A = num('Gain A, driver grid to output plate')
-                need(rel(A, e['A']) < 2e-3 and await pg.locator('#drvFig svg.schem').count() == 1 and 'Small signal and operating points only' in await pg.inner_text('#drvFig'),
-                     f"app, {mode}, k_fb {kfb}: table A {A} against the engine {e['A']:.4f}; schematic and the large-signal note shown")
+                need(rel(A, e['A']) < 2e-3 and await pg.locator('#drvFig svg.schem').count() == 1 and 'Cathode drive, large signal' in await pg.inner_text('body'),
+                     f"app, {mode}, k_fb {kfb}: table A {A} against the engine {e['A']:.4f}; schematic and the large-signal table shown")
             if mode == 'cc': await pg.locator('#drvFig').screenshot(path=fr('c39_cc.png'))
         run1 = await pg.evaluate("(() => { const r = TUBE.run({ ...tubeParams(), vpk: null, drive: 1 }); return [r.P1max, r.thd] })()")
         need(run0 == run1, f'the output stage results do not change with cathode drive ({run0[0]:.3f} W)')

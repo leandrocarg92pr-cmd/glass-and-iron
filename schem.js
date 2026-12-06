@@ -201,7 +201,7 @@ const SCHEM = (() => {
     return `<svg viewBox="0 0 ${W} ${H}" class="schem" role="img" aria-label="${o.title || TR('Driver stage')}">${parts.join('')}</svg>`;
   }
   // ---------- single-ended cathode drive: driver → interstage transformer → drive winding in the output cathode ----------
-  // o: { mode: 'cc'|'cf', label, out, Vb, Rk, VG, VGo, ni, Rip, Ris, kfb }
+  // o: { mode: 'cc'|'cf', s (drive-winding sense, ±1), label, out, Vb, Rk, VG, VGo, ni, Rip, Ris, kfb }
   function kdrive(o) {
     const parts = [], W = 640, H = 316, cf = o.mode === 'cf', xP = 284, xS = 320, yT = 60, yB = 150;
     const vR = (x, y0, y1, lab, left) => { parts.push(wire([[x, y0], [x, y0 + 8]]), `<rect x="${x - 6}" y="${y0 + 8}" width="12" height="${y1 - y0 - 16}" class="res"/>`, wire([[x, y1 - 8], [x, y1]])); if (lab) parts.push(lbl(left ? x - 10 : x + 10, (y0 + y1) / 2 + 4, lab, left ? 'sm end' : 'sm')); };
@@ -210,6 +210,10 @@ const SCHEM = (() => {
     parts.push(coil(xP, yT, yB, 4, 'left'), coil(xS, yT, yB, 4, 'right'));
     parts.push(lbl(xP - 4, 32, `n_i ${o.ni} : 1`, 'sm'), lbl(xP - 12, yT + 50, `R_ip ${o.Rip}`, 'sm end'), lbl(xS + 22, yT + 50, `R_is ${o.Ris}`, 'sm'));
     parts.push(lbl(xP - 12, yT - 14, TR('interstage'), 'sm end'), lbl(xS + 14, yT - 14, TR('drive winding'), 'sm'));
+    // polarity dots: the driver current enters the dotted end of the primary (B+ end for CC, cathode end for CF); the output
+    // cathode current enters the dotted end of the drive winding when the DC adds (s = +1), the other end when it cancels
+    const pd = (x, y) => `<circle cx="${x}" cy="${y}" r="3.2" class="pdot" style="fill:var(--ink)"/>`;
+    parts.push(pd(xP - 12, cf ? yT + 10 : yB - 10), pd(xS + 12, o.s === 1 ? yB - 10 : yT + 10));
     // driver
     const T = tube(150, 170, 36, { label: o.label }), g1 = T.T.g1, ky = T.T.k[1];
     parts.push(T.svg, inArrow(8, g1[1], TR('Input')), wire([[42, g1[1]], g1]), dot([70, g1[1]]));

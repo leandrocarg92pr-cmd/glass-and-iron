@@ -2,11 +2,11 @@
 Updated 2026-12-05.
 ## State
 - Tasks 001-003 and the PP DC fix are merged and PUBLISHED (version 1796516760-eb85).
-- Task 004 (cathode-drive large signal, power-tube drivers): brief READY in tasks/004-cathode-drive-large.md,
-  ngspice reference tasks/004-ref.py. Notation rows 14-23 approved (docs/12-notation.md).
+- Task 004 (cathode-drive large signal, power-tube drivers) DONE and pushed, NOT published: see tasks/004-result.md.
+  Next: publish, write docs/08 to the project, copy source to the Source folder.
 - Many checks only print values: ALL GREEN mostly means no crash, page error or failed assertion.
 - Roadmap: docs/11-roadmap.md. After 004: interstage transformer design.
-- Open: Leandro to look at the cathode-drive screens and rerun his two search cases.
+- Open: Leandro to look at the cathode-drive screens (large signal, sense, A2) and decide on retuning the default.
 ## Windows notes
 - saved.py takes ~440 s there; release.py gives it 900 s (others 300 s).
 - harvest.py uses Edge on Windows (headless shell crashes on cath/ltp in Spanish) and skips the PP output-transformer
