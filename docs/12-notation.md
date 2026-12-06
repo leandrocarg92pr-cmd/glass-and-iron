@@ -28,6 +28,10 @@ Rule: one context, one meaning per symbol and term. A new clash is reported to L
 | 21 | $\alpha$ | drive level; Child-Langmuir pentode plate share | drive level keeps $\alpha$; plate share $s_p$ |
 | 22 | $V_s$ | screen supply; voltage scale of the polynomial model | screen keeps $V_s$; scale $V_w$ |
 | 23 | $W$ | field energy; watt (upright) | closed: row 8 removed the other variable |
+| 24 | $\alpha$ | AB drive level; Steinmetz exponent; cathode-drive driver bias split (task 005) | PROPOSED, to approve: the bias split keeps $\alpha$ as the brief says (cathode-drive card only) |
+| 25 | $R_s$ | secondary copper (manual, SPICE card); source resistance in $f_L$ (figures of merit); zener series resistor $\alpha R_k$ (task 005) | PROPOSED, to approve: the series resistor keeps $R_s$ in the cathode-drive card and schematic |
+| 26 | $V_z$ | output-stage zener cathode bias; driver zener $(1-\alpha)V_{k0}$ (task 005) | PROPOSED, to approve: same meaning (a zener voltage), the stage tells them apart |
+| 27 | $\Delta$, $\theta$, $V_{k0}$ | interstage DC residual per secondary turn; cancel point (fraction of maximum drive); driver idle cathode voltage | PROPOSED, to approve: new, no clash ($\Delta$ only as a prefix elsewhere: $\Delta T$, $\mu_\Delta$) |
 
 Kept as they are (a subscript or context separates them): $\mu$ amplification factor against permeability $\mu_0,\mu_\Delta$; $\eta$ efficiency against Dowell porosity.
 

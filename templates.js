@@ -58,6 +58,21 @@ const CLASSICS = {
     d.el = { ...d.el, Raa: 12000, Idc: 0.03 };
     d.ei = { ...d.ei, S: 35 };   // a 50 mm stack runs the No-gap joint residual into the yellow band
     return d;
+  } },
+  // task 005: single-ended 300B, cathode drive from an EL34 triode (n_i 2), driver bias flattened with a zener plus resistor
+  '300bkd': { label: '300B cathode drive, about 11 W', app: 'OPT', topo: 'SE', core: 'EI', make() {
+    const d = template('OPT', 'SE', 'EI');
+    d.tube = { ...tubeDefault('SE'), key: 'lib:classic-300B-ayumi', model: { ...AYUMI_300B }, Vb: 350, Vs: 350, Iq: 0.07, Raa: 3500, Vpmax: 450, axV: 600, axI: 0.2, tab: 'drv',
+      drv: { on: true, coupling: 'cap', inMode: 'se', Rs: 1, sens: 1, Cgk: '', Cga: '', Vhk: '', topo: 'kdrv', key: 'EL34T', Vb: 400, kmode: 'cc', Iqd: 35, ni: 2, Rip: 200, Ris: 40, kfb: 0, ks: -1,
+        ka2: false, kvmax: '', kvpk: '', kal: 0.0879, kth: '' } };
+    d.tube.Rg = 47;   // the 300B's grid-leak maximum is 50 kΩ (fixed bias)
+    // a large core: 70 mA DC, and the f_L rule would otherwise follow the 300B's low source resistance to a small inductance
+    d.el = { ...d.el, P: 11, Raa: 3500, Idc: 0.07, fLt: 5, J: 1.2 };
+    d.ei = { ...d.ei, a: 50, S: 75 };
+    return d;
   } }
 };
+// the library's Ayumi 300B (out/spice-tube-library.json), carried by the classic so it works without the library
+const AYUMI_300B = { type: 'ayumi', tri: true, G0: 0.99996017, a1: 0.038949013, b1: -0.25159159, a2: 0.85636401, mu2: 3.6877954, e2: 1.7515916, C: 0.0011156138, mu: 4.3063409,
+  K2: 0.00071191966, Kg: 0.00055780691, Kd: 0.00096815606, Pa: 40, Vh: 5, Ih: 1.2, ratingsFrom: 'built-in table', name: '300B (Ayumi)', notice: 'Copyright 2003--2008 by Ayumi Nakabayashi, All rights reserved.' };
 if (typeof module !== 'undefined') module.exports = { MATERIALS, template, tubeDefault, CLASSICS };

@@ -206,7 +206,7 @@ const SCHEM = (() => {
     const parts = [], W = 640, H = 316, cf = o.mode === 'cf', xP = 284, xS = 320, yT = 60, yB = 150;
     const vR = (x, y0, y1, lab, left) => { parts.push(wire([[x, y0], [x, y0 + 8]]), `<rect x="${x - 6}" y="${y0 + 8}" width="12" height="${y1 - y0 - 16}" class="res"/>`, wire([[x, y1 - 8], [x, y1]])); if (lab) parts.push(lbl(left ? x - 10 : x + 10, (y0 + y1) / 2 + 4, lab, left ? 'sm end' : 'sm')); };
     // X_ab in a label is set as a subscript (dy, not baseline-shift, which Firefox ignores)
-    const sub = t => t.replace(/\b([nRVk])_(ip|is|i|k|G,o|G|fb)(?![A-Za-z0-9_])/g, '$1<tspan dy="0.25em" font-size="75%">$2</tspan><tspan dy="-0.1875em">&#8203;</tspan>');
+    const sub = t => t.replace(/\b([nRVk])_(ip|is|i|k|G,o|G|fb|z|s)(?![A-Za-z0-9_])/g, '$1<tspan dy="0.25em" font-size="75%">$2</tspan><tspan dy="-0.1875em">&#8203;</tspan>');
     // interstage transformer: primary left, drive winding right
     parts.push(`<line x1="${xP + 15}" y1="${yT - 8}" x2="${xP + 15}" y2="${yB + 8}" class="core"/><line x1="${xP + 21}" y1="${yT - 8}" x2="${xP + 21}" y2="${yB + 8}" class="core"/>`);
     parts.push(coil(xP, yT, yB, 4, 'left'), coil(xS, yT, yB, 4, 'right'));
@@ -227,7 +227,15 @@ const SCHEM = (() => {
       vR(70, g1[1], g1[1] + 58, ''); parts.push(gnd(70, g1[1] + 58));
       // the plate feeds the top of the primary; its bottom goes to B+
       parts.push(wire([T.T.p, [T.T.p[0], yT], [xP, yT]]), wire([[xP, yB], [xP, yB + 40]]), `<circle cx="${xP}" cy="${yB + 44.5}" r="4.5" class="sup bp"/>`, lbl(xP - 10, yB + 49, 'B+ ' + o.Vb + ' V', 'sm end'));
-      parts.push(dot([T.T.k[0], ky])); vR(T.T.k[0], ky, ky + 52, `R_k ${o.Rk}`, true); parts.push(gnd(T.T.k[0], ky + 52));
+      parts.push(dot([T.T.k[0], ky]));
+      if (o.Vz) {
+        // bias split (task 005): a zener (cathode up, in breakdown) over R_s, both bypassed by C_k
+        const xk = T.T.k[0], yz = ky + 13;
+        parts.push(wire([[xk, ky], [xk, yz - 5]]), `<polygon points="${xk - 6},${yz + 6} ${xk + 6},${yz + 6} ${xk},${yz - 5}" class="zen"/><polyline points="${xk - 8},${yz - 8} ${xk - 6},${yz - 5} ${xk + 6},${yz - 5} ${xk + 8},${yz - 2}" class="w" fill="none"/>`, wire([[xk, yz + 6], [xk, ky + 24]]));
+        parts.push(lbl(xk - 12, yz + 4, `V_z ${o.Vz}`, 'sm end'));
+        vR(xk, ky + 24, ky + 52, `R_s ${o.Rs}`, true);
+      } else vR(T.T.k[0], ky, ky + 52, `R_k ${o.Rk}`, true);
+      parts.push(gnd(T.T.k[0], ky + 52));
       const xc = T.T.k[0] + 40; parts.push(wire([[T.T.k[0], ky], [xc, ky], [xc, ky + 23]]), capV(xc, ky + 23), wire([[xc, ky + 29], [xc, ky + 52], [T.T.k[0], ky + 52]]));
     }
     // output tube: cathode on the drive winding, grid at a fixed DC bias, plate to the output transformer

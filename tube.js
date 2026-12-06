@@ -481,12 +481,13 @@ function kdrvQ(D) {
 // D.s: drive-winding sense, +1 when both DC currents enter the dots (they add), −1 when they cancel. A pentode driver is
 // triode-connected (screen on the plate); an Ayumi output without K_g gets the assumed K_g = C/2 (no effect at idle)
 function kdrvNetlist(D, R) {
-  const g = v => (+v).toPrecision(9), sd = spiceSubckt(D.model, 'KD_DRV'), so = spiceSubckt(kdGridModel(D.out.model), 'KD_OUT'), L = 1e4, cf = D.mode === 'cf', triO = isTri(D.out.model), triD = isTri(D.model);
+  const g = v => (+v).toPrecision(9), sd = spiceSubckt(D.model, 'KD_DRV'), so = spiceSubckt(kdGridModel(D.out.model), 'KD_OUT'), L = 1e4, cf = D.mode === 'cf', triO = isTri(D.out.model), triD = isTri(D.model), al = kdAlpha(D);
   if (!sd || !so) return null;
   const st = ['.SUBCKT KD_STAGE in pa',
     `VBD bd 0 ${g(D.Vb)}`, `VPD bd bdp 0`, `VGD g in ${g(R.d.VG)}`,
     `XD ${cf ? 'bdp' : 'dp'}${triD ? '' : cf ? ' bdp' : ' dp'} g dk KD_DRV`,
-    ...(cf ? [`RIP dk ip1 ${g(Math.max(D.Rip, 1e-6))}`, `LP ip1 0 ${g(L)}`] : [`RIP bdp ip1 ${g(Math.max(D.Rip, 1e-6))}`, `LP ip1 dp ${g(L)}`, `RK dk 0 ${g(R.d.Rk)}`, `CK dk 0 10`]),
+    ...(cf ? [`RIP dk ip1 ${g(Math.max(D.Rip, 1e-6))}`, `LP ip1 0 ${g(L)}`] : [`RIP bdp ip1 ${g(Math.max(D.Rip, 1e-6))}`, `LP ip1 dp ${g(L)}`,
+      ...(al < 1 ? [`VZ dk nz ${g((1 - al) * R.d.Vk)}`, `RK nz 0 ${g(Math.max(al * R.d.Rk, 1e-6))}`] : [`RK dk 0 ${g(R.d.Rk)}`]), `CK dk 0 10`]),
     `${D.s === -1 ? 'LS is1 kk' : 'LS kk is1'} ${g(L / (D.ni * D.ni))}`, `RIS is1 0 ${g(Math.max(D.Ris, 1e-6))}`, 'KI LP LS 1',
     `VBO bo 0 ${g(D.out.Vb)}`, `VPO bo bop 0`, `LO bop op ${g(L)}`, 'CO op pa 10',
     `BG og 0 V=${g(R.o.VG)}+${g(D.kfb)}*V(pa)`,
@@ -521,11 +522,15 @@ function rootDec(f, x0, h, lo, hi, tol) {
   }
   return 0.5 * (a + b);
 }
+// driver bias split α (common cathode only): 1 = bypassed R_k, 0 = fixed cathode voltage, between = a zener of (1 − α) V_k0
+// in series with α R_k, both bypassed
+const kdAlpha = D => D.mode === 'cf' || D.alpha == null || !isFinite(+D.alpha) ? 1 : Math.min(1, Math.max(0, +D.alpha));
 // D as for kdrvQ plus s (−1 cancels, +1 adds), R = kdrvQ(D), vi = peak drive at the driver grid.
 // Constants: ampere-turns C (i_k + s n_i i_d = C), mean output plate current, and the bypassed driver cathode voltage (CC)
 function kdrvLarge(D, R, vi, o = {}) {
   const N = o.N || 128, s = D.s === -1 ? -1 : 1, ni = D.ni, cf = D.mode === 'cf', Md = D.model, O = D.out, Mo = kdGridModel(O.model), triO = isTri(Mo);
   const Ebd = D.Vb, Ebo = O.Vb, RL = O.RL, Rip = D.Rip, Ris = D.Ris, kfb = D.kfb || 0, VGo = R.o.VG, VGd = R.d.VG, Rk = R.d.Rk;
+  const al = kdAlpha(D);   // bias split (task 005): V_dk = V_k0 + α R_k (mean i_d − I_dq); 1 = the bypassed R_k
   const fd = (g, v) => ipO(Md, g, v);
   const fo = (g, v) => { const c = triO ? currents(Mo, g, 0, v) : currents(Mo, g, v, v); return triO ? [c[0], c[2] || 0] : [c[0] + c[1], c[2] || 0]; };
   const Emax = 4 * (Ebd + ni * Ebo + 100), th = Array.from({ length: N }, (_, k) => 2 * Math.PI * k / N), vin = th.map(t => vi * Math.sin(t));
@@ -545,7 +550,7 @@ function kdrvLarge(D, R, vi, o = {}) {
     }
     if (keep) for (let k = 0; k < N; k++) { gep[k] = ep[k]; gid[k] = id[k]; gip[k] = ip[k]; }
     const m = a => a.reduce((p, q) => p + q, 0) / N;
-    return { ep, id, ip, ig, r: [m(ep), m(ip) - Ipm, cf ? 0 : Rk * m(id) - Vdk] };
+    return { ep, id, ip, ig, r: [m(ep), m(ip) - Ipm, cf ? 0 : al === 1 ? Rk * m(id) - Vdk : R.d.Vk + al * Rk * (m(id) - R.d.I) - Vdk] };
   };
   const keepG = Q => { for (let k = 0; k < N; k++) { gep[k] = Q.ep[k]; gid[k] = Q.id[k]; gip[k] = Q.ip[k]; } };
   let x = o.x0 ? o.x0.slice() : [R.o.I + s * ni * R.d.I, R.o.I, cf ? 0 : R.d.Vk], P = pass(x, true), it = 0;
@@ -621,6 +626,59 @@ function kdGridCompare(D, R, N = 96) {
   }
   const v = ip.map(i => -RL * (i - Ipm)), Po = v.reduce((p, q) => p + q * q, 0) / N / RL;
   return { vg, Po, ipMax: Math.max(...ip), swing: Math.max(...v) - Math.min(...v) };
+}
+// ---------- interstage DC balance (task 005) ----------
+// Δ(v) = n_i mean(i_d) + s mean(i_k), in mA per secondary turn (n_i ī_d − ī_k when the DC cancels), at v = f v_max;
+// v_max from kdrvMax (A2 off) unless o.vmax is given
+const KD_LIN = Array.from({ length: 13 }, (_, k) => k / 12), KD_LOG = Array.from({ length: 13 }, (_, k) => Math.pow(10, -2 + k / 6));
+function kdrvDC(D, R, o = {}) {
+  const N = o.N || 64, f = o.f || KD_LIN; let vmax = o.vmax, why = o.why || [];
+  if (vmax == null) { const m = kdrvMax(D, R, { N }); vmax = m.vmax; why = m.why; }
+  let last = null; const v = f.map(x => x * vmax), d = [], L = [];
+  for (const vi of v) { const X = kdrvLarge(D, R, vi, { N, x0: last && last.x, guess: last && last.guess }); last = X; d.push(1e3 * X.dcAT); if (o.keep) L.push(X); }
+  return { v, f, d, vmax, why, ...(o.keep ? { L } : {}) };
+}
+const kdMean = (a, w) => a.reduce((p, q, k) => p + q * w[k], 0) / w.reduce((p, q) => p + q, 0);
+// the driver idle current that optimizes Δ: mode 'theta' (o.theta, or mode a number: Δ = 0 at θ v_max), 'minimax',
+// 'clean' (equal time per dB, −40 dB to 0), 'uniform' (every amplitude alike) or 'pushed' (weights f²); v_max is that of the
+// design being balanced (found again at the new I_dq, at most 3 rounds, unless o.vmax fixes it). The slope of Δ against I_dq
+// is n_i: I ← I − g / n_i, at most 6 passes per round, until |g| < 0.01 mA
+function kdrvBalance(D, R, mode, o = {}) {
+  if (o.vmax == null) {
+    let vmax = kdrvMax(D, R, { N: o.N || 64 }).vmax, B = null, Dx = D;
+    for (let k = 0; k < 3; k++) {
+      B = kdrvBalance(Dx, null, mode, { ...o, vmax }); Dx = { ...D, Iq: B.Idq };
+      const v = kdrvMax(Dx, kdrvQ(Dx), { N: o.N || 64 }).vmax; if (Math.abs(v - vmax) < 0.02) break; vmax = v;
+    }
+    return B;
+  }
+  const th = typeof mode === 'number' ? mode : o.theta, md = typeof mode === 'number' ? 'theta' : mode, N = o.N || 64, vmax = o.vmax;
+  const gOf = Dx => {
+    const Rx = kdrvQ(Dx);
+    if (md === 'theta') return kdrvDC(Dx, Rx, { N, vmax, f: [Math.min(1, Math.max(0, +th || 0))] }).d[0];
+    if (md === 'clean') return kdMean(kdrvDC(Dx, Rx, { N, vmax, f: KD_LOG }).d, KD_LOG.map(() => 1));
+    const d = kdrvDC(Dx, Rx, { N, vmax }).d;
+    if (md === 'minimax') return (Math.max(...d) + Math.min(...d)) / 2;
+    if (md === 'pushed') return kdMean(d, KD_LIN.map(x => x * x));
+    return kdMean(d, KD_LIN.map(() => 1));
+  };
+  let I = D.Iq, g = 0, it = 0;
+  for (; it < 6; it++) { g = gOf({ ...D, Iq: I }); if (!isFinite(g) || Math.abs(g) < 0.01) break; I = Math.max(1e-4, I - g / 1e3 / D.ni); }
+  const Df = { ...D, Iq: I }, c = kdrvDC(Df, kdrvQ(Df), { N, vmax }), a = c.d.map(Math.abs);
+  return { Idq: I, d: c.d, f: c.f, vmax, g, it, max: Math.max(...a), rms: Math.sqrt(c.d.reduce((p, q) => p + q * q, 0) / c.d.length) };
+}
+// I_dq = I_ok / n_i (Δ = 0 at idle), then α so that Δ(v_max) = 0 (16 bisection steps); v_max is found again at each α
+function kdrvFlatten(D, R, o = {}) {
+  const N = o.N || 64, Idq = R.o.I / D.ni, D1 = { ...D, Iq: Idq, alpha: 1 }, R1 = kdrvQ(D1);
+  if (D.mode === 'cf' || D.s !== -1 || !R1.ok) return { ok: false, hint: D.mode === 'cf' ? 'the bias split needs a common-cathode driver' : 'the bias split needs the cancelling sense' };
+  const at = al => { const Da = { ...D1, alpha: al }, m = kdrvMax(Da, R1, { N }); return { d: 1e3 * kdrvLarge(Da, R1, m.vmax, { N, x0: m.L && m.L.x, guess: m.L && m.L.guess }).dcAT, vmax: m.vmax }; };
+  const d0 = at(0).d, d1 = at(1).d;
+  if (d0 < 0) return { ok: false, dAt0: d0, dAt1: d1, Idq, hint: 'the output’s DC shift is stronger than this driver can match: try a driver with more curvature (6L6T), a higher n_i or a lower E_bd' };
+  let lo = 0, hi = 1;   // Δ(v_max) rises as α falls
+  if (d1 >= 0) lo = hi = 1;
+  else for (let k = 0; k < 16; k++) { const m = 0.5 * (lo + hi); if (at(m).d >= 0) lo = m; else hi = m; }
+  const alpha = 0.5 * (lo + hi), Da = { ...D1, alpha }, c = kdrvDC(Da, R1, { N });
+  return { ok: true, alpha, Idq, dMax: Math.max(...c.d.map(Math.abs)), d: c.d, f: c.f, vmax: c.vmax, Vz: (1 - alpha) * R1.d.Vk, Rs: alpha * R1.d.Rk, Vk0: R1.d.Vk, Rk: R1.d.Rk, dAt0: d0, dAt1: d1 };
 }
 // transient netlist (as tasks/004-ref.py): L 100 H, C 100 µF, 700 ms, the last 10 ms measured, Fourier of the output plate
 function kdrvTranNetlist(D, R, vi, f = 1000) {
@@ -1098,6 +1156,6 @@ function spiceSubckt(M, name) {
   out.push(`RAK A K 1G`, '.ENDS'); return out.join('\n');
 }
 
-return { KD_POWER, kdrvSmall, kdrvQ, kdrvNetlist, kdrvLarge, kdrvMax, kdrvA1, kdGridCompare, kdrvTranNetlist, kdGridModel, kdA2able, ipO, kdOutTri, drvStress, limitsFor, ratingsFor, builtIn, typeOf, LIMIT_KEYS, PRESETS, DRV_PRESETS, driver, driverBase, driverAt, drvResp, drvInputR, coupH, preResp, drvQ, drvLocus, prepBias, inputNet, cathSrc, stageResp, currents, state, run, solveBias, simulate, ideal, mono, fitModel, fitFamily, fitStats, extractLin, linPorts, smallSignal, isTri, sampleModel, convertModel, parseSpice, spiceSubckt };
+return { KD_POWER, kdrvSmall, kdrvQ, kdrvNetlist, kdrvLarge, kdrvMax, kdrvDC, kdrvBalance, kdrvFlatten, kdAlpha, kdrvA1, kdGridCompare, kdrvTranNetlist, kdGridModel, kdA2able, ipO, kdOutTri, drvStress, limitsFor, ratingsFor, builtIn, typeOf, LIMIT_KEYS, PRESETS, DRV_PRESETS, driver, driverBase, driverAt, drvResp, drvInputR, coupH, preResp, drvQ, drvLocus, prepBias, inputNet, cathSrc, stageResp, currents, state, run, solveBias, simulate, ideal, mono, fitModel, fitFamily, fitStats, extractLin, linPorts, smallSignal, isTri, sampleModel, convertModel, parseSpice, spiceSubckt };
 })();
 if (typeof module !== 'undefined') module.exports = TUBE;
