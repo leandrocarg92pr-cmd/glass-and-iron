@@ -4,14 +4,14 @@ Updated 2026-12-05.
 - Task 002 (linear pentode two-port, plate and screen rows, usable with screen windings): merged into main
   (d3cf1ce) and published. See tasks/002-result.md.
 - UL tap 0 % fix: ALL GREEN, pushed, published (version 1796507764-6696), project doc 08 up to date.
-  Source NOT copied to Leandro's Source folder. Task 001 (class AB card) done and published.
+  Task 001 (class AB card) done and published.
 - Roadmap: docs/11-roadmap.md (= project claude/11-roadmap.md).
 - Many checks only print values: ALL GREEN mostly means no crash, page error or failed assertion.
 - Grid current for A2 agreed in two stages (see roadmap). SE overdrive uses the clipped sine (roadmap, 3b).
 - Notation registry docs/12-notation.md approved (one symbol, one meaning; report new clashes to Leandro).
 - Task 003 (notation, 0 % tap check, Analysis tables, SE cathode drive small signal) and the PP DC fix
   (check41.py; 6v6pp classic S 35 mm) are merged and PUBLISHED (version 1796516760-eb85); project docs 06, 08,
-  11, 12 up to date. Source NOT copied to Leandro's Source folder.
+  11, 12 up to date. Source copied to Leandro's Source folder (2026-12-05).
 - Open: look at the cathode-drive screens; settle the new symbol clashes (tasks/003-result.md); Leandro to rerun
   his two search cases. Next: cathode-drive large signal (task 004), then interstage transformer design.
 ## Windows notes
