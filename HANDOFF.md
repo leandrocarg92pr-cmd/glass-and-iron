@@ -9,7 +9,7 @@ Updated 2026-12-06.
   for the 300B classic, DC-residual optimization now (flux later), three densities, 300B preset unchanged.
 - Task 005 (DC balance card, bias split, new defaults, 300B cathode-drive classic) DONE: tasks/005-result.md.
 - Task 005 PUBLISHED 2026-12-06 (version 1796538174-72a9); notation rows 24-27 approved; docs/08 and Source folder done.
-- READY: tasks/006-cathode-driven-ops.md (cathode-driven stage as a topology, triode; design docs/14-cathode-driven-ops.md). Then tasks/007-cathode-driven-pentode.md. Not started.
+- STARTED 2026-12-06: tasks/006-cathode-driven-ops.md (cathode-driven stage as a topology, triode; design docs/14-cathode-driven-ops.md). Then tasks/007-cathode-driven-pentode.md.
 - Many checks only print values: ALL GREEN mostly means no crash, page error or failed assertion.
 - Roadmap: docs/11-roadmap.md. After 007: interstage transformer design.
 - Open: Leandro to look at the cathode-drive screens (large signal, sense, A2) and decide on retuning the default.
