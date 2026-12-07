@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Build Glass & Iron and run every check. Publishing is done by Claude with the artifact tool (see CLAUDE.md).
-# Usage: ./ship.sh            full run (build, check suite, extra tests, Spanish scan)
-#        ./ship.sh quick      build + the fast extra tests only
+# Usage: ./ship.sh [static|ui|engine|full|changed] [--jobs N] [--allow-skips]
+#        ./ship.sh            full run (build, check suite, extra tests, Spanish scan); quick = ui
+#        levels and options are those of release.py (python release.py --help text at the top of the file)
 # The work is done by release.py (same on Linux and Windows); this prints every step, release.py alone prints only failures.
 # Works in Linux bash and in Git Bash on Windows. Set PYTHON to pick an interpreter.
 set -u
