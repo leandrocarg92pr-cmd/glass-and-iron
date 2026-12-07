@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build Glass & Iron and run its checks, on Linux, macOS or Windows.
 
-    python release.py [static|ui|engine|full|changed] [--jobs N] [--verbose] [--allow-skips] [--dry-run]
+    python release.py [static|ui|engine|full|changed] [--jobs N] [--verbose] [--allow-skips] [--dry-run] [--explain] [--parts]
 
     static    build, user folder, node --check of every part, lint of the built bundle for undefined names,
               frontend baseline (legacy engines). About a minute. Any edit.
@@ -20,6 +20,7 @@ alone; then harvest and saved.py start, then the rest longest first, by the last
 300-500 MB: use --jobs 1 or 2 on a machine with little memory. Each step prints as it finishes; the summary is sorted."""
 import concurrent.futures as cf, glob, json, os, re, shutil, subprocess, sys, threading, time
 from txpaths import ROOT, FR, fr, NGSPICE
+sys.path.insert(0, os.path.join(ROOT, "tests")); import fplan     # function-level `changed` (task 011)
 
 # a step also fails on a line starting with FAIL or PAGEERR, a traceback, a page error, or a non-empty
 # "errs [...]" / "errors [...]" list (boot, classic, libnames print their page errors that way)
@@ -41,6 +42,8 @@ NEEDS = {'check5.py': ['node'], 'check41.py': ['node'], 'check42.py': ['node'], 
 args = sys.argv[1:]
 verbose = '--verbose' in args or '-v' in args
 allow_skips = '--allow-skips' in args
+explain = '--explain' in args          # changed: per hunk, the function and the checks it picks
+parts_only = '--parts' in args         # changed: the part-level rule only (tests/map.json), as before task 011
 jobs = min(3, os.cpu_count() or 1)
 if '--jobs' in args:
     i = args.index('--jobs'); jobs = max(1, int(args[i + 1])); del args[i:i + 2]
@@ -175,12 +178,12 @@ def suite_steps():
 # ---------------------------------------------------------------- changed
 TEXTLESS = {'engine.js', 'tube.js', 'wolpert.js', 'test.js'}          # parts with no user-visible text
 SAVED_PARTS = {'ui.js', 'libui.js', 'templates.js', 'shell.html'}
-FULL_FILES = {'release.py', 'build.py', 'txpaths.py', 'tests/serve.py', 'tests/wait.py', 'make_user_folder.py'}
-STATIC_ONLY = re.compile(r'^(docs/|tasks/|frontend/|userdocs/|user-folder/|tests/lint/|tests/cov/|tests/mkmap\.py$|tests/map\.json$|index\.html$|ship\.sh$|\.gitignore$)|\.md$')
+FULL_FILES = {'release.py', 'tests/fplan.py', 'build.py', 'txpaths.py', 'tests/serve.py', 'tests/wait.py', 'make_user_folder.py'}
+STATIC_ONLY = re.compile(r'^(docs/|tasks/|frontend/|userdocs/|user-folder/|tests/lint/|tests/cov/|tests/mkmap\.py$|tests/map\.json$|tests/fmap\.json$|index\.html$|ship\.sh$|\.gitignore$)|\.md$')
 ENGINE_FILES = {'engine.js', 'tube.js', 'wolpert.js', 'test.js', 'tests/extra/eng.js', 'tests/extra/drv.js', 'tests/extra/regr.js'}
 NODE_HELPERS = {'tests/extra/pre.js': 'check33.py', 'tests/extra/kdrv.js': 'check39.py', 'tests/extra/pp.json': 'harvest'}
 
-def changed_files():
+def changed_files(print=print):
     git = lambda *a: subprocess.run(['git', *a], capture_output=True, text=True, encoding='utf-8').stdout.splitlines()
     files = [f for f in git('diff', '--name-only', 'origin/main') if f]
     new = [f for f in git('ls-files', '--others', '--exclude-standard') if f]
@@ -189,23 +192,34 @@ def changed_files():
         if f not in files: print('     (untracked, not considered: %s)' % f)
     return sorted(set(files))
 
-def changed_plan():
-    """Steps for the files changed against origin/main (and the working tree), each with its reasons; None = full."""
+def changed_plan(parts_mode=False, say_=print):
+    """Steps for the files changed against origin/main (and the working tree), each with its reasons; None = full.
+    parts_mode: the part-level rule for every part (--parts); otherwise tests/fmap.json picks checks per function."""
+    print = say_
     parts = set(re.findall(r"\('/\*[A-Z0-9]+\*/',\s*'([\w.]+)'\)", open('build.py', encoding='utf-8').read())) | {'shell.html'}
     mp = json.load(open(os.path.join('tests', 'map.json'), encoding='utf-8'))['checks'] if os.path.exists(os.path.join('tests', 'map.json')) else {}
+    fmp = os.path.join('tests', 'fmap.json')
+    fm = None if parts_mode or not os.path.exists(fmp) else fplan.Map(json.load(open(fmp, encoding='utf-8')))
     suite = {os.path.basename(f): (k, f) for k, f in suite_steps() if f} | {'harvest': ('harvest', None)}
-    why, files = {}, changed_files()
+    why, files = {}, changed_files(print)
     add = lambda name, reason: why.setdefault(name, []).append(reason)
     print('changed: ' + (', '.join(files) or 'nothing'))
+    ui_level = UI_SMOKE + UI_CHECKS
+    shown = re.compile(r'top-level|start-up|NOT COVERED|part-level|changed since')
     for f in files:
         b = os.path.basename(f)
         if f in FULL_FILES: print('     %s: harness file, full run' % f); return None
         if STATIC_ONLY.search(f): continue
         if f in parts:
-            for n, e in mp.items():
-                if f in e['parts']: add(n, f)
-            if f not in TEXTLESS: add('harvest', f + ' has user-visible text')
-            if f in SAVED_PARTS: add('saved.py', f + ' (saved sessions)')
+            sel = fm and fplan.select(f, fm, mp, ui_level, UI_SMOKE, TEXTLESS, SAVED_PARTS,
+                                      explain=lambda l: (explain or shown.search(l)) and print(l))
+            if sel is not None and fm:
+                for n, r in sel: add(n, r)
+            else:
+                for n, e in mp.items():
+                    if f in e['parts']: add(n, f)
+                if f not in TEXTLESS: add('harvest', f + ' has user-visible text')
+                if f in SAVED_PARTS: add('saved.py', f + ' (saved sessions)')
             if f in ENGINE_FILES:
                 for n in ENGINE_NODE + ENGINE_CHECKS: add(os.path.basename(n), f + ' (engine level)')
             continue
@@ -232,8 +246,11 @@ if level == 'ui':
 elif level == 'engine':
     plan = [('node', f) for f in ENGINE_NODE] + [('py', f) for f in ENGINE_CHECKS]
 elif level == 'changed':
-    plan = changed_plan()
+    plan = changed_plan(parts_only)
     if plan is None: level, plan = 'full', suite_steps()
+    elif explain and not parts_only:
+        m = changed_plan(True, lambda *a: None)
+        print('function-level %d steps, part-level would be %s' % (len(plan), 'full' if m is None else len(m)))
 elif level == 'full':
     plan = suite_steps()
 else:
