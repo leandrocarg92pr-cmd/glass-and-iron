@@ -45,11 +45,22 @@ function lines are tied to the committed files); `python tests/mkmap.py <name>` 
 it after adding a check and after large edits: `changed` prints the lines changed since the map.
 How `changed` reads a diff of a part against the map's copy of it:
 - a changed line inside a function selects the checks that ran that function (and the function around it);
-- a function every page load runs selects the `ui` level; one no check ran selects the smoke set and
-  prints `NOT COVERED`;
-- a change outside every function, a part changed by more than 40 % since the map, or a map without
-  that part selects every check that runs the part (as `--parts` does);
+- a function every page load runs, or a change outside every function, selects every check that loads
+  the page (task 012: with golden outputs any of them can read the number); one no check ran selects the
+  smoke set and prints `NOT COVERED`;
+- a part changed by more than 40 % since the map, or a map without that part, selects every check that
+  runs the part and every check that loads the page (`--parts` keeps the older map.json-only rule);
 - the Spanish scan only when a changed line has a quote, `TR(` or `I18N`; engine files still run the engine level.
+
+Golden outputs: the checks that only print (listed in `SCOPE` in `tests/golden.py`; `--dry-run` marks
+them `golden`) are compared with `tests/golden/<script>.txt` (extras: `extra-<script>.txt`): same lines,
+same text, numbers within relative 1e-6 / absolute 1e-9 (per script in `tests/golden/tol.json`). A
+missing golden is a failure. `python release.py --update-golden [names]` is the only way a golden changes:
+it runs the scripts, rewrites the files and prints the diff; read that diff before committing.
+Timings and other wandering text go in `tests/golden/IGNORE`: one regex per line, ` # ` and the reason,
+`@name.py ` in front for one script; the match is removed, a line left empty is dropped. Never loosen a
+tolerance or ignore a value to make a check pass. `python tests/golden.py --selftest` tests the comparison.
+Editing `tests/golden.py` or `tests/golden/` makes `changed` run everything.
 
 The lint step uses ESLint from `frontend/node_modules` (`pnpm install` in `frontend`)
 with `tests/lint/eslint.config.mjs`: it flags undefined names in the built bundle.
