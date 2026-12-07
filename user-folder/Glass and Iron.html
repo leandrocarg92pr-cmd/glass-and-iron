@@ -604,13 +604,15 @@ function jaRun(Bseq, m, P, cycles = 3) {
   const { Man, dMan } = jTab(m);
   let lo = Infinity, hi = -Infinity; for (const b of Bseq) { if (b < lo) lo = b; if (b > hi) hi = b; }
   const dBmax = Math.max(2e-6, Math.min(0.006, (hi - lo) / 160));
+  // Heun (RK2) integrator: the sub-step count ns depends on the data, so a first-order step let it amplify last-digit noise (task 009)
   const goTo = Bt => {
-    let man = Man(H); const tot = Bt - MU0 * (H + M), ns = Math.min(20000, Math.max(1, Math.ceil(Math.abs(tot) / dBmax))), dB = tot / ns;
+    const tot = Bt - MU0 * (H + M), ns = Math.min(20000, Math.max(1, Math.ceil(Math.abs(tot) / dBmax))), dB = tot / ns, dl = dB >= 0 ? 1 : -1;
+    const f = (h, mi) => { const man = Man(h), d = man - mi, chi = dl * d > 0 ? d / (dl * P.k) : 0, dMdH = (1 - P.c) * chi + P.c * dMan(h), dH = dB / (MU0 * (1 + dMdH)); return [dH, chi * dH]; };
     for (let s = 0; s < ns; s++) {
-      const dl = dB >= 0 ? 1 : -1, d = man - Mirr, chi = dl * d > 0 ? d / (dl * P.k) : 0;
-      const dMdH = (1 - P.c) * chi + P.c * dMan(H), dH = dB / (MU0 * (1 + dMdH));
-      H += dH; Mirr += chi * dH; man = Man(H); M = (1 - P.c) * Mirr + P.c * man;
+      const [a1, b1] = f(H, Mirr), [a2, b2] = f(H + a1, Mirr + b1);   // Heun (RK2): mean of the slopes at both ends of the step
+      H += 0.5 * (a1 + a2); Mirr += 0.5 * (b1 + b2);
     }
+    M = (1 - P.c) * Mirr + P.c * Man(H);
   };
   for (let cy = 0; cy < cycles; cy++) for (let i = 0; i < N; i++) { goTo(Bseq[i]); if (cy === cycles - 1) out[i] = H; }
   return out;
