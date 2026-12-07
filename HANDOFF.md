@@ -5,11 +5,11 @@ Updated 2026-12-07.
 - Earlier work published: tasks 001-006b (cathode-driven output stage, DC balance, Class AB card). Task 007 (pentode and tetrode cathode-driven) brief ready, NOT started: tasks/007-cathode-driven-pentode.md. Roadmap: docs/11-roadmap.md.
 - Test work: 008 baseline repaired (frontend/tests/baseline; `pnpm test:baseline -t legacy` 0 failed on Windows and Linux; the TypeScript port has 41 known failures, it predates tasks 001-006). 009 Heun. 010 levels: `python release.py static|ui|engine|full|changed [--jobs N]`.
   Windows: static 34 s, ui 106 s, engine 285 s, full 1162 s (--jobs 3) or 892 s (--jobs 4). Linux 2 cores: static 21 s, ui 69 s.
-- Limits left by 010: `changed` is conservative (abui.js selects 35 steps, i18n.js 49) because tests/map.json records which parts a check executes, not which functions a change can reach. Almost every check*.py only prints (no failure path); literal sleeps 301 s remain (check32, check34, check44, harvest kept them); regr.js not run (needs fr/tube.bak.js).
+- Task 011 DONE (main 3925f5a, no app change, nothing to publish): `changed` is function-level (tests/fplan.py, tests/fmap.json; `--explain`, `--parts`). abApply edit: 1 check (was 35); setMaterial: 2 (was 49); abKnee still 28 (the AB card redraws on every push-pull redraw); top-level code (consts, I18N tables) and engine.js stay part-level. Mutation test: red checks were all selected. mkmap about 28 min; full --jobs 4 890 s ALL GREEN. Open limits: almost every check*.py only prints (no failure path); literal sleeps 301 s remain (check32, check34, check44, harvest); regr.js not run (needs fr/tube.bak.js).
 - Hysteresis in deep saturation (THD above 100 %, up to 15 % error just past the knee): future task, in docs/11-roadmap.md.
-## Next session: task 011 (brief written: tasks/011-function-level-changed.md, not started)
-- Function-level `changed`: map diff hunks to the functions they touch, and each check to the functions it executes (JS coverage per function), so a UI edit selects a handful of checks. Fall back to the part-level map for unknown ranges. Alternative below stays open.
-- Alternative: turn print-only checks into assertions or baseline cases (list in tasks/010-result.md).
+## Next session (pick one)
+- Task 007 (pentode and tetrode cathode-driven), brief ready: tasks/007-cathode-driven-pentode.md.
+- Or: turn print-only checks into assertions or baseline cases (list in tasks/010-result.md); with that, a function-level `changed` actually protects the 28 checks it selects. Optional 011b: print a hint when a function runs in more than 20 checks.
 ## Windows notes
 - saved.py 600 s and harvest 642 s with --jobs 3; release.py gives heavy checks 600-900 s (others 300 s). harvest.py uses Edge on Windows (headless shell crashes on cath/ltp in Spanish).
 - `git pull` on main once said "Already up to date" while behind; check `git status -sb` after pulling. checks print UTF-8: use PYTHONIOENCODING=utf-8 when running one by hand.
