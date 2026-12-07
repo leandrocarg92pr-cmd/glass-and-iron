@@ -28,13 +28,14 @@ I18N (i18n.js), SCHEM (schem.js), LIBUI (libui.js), FOM (fomui.js), SPICEUI (spi
 - **In chat:** maths in LaTeX.
 
 ## Ship (build → test → publish)
-1. `./ship.sh` (about 20 min on Linux, 30 on Windows; `./ship.sh quick` for a smoke run), or `python release.py` for failures and a summary only. Both run `release.py` and must end with `ALL GREEN`. Works on Linux and Windows; requirements are in README.md.
+1. `python release.py full` (or `./ship.sh`) must end with `ALL GREEN` before publishing; `--jobs N` runs N steps at once (default 3). While working: `python release.py changed` (the checks your changed files reach), then `ui` after a UI-only edit or `engine` after an engine edit; `static` is the one-minute floor. Works on Linux and Windows; requirements, levels and times are in README.md.
 2. Screenshot what changed (Playwright, `txpaths.APP`, the built `index.html`) and look at it.
 3. Publish: get the artifact's current version, then publish `index.html` with that as the base version and a short label.
 4. Update `docs/08-app-features.md`, write it to the project as `claude/08-app-features.md`.
 5. Commit and push; copy the changed source files to the folder on Leandro's computer.
 
 ## Tests
+- **Levels:** `python release.py --dry-run [level]` lists what a level runs; the lint step (`tests/lint/eslint.config.mjs`) flags undefined names in the built bundle and needs `pnpm install` in `frontend`.
 - **Adding or changing a check:** run `python tests/mkmap.py <name>` (all checks without a name) so `tests/map.json`, which `python release.py changed` reads, lists the source parts it executes.
 - `check*.py` (36): set `localStorage['txdesign-test-alltabs']='1'`, which shows the Connection, Load line and Analysis tabs together and keeps the old boot (blank single-ended design).
 - `tests/extra/`: readout tiles, boot and reset, classic design (no warnings), fresh load in both languages, diagnostics, startup guard, Spanish harvest (`harvest.py`), the tuning harness (`tune.py '<json patch>'` prints every non-green check for a patched push-pull design), engine regression and driver tests. They write to `fr` in the temp folder (`/tmp/fr` on Linux, `%TEMP%\fr` on Windows; `TX_TMP` overrides).

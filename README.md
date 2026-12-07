@@ -22,14 +22,30 @@ The repository can live in any folder. You need:
 
 Run:
 
-    python release.py           # build + every check; prints only failures and a summary ending in ALL GREEN
-    python release.py quick     # build + the fast tests
-    ./ship.sh                   # the same with a line per step (bash, or Git Bash on Windows)
+    python release.py static    # build, user folder, node --check, lint, frontend baseline: about a minute
+    python release.py changed   # static + the checks that your changed files reach (tests/map.json)
+    python release.py ui        # static + the UI smoke set: about 2 minutes (quick is the same)
+    python release.py engine    # static + the engine checks (Node, ngspice): about 5 minutes
+    python release.py           # full: every check and the Spanish scan, about 20 minutes; ends in ALL GREEN
+    ./ship.sh [level]           # the same through bash (Git Bash on Windows)
+
+Which one: after a UI-only edit, `changed` then `ui`; after an engine edit, `engine`; before publishing, `full`.
+`full` fails when a tool is missing unless `--allow-skips`; other levels end in `GREEN WITH SKIPS (n)`.
+
+`--jobs N` runs N steps at once; the default is the smaller of 3 and the number of CPUs. Each headless
+Chromium needs 300 to 500 MB, so use `--jobs 1` or `2` on a machine with little free memory; `--jobs 4`
+on 4 CPUs saves about 2 minutes but leaves the machine busy.
+`--dry-run` lists the steps a level would run. Every run writes `fr/timings.json`; the next run starts
+the longest steps first.
+
+`changed` reads `tests/map.json`, which lists the source parts each check executes. After adding a
+check, or changing what one covers, run `python tests/mkmap.py <name>` (with no name it maps them all,
+about 40 minutes). The lint step uses ESLint from `frontend/node_modules` (`pnpm install` in `frontend`)
+with `tests/lint/eslint.config.mjs`: it flags undefined names in the built bundle.
 
 On Linux use `python3` where it says `python`. Scratch files go to the system temp folder
 (`/tmp` on Linux, `%TEMP%` on Windows) unless `TX_TMP` is set; test screenshots land in its `fr` folder.
-Scripts take their paths from `txpaths.py`. Each test may run 300 s, except `saved.py` (900 s;
-it takes about 420 s on Windows).
+Scripts take their paths from `txpaths.py`. Each test may run 300 s, except `saved.py` and `harvest.py` (900 s) and `check30`, `check42` to `check44` (600 s).
 
 Licence of the app: CC BY-NC-ND 4.0 (see [`user-folder/LICENSE.txt`](user-folder/LICENSE.txt)).
 Third-party SPICE models keep their authors' rights.
