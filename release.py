@@ -10,7 +10,7 @@ import glob, json, os, re, shutil, subprocess, sys, time
 from txpaths import ROOT, FR, fr
 
 QUICK = ['ro.py', 'boot.py', 'classic.py', 'fresh.py', 'libnames.py', 'saved.py', 'notice.py']
-BAD = re.compile(r'Traceback|pageerror|Error:')       # a run also fails on a page error in its output
+BAD = re.compile(r'^\s*(FAIL|PAGEERR)|Traceback|pageerror:', re.M)   # a run also fails on a FAIL or PAGEERR line, a traceback or a page error
 LIMIT = 300                      # per-test time limit, as in the old ship.sh
 SLOW = {'saved.py': 900}         # saved.py boots ~145 browser contexts: ~420 s on Windows
 ENGLISH = re.compile(r'\b(the|and|of|with|to|for|is|from|this|that|your)\b')
