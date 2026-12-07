@@ -17,7 +17,7 @@ async def main():
         await pg.wait_for_function("/compared|No core/.test(document.querySelector('#tradeMsg').textContent)", timeout=60000)
         print('trade %.1fs'%(time.time()-t0), await pg.inner_text('#tradeMsg'))
         print((await pg.inner_text('#tradeBox')).split('Core × stack')[1][:700])
-        await pg.locator('#tradeBox').screenshot(path='T2.png')
+        await pg.locator('#tradeBox').screenshot(path=fr('check20_T2.png'))
         await pg.locator('[data-tmat="NI80"]').uncheck(); await pg.click('#tradeRun')
         await pg.wait_for_function("/compared|No core/.test(document.querySelector('#tradeMsg').textContent)", timeout=60000)
         print('without NI80:', await pg.inner_text('#tradeMsg'))

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build Glass & Iron and run its checks, on Linux, macOS or Windows.
 
-    python release.py [static|ui|engine|full|changed] [--jobs N] [--verbose] [--allow-skips]
+    python release.py [static|ui|engine|full|changed] [--jobs N] [--verbose] [--allow-skips] [--dry-run]
 
     static    build, user folder, node --check of every part, lint of the built bundle for undefined names,
               frontend baseline (legacy engines). About a minute. Any edit.
@@ -13,15 +13,20 @@
 
 Exit code 0 only when nothing failed. "ALL GREEN": everything ran and passed. "GREEN WITH SKIPS (n)": n steps could
 not run (ngspice, Node or frontend/node_modules missing); full treats a skip as a failure unless --allow-skips.
-Every run prints the 10 slowest steps and writes fr/timings.json. Publishing is done by Claude (see CLAUDE.md)."""
-import glob, json, os, re, shutil, subprocess, sys, time
+Every run prints the 10 slowest steps and writes fr/timings.json. Publishing is done by Claude (see CLAUDE.md).
+
+--jobs N runs N steps at once (default: the smaller of 3 and the number of CPUs). Build and user folder run first and
+alone; then harvest and saved.py start, then the rest longest first, by the last fr/timings.json. Each Chromium needs
+300-500 MB: use --jobs 1 or 2 on a machine with little memory. Each step prints as it finishes; the summary is sorted."""
+import concurrent.futures as cf, glob, json, os, re, shutil, subprocess, sys, threading, time
 from txpaths import ROOT, FR, fr, NGSPICE
 
 # a step also fails on a line starting with FAIL or PAGEERR, a traceback, a page error, or a non-empty
 # "errs [...]" / "errors [...]" list (boot, classic, libnames print their page errors that way)
 BAD = re.compile(r'^\s*(FAIL|PAGEERR)|^(errs|errors) \[[^\]]|Traceback|pageerror:', re.M)
 LIMIT = 300                      # per-step time limit, as in the old ship.sh
-SLOW = {'saved.py': 900, 'harvest.py': 900}   # saved.py boots ~145 browser contexts; harvest ~550 s alone on Windows
+SLOW = {'saved.py': 900, 'harvest.py': 900,   # saved.py boots ~145 browser contexts; harvest ~550 s alone on Windows
+        'check30.py': 600, 'check42.py': 600, 'check43.py': 600, 'check44.py': 600}   # 150-220 s alone; over 300 s with --jobs 4 on 4 CPUs
 ENGLISH = re.compile(r'\b(the|and|of|with|to|for|is|from|this|that|your)\b')
 LEVELS = ('static', 'ui', 'engine', 'full', 'changed')
 
@@ -36,7 +41,7 @@ NEEDS = {'check5.py': ['node'], 'check41.py': ['node'], 'check42.py': ['node'], 
 args = sys.argv[1:]
 verbose = '--verbose' in args or '-v' in args
 allow_skips = '--allow-skips' in args
-jobs = 1
+jobs = min(3, os.cpu_count() or 1)
 if '--jobs' in args:
     i = args.index('--jobs'); jobs = max(1, int(args[i + 1])); del args[i:i + 2]
 pos = [a for a in args if not a.startswith('-')]
@@ -48,6 +53,7 @@ for a in pos:
 os.chdir(ROOT)
 env = dict(os.environ, PYTHONUTF8='1', PYTHONIOENCODING='utf-8')   # checks read UTF-8 files with open() defaults
 results, timings = [], []                                            # results: (name, 'ok' | 'fail' | 'skip')
+LOCK = threading.Lock()                                              # steps finish in parallel: one at a time prints
 
 def have(tool):
     if tool == 'node': return shutil.which('node') is not None
@@ -58,13 +64,15 @@ def have(tool):
 def say(line):
     if verbose: print(line, flush=True)
 
-def record(name, state, detail='', lines=5):
-    results.append((name, state))
-    if state == 'fail':
-        print('FAIL ' + name, flush=True)
-        for l in detail.rstrip().splitlines()[-lines:]: print('     ' + l, flush=True)
-    elif state == 'skip': print('SKIP ' + name + (': ' + detail if detail else ''), flush=True)
-    else: say('ok   ' + name)
+def record(name, state, detail='', lines=5, secs=None):
+    with LOCK:
+        results.append((name, state))
+        took = '' if secs is None else '  (%.0f s)' % secs
+        if state == 'fail':
+            print('FAIL ' + name + took, flush=True)
+            for l in detail.rstrip().splitlines()[-lines:]: print('     ' + l, flush=True)
+        elif state == 'skip': print('SKIP ' + name + (': ' + detail if detail else ''), flush=True)
+        else: print('ok   ' + name + took, flush=True)
 
 def sh(cmd, timeout=LIMIT, cwd=None, extra_env=None):
     """Run a command; returns (exit code, output, seconds). A timeout counts as a failure (124)."""
@@ -81,7 +89,7 @@ def sh(cmd, timeout=LIMIT, cwd=None, extra_env=None):
     return rc, out, time.time() - t
 
 def timed(name, rc, secs):
-    timings.append({'name': name, 'seconds': round(secs, 2), 'exit': rc})
+    with LOCK: timings.append({'name': name, 'seconds': round(secs, 2), 'exit': rc})
 
 def step(name, cmd, timeout=LIMIT, needs=(), cwd=None, extra_env=None, judge=None):
     """One step: skip if a tool is missing, else run and judge (exit code and the failure pattern by default)."""
@@ -92,7 +100,7 @@ def step(name, cmd, timeout=LIMIT, needs=(), cwd=None, extra_env=None, judge=Non
     rc, out, secs = sh(cmd, timeout, cwd, extra_env); timed(name, rc, secs)
     if judge: good, detail = judge(rc, out)
     else: good, detail = rc == 0 and not BAD.search(out), out
-    record(name, 'ok' if good else 'fail', detail)
+    record(name, 'ok' if good else 'fail', detail, secs=secs)
 
 def py_step(rel):
     name = os.path.basename(rel)
@@ -113,7 +121,7 @@ def node_check():
         rc, out, _ = sh(['node', '--check', f])
         if rc: bad.append(f + ': ' + out.strip().splitlines()[-1] if out.strip() else f)
     timed('node --check', len(bad), time.time() - t)
-    record('node --check (%d parts)' % len(parts()), 'fail' if bad else 'ok', '\n'.join(bad))
+    record('node --check (%d parts)' % len(parts()), 'fail' if bad else 'ok', '\n'.join(bad), secs=time.time() - t)
 
 def lint():
     eslint = os.path.join(ROOT, 'frontend', 'node_modules', 'eslint', 'bin', 'eslint.js')
@@ -139,19 +147,20 @@ def harvest():
     miss = fr('h/miss.json')
     if not os.path.exists(miss): return record('Spanish scan (harvest produced no miss.json)', 'fail', out)
     left = [k for k in json.load(open(miss, encoding='utf-8')) if ENGLISH.search(k)]
-    if left: record('Spanish scan: %d untranslated strings' % len(left), 'fail', '\n'.join(k[:120] for k in left[:15]), lines=15)
-    else: record('Spanish scan (no English left in Spanish mode)', 'ok')
+    if left: record('Spanish scan: %d untranslated strings' % len(left), 'fail', '\n'.join(k[:120] for k in left[:15]), lines=15, secs=secs)
+    else: record('Spanish scan (no English left in Spanish mode)', 'ok', secs=secs)
 
 def summary():
     bad = [n for n, st in results if st == 'fail']
     skipped = [n for n, st in results if st == 'skip']
     if level == 'full' and skipped and not allow_skips: bad += ['%s (skipped: full needs every tool; --allow-skips)' % n for n in skipped]
     passed = sum(1 for _, st in results if st == 'ok')
+    print('\n' + '\n'.join('%-4s %s' % (st, n) for n, st in sorted(results, key=lambda x: x[0].lower())))
     print()
     slow = sorted(timings, key=lambda t: -t['seconds'])[:10]
     if slow: print('slowest: ' + ', '.join('%s %.0f s' % (t['name'], t['seconds']) for t in slow))
     json.dump(sorted(timings, key=lambda t: t['name']), open(fr('timings.json'), 'w', encoding='utf-8'), indent=1)
-    print('%d passed, %d failed, %d skipped (%s run, %.0f s)' % (passed, len(bad), len(skipped), level, time.time() - t0))
+    print('%d passed, %d failed, %d skipped (%s run, --jobs %d, %.0f s)' % (passed, len(bad), len(skipped), level, jobs, time.time() - t0))
     if bad: print('failed: ' + ', '.join(bad))
     print('SOMETHING FAILED' if bad else 'GREEN WITH SKIPS (%d)' % len(skipped) if skipped else 'ALL GREEN')
     sys.exit(1 if bad else 0)
@@ -246,13 +255,27 @@ rc, out, secs = sh([sys.executable, 'make_user_folder.py'], timeout=600); timed(
 if rc != 0: record('user folder', 'fail', out); summary()
 record('user folder', 'ok')
 
-say('== static')
-node_check(); lint(); baseline()
+# ---------------------------------------------------------------- the pool
+def last_times():
+    try: return {t['name']: t['seconds'] for t in json.load(open(fr('timings.json'), encoding='utf-8'))}
+    except (OSError, ValueError): return {}
 
-say('== %s: %d steps' % (level, len(plan)))
-for kind, target in plan:
+def run(kind, target):
     if kind == 'py': py_step(target)
     elif kind == 'node': node_step(target)
-    else: harvest()
+    elif kind == 'harvest': harvest()
+    else: target()
+
+def tname(kind, target):
+    return 'harvest.py' if kind == 'harvest' else target.__name__ if kind == 'fn' else os.path.basename(target)
+
+work = [('fn', node_check), ('fn', lint), ('fn', baseline)] + plan
+past = last_times()
+first = {'harvest.py': 0, 'saved.py': 1}                     # the two longest start first, whatever the last run says
+work.sort(key=lambda w: (first.get(tname(*w), 2), -past.get(tname(*w), 0)))
+say('== static + %s: %d steps, %d at a time' % (level, len(work), jobs))
+with cf.ThreadPoolExecutor(jobs) as pool:
+    for f in cf.as_completed([pool.submit(run, *w) for w in work]):
+        if f.exception(): record('internal error', 'fail', repr(f.exception()))
 
 summary()

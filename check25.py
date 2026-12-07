@@ -17,6 +17,6 @@ async def main():
         hdr=await pg.locator('#tradeBox th').all_inner_texts(); print('headers', hdr)
         print('first cell is Use:', await pg.evaluate("document.querySelector('#tradeBox table tr:nth-child(2) td').innerText"))
         await pg.click('[data-tax=v]'); await pg.wait_for_timeout(400)
-        await pg.locator('#tradeBox').screenshot(path='T5.png')
+        await pg.locator('#tradeBox').screenshot(path=fr('check25_T5.png'))
         print('\n'.join(errs) or 'no errors'); await b.close()
 asyncio.run(main())

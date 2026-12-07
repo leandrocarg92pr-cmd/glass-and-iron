@@ -59,7 +59,7 @@ async def main():
         await pg.set_input_files('#sesImp', sp); await quiet(pg); print('after open session Vb =', await pg.input_value('#tn_Vb'), '|', await pg.locator('.fileMsg').first.inner_text())
         await pg.click('#setOpen'); await pg.click('[data-stab=files]'); await quiet(pg)
         print('settings files:', (await pg.locator('#setBody').inner_text())[:160].replace('\n',' | '))
-        await pg.screenshot(path='LIB_set.png'); await pg.keyboard.press('Escape')
+        await pg.screenshot(path=fr('check29_LIB_set.png')); await pg.keyboard.press('Escape')
         print('\n'.join(errs) or 'no errors (browser)'); await ctx.close()
         # ---------- installed app with full access (mocked)
         ctx=await b.new_context(viewport={'width':1440,'height':1000}); await ctx.add_init_script(MOCK); pg=await ctx.new_page(); errs=[]
@@ -76,6 +76,6 @@ async def main():
         print('session rows:', await pg.evaluate("[...document.querySelectorAll('[data-ses-open]')].length"))
         await pg.locator('[data-ses-open]').first.click(); await quiet(pg); print('msg:', await pg.locator('.fileMsg').first.inner_text())
         await pg.locator('[data-lib-del]').first.click(); await quiet(pg); print('after trash:', await pg.evaluate("[...window.__files.keys()]"))
-        await pg.screenshot(path='LIB_app.png', full_page=False)
+        await pg.screenshot(path=fr('check29_LIB_app.png'), full_page=False)
         print('\n'.join(errs) or 'no errors (app)'); await b.close()
 asyncio.run(main())

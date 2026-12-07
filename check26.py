@@ -15,6 +15,6 @@ async def main():
         await pg.check('#diagBad'); await pg.wait_for_timeout(300)
         print('== nonsense, problems only | nav:', await pg.inner_text('#diagGo')); print((await pg.inner_text('#diagBox'))[:1500])
         await pg.click('#diagGo'); await pg.wait_for_timeout(400)
-        await pg.locator('[data-cid=diagnostics]').screenshot(path='G1.png')
+        await pg.locator('[data-cid=diagnostics]').screenshot(path=fr('check26_G1.png'))
         print('\n'.join(errs) or 'no errors'); await b.close()
 asyncio.run(main())

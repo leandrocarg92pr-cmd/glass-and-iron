@@ -13,7 +13,7 @@ async def main():
             await pg.mouse.move(cb['x']+60+dx, cb['y']+cb['height']*0.45)
             if (await pg.inner_text('#cHover')).startswith('Section'): break
         print('hover:', await pg.inner_text('#cHover'))
-        await pg.locator('#coreBand').screenshot(path='c1.png')
+        await pg.locator('#coreBand').screenshot(path=fr('check8_c1.png'))
         await pg.fill('#cn_ei_S','60'); await pg.wait_for_timeout(900)
         print('box field S:', await pg.input_value('#f_ei_S'))
         await pg.select_option('#cSize','44.45'); await pg.wait_for_timeout(900)
@@ -24,8 +24,8 @@ async def main():
             await pg.mouse.move(cb['x']+cb['width']*0.62+dx, cb['y']+cb['height']*0.5)
             t=await pg.inner_text('#cHover')
             if t.startswith('Section'): print('tor hover:',t[:120]); break
-        await pg.locator('#coreBand').screenshot(path='c2.png')
+        await pg.locator('#coreBand').screenshot(path=fr('check8_c2.png'))
         await pg.set_viewport_size({'width':390,'height':900}); await pg.wait_for_timeout(500)
-        await pg.locator('#cFigCore').screenshot(path='c3.png')
+        await pg.locator('#cFigCore').screenshot(path=fr('check8_c3.png'))
         print('\n'.join(errs) or 'no errors'); await b.close()
 asyncio.run(main())

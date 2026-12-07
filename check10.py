@@ -12,8 +12,8 @@ async def main():
         r=pg.locator('section.card', has=pg.locator('#cIm')).locator('[data-sig="f"]')
         await r.fill('1'); await pg.wait_for_timeout(400); await show('SE 10 Hz')
         await pg.locator('section.card', has=pg.locator('#cBH')).scroll_into_view_if_needed()
-        await pg.locator('section.card', has=pg.locator('#cBH')).screenshot(path='s_bh.png')
-        await pg.locator('section.card', has=pg.locator('#cIm')).screenshot(path='s_im.png')
+        await pg.locator('section.card', has=pg.locator('#cBH')).screenshot(path=fr('check10_s_bh.png'))
+        await pg.locator('section.card', has=pg.locator('#cIm')).screenshot(path=fr('check10_s_im.png'))
         await pg.click('[data-tog="topo"] button[data-v="PP"]'); await pg.wait_for_timeout(1200); await show('PP default')
         await pg.click('[data-tog="app"] button[data-v="PT"]'); await pg.wait_for_timeout(1000); await show('PT')
         await pg.click('#tOn') if False else None

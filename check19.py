@@ -19,7 +19,7 @@ async def main():
         await pg.wait_for_function("document.querySelector('#tradeMsg') && /compared|No core/.test(document.querySelector('#tradeMsg').textContent)", timeout=60000)
         print('trade %.1fs'%(time.time()-t0), await pg.inner_text('#tradeMsg'))
         print((await pg.inner_text('#tradeBox'))[:900])
-        await pg.locator('#tradeBox').screenshot(path='T1.png')
+        await pg.locator('#tradeBox').screenshot(path=fr('check19_T1.png'))
         await pg.select_option('#f_el_od','12'); await pg.wait_for_timeout(1500)
         print('after 12dB:', (await pg.locator('#grpSpec section.card[data-cid=design-hierarchy]').first.inner_text()).replace('\n',' | ')[:500])
         print('stale?', 'run it again' in await pg.inner_text('#tradeBox'))

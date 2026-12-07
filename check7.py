@@ -27,6 +27,6 @@ async def main():
         await pg.click('#tFitAx'); await pg.wait_for_timeout(500)
         print('fit scale ->',await pg.input_value('#tn_axV'),await pg.input_value('#tn_axI'))
         print('readout:', (await pg.inner_text('#readout')).replace('\n',' ')[:160])
-        await pg.locator('#tubeBand .tgrid').first.screenshot(path='d1.png')
+        await pg.locator('#tubeBand .tgrid').first.screenshot(path=fr('check7_d1.png'))
         print('\n'.join(errs) or 'no errors'); await b.close()
 asyncio.run(main())

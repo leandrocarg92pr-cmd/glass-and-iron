@@ -16,6 +16,6 @@ async def main():
         print('drive:', await pg.input_value('#tn_vpk'), '|', await pg.locator('[data-onset]').first.inner_text())
         im=pg.locator('section.card', has=pg.locator('#cIm')); await im.scroll_into_view_if_needed()
         bb=await pg.locator('#cIm').bounding_box(); await pg.mouse.move(bb['x']+bb['width']*0.45, bb['y']+bb['height']*0.5); await quiet(pg)
-        await pg.screenshot(path='m1.png', clip={'x':bb['x']-30,'y':bb['y']-150,'width':bb['width']+60,'height':bb['height']+230})
+        await pg.screenshot(path=fr('check15_m1.png'), clip={'x':bb['x']-30,'y':bb['y']-150,'width':bb['width']+60,'height':bb['height']+230})
         print('\n'.join(errs) or 'no errors'); await b.close()
 asyncio.run(main())

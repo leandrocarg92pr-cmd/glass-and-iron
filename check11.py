@@ -26,6 +26,6 @@ async def main():
         print('sig 95 -> tube', await pg.input_value('#tn_vpk'), '|', await on())
         print('warn:', [l for l in (await pg.inner_text('#tRead')).split('\n') if 'A2' in l][:2])
         print('readout P:', (await pg.inner_text('#readout')).replace('\n',' ')[:120])
-        await pg.locator('.tctl').first.screenshot(path='v1.png')
+        await pg.locator('.tctl').first.screenshot(path=fr('check11_v1.png'))
         print('\n'.join(errs) or 'no errors'); await b.close()
 asyncio.run(main())

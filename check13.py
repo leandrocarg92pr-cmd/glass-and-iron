@@ -12,9 +12,9 @@ async def main():
         print('default:', (await leg()).split('\n')[0])
         await pg.select_option('#sG2','wind'); await quiet(pg)
         await pg.fill('#tn_Vs','300'); await quiet(pg)
-        print('Vs=300:', (await leg()).split('\n')[0]); await pg.locator('.tplot').first.screenshot(path='y300.png')
+        print('Vs=300:', (await leg()).split('\n')[0]); await pg.locator('.tplot').first.screenshot(path=fr('check13_y300.png'))
         await pg.fill('#tn_Vs','200'); await quiet(pg)
-        print('Vs=200:', (await leg()).split('\n')[0]); await pg.locator('.tplot').first.screenshot(path='y200.png')
+        print('Vs=200:', (await leg()).split('\n')[0]); await pg.locator('.tplot').first.screenshot(path=fr('check13_y200.png'))
         # fit tab screen voltage 170 -> op tab datasheet mode
         await pg.click('button[data-ttab="fit"]'); await quiet(pg)
         await pg.fill('[data-fs="vg2"]','170'); await quiet(pg)

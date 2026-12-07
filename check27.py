@@ -8,7 +8,7 @@ async def main():
         await pg.goto(APP); await pg.wait_for_timeout(2000)
         card=pg.locator('section.card[data-cid=efficiency]'); print('cards', await card.count())
         print((await pg.inner_text('#sigEff')))
-        await card.scroll_into_view_if_needed(); await card.screenshot(path='E1.png')
+        await card.scroll_into_view_if_needed(); await card.screenshot(path=fr('check27_E1.png'))
         # move frequency slider of the efficiency card
         sl=card.locator('input[data-sig=f]'); await sl.fill('1.3'); await sl.dispatch_event('input'); await pg.wait_for_timeout(400)
         print('after f=20 Hz:', await pg.inner_text('#sigEff'))

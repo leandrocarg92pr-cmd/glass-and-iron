@@ -21,7 +21,7 @@ async def main():
         await pg.fill('[data-tc="V2"]','450'); await pg.wait_for_timeout(500)
         # drag Q: find via plateMap not exposed; estimate Q from readouts: use canvas centre search
         before=await pg.input_value('#tn_Vb')
-        await pg.screenshot(path='t5.png')
+        await pg.screenshot(path=fr('check3_t5.png'))
         await pg.select_option('#tLoad','Vpmax'); await pg.wait_for_timeout(800)
         print('Vpmax slider', await pg.input_value('#tn_Vpmax'))
         await pg.fill('#tn_Vpmax','560'); await pg.wait_for_timeout(900)

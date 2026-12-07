@@ -18,6 +18,6 @@ async def main():
         print('winding val after 4 Ω:', await pg.evaluate("()=>[...document.querySelectorAll('input[data-f=val]')].map(i=>i.value)"), [l for l in (await pg.locator('section.card', has_text='Windings').first.inner_text()).split('\n')][:4])
         await pg.click('#tradeRun'); await pg.wait_for_function("/compared/.test(document.querySelector('#tradeMsg').textContent)", timeout=60000)
         print((await pg.inner_text('#tradeBox')).split('Core × stack')[1][:900])
-        await pg.locator('#grpSpec').screenshot(path='D1.png')
+        await pg.locator('#grpSpec').screenshot(path=fr('check22_D1.png'))
         print('\n'.join(errs) or 'no errors'); await b.close()
 asyncio.run(main())

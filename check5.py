@@ -29,9 +29,9 @@ async def main():
                 u=j/6; xa=0; xb=xh; x=xa+(xb-xa)*(0.02+0.95*u**1.5)
                 y0=min(max(model('EL34',g,250,x),yl),yl+0.95*(yh-yl)); y1=min(model('KT88',g,250,x),400)
                 await pg.mouse.move(X(x),Y(y0)); await pg.mouse.down(); await pg.mouse.move(X(x),Y(y1),steps=3); await pg.mouse.up(); n+=1
-        await pg.wait_for_timeout(300); await pg.screenshot(path='f3.png')
+        await pg.wait_for_timeout(300); await pg.screenshot(path=fr('check5_f3.png'))
         await pg.click('#fRun'); await pg.wait_for_timeout(3000)
         txt=await pg.inner_text('#fRead'); print(txt[:700])
-        await pg.screenshot(path='f4.png')
+        await pg.screenshot(path=fr('check5_f4.png'))
         print('\n'.join(errs) or 'no errors'); await b.close()
 asyncio.run(main())
