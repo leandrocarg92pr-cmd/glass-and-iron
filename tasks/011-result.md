@@ -12,7 +12,6 @@
 8. `--parts` output identical to the pre-task release.py for all of 1-7.
 9. Mutants (`throw new Error('mutant')` first statement, full --jobs 4): abApply selected check37, red: check37; setMaterial selected check20, check22, red: exactly those two. No red check outside the selection.
 **Final full --jobs 4:** 57 passed, ALL GREEN, 890 s.
-
 **What stays part-level, and limits.**
 - Engines run in Node (check5, 33, 39, 41, 42, 43, test.js, eng.js, drv.js) load them through new Function/eval, so V8 coverage loses the file: `_node`, part-level. An engine.js edit still runs the engine level.
 - Top-level code (constants, the I18N tables) and parts more than 40 % changed since the map; a missing blob.
