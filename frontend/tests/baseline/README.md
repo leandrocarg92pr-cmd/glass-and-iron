@@ -32,9 +32,15 @@ array or object (+ scaleRel · scale). Rules: loosen only with a comment giving 
 platforms or two runs) and the reason (iterative solver, fit, near-zero); set it to about 10 times that difference;
 nothing above 1e-4 without the owner's approval. Cases that pass at the default keep it.
 
-Known sensitive output: `resp.tFull` (THD of the magnetizing current at full power, 10 to 250 Hz) in `tx-design`. A
-one-ulp change in `Math.sin`, `exp`, `pow` or `log` moves it by up to 27 %, probably through the Jiles–Atherton loop fit
-(`kNode` stops at a 2 % threshold). It is exact on one machine but may not match across platforms (task 008).
+A tolerance can also depend on the value: `at(path, expected)` returns overrides for one number. `GROUP_TOL` and
+`CASE_TOL` in `cases.ts` hold the group and per-case rules, each with its measurement.
+
+Known sensitive output: `resp.tFull` (THD of the magnetizing current at full power, 10 to 250 Hz) in `tx-design`. The
+cause is `jaRun` in `engine.js`: it integrates the hysteresis loop in `ceil(|tot|/dBmax)` sub-steps, a count that jumps
+with the input, and saturation amplifies it. Points below 1 % THD use the default tolerance; 1 % to 100 % use 1e-5;
+above 100 % (core saturated, 10 to 17 Hz at full power) only rel 0.5, because a 1e-15 change in the drive moves them by
+up to 3.7e-1 and the value is not converged to better than a few percent even on one machine (finer step: 1e-3 to
+7e-2). Hardening the integrator would change every hysteresis number, so it is a separate physics task (task 008b).
 
 | File | Role |
 |---|---|

@@ -11,6 +11,8 @@ export interface Tolerance {
   rel: number;
   abs: number;
   scaleRel?: number;
+  /** a rule that depends on the value: returns overrides for one number (by its path and expected value), or nothing */
+  at?: (path: string, expected: number) => Partial<Pick<Tolerance, "rel" | "abs">> | undefined;
 }
 export const DEFAULT_TOLERANCE: Tolerance = { rel: 1e-9, abs: 1e-12 };
 
@@ -38,7 +40,8 @@ export function diff(actual: Json, expected: Json, tol: Tolerance = DEFAULT_TOLE
   const walk = (a: Json | undefined, e: Json | undefined, path: string, scale: number) => {
     if (out.length >= limit) return;
     if (typeof a === "number" && typeof e === "number") {
-      if (Math.abs(a - e) > tol.abs + tol.rel * Math.max(Math.abs(a), Math.abs(e)) + sr * scale) out.push({ path, expected: e, actual: a });
+      const t = { ...tol, ...tol.at?.(path, e) };
+      if (Math.abs(a - e) > t.abs + t.rel * Math.max(Math.abs(a), Math.abs(e)) + sr * scale) out.push({ path, expected: e, actual: a });
       return;
     }
     if (Array.isArray(a) && Array.isArray(e)) {

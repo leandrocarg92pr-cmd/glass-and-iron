@@ -17,7 +17,23 @@ export interface BaselineCase {
 }
 
 const cases: BaselineCase[] = [];
-const add = (group: string, id: string, run: (E: Engines) => unknown, tol?: Partial<Tolerance>) => cases.push({ group, id, run, tol });
+/**
+ * Tolerances that apply to a whole group.
+ * tx-design: resp.tFull is the THD against frequency at full power. Its Jiles-Atherton integrator (jaRun) takes
+ * ceil(|tot|/dBmax) sub-steps, a count that jumps with the input, so last-digit noise is amplified where the core
+ * approaches saturation. Measured 2026-12-06 (Linux Node 22 against the Windows fixtures, task 008):
+ *   expected THD above 100 % (saturated): a relative change of 1e-15 in the drive moved the points by up to 4e-2
+ *     (OPT-SE-EI) and 3.7e-1 (OPT-PP-EI); a 16 times finer step moves them by 1e-3 to 7e-2. Only held within rel 0.5.
+ *   1 % to 100 %: platform differences up to 3.6e-7 (OPT-PP-TOR point 7, 2.3 %), 8e-8 (rating-sine point 9, 22 %). rel 1e-5.
+ *   below 1 %: default tolerance (stable to about 1e-12).
+ */
+const GROUP_TOL: Record<string, Partial<Tolerance>> = {
+  "tx-design": {
+    at: (path, e) => (/tFull\[\d+\]$/.test(path) ? (Math.abs(e) > 100 ? { rel: 0.5 } : Math.abs(e) > 1 ? { rel: 1e-5 } : undefined) : undefined),
+  },
+};
+const add = (group: string, id: string, run: (E: Engines) => unknown, tol?: Partial<Tolerance>) =>
+  cases.push({ group, id, run, tol: GROUP_TOL[group] || tol ? { ...GROUP_TOL[group], ...tol } : undefined });
 const clone = <T>(o: T): T => JSON.parse(JSON.stringify(o));
 const logGrid = (lo: number, hi: number, n: number) => Array.from({ length: n }, (_, i) => lo * Math.pow(hi / lo, i / (n - 1)));
 const linGrid = (lo: number, hi: number, n: number) => Array.from({ length: n }, (_, i) => lo + ((hi - lo) * i) / (n - 1));
@@ -241,5 +257,16 @@ add("tube-driver", "preamp-into-ltp", (E) => {
   const pB = E.TUBE.driverBase(pre), p = { ...pB, ...E.TUBE.driverAt(pre, pB, d.vinNeed) };
   return { driver: d, preamp: p, preResp: E.TUBE.preResp(pre, p, FR) };
 });
+
+/**
+ * Per-case tolerances for platform noise in iterative solvers, about 10 times the largest difference measured between
+ * Linux (Node 22) and the Windows fixtures on 2026-12-06 (task 008). Anything looser than 1e-4 needs the owner's approval.
+ */
+const CASE_TOL: Record<string, Partial<Tolerance>> = {
+  "tube-model/convertModel/EL34/pow": { rel: 1e-6 }, // fit by iteration; measured max 8e-8 (M.K, M.V0, M.Vk, M.ex, M.lam, M.mu)
+  "tx-material/hysteresis/NO35": { rel: 1e-8 }, // loopEnergy[3]; measured 2.7e-9
+  "tube-model/convertModel/300B/cl": { rel: 1e-7 }, // fit by iteration; measured max 5e-9 (max)
+};
+for (const c of cases) { const t = CASE_TOL[`${c.group}/${c.id}`]; if (t) c.tol = { ...c.tol, ...t }; }
 
 export { cases };
