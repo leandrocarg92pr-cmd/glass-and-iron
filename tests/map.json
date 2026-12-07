@@ -380,13 +380,15 @@
   },
   "check34.py": {
    "parts": [
+    "engine.js",
     "ui.js",
     "libui.js",
     "fomui.js",
     "spiceui.js",
     "i18n.js",
     "optui.js",
-    "zobui.js"
+    "zobui.js",
+    "shell.html"
    ]
   },
   "check35.py": {
@@ -528,6 +530,39 @@
    ]
   },
   "check44.py": {
+   "parts": [
+    "tube.js",
+    "templates.js",
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "schem.js",
+    "drvui.js",
+    "zobui.js",
+    "abui.js"
+   ]
+  },
+  "check45.py": {
+   "parts": [
+    "tube.js",
+    "templates.js",
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "schem.js",
+    "drvui.js",
+    "zobui.js",
+    "abui.js"
+   ],
+   "node": [
+    "tube.js"
+   ]
+  },
+  "check46.py": {
    "parts": [
     "tube.js",
     "templates.js",
