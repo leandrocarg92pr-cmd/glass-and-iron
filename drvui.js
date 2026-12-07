@@ -100,8 +100,9 @@ function drvZout() { const r = drvRun(); return r ? Math.max(...r.ss.Zout) : nul
 
 // ---------- single-ended cathode drive (TUBE.kdrvQ small signal, TUBE.kdrvLarge quasi-static large signal) ----------
 function kdOn() { return tubeOn() && S.tube.conn === 'cd' && S.topo !== 'PP'; }
-// the output tube: a triode, or a pentode / beam tetrode with the screen feed of the Connection card (task 007)
-const kdOutOk = () => !!tubeRes;
+// the output tube: a triode, or a pentode / beam tetrode with the screen feed of the Connection card (task 007). While a design
+// loads, tubeRes can still be the previous design's: it must be of this design's tube, or a balance record would be keyed to it
+const kdOutOk = () => !!tubeRes && !!S.tube && JSON.stringify(tubeRes.P.model) === JSON.stringify(effModel(S.tube));
 // screen feed of a pentode output: '' for a triode or a triode strap, where the stage is the three-terminal one
 const kdScrMd = () => !tubeRes || TUBE.isTri(tubeRes.P.model) || g2Mode(S.tube) === 'tri' ? '' : g2Mode(S.tube);
 const KD_G2REF = [['gnd', 'ground'], ['cath', 'cathode']];

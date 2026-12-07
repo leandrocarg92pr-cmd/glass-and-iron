@@ -1,0 +1,547 @@
+== pent gnd
+ op  Output plate current, min / mean / max | 2.4 mA / 79.0 mA / 177.0 mA
+ op  Output plate-to-cathode, min / max | 22 / 599 V
+ op  Highest Vg,o (output grid to cathode) | -8.2 V
+ op  Output plate dissipation | 12.2 W
+ op  Screen current, min / mean / max | 0.0 / 5.0 / 18.4 mA
+ op  Screen to cathode, min / max | 331 / 365 V
+ op  Screen dissipation | 1.78 W
+ op  Class | A1
+ op  Output idle current | 70.0 mA
+ op  Output plate / cathode voltage | 350.0 V / 2.90 V
+ op  Output grid bias VG,o, to ground | -23.02 V
+ op  μo / rpo at Q | 991.39 / 108 kΩ
+ op  Screen current Ig2, idle | 2.46 mA
+ op  Screen supply / screen to cathode | 350 V / 347.1 V
+ op  Screen dissipation, idle | 0.85 W of 8 W
+ op  Driver current, min / mean / max | 1.8 mA / 42.6 mA / 98.3 mA
+ op  Driver plate-to-cathode, min / max | 303 / 406 V
+ op  Driver plate dissipation | 14.06 W
+ op  Driver idle current | 35.00 mA
+ op  Driver plate / cathode voltage | 393.0 V / 31.39 V
+ op  μd / rpd at Q | 9.08 / 1.51 kΩ
+ op  Load on the driver, Rip + ni²(Ris + Zin,k) | 743 Ω
+ op  Output power Po | 15.9 W
+ op  THD / H2 / H3 | 16.31 / 14.77 / 5.87 %
+ op  Output supply Eb: current / power | 79.0 mA / 27.7 W
+ op  Screen supply: current / power | 5.0 mA / 1.74 W
+ op  Drive supply Ebd: current / power | 42.6 mA / 17.0 W
+ op  Efficiency Po / (all supplies) | 34.2 %
+ op  Share of Po: driver / output tube | 4.4 / 95.6 %
+ op  Gain A, driver grid to output plate | 26.532 × (28.5 dB)
+ op  Output resistance Zo at the plate | 502 kΩ
+ op  Same output tube grid-driven, to its own A1 onset | 22.8 W at 25.9 V pk
+ op  Same output tube grid-driven, at the tube stage’s maximum drive | 17.7 W
+ op  Driver idle current Idq | 35.00 mA
+ op  Driver current for the output swing, Iok / (ni Idq) | 1.035 ×
+ op  Δ at idle / at maximum drive | -2.46 mA / 1.15 mA
+ op  Largest |Δ| / rms over the sweep | 2.46 mA / 2.02 mA
+ op  Cancel point θ | 0.90 (12.73 V pk)
+ ana Driver idle current | 35.00 mA
+ ana Driver plate dissipation, idle | 12.66 W of 25 W
+ ana Output idle current | 70.00 mA
+ ana Output plate / cathode voltage | 350.0 V / 2.90 V
+ ana Output grid bias VG,o, to ground | -23.02 V
+ ana Output plate dissipation, idle | 24.3 W of 25 W
+ ana Screen current Ig2, idle | 2.46 mA
+ ana Screen supply / screen to cathode | 350 V / 347.1 V
+ ana Screen dissipation, idle | 0.85 W of 8 W
+ ana Input resistance at the output cathode Zin,k | 95.7 Ω
+ ana Driver Thevenin at the output cathode, vth / vi | 4.542 ×
+ ana Idq from the output stage, least DC residual (minimax) | Set Idq
+ ana Gain A, driver grid to output plate | 26.532 × (28.5 dB)
+ ana Output resistance Zo at the plate | 502 kΩ
+ ana Same output tube, its own rpo | 108 kΩ
+ ana Output power Po | 15.9 W
+ ana Fundamental at the output plate | 329.0 V pk
+ ana Driver current, min / mean / max | 1.8 / 42.6 / 98.3 mA
+ ana Output plate current, min / mean / max | 2.4 / 79.0 / 177.0 mA
+ ana Screen current, min / mean / max | 0.0 / 5.0 / 18.4 mA
+ ana Screen to cathode, min / max | 331 / 365 V
+ ana Screen dissipation | 1.78 W
+ ana Highest Vg,o (output grid to cathode) | -8.2 V
+ ana Share of Po: driver / output tube | 4.4 / 95.6 %
+ ana Plate dissipation: driver / output tube | 14.06 / 12.2 W
+ ana Output plate-to-cathode, min / max | 22 / 599 V
+ ana Power at the maximum drive | 15.9 W
+ ana Primary current, AC rms / DC | 67.4 / 79.0 mA
+ ana Same tube grid-driven: power / primary AC | 17.7 W / 73.6 mA
+ ana Input sensitivity for full power | 10.037 V rms
+ ana Gain missing | 20.0 dB
+ dg  dg-info|i Output peak plate voltage with cathode drive 599 V no peak rating on file
+ dg  dg-info|i Output peak cathode current with cathode drive 195 mA no rating on file
+ dg  dg-info|i Output screen current 2.46 mA idle, 4.96 mA mean, 18.4 mA peak idle, then mean and peak at maximum drive
+ dg  dg-info|i Screen-to-cathode swing 331 to 365 V screen referred to ground: the cathode swing reaches the screen-to-cathode voltage
+ dg  dg-info|i Output heater–cathode voltage 19 V no heater–cathode rating on file
+ dg  dg-info|i Output grid supply VG,o -23.02 V the fixed bias that gives Io
+ dg  dg-info|i Drive limit 14.20 V pk, Po 15.9 W limited by driver cutoff (5 % of Idq)
+ dg  dg-red|✕ Output plate dissipation with cathode drive Lower idle current or B+. 24.3 W of 25 W Blue ≤ 60 % · Green ≤ 70 % · Yellow ≤ 85 % · Red ≤ 100 % · Black > 100 %; the larger of idle and maximum drive, % of the rating
+ dg  dg-blue|✓ Output plate voltage with cathode drive 347 V of 800 V Blue ≤ 80 % · Green ≤ 92 % · Yellow ≤ 100 % · Black > 100 %; idle plate-to-cathode voltage against the datasheet maximum
+ dg  dg-blue|✓ Output cathode current with cathode drive 84 mA of 150 mA Blue ≤ 80 % · Green ≤ 92 % · Yellow ≤ 100 % · Black > 100 %; the larger of the idle and full-drive average cathode current
+ dg  dg-blue|✓ Output screen dissipation with cathode drive 1.78 W of 8 W Blue ≤ 60 % · Green ≤ 70 % · Yellow ≤ 85 % · Red ≤ 100 % · Black > 100 %; the larger of idle and maximum drive, % of the rating
+ dg  dg-blue|✓ Output screen voltage against the rating 347 V of 500 V Blue ≤ 80 % · Green ≤ 92 % · Yellow ≤ 100 % · Black > 100 %; idle screen-to-cathode voltage against the datasheet maximum
+ dg  dg-blue|✓ Output peak screen voltage against the rating 365 V of 500 V Blue ≤ 80 % · Green ≤ 92 % · Yellow ≤ 100 % · Black > 100 %; highest screen-to-cathode voltage at maximum drive against the datasheet maximum
+ dg  dg-blue|✓ Grid leak against the datasheet maximum 47 kΩ of 500 kΩ Blue ≤ 0.7 × max · Green ≤ 1 × max · Yellow ≤ 1.2 × max · Red > 1.2 × max; above the maximum, grid current can run the tube away
+ dg  dg-info|i Interstage DC (net) -2.46 mA at idle, 1.15 mA at maximum drive, max |Δ| 2.46 mA Δ per secondary turn; not graded: the limits come with the interstage transformer card
+ dg  dg-info|i Idle tolerance ±14.2 mA covers Δ at idle (-2.46 mA) ±10 % of ni Idq and of Iok, worst case
+ dg  dg-info|i Interstage peak voltage 45 V pk primary, 23 V pk drive winding at maximum drive; for the winding insulation
+ dg  dg-yellow|! Interstage balance out of date Press Rebalance on the DC balance card. max |Δ| now 2.46 mA (was 0.10 mA at the last balance) Idq was set by the DC balance card for other inputs
+ dg  dg-green|✓ Interstage copper loss 0.48 W signal, 0.64 W DC, in Rip and Ris Blue ≤ 3 % · Green ≤ 6 % · Yellow ≤ 12 % · Red > 12 %; signal power lost in the interstage copper at maximum drive, % of Po
+ dg  dg-info|i Output power and THD at maximum drive 15.9 W, THD 16.31 % at 14.20 V pk on the drive grid
+ dg  dg-info|i Gain and output resistance A 26.53 ×, Zo 502 kΩ drive grid to output plate, small signal
+ dg  dg-info|i Supplies and efficiency at maximum drive Eb 27.7 W, screen 1.74 W, Ebd 17.0 W, 34.2 % Po / (all supplies)
+ dg  dg-info|i Against grid drive 22.8 W grid-driven (× 0.70) same output tube, load and bias, to its own A1 onset
+ dg  dg-info|i Input sensitivity 10.04 V rms at the drive grid for full power no voltage driver: switch one on in the Voltage driver tab to grade it against the target
+== pent cath
+ op  Output plate current, min / mean / max | 0.7 mA / 80.2 mA / 182.5 mA
+ op  Output plate-to-cathode, min / max | 15 / 602 V
+ op  Highest Vg,o (output grid to cathode) | 0.0 V
+ op  Output plate dissipation | 10.9 W
+ op  Screen current, min / mean / max | 0.0 / 6.2 / 25.1 mA
+ op  Screen to cathode, min / max | 347 / 347 V
+ op  Screen dissipation | 2.15 W
+ op  Class | A1
+ op  Output idle current | 70.0 mA
+ op  Output plate / cathode voltage | 350.0 V / 2.90 V
+ op  Output grid bias VG,o, to ground | -23.02 V
+ op  μo / rpo at Q | 991.39 / 108 kΩ
+ op  Screen current Ig2, idle | 2.46 mA
+ op  Screen supply / screen to cathode | 350 V / 347.1 V
+ op  Screen dissipation, idle | 0.85 W of 8 W
+ op  Driver current, min / mean / max | 2.6 mA / 42.4 mA / 93.5 mA
+ op  Driver plate-to-cathode, min / max | 288 / 420 V
+ op  Driver plate dissipation | 13.75 W
+ op  Driver idle current | 35.00 mA
+ op  Driver plate / cathode voltage | 393.0 V / 31.39 V
+ op  μd / rpd at Q | 9.08 / 1.51 kΩ
+ op  Load on the driver, Rip + ni²(Ris + Zin,k) | 810 Ω
+ op  Output power Po | 18 W
+ op  THD / H2 / H3 | 17.80 / 15.29 / 7.92 %
+ op  Output supply Eb: current / power | 80.2 mA / 28.1 W
+ op  Screen supply: current / power | 6.2 mA / 2.17 W
+ op  Drive supply Ebd: current / power | 42.4 mA / 17.0 W
+ op  Efficiency Po / (all supplies) | 38.0 %
+ op  Share of Po: driver / output tube | 5.8 / 94.2 %
+ op  Gain A, driver grid to output plate | 27.445 × (28.8 dB)
+ op  Output resistance Zo at the plate | 571 kΩ
+ op  Same output tube grid-driven, to its own A1 onset | 22.8 W at 25.9 V pk
+ op  Same output tube grid-driven, at the tube stage’s maximum drive | 17.7 W
+ op  Driver idle current Idq | 35.00 mA
+ op  Driver current for the output swing, Iok / (ni Idq) | 1.035 ×
+ op  Δ at idle / at maximum drive | -2.46 mA / -1.59 mA
+ op  Largest |Δ| / rms over the sweep | 3.09 mA / 2.52 mA
+ op  Cancel point θ | the curve does not cross zero
+ ana Driver idle current | 35.00 mA
+ ana Driver plate dissipation, idle | 12.66 W of 25 W
+ ana Output idle current | 70.00 mA
+ ana Output plate / cathode voltage | 350.0 V / 2.90 V
+ ana Output grid bias VG,o, to ground | -23.02 V
+ ana Output plate dissipation, idle | 24.3 W of 25 W
+ ana Screen current Ig2, idle | 2.46 mA
+ ana Screen supply / screen to cathode | 350 V / 347.1 V
+ ana Screen dissipation, idle | 0.85 W of 8 W
+ ana Input resistance at the output cathode Zin,k | 113 Ω
+ ana Driver Thevenin at the output cathode, vth / vi | 4.542 ×
+ ana Idq from the output stage, least DC residual (minimax) | Set Idq
+ ana Gain A, driver grid to output plate | 27.445 × (28.8 dB)
+ ana Output resistance Zo at the plate | 571 kΩ
+ ana Same output tube, its own rpo | 108 kΩ
+ ana Output power Po | 18 W
+ ana Fundamental at the output plate | 349.1 V pk
+ ana Driver current, min / mean / max | 2.6 / 42.4 / 93.5 mA
+ ana Output plate current, min / mean / max | 0.7 / 80.2 / 182.5 mA
+ ana Screen current, min / mean / max | 0.0 / 6.2 / 25.1 mA
+ ana Screen to cathode, min / max | 347 / 347 V
+ ana Screen dissipation | 2.15 W
+ ana Highest Vg,o (output grid to cathode) | 0.0 V
+ ana Share of Po: driver / output tube | 5.8 / 94.2 %
+ ana Plate dissipation: driver / output tube | 13.75 / 10.9 W
+ ana Output plate-to-cathode, min / max | 15 / 602 V
+ ana Power at the maximum drive | 18 W
+ ana Primary current, AC rms / DC | 71.6 / 80.2 mA
+ ana Same tube grid-driven: power / primary AC | 17.7 W / 73.6 mA
+ ana Input sensitivity for full power | 10.785 V rms
+ ana Gain missing | 20.7 dB
+ dg  dg-info|i Output peak plate voltage with cathode drive 602 V no peak rating on file
+ dg  dg-info|i Output peak cathode current with cathode drive 208 mA no rating on file
+ dg  dg-info|i Output screen current 2.46 mA idle, 6.19 mA mean, 25.1 mA peak idle, then mean and peak at maximum drive
+ dg  dg-info|i Screen-to-cathode swing 347 to 347 V screen decoupled to the cathode: the screen follows it
+ dg  dg-info|i Output heater–cathode voltage 27 V no heater–cathode rating on file
+ dg  dg-info|i Output grid supply VG,o -23.02 V the fixed bias that gives Io
+ dg  dg-info|i Drive limit 15.25 V pk, Po 18 W limited by output grid at 0 V (A1 limit)
+ dg  dg-red|✕ Output plate dissipation with cathode drive Lower idle current or B+. 24.3 W of 25 W Blue ≤ 60 % · Green ≤ 70 % · Yellow ≤ 85 % · Red ≤ 100 % · Black > 100 %; the larger of idle and maximum drive, % of the rating
+ dg  dg-blue|✓ Output plate voltage with cathode drive 347 V of 800 V Blue ≤ 80 % · Green ≤ 92 % · Yellow ≤ 100 % · Black > 100 %; idle plate-to-cathode voltage against the datasheet maximum
+ dg  dg-blue|✓ Output cathode current with cathode drive 86 mA of 150 mA Blue ≤ 80 % · Green ≤ 92 % · Yellow ≤ 100 % · Black > 100 %; the larger of the idle and full-drive average cathode current
+ dg  dg-blue|✓ Output screen dissipation with cathode drive 2.15 W of 8 W Blue ≤ 60 % · Green ≤ 70 % · Yellow ≤ 85 % · Red ≤ 100 % · Black > 100 %; the larger of idle and maximum drive, % of the rating
+ dg  dg-blue|✓ Output screen voltage against the rating 347 V of 500 V Blue ≤ 80 % · Green ≤ 92 % · Yellow ≤ 100 % · Black > 100 %; idle screen-to-cathode voltage against the datasheet maximum
+ dg  dg-blue|✓ Output peak screen voltage against the rating 347 V of 500 V Blue ≤ 80 % · Green ≤ 92 % · Yellow ≤ 100 % · Black > 100 %; highest screen-to-cathode voltage at maximum drive against the datasheet maximum
+ dg  dg-blue|✓ Grid leak against the datasheet maximum 47 kΩ of 500 kΩ Blue ≤ 0.7 × max · Green ≤ 1 × max · Yellow ≤ 1.2 × max · Red > 1.2 × max; above the maximum, grid current can run the tube away
+ dg  dg-info|i Interstage DC (net) -2.46 mA at idle, -1.59 mA at maximum drive, max |Δ| 3.09 mA Δ per secondary turn; not graded: the limits come with the interstage transformer card
+ dg  dg-info|i Idle tolerance ±14.2 mA covers Δ at idle (-2.46 mA) ±10 % of ni Idq and of Iok, worst case
+ dg  dg-info|i Interstage peak voltage 61 V pk primary, 31 V pk drive winding at maximum drive; for the winding insulation
+ dg  dg-yellow|! Interstage balance out of date Press Rebalance on the DC balance card. max |Δ| now 3.09 mA (was 0.10 mA at the last balance) Idq was set by the DC balance card for other inputs
+ dg  dg-blue|✓ Interstage copper loss 0.46 W signal, 0.66 W DC, in Rip and Ris Blue ≤ 3 % · Green ≤ 6 % · Yellow ≤ 12 % · Red > 12 %; signal power lost in the interstage copper at maximum drive, % of Po
+ dg  dg-info|i Output power and THD at maximum drive 18 W, THD 17.80 % at 15.25 V pk on the drive grid
+ dg  dg-info|i Gain and output resistance A 27.44 ×, Zo 571 kΩ drive grid to output plate, small signal
+ dg  dg-info|i Supplies and efficiency at maximum drive Eb 28.1 W, screen 2.17 W, Ebd 17.0 W, 38.0 % Po / (all supplies)
+ dg  dg-info|i Against grid drive 22.8 W grid-driven (× 0.79) same output tube, load and bias, to its own A1 onset
+ dg  dg-info|i Input sensitivity 10.79 V rms at the drive grid for full power no voltage driver: switch one on in the Voltage driver tab to grade it against the target
+== ul gnd
+ op  Output plate current, min / mean / max | 9.9 mA / 83.0 mA / 175.6 mA
+ op  Output plate-to-cathode, min / max | 34 / 586 V
+ op  Highest Vg,o (output grid to cathode) | 0.0 V
+ op  Output plate dissipation | 16.1 W
+ op  Screen current, min / mean / max | 0.0 / 4.3 / 14.2 mA
+ op  Screen to cathode, min / max | 227 / 437 V
+ op  Screen dissipation | 1.12 W
+ op  Class | A1
+ op  Output idle current | 70.0 mA
+ op  Output plate / cathode voltage | 350.0 V / 2.90 V
+ op  Output grid bias VG,o, to ground | -23.02 V
+ op  μo / rpo at Q | 991.39 / 108 kΩ
+ op  Screen current Ig2, idle | 2.46 mA
+ op  Screen supply / screen to cathode | 350 V / 347.1 V
+ op  Screen dissipation, idle | 0.85 W of 8 W
+ op  Driver current, min / mean / max | 2.8 mA / 41.5 mA / 92.7 mA
+ op  Driver plate-to-cathode, min / max | 288 / 419 V
+ op  Driver plate dissipation | 13.41 W
+ op  Driver idle current | 35.00 mA
+ op  Driver plate / cathode voltage | 393.0 V / 31.39 V
+ op  μd / rpd at Q | 9.08 / 1.51 kΩ
+ op  Load on the driver, Rip + ni²(Ris + Zin,k) | 1.28 kΩ
+ op  Output power Po | 14.1 W
+ op  THD / H2 / H3 | 14.37 / 14.07 / 2.50 %
+ op  Output supply Eb: current / power | 83.0 mA / 29.0 W
+ op  Screen supply: current / power | 4.3 mA / 1.50 W
+ op  Drive supply Ebd: current / power | 41.5 mA / 16.6 W
+ op  Efficiency Po / (all supplies) | 30.0 %
+ op  Share of Po: driver / output tube | 7.6 / 92.4 %
+ op  Gain A, driver grid to output plate | 21.857 × (26.8 dB)
+ op  Output resistance Zo at the plate | 13.7 kΩ
+ op  Same output tube grid-driven, to its own A1 onset | 14 W at 25.9 V pk
+ op  Same output tube grid-driven, at the tube stage’s maximum drive | 12.3 W
+ op  Driver idle current Idq | 35.00 mA
+ op  Driver current for the output swing, Iok / (ni Idq) | 1.035 ×
+ op  Δ at idle / at maximum drive | -2.46 mA / -4.33 mA
+ op  Largest |Δ| / rms over the sweep | 5.19 mA / 3.90 mA
+ op  Cancel point θ | the curve does not cross zero
+ ana Driver idle current | 35.00 mA
+ ana Driver plate dissipation, idle | 12.66 W of 25 W
+ ana Output idle current | 70.00 mA
+ ana Output plate / cathode voltage | 350.0 V / 2.90 V
+ ana Output grid bias VG,o, to ground | -23.02 V
+ ana Output plate dissipation, idle | 24.3 W of 25 W
+ ana Screen current Ig2, idle | 2.46 mA
+ ana Screen supply / screen to cathode | 350 V / 347.1 V
+ ana Screen dissipation, idle | 0.85 W of 8 W
+ ana Input resistance at the output cathode Zin,k | 231 Ω
+ ana Driver Thevenin at the output cathode, vth / vi | 4.542 ×
+ ana Idq from the output stage, least DC residual (minimax) | Set Idq
+ ana Gain A, driver grid to output plate | 21.857 × (26.8 dB)
+ ana Output resistance Zo at the plate | 13.7 kΩ
+ ana Same output tube, its own rpo | 108 kΩ
+ ana Output power Po | 14.1 W
+ ana Fundamental at the output plate | 311.4 V pk
+ ana Driver current, min / mean / max | 2.8 / 41.5 / 92.7 mA
+ ana Output plate current, min / mean / max | 9.9 / 83.0 / 175.6 mA
+ ana Screen current, min / mean / max | 0.0 / 4.3 / 14.2 mA
+ ana Screen to cathode, min / max | 227 / 437 V
+ ana Screen dissipation | 1.12 W
+ ana Highest Vg,o (output grid to cathode) | 0.0 V
+ ana Share of Po: driver / output tube | 7.6 / 92.4 %
+ ana Plate dissipation: driver / output tube | 13.41 / 16.1 W
+ ana Output plate-to-cathode, min / max | 34 / 586 V
+ ana Power at the maximum drive | 14.1 W
+ ana Primary current, AC rms / DC | 61.6 / 83.0 mA
+ ana Same tube grid-driven: power / primary AC | 12.3 W / 57.6 mA
+ ana Input sensitivity for full power | 10.672 V rms
+ ana Gain missing | 20.6 dB
+ dg  dg-info|i Output peak plate voltage with cathode drive 586 V no peak rating on file
+ dg  dg-info|i Output peak cathode current with cathode drive 190 mA no rating on file
+ dg  dg-info|i Output screen current 2.46 mA idle, 4.30 mA mean, 14.2 mA peak idle, then mean and peak at maximum drive
+ dg  dg-info|i Screen-to-cathode swing 227 to 437 V screen referred to ground: the cathode swing reaches the screen-to-cathode voltage
+ dg  dg-info|i Output heater–cathode voltage 26 V no heater–cathode rating on file
+ dg  dg-info|i Output grid supply VG,o -23.02 V the fixed bias that gives Io
+ dg  dg-info|i Drive limit 15.09 V pk, Po 14.1 W limited by output grid at 0 V (A1 limit)
+ dg  dg-red|✕ Output plate dissipation with cathode drive Lower idle current or B+. 24.3 W of 25 W Blue ≤ 60 % · Green ≤ 70 % · Yellow ≤ 85 % · Red ≤ 100 % · Black > 100 %; the larger of idle and maximum drive, % of the rating
+ dg  dg-green|✓ Output peak screen voltage against the rating 437 V of 500 V Blue ≤ 80 % · Green ≤ 92 % · Yellow ≤ 100 % · Black > 100 %; highest screen-to-cathode voltage at maximum drive against the datasheet maximum
+ dg  dg-blue|✓ Output plate voltage with cathode drive 347 V of 800 V Blue ≤ 80 % · Green ≤ 92 % · Yellow ≤ 100 % · Black > 100 %; idle plate-to-cathode voltage against the datasheet maximum
+ dg  dg-blue|✓ Output cathode current with cathode drive 87 mA of 150 mA Blue ≤ 80 % · Green ≤ 92 % · Yellow ≤ 100 % · Black > 100 %; the larger of the idle and full-drive average cathode current
+ dg  dg-blue|✓ Output screen dissipation with cathode drive 1.12 W of 8 W Blue ≤ 60 % · Green ≤ 70 % · Yellow ≤ 85 % · Red ≤ 100 % · Black > 100 %; the larger of idle and maximum drive, % of the rating
+ dg  dg-blue|✓ Output screen voltage against the rating 347 V of 500 V Blue ≤ 80 % · Green ≤ 92 % · Yellow ≤ 100 % · Black > 100 %; idle screen-to-cathode voltage against the datasheet maximum
+ dg  dg-blue|✓ Grid leak against the datasheet maximum 47 kΩ of 500 kΩ Blue ≤ 0.7 × max · Green ≤ 1 × max · Yellow ≤ 1.2 × max · Red > 1.2 × max; above the maximum, grid current can run the tube away
+ dg  dg-info|i Interstage DC (net) -2.46 mA at idle, -4.33 mA at maximum drive, max |Δ| 5.19 mA Δ per secondary turn; not graded: the limits come with the interstage transformer card
+ dg  dg-info|i Idle tolerance ±14.2 mA covers Δ at idle (-2.46 mA) ±10 % of ni Idq and of Iok, worst case
+ dg  dg-info|i Interstage peak voltage 61 V pk primary, 31 V pk drive winding at maximum drive; for the winding insulation
+ dg  dg-yellow|! Interstage balance out of date Press Rebalance on the DC balance card. max |Δ| now 5.19 mA (was 0.10 mA at the last balance) Idq was set by the DC balance card for other inputs
+ dg  dg-blue|✓ Interstage copper loss 0.39 W signal, 0.65 W DC, in Rip and Ris Blue ≤ 3 % · Green ≤ 6 % · Yellow ≤ 12 % · Red > 12 %; signal power lost in the interstage copper at maximum drive, % of Po
+ dg  dg-info|i Output power and THD at maximum drive 14.1 W, THD 14.37 % at 15.09 V pk on the drive grid
+ dg  dg-info|i Gain and output resistance A 21.86 ×, Zo 13.7 kΩ drive grid to output plate, small signal
+ dg  dg-info|i Supplies and efficiency at maximum drive Eb 29.0 W, screen 1.50 W, Ebd 16.6 W, 30.0 % Po / (all supplies)
+ dg  dg-info|i Against grid drive 14 W grid-driven (× 1.01) same output tube, load and bias, to its own A1 onset
+ dg  dg-info|i Input sensitivity 10.67 V rms at the drive grid for full power no voltage driver: switch one on in the Voltage driver tab to grade it against the target
+== wind gnd
+ op  Output plate current, min / mean / max | 14.0 mA / 80.9 mA / 165.9 mA
+ op  Output plate-to-cathode, min / max | 60 / 568 V
+ op  Highest Vg,o (output grid to cathode) | 0.0 V
+ op  Output plate dissipation | 17.8 W
+ op  Screen current, min / mean / max | 0.0 / 3.8 / 10.8 mA
+ op  Screen to cathode, min / max | 185 / 381 V
+ op  Screen dissipation | 0.87 W
+ op  Class | A1
+ op  Output idle current | 70.0 mA
+ op  Output plate / cathode voltage | 350.0 V / 2.91 V
+ op  Output grid bias VG,o, to ground | -17.84 V
+ op  μo / rpo at Q | 1064.58 / 108 kΩ
+ op  Screen current Ig2, idle | 2.83 mA
+ op  Screen supply / screen to cathode | 300 V / 297.1 V
+ op  Screen dissipation, idle | 0.84 W of 8 W
+ op  Driver current, min / mean / max | 4.7 mA / 40.0 mA / 86.0 mA
+ op  Driver plate-to-cathode, min / max | 301 / 411 V
+ op  Driver plate dissipation | 13.28 W
+ op  Driver idle current | 35.00 mA
+ op  Driver plate / cathode voltage | 393.0 V / 31.39 V
+ op  μd / rpd at Q | 9.08 / 1.51 kΩ
+ op  Load on the driver, Rip + ni²(Ris + Zin,k) | 1.25 kΩ
+ op  Output power Po | 11.3 W
+ op  THD / H2 / H3 | 13.07 / 12.99 / 1.30 %
+ op  Output supply Eb: current / power | 80.9 mA / 28.3 W
+ op  Screen supply: current / power | 3.8 mA / 1.15 W
+ op  Drive supply Ebd: current / power | 40.0 mA / 16.0 W
+ op  Efficiency Po / (all supplies) | 24.8 %
+ op  Share of Po: driver / output tube | 7.0 / 93.0 %
+ op  Gain A, driver grid to output plate | 22.164 × (26.9 dB)
+ op  Output resistance Zo at the plate | 13.8 kΩ
+ op  Same output tube grid-driven, to its own A1 onset | 10.6 W at 20.8 V pk
+ op  Same output tube grid-driven, at the tube stage’s maximum drive | 9.79 W
+ op  Driver idle current Idq | 35.00 mA
+ op  Driver current for the output swing, Iok / (ni Idq) | 1.040 ×
+ op  Δ at idle / at maximum drive | -2.83 mA / -4.68 mA
+ op  Largest |Δ| / rms over the sweep | 4.78 mA / 3.80 mA
+ op  Cancel point θ | the curve does not cross zero
+ ana Driver idle current | 35.00 mA
+ ana Driver plate dissipation, idle | 12.66 W of 25 W
+ ana Output idle current | 70.00 mA
+ ana Output plate / cathode voltage | 350.0 V / 2.91 V
+ ana Output grid bias VG,o, to ground | -17.84 V
+ ana Output plate dissipation, idle | 24.3 W of 25 W
+ ana Screen current Ig2, idle | 2.83 mA
+ ana Screen supply / screen to cathode | 300 V / 297.1 V
+ ana Screen dissipation, idle | 0.84 W of 8 W
+ ana Input resistance at the output cathode Zin,k | 223 Ω
+ ana Driver Thevenin at the output cathode, vth / vi | 4.542 ×
+ ana Idq from the output stage, least DC residual (minimax) | Set Idq
+ ana Gain A, driver grid to output plate | 22.164 × (26.9 dB)
+ ana Output resistance Zo at the plate | 13.8 kΩ
+ ana Same output tube, its own rpo | 108 kΩ
+ ana Output power Po | 11.3 W
+ ana Fundamental at the output plate | 278.7 V pk
+ ana Driver current, min / mean / max | 4.7 / 40.0 / 86.0 mA
+ ana Output plate current, min / mean / max | 14.0 / 80.9 / 165.9 mA
+ ana Screen current, min / mean / max | 0.0 / 3.8 / 10.8 mA
+ ana Screen to cathode, min / max | 185 / 381 V
+ ana Screen dissipation | 0.87 W
+ ana Highest Vg,o (output grid to cathode) | 0.0 V
+ ana Share of Po: driver / output tube | 7.0 / 93.0 %
+ ana Plate dissipation: driver / output tube | 13.28 / 17.8 W
+ ana Output plate-to-cathode, min / max | 60 / 568 V
+ ana Power at the maximum drive | 11.3 W
+ ana Primary current, AC rms / DC | 55.1 / 80.9 mA
+ ana Same tube grid-driven: power / primary AC | 9.79 W / 51.5 mA
+ ana Input sensitivity for full power | 9.230 V rms
+ ana Gain missing | 19.3 dB
+ dg  dg-info|i Output peak plate voltage with cathode drive 568 V no peak rating on file
+ dg  dg-info|i Output peak cathode current with cathode drive 177 mA no rating on file
+ dg  dg-info|i Output screen current 2.83 mA idle, 3.85 mA mean, 10.8 mA peak idle, then mean and peak at maximum drive
+ dg  dg-info|i Screen-to-cathode swing 185 to 381 V screen referred to ground: the cathode swing reaches the screen-to-cathode voltage
+ dg  dg-info|i Output heater–cathode voltage 22 V no heater–cathode rating on file
+ dg  dg-info|i Output grid supply VG,o -17.84 V the fixed bias that gives Io
+ dg  dg-info|i Drive limit 13.05 V pk, Po 11.3 W limited by output grid at 0 V (A1 limit)
+ dg  dg-red|✕ Output plate dissipation with cathode drive Lower idle current or B+. 24.3 W of 25 W Blue ≤ 60 % · Green ≤ 70 % · Yellow ≤ 85 % · Red ≤ 100 % · Black > 100 %; the larger of idle and maximum drive, % of the rating
+ dg  dg-blue|✓ Output plate voltage with cathode drive 347 V of 800 V Blue ≤ 80 % · Green ≤ 92 % · Yellow ≤ 100 % · Black > 100 %; idle plate-to-cathode voltage against the datasheet maximum
+ dg  dg-blue|✓ Output cathode current with cathode drive 85 mA of 150 mA Blue ≤ 80 % · Green ≤ 92 % · Yellow ≤ 100 % · Black > 100 %; the larger of the idle and full-drive average cathode current
+ dg  dg-blue|✓ Output screen dissipation with cathode drive 0.87 W of 8 W Blue ≤ 60 % · Green ≤ 70 % · Yellow ≤ 85 % · Red ≤ 100 % · Black > 100 %; the larger of idle and maximum drive, % of the rating
+ dg  dg-blue|✓ Output screen voltage against the rating 297 V of 500 V Blue ≤ 80 % · Green ≤ 92 % · Yellow ≤ 100 % · Black > 100 %; idle screen-to-cathode voltage against the datasheet maximum
+ dg  dg-blue|✓ Output peak screen voltage against the rating 381 V of 500 V Blue ≤ 80 % · Green ≤ 92 % · Yellow ≤ 100 % · Black > 100 %; highest screen-to-cathode voltage at maximum drive against the datasheet maximum
+ dg  dg-blue|✓ Grid leak against the datasheet maximum 47 kΩ of 500 kΩ Blue ≤ 0.7 × max · Green ≤ 1 × max · Yellow ≤ 1.2 × max · Red > 1.2 × max; above the maximum, grid current can run the tube away
+ dg  dg-info|i Interstage DC (net) -2.83 mA at idle, -4.68 mA at maximum drive, max |Δ| 4.78 mA Δ per secondary turn; not graded: the limits come with the interstage transformer card
+ dg  dg-info|i Idle tolerance ±14.3 mA covers Δ at idle (-2.83 mA) ±10 % of ni Idq and of Iok, worst case
+ dg  dg-info|i Interstage peak voltage 50 V pk primary, 25 V pk drive winding at maximum drive; for the winding insulation
+ dg  dg-yellow|! Interstage balance out of date Press Rebalance on the DC balance card. max |Δ| now 4.78 mA (was 0.10 mA at the last balance) Idq was set by the DC balance card for other inputs
+ dg  dg-blue|✓ Interstage copper loss 0.31 W signal, 0.61 W DC, in Rip and Ris Blue ≤ 3 % · Green ≤ 6 % · Yellow ≤ 12 % · Red > 12 %; signal power lost in the interstage copper at maximum drive, % of Po
+ dg  dg-info|i Output power and THD at maximum drive 11.3 W, THD 13.07 % at 13.05 V pk on the drive grid
+ dg  dg-info|i Gain and output resistance A 22.16 ×, Zo 13.8 kΩ drive grid to output plate, small signal
+ dg  dg-info|i Supplies and efficiency at maximum drive Eb 28.3 W, screen 1.15 W, Ebd 16.0 W, 24.8 % Po / (all supplies)
+ dg  dg-info|i Against grid drive 10.6 W grid-driven (× 1.07) same output tube, load and bias, to its own A1 onset
+ dg  dg-info|i Input sensitivity 9.23 V rms at the drive grid for full power no voltage driver: switch one on in the Voltage driver tab to grade it against the target
+== wind cath
+ op  Output plate current, min / mean / max | 17.2 mA / 80.7 mA / 160.8 mA
+ op  Output plate-to-cathode, min / max | 78 / 555 V
+ op  Highest Vg,o (output grid to cathode) | 0.0 V
+ op  Output plate dissipation | 19.1 W
+ op  Screen current, min / mean / max | 0.0 / 3.7 / 9.8 mA
+ op  Screen to cathode, min / max | 172 / 395 V
+ op  Screen dissipation | 0.81 W
+ op  Class | A1
+ op  Output idle current | 70.0 mA
+ op  Output plate / cathode voltage | 350.0 V / 2.91 V
+ op  Output grid bias VG,o, to ground | -17.84 V
+ op  μo / rpo at Q | 1064.58 / 108 kΩ
+ op  Screen current Ig2, idle | 2.83 mA
+ op  Screen supply / screen to cathode | 300 V / 297.1 V
+ op  Screen dissipation, idle | 0.84 W of 8 W
+ op  Driver current, min / mean / max | 7.1 mA / 38.9 mA / 78.9 mA
+ op  Driver plate-to-cathode, min / max | 304 / 411 V
+ op  Driver plate dissipation | 13.04 W
+ op  Driver idle current | 35.00 mA
+ op  Driver plate / cathode voltage | 393.0 V / 31.39 V
+ op  μd / rpd at Q | 9.08 / 1.51 kΩ
+ op  Load on the driver, Rip + ni²(Ris + Zin,k) | 1.41 kΩ
+ op  Output power Po | 9.93 W
+ op  THD / H2 / H3 | 12.16 / 12.11 / 1.03 %
+ op  Output supply Eb: current / power | 80.7 mA / 28.2 W
+ op  Screen supply: current / power | 3.7 mA / 1.11 W
+ op  Drive supply Ebd: current / power | 38.9 mA / 15.6 W
+ op  Efficiency Po / (all supplies) | 22.1 %
+ op  Share of Po: driver / output tube | 7.6 / 92.4 %
+ op  Gain A, driver grid to output plate | 22.470 × (27.0 dB)
+ op  Output resistance Zo at the plate | 12.6 kΩ
+ op  Same output tube grid-driven, to its own A1 onset | 10.6 W at 20.8 V pk
+ op  Same output tube grid-driven, at the tube stage’s maximum drive | 9.79 W
+ op  Driver idle current Idq | 35.00 mA
+ op  Driver current for the output swing, Iok / (ni Idq) | 1.040 ×
+ op  Δ at idle / at maximum drive | -2.83 mA / -6.61 mA
+ op  Largest |Δ| / rms over the sweep | 6.61 mA / 4.51 mA
+ op  Cancel point θ | the curve does not cross zero
+ ana Driver idle current | 35.00 mA
+ ana Driver plate dissipation, idle | 12.66 W of 25 W
+ ana Output idle current | 70.00 mA
+ ana Output plate / cathode voltage | 350.0 V / 2.91 V
+ ana Output grid bias VG,o, to ground | -17.84 V
+ ana Output plate dissipation, idle | 24.3 W of 25 W
+ ana Screen current Ig2, idle | 2.83 mA
+ ana Screen supply / screen to cathode | 300 V / 297.1 V
+ ana Screen dissipation, idle | 0.84 W of 8 W
+ ana Input resistance at the output cathode Zin,k | 264 Ω
+ ana Driver Thevenin at the output cathode, vth / vi | 4.542 ×
+ ana Idq from the output stage, least DC residual (minimax) | Set Idq
+ ana Gain A, driver grid to output plate | 22.470 × (27.0 dB)
+ ana Output resistance Zo at the plate | 12.6 kΩ
+ ana Same output tube, its own rpo | 108 kΩ
+ ana Output power Po | 9.93 W
+ ana Fundamental at the output plate | 261.7 V pk
+ ana Driver current, min / mean / max | 7.1 / 38.9 / 78.9 mA
+ ana Output plate current, min / mean / max | 17.2 / 80.7 / 160.8 mA
+ ana Screen current, min / mean / max | 0.0 / 3.7 / 9.8 mA
+ ana Screen to cathode, min / max | 172 / 395 V
+ ana Screen dissipation | 0.81 W
+ ana Highest Vg,o (output grid to cathode) | 0.0 V
+ ana Share of Po: driver / output tube | 7.6 / 92.4 %
+ ana Plate dissipation: driver / output tube | 13.04 / 19.1 W
+ ana Output plate-to-cathode, min / max | 78 / 555 V
+ ana Power at the maximum drive | 9.93 W
+ ana Primary current, AC rms / DC | 51.7 / 80.7 mA
+ ana Same tube grid-driven: power / primary AC | 9.79 W / 51.5 mA
+ ana Input sensitivity for full power | 8.498 V rms
+ ana Gain missing | 18.6 dB
+ dg  dg-info|i Output peak plate voltage with cathode drive 555 V no peak rating on file
+ dg  dg-info|i Output peak cathode current with cathode drive 171 mA no rating on file
+ dg  dg-info|i Output screen current 2.83 mA idle, 3.69 mA mean, 9.8 mA peak idle, then mean and peak at maximum drive
+ dg  dg-info|i Screen-to-cathode swing 172 to 395 V screen decoupled to the cathode: the screen follows it
+ dg  dg-info|i Output heater–cathode voltage 23 V no heater–cathode rating on file
+ dg  dg-info|i Output grid supply VG,o -17.84 V the fixed bias that gives Io
+ dg  dg-info|i Drive limit 12.02 V pk, Po 9.93 W limited by output grid at 0 V (A1 limit)
+ dg  dg-red|✕ Output plate dissipation with cathode drive Lower idle current or B+. 24.3 W of 25 W Blue ≤ 60 % · Green ≤ 70 % · Yellow ≤ 85 % · Red ≤ 100 % · Black > 100 %; the larger of idle and maximum drive, % of the rating
+ dg  dg-blue|✓ Output plate voltage with cathode drive 347 V of 800 V Blue ≤ 80 % · Green ≤ 92 % · Yellow ≤ 100 % · Black > 100 %; idle plate-to-cathode voltage against the datasheet maximum
+ dg  dg-blue|✓ Output cathode current with cathode drive 84 mA of 150 mA Blue ≤ 80 % · Green ≤ 92 % · Yellow ≤ 100 % · Black > 100 %; the larger of the idle and full-drive average cathode current
+ dg  dg-blue|✓ Output screen dissipation with cathode drive 0.84 W of 8 W Blue ≤ 60 % · Green ≤ 70 % · Yellow ≤ 85 % · Red ≤ 100 % · Black > 100 %; the larger of idle and maximum drive, % of the rating
+ dg  dg-blue|✓ Output screen voltage against the rating 297 V of 500 V Blue ≤ 80 % · Green ≤ 92 % · Yellow ≤ 100 % · Black > 100 %; idle screen-to-cathode voltage against the datasheet maximum
+ dg  dg-blue|✓ Output peak screen voltage against the rating 395 V of 500 V Blue ≤ 80 % · Green ≤ 92 % · Yellow ≤ 100 % · Black > 100 %; highest screen-to-cathode voltage at maximum drive against the datasheet maximum
+ dg  dg-blue|✓ Grid leak against the datasheet maximum 47 kΩ of 500 kΩ Blue ≤ 0.7 × max · Green ≤ 1 × max · Yellow ≤ 1.2 × max · Red > 1.2 × max; above the maximum, grid current can run the tube away
+ dg  dg-info|i Interstage DC (net) -2.83 mA at idle, -6.61 mA at maximum drive, max |Δ| 6.61 mA Δ per secondary turn; not graded: the limits come with the interstage transformer card
+ dg  dg-info|i Idle tolerance ±14.3 mA covers Δ at idle (-2.83 mA) ±10 % of ni Idq and of Iok, worst case
+ dg  dg-info|i Interstage peak voltage 49 V pk primary, 24 V pk drive winding at maximum drive; for the winding insulation
+ dg  dg-yellow|! Interstage balance out of date Press Rebalance on the DC balance card. max |Δ| now 6.61 mA (was 0.10 mA at the last balance) Idq was set by the DC balance card for other inputs
+ dg  dg-blue|✓ Interstage copper loss 0.24 W signal, 0.59 W DC, in Rip and Ris Blue ≤ 3 % · Green ≤ 6 % · Yellow ≤ 12 % · Red > 12 %; signal power lost in the interstage copper at maximum drive, % of Po
+ dg  dg-info|i Output power and THD at maximum drive 9.93 W, THD 12.16 % at 12.02 V pk on the drive grid
+ dg  dg-info|i Gain and output resistance A 22.47 ×, Zo 12.6 kΩ drive grid to output plate, small signal
+ dg  dg-info|i Supplies and efficiency at maximum drive Eb 28.2 W, screen 1.11 W, Ebd 15.6 W, 22.1 % Po / (all supplies)
+ dg  dg-info|i Against grid drive 10.6 W grid-driven (× 0.94) same output tube, load and bias, to its own A1 onset
+ dg  dg-info|i Input sensitivity 8.50 V rms at the drive grid for full power no voltage driver: switch one on in the Voltage driver tab to grade it against the target
+== tri
+ op  Output plate current, min / mean / max | 27.7 mA / 81.8 mA / 147.3 mA
+ op  Output plate-to-cathode, min / max | 144 / 511 V
+ op  Highest Vg,o (output grid to cathode) | 0.0 V
+ op  Output plate dissipation | 22.8 W
+ op  Class | A1
+ op  Output idle current | 70.0 mA
+ op  Output plate / cathode voltage | 350.0 V / 2.80 V
+ op  Output grid bias VG,o, to ground | -23.38 V
+ op  μo / rpo at Q | 9.54 / 999 Ω
+ op  Driver current, min / mean / max | 10.7 mA / 37.8 mA / 70.5 mA
+ op  Driver plate-to-cathode, min / max | 296 / 420 V
+ op  Driver plate dissipation | 12.70 W
+ op  Driver idle current | 35.00 mA
+ op  Driver plate / cathode voltage | 393.0 V / 31.39 V
+ op  μd / rpd at Q | 9.08 / 1.51 kΩ
+ op  Load on the driver, Rip + ni²(Ris + Zin,k) | 2.07 kΩ
+ op  Output power Po | 6.36 W
+ op  THD / H2 / H3 | 9.49 / 9.48 / 0.35 %
+ op  Output supply Eb: current / power | 81.8 mA / 28.6 W
+ op  Drive supply Ebd: current / power | 37.8 mA / 15.1 W
+ op  Efficiency Po / (Eb Io + Ebd Id) | 14.5 %
+ op  Share of Po: driver / output tube | 12.2 / 87.8 %
+ op  Gain A, driver grid to output plate | 17.789 × (25.0 dB)
+ op  Output resistance Zo at the plate | 5.92 kΩ
+ op  Same output tube grid-driven, to its own A1 onset | 5.48 W at 26.2 V pk
+ op  Same output tube grid-driven, at the tube stage’s maximum drive | 5.22 W
+ op  Driver idle current Idq | 35.00 mA
+ op  Driver current for the output swing, Iok / (ni Idq) | 1.000 ×
+ op  Δ at idle / at maximum drive | 0.00 mA / -6.26 mA
+ op  Largest |Δ| / rms over the sweep | 6.26 mA / 3.09 mA
+ op  Cancel point θ | 0.00 (0.00 V pk)
+ ana Driver idle current | 35.00 mA
+ ana Driver plate dissipation, idle | 12.66 W of 25 W
+ ana Output idle current | 70.00 mA
+ ana Output plate / cathode voltage | 350.0 V / 2.80 V
+ ana Output grid bias VG,o, to ground | -23.38 V
+ ana Output plate dissipation, idle | 24.3 W of 25 W
+ ana Input resistance at the output cathode Zin,k | 427 Ω
+ ana Driver Thevenin at the output cathode, vth / vi | 4.542 ×
+ ana Idq from the output stage, least DC residual (minimax) | Set Idq
+ ana Gain A, driver grid to output plate | 17.789 × (25.0 dB)
+ ana Output resistance Zo at the plate | 5.92 kΩ
+ ana Same output tube, its own rpo | 999 Ω
+ ana Output power Po | 6.36 W
+ ana Fundamental at the output plate | 210.0 V pk
+ ana Driver current, min / mean / max | 10.7 / 37.8 / 70.5 mA
+ ana Output plate current, min / mean / max | 27.7 / 81.8 / 147.3 mA
+ ana Highest Vg,o (output grid to cathode) | 0.0 V
+ ana Share of Po: driver / output tube | 12.2 / 87.8 %
+ ana Plate dissipation: driver / output tube | 12.70 / 22.8 W
+ ana Output plate-to-cathode, min / max | 144 / 511 V
+ ana Power at the maximum drive | 6.36 W
+ ana Primary current, AC rms / DC | 42.6 / 81.8 mA
+ ana Same tube grid-driven: power / primary AC | 5.22 W / 36.0 mA
+ ana Input sensitivity for full power | 8.406 V rms
+ ana Gain missing | 18.5 dB
+ dg  dg-info|i Output peak plate voltage with cathode drive 511 V no peak rating on file
+ dg  dg-info|i Output peak cathode current with cathode drive 147 mA no rating on file
+ dg  dg-info|i Output heater–cathode voltage 28 V no heater–cathode rating on file
+ dg  dg-info|i Output grid supply VG,o -23.38 V the fixed bias that gives Io
+ dg  dg-info|i Drive limit 11.89 V pk, Po 6.36 W limited by output grid at 0 V (A1 limit)
+ dg  dg-red|✕ Output plate dissipation with cathode drive Lower idle current or B+. 24.3 W of 25 W Blue ≤ 60 % · Green ≤ 70 % · Yellow ≤ 85 % · Red ≤ 100 % · Black > 100 %; the larger of idle and maximum drive, % of the rating
+ dg  dg-blue|✓ Output plate voltage with cathode drive 347 V of 800 V Blue ≤ 80 % · Green ≤ 92 % · Yellow ≤ 100 % · Black > 100 %; idle plate-to-cathode voltage against the datasheet maximum
+ dg  dg-blue|✓ Output cathode current with cathode drive 82 mA of 150 mA Blue ≤ 80 % · Green ≤ 92 % · Yellow ≤ 100 % · Black > 100 %; the larger of the idle and full-drive average cathode current
+ dg  dg-blue|✓ Grid leak against the datasheet maximum 47 kΩ of 500 kΩ Blue ≤ 0.7 × max · Green ≤ 1 × max · Yellow ≤ 1.2 × max · Red > 1.2 × max; above the maximum, grid current can run the tube away
+ dg  dg-info|i Interstage DC (net) 0.00 mA at idle, -6.26 mA at maximum drive, max |Δ| 6.26 mA Δ per secondary turn; not graded: the limits come with the interstage transformer card
+ dg  dg-info|i Idle tolerance ±14.0 mA covers Δ at idle (0.00 mA) ±10 % of ni Idq and of Iok, worst case
+ dg  dg-info|i Interstage peak voltage 59 V pk primary, 29 V pk drive winding at maximum drive; for the winding insulation
+ dg  dg-yellow|! Interstage balance out of date Press Rebalance on the DC balance card. max |Δ| now 6.26 mA (was 0.10 mA at the last balance) Idq was set by the DC balance card for other inputs
+ dg  dg-blue|✓ Interstage copper loss 0.16 W signal, 0.55 W DC, in Rip and Ris Blue ≤ 3 % · Green ≤ 6 % · Yellow ≤ 12 % · Red > 12 %; signal power lost in the interstage copper at maximum drive, % of Po
+ dg  dg-info|i Output power and THD at maximum drive 6.36 W, THD 9.49 % at 11.89 V pk on the drive grid
+ dg  dg-info|i Gain and output resistance A 17.79 ×, Zo 5.92 kΩ drive grid to output plate, small signal
+ dg  dg-info|i Supplies and efficiency at maximum drive Eb 28.6 W, Ebd 15.1 W, 14.5 % Po / (Eb Io + Ebd Id)
+ dg  dg-info|i Against grid drive 5.48 W grid-driven (× 1.16) same output tube, load and bias, to its own A1 onset
+ dg  dg-info|i Input sensitivity 8.41 V rms at the drive grid for full power no voltage driver: switch one on in the Voltage driver tab to grade it against the target
+errs []
