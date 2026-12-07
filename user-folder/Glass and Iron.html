@@ -8860,7 +8860,7 @@ function abSim(r) {
 }
 let abMemo = null;
 function abData() {
-  const r = tubeRes; if (!r || r.P.topo !== 'PP') return null;
+  const r = tubeRes; if (!r || !tubeOn() || r.P.topo !== 'PP') return null;   // a frame queued before the case left the tube stage
   const st = abState(), B = r.P.Vb - (r.Vk || 0), Iq = r.Iq ?? r.P.Iq, Raa = r.P.Raa;
   const key = JSON.stringify([r.P.model, r.P.Vb, r.P.Vs, Iq, Raa, r.P.x, r.P.c, r.P.bmode, r.P.Rk, r.P.Vz, r.P.kshare, r.Vk, st.Vs]);
   if (!abMemo || abMemo.key !== key) {
