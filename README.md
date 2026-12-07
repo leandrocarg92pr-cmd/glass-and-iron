@@ -38,9 +38,20 @@ on 4 CPUs saves about 2 minutes but leaves the machine busy.
 `--dry-run` lists the steps a level would run. Every run writes `fr/timings.json`; the next run starts
 the longest steps first.
 
-`changed` reads `tests/map.json`, which lists the source parts each check executes. After adding a
-check, or changing what one covers, run `python tests/mkmap.py <name>` (with no name it maps them all,
-about 40 minutes). The lint step uses ESLint from `frontend/node_modules` (`pnpm install` in `frontend`)
+`changed` picks checks per function from `tests/fmap.json`, with `tests/map.json` (source parts per
+check) as the fallback; `--parts` uses only the part map, `--explain` shows each hunk and what it picked.
+`python tests/mkmap.py` writes both maps in one pass (about 30 minutes with `--jobs 3`; commit first, the
+function lines are tied to the committed files); `python tests/mkmap.py <name>` remaps one check. Refresh
+it after adding a check and after large edits: `changed` prints the lines changed since the map.
+How `changed` reads a diff of a part against the map's copy of it:
+- a changed line inside a function selects the checks that ran that function (and the function around it);
+- a function every page load runs selects the `ui` level; one no check ran selects the smoke set and
+  prints `NOT COVERED`;
+- a change outside every function, a part changed by more than 40 % since the map, or a map without
+  that part selects every check that runs the part (as `--parts` does);
+- the Spanish scan only when a changed line has a quote, `TR(` or `I18N`; engine files still run the engine level.
+
+The lint step uses ESLint from `frontend/node_modules` (`pnpm install` in `frontend`)
 with `tests/lint/eslint.config.mjs`: it flags undefined names in the built bundle.
 
 On Linux use `python3` where it says `python`. Scratch files go to the system temp folder
