@@ -1035,9 +1035,12 @@ function stageOut() {
   if (soMemo.L === L.Lmax && soMemo.tr === tubeRes) return soMemo.o;
   const X = L.Lmax, R = L.r, D = L.D, N = X.ip.length, m = X.ip_.mean, ac = Math.sqrt(X.ip.reduce((p, i) => p + (i - m) * (i - m), 0) / N);
   const pl = { dc: m, ac }, Zo = R.ss.Zo;
+  // a pentode or tetrode output: plate and screen currents apart, as the grid-driven stage gives them to the windings
+  const acDc = a => { const q = a.reduce((p, i) => p + i, 0) / N; return { dc: q, ac: Math.sqrt(a.reduce((p, i) => p + (i - q) * (i - q), 0) / N) }; };
+  const wind = X.scr ? { plate: pl, screen: acDc(X.ig2), screenPart: acDc(X.ip.map((i, k) => i + X.ig2[k])), cath: { dc: 0, ac: 0 } } : { plate: pl, screen: { dc: 0, ac: 0 }, screenPart: pl, cath: { dc: 0, ac: 0 } };
   const o = { ...tubeRes, cd: true, P1max: X.Po, P: { ...tubeRes.P, Raa: D.out.RL, c: 0 }, ss: { ...tubeRes.ss, Rsrc: Zo, phi: 1 }, ssP: { ...tubeRes.ssP, Rsrc: Zo, phi: 1 },
     Iq: R.o.I, Idc: R.o.I, condMax: 360 * X.ip.filter(i => i > 1e-6).length / N, Vmax: L.vmax, Vf: L.vmax,
-    wind: { plate: pl, screen: { dc: 0, ac: 0 }, screenPart: pl, cath: { dc: 0, ac: 0 } }, phiNote: 'copper share inside the cathode feedback not modelled' };
+    wind, phiNote: 'copper share inside the cathode feedback not modelled' };
   soMemo = { L: X, tr: tubeRes, o }; return o;
 }
 function linkTube() {
@@ -1399,8 +1402,11 @@ const fmtC = v => !(v > 0) ? '' : v >= 1e-6 ? +(v * 1e6).toPrecision(3) + 'µ' :
 function schemKey() { const t = S.tube; return [S.topo, isCd() ? 'cd' : 'ge', TUBE.isTri(t.model) ? 'tri' : g2Mode(t), !!t.sameVs, t.key, t.bmode, t.kshare, !!(t.lin && t.lin.on), t.famSel || ''].join('|'); }
 function schemCtlHTML() {
   const t = S.tube, pp = S.topo === 'PP', tri = TUBE.isTri(t.model), md = tri ? 'tri' : g2Mode(t), bm = t.bmode || 'fixed', r = tubeRes, v = stageVals(t);
-  const sl = sliders().filter(q => SCH_KEYS.includes(q[0])).map(([k, l, mn, mx, st, sc, u]) => { const val = (t[k] ?? 0) / sc;
+  const slF = keys => sliders().filter(q => keys.includes(q[0])).map(([k, l, mn, mx, st, sc, u]) => { const val = (t[k] ?? 0) / sc;
     return `<div class="sl"><label for="ss_${k}">${l}</label><div class="slr"><input type="range" id="ss_${k}" data-sk="${k}" min="${mn}" max="${mx}" step="${st}" value="${val}"><input class="sv" id="sn_${k}" data-sk="${k}" inputmode="decimal" autocomplete="off" value="${+val.toPrecision(5)}" aria-label="${l}"><span class="u">${u}</span></div></div>`; }).join('');
+  const sl = slF(SCH_KEYS);
+  const g2F = () => `<label class="blk">Screen feed<select id="sG2">${G2MODES.map(([k, l]) => `<option value="${k}" ${md === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    ${['pent', 'wind'].includes(md) ? `<label class="chk" style="margin:4px 0 8px"><input type="checkbox" id="sSameVs" ${t.sameVs ? 'checked' : ''}> Screen supply = B+</label>` : ''}`;
   const mp = (k, l) => `<label>${l}<input data-tm="${k}" inputmode="decimal" autocomplete="off" value="${t.model[k]}"></label>`;
   const lim = TUBE.limitsFor(t.model), ml = (k, l) => `<label>${l}<input data-tm="${k}" inputmode="decimal" autocomplete="off" value="${lim[k] || ''}" placeholder="—"></label>`;
   // a field of the bias part or the input network; auto fields show what the design uses as the placeholder
@@ -1412,14 +1418,14 @@ function schemCtlHTML() {
     : bm === 'zener' ? `${f('Vz', 'V_z (V, blank = from I_q)', autoVz)}${f('rz', 'Zener dynamic r_z (Ω)')}${f('Cz', 'Capacitor across it (µF, 0 = none)')}${f('Prate', 'Zener power rating (W)')}` : '';
   const dsNote = v.d ? TR('Blank capacitances and the R_g limit use typical datasheet values for this tube; check yours.') : TR('This tube has no built-in capacitances: enter C_in and C_ga from its datasheet, or the grid-stopper roll-off is left out.');
   const cd = isCd(), topoSeg = `<div class="blk">Topology<div class="seg" role="group" aria-label="Topology" style="flex-wrap:wrap"><button type="button" data-stopo="SE" aria-pressed="${!pp && !cd}">Single-ended</button><button type="button" data-stopo="PP" aria-pressed="${pp}">Push-pull</button><button type="button" data-stopo="CD" aria-pressed="${cd}">Single-ended, cathode-driven</button></div></div>`;
-  // cathode-driven: output tube and its model, the screen feed (triode connection), then the composite's own fields
+  // cathode-driven: output tube and its model, the screen feed and where it is decoupled, then the composite's own fields
   if (cd) return `<div class="tctl">${topoSeg}
     <label class="blk">${TR('Output tube')}<select id="sPreset">${tubeOptsHTML(t)}</select></label>
     <details><summary>${TR('Model and ratings')}: ${esc(FAM_NAME[famOf(t.model)] || t.model.type)}</summary><div class="fields">
       ${famOf(t.model) === 'koren' ? `${mp('mu', 'μ')}${mp('ex', 'Exponent')}${mp('kg1', 'k_G1')}${tri ? '' : mp('kg2', 'k_G2')}${mp('kp', 'k_P')}${mp('kvb', 'k_VB')}` : `<p class="note full" style="margin:0">${famDescribe(t.model)} Refit it in the interpolation lab to change it.</p>`}
       ${mp('Pa', 'Plate rating (W)')}${tri ? '' : mp('Pg2', 'Screen rating (W)')}${ml('Va', 'Plate voltage max, DC (V)')}${ml('Vap', 'Plate voltage max, peak (V)')}${tri ? '' : ml('Vg2', 'Screen voltage max (V)')}${ml('Ik', 'Cathode current max, DC (mA)')}${ml('Ikp', 'Cathode current max, peak (mA)')}${mp('Vh', 'Heater (V)')}${mp('Ih', 'Heater current (A)')}
     </div></details>
-    ${tri ? '' : `<label class="blk">Screen feed<select id="sG2">${G2MODES.map(([k, l]) => `<option value="${k}" ${md === k ? 'selected' : ''} ${k === 'tri' ? '' : 'disabled'}>${l}${k === 'tri' ? '' : ' · ' + TR('pentode output: task 007')}</option>`).join('')}</select></label>`}
+    ${tri ? '' : g2F() + slF(['Vs', 'x']) + cdG2RefHTML(md)}
     ${cdConnHTML(f)}</div>`;
   return `<div class="tctl">
     ${topoSeg}
@@ -1431,8 +1437,7 @@ function schemCtlHTML() {
     </div></details>
     ${linUI(t, tri)}
     <h4 class="fgrp">Screen and windings</h4>
-    ${tri ? '<p class="note" style="margin:0 0 8px">A triode: no screen grid to feed.</p>' : `<label class="blk">Screen feed<select id="sG2">${G2MODES.map(([k, l]) => `<option value="${k}" ${md === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-    ${['pent', 'wind'].includes(md) ? `<label class="chk" style="margin:4px 0 8px"><input type="checkbox" id="sSameVs" ${t.sameVs ? 'checked' : ''}> Screen supply = B+</label>` : ''}`}
+    ${tri ? '<p class="note" style="margin:0 0 8px">A triode: no screen grid to feed.</p>' : g2F()}
     ${sl}
     <h4 class="fgrp">Bias</h4>
     <label class="blk">Bias<select id="sBias"><option value="fixed" ${bm === 'fixed' ? 'selected' : ''}>${TR('Fixed bias (negative grid supply)')}</option><option value="cath" ${bm === 'cath' ? 'selected' : ''}>${TR('Cathode bias: R_k bypassed by C_k')}</option><option value="zener" ${bm === 'zener' ? 'selected' : ''}>${TR('Zener in the cathode')}</option></select></label>

@@ -19,7 +19,7 @@ const DRV_DEF = {
 // the cathode-driven stage's drive part: an EL34 wired as a triode (task 005: 400 V, n_i 2, 200 / 40 Ω); I_dq follows the
 // output stage (minimax) when the topology is chosen; kal = drive-stage bias split α (1 = bypassed R_k), kth = the last cancel
 // point θ ('' = none); Rgd / RgdMax = the drive stage's grid leak and its datasheet maximum (kΩ, '' = typical); Iqov = I_dq typed
-const CD_DEF = { key: 'EL34T', Vb: 400, kmode: 'cc', Iqd: 35, ni: 2, Rip: 200, Ris: 40, kfb: 0, ks: -1, ka2: false, kvmax: '', kvpk: '', kal: 1, kth: '', Rgd: 100, RgdMax: '', Iqov: false, keepBal: false };
+const CD_DEF = { key: 'EL34T', Vb: 400, kmode: 'cc', Iqd: 35, ni: 2, Rip: 200, Ris: 40, kfb: 0, ks: -1, ka2: false, kvmax: '', kvpk: '', kal: 1, kth: '', Rgd: 100, RgdMax: '', Iqov: false, keepBal: false, g2ref: 'gnd' };
 function ensureCd() {
   const t = S.tube; if (!t) return null; if (!isObj(t.cd)) t.cd = {};
   Object.keys(CD_DEF).forEach(k => { if (t.cd[k] == null) t.cd[k] = CD_DEF[k]; });
@@ -100,14 +100,24 @@ function drvZout() { const r = drvRun(); return r ? Math.max(...r.ss.Zout) : nul
 
 // ---------- single-ended cathode drive (TUBE.kdrvQ small signal, TUBE.kdrvLarge quasi-static large signal) ----------
 function kdOn() { return tubeOn() && S.tube.conn === 'cd' && S.topo !== 'PP'; }
-// the output tube must act as a triode: a triode, or a pentode with its screen on the plate
-const kdOutOk = () => !!tubeRes && (TUBE.isTri(tubeRes.P.model) || g2Mode(S.tube) === 'tri');
+// the output tube: a triode, or a pentode / beam tetrode with the screen feed of the Connection card (task 007)
+const kdOutOk = () => !!tubeRes;
+// screen feed of a pentode output: '' for a triode or a triode strap, where the stage is the three-terminal one
+const kdScrMd = () => !tubeRes || TUBE.isTri(tubeRes.P.model) || g2Mode(S.tube) === 'tri' ? '' : g2Mode(S.tube);
+const KD_G2REF = [['gnd', 'ground'], ['cath', 'cathode']];
+// where the screen supply is decoupled; a UL tap is a wire to the primary, so it has no such choice
+function cdG2RefHTML(md) {
+  if (md === 'tri') return '';
+  const d = ensureCd(), ul = md === 'ul', ref = ul ? 'gnd' : d.g2ref === 'cath' ? 'cath' : 'gnd';
+  return `<div class="blk">${TR('Screen decoupled to')}<div class="seg" role="group" aria-label="${TR('Screen decoupled to')}">${KD_G2REF.map(([k, l]) => `<button type="button" data-kg2="${k}" aria-pressed="${ref === k}" ${ul && k === 'cath' ? 'disabled' : ''}>${TR(l)}</button>`).join('')}</div>${ul ? `<span class="note">${TR('The ultralinear tap is a wire to the primary, so the screen is referred to ground.')}</span>` : ''}</div>`;
+}
 // drive-winding sense: −1 the two DC currents cancel in the interstage core, +1 they add
 const kdSense = d => +d.ks === 1 ? 1 : -1;
 function kdParams() {
   const d = ensureCd(), r = tubeRes, num = (v, x) => isFinite(+v) && v !== '' && v != null ? +v : x;
+  const md = kdScrMd(), scr = md ? { g2feed: md, Vs: r.P.Vs, x: r.P.x, g2ref: md === 'ul' || d.g2ref !== 'cath' ? 'gnd' : 'cath' } : {};
   return { mode: d.kmode === 'cf' ? 'cf' : 'cc', model: drvModel(d, true), Vb: +d.Vb, Iq: num(d.Iqd, 10) / 1e3, ni: num(d.ni, 2), Rip: num(d.Rip, 0), Ris: num(d.Ris, 0), kfb: Math.min(1, num(d.kfb, 0)), s: kdSense(d),
-    alpha: d.kmode === 'cf' ? 1 : Math.min(1, Math.max(0, num(d.kal, 1))), out: { model: r.P.model, Vb: r.P.Vb, Iq: r.Iq ?? r.P.Iq, RL: r.P.Raa } };
+    alpha: d.kmode === 'cf' ? 1 : Math.min(1, Math.max(0, num(d.kal, 1))), out: { model: r.P.model, Vb: r.P.Vb, Iq: r.Iq ?? r.P.Iq, RL: r.P.Raa, ...scr } };
 }
 let kdMemo = { k: '', r: null };
 function kdRun() {
@@ -152,10 +162,9 @@ function cdConnHTML(fsb) {
   const fo = (k, l, sc) => `<label>${TR(l)}<input data-co="${k}" data-sc="${sc}" inputmode="decimal" autocomplete="off" value="${+((k === 'Raa' ? tubeParams().Raa : t[k]) / sc).toPrecision(6)}"></label>`;
   const fc = (k, l, ph) => `<label>${TR(l)}<input data-cv="${k}" inputmode="decimal" autocomplete="off" value="${d[k] ?? ''}"${ph != null ? ` placeholder="${ph}"` : ''}></label>`;
   const dsd = tubeData({ model: drvModel(d, true) }), rgdPh = dsd ? dsd.RgK : '?';
-  const out = !kdOutOk() ? `<p class="warns">${TR('Cathode drive needs a triode or a triode-connected output tube: choose one, or triode connection, in the Connection tab.')}</p>` : '';
   const VGo = r ? `<label>${TR('Output grid supply V_G,o (V)')}<input id="cdVGo" disabled value="${fx(r.o.VG, 2)}" title="${TR('the voltage that gives the idle current I_o')}"></label>` : '';
   const ov = d.Iqov ? TR('typed: Minimax or Set I_dq returns it to the balance') : TR('from the DC balance; typing a value overrides it');
-  return `${out}<p class="note" style="margin:0 0 8px">${TR('Cathode-driven: a drive stage (a power tube and an interstage transformer) drives the output tube’s cathode through the drive winding; the output grid sits at a fixed DC bias V_G,o. One output stage, one load line card.')}</p>
+  return `<p class="note" style="margin:0 0 8px">${TR('Cathode-driven: a drive stage (a power tube and an interstage transformer) drives the output tube’s cathode through the drive winding; the output grid sits at a fixed DC bias V_G,o. One output stage, one load line card.')}</p>
     <h4 class="fgrp">${TR('Output tube')}</h4>
     <div class="fields">${fo('Vb', 'Output supply E_b (V)', 1)}${fo('Iq', 'Output idle current I_o (mA)', 1e-3)}${fo('Raa', 'Plate load R′_L (Ω)', 1)}${VGo}</div>
     <h4 class="fgrp">${TR('Drive stage')}</h4>
@@ -172,9 +181,9 @@ function cdConnHTML(fsb) {
     <p class="note" style="margin:0 0 6px">${TR(cf ? 'Bias: the plate sits on B+ and the cathode feeds the primary, whose other end is grounded; the grid returns through its leak to V_G, the voltage that gives the typed idle current (a divider from B+ when positive, a negative supply when negative).' : 'Bias: the primary feeds the plate from B+; a cathode resistor R_k, fully bypassed, gives the typed idle current with the grid returned to ground.')} ${TR('Two supplies: E_b for the output tube, E_bd for the drive tube; no power-supply analysis yet.')} ${TR('The interstage transformer is ideal: ratio and copper only, no inductances and no frequency response. k_fb is an ideal feedback of the output plate signal into the output grid.')}</p>`;
 }
 function cdSchemHTML() {
-  if (!kdOutOk()) return `<p class="note">${TR('Cathode drive needs a triode or a triode-connected output tube: choose one, or triode connection, in the Connection tab.')}</p>`;
   const r = kdRun(); if (!r) return '<p class="fatal">' + TR('The driver could not be solved with these values.') + '</p>';
   const D = r.D, svg = SCHEM.kdrive({ mode: D.mode, s: D.s, label: esc(D.model.name.split(' /')[0]), out: esc((D.out.model.name || S.tube.key || '').split(' (')[0]), Vb: Math.round(D.Vb), Rk: fmtR(r.d.Rk) + 'Ω', VG: fx(r.d.VG, 1) + ' V', VGo: fx(r.o.VG, 1) + ' V', ni: fx(D.ni, 2), Rip: fmtR(D.Rip) + 'Ω', Ris: fmtR(D.Ris) + 'Ω', kfb: D.kfb,
+    ...(D.out.g2feed ? { screen: { feed: D.out.g2feed, cath: D.out.g2feed !== 'ul' && D.out.g2ref === 'cath', Vs: fx(D.out.g2feed === 'ul' ? D.out.Vb : D.out.Vs, 0) + ' V', x: fx(100 * D.out.x, 0) + ' %' } } : {}),
     ...(D.mode !== 'cf' && D.alpha < 1 ? { Vz: fx((1 - D.alpha) * r.d.Vk, 1) + ' V', Rs: fmtR(D.alpha * r.d.Rk) + 'Ω' } : {}) });
   const so = stageOut();
   return `<div class="schembox">${svg}</div><p class="note">${TR('Single-ended, cathode-driven')}: E_b ${fx(D.out.Vb, 0)} V, E_bd ${fx(D.Vb, 0)} V, n_i ${fx(D.ni, 2)}. ${so ? TR('The output transformer is specified from this stage at its maximum drive') + `: P ${SI(so.P1max, 'W')}, R_src = Z_o ${SI(so.ss.Rsrc, 'Ω')}.` : ''}</p>`;
@@ -189,7 +198,7 @@ const KD_WHY = { grid: 'driver grid at 0 V', cutoff: 'driver cutoff (5 % of I_dq
 function kdTables(r) {
   if (!r) return '';
   const D = r.D, d = r.d, o = r.o, ss = r.ss, mA = I => fx(I * 1e3, 2) + ' mA', s = D.s === 1 ? 1 : -1;
-  const dc0 = D.ni * d.I + s * o.I, Ican = o.I / D.ni;
+  const dc0 = D.ni * d.I + s * o.Ik, Ican = o.Ik / D.ni, scr = r.D.out.g2feed;
   const T = (h, rows, extra = '') => `<div class="tblk kv stg"><h3>${TR(h)}</h3>${tbl(null, rows)}${extra}</div>`;
   const bad = !r.ok ? `<p class="warns">${TR('A tube cannot reach its idle current at these voltages: the values shown are at the limit.')}</p>` : '';
   return T('Drive stage', [
@@ -205,6 +214,7 @@ function kdTables(r) {
     [TR('Output grid bias V_G,o, to ground'), fx(o.VG, 2) + ' V'],
     ['μ_o / r_po ' + TR('at Q'), `${fx(r.so.mu, 2)} / ${SI(r.so.rp, 'Ω')}`],
     [TR('Output plate dissipation, idle'), fx(r.Po, 1) + ' W ' + TR('of') + ' ' + (D.out.model.Pa || '?') + ' W'],
+    ...(scr ? kdScrIdle(r) : []),
     [TR('Input resistance at the output cathode Z_in,k'), SI(ss.Zk, 'Ω')]]) +
   T('Interstage', [
     [TR('Driver Thevenin at the output cathode, v_th / v_i'), fx(ss.vth, 3) + ' ×'],
@@ -217,6 +227,20 @@ function kdTables(r) {
     [TR('Output resistance Z_o at the plate'), SI(ss.Zo, 'Ω')],
     [TR('Same output tube, its own r_po'), SI(r.so.rp, 'Ω')]], `<p class="note">${TR('Operating points and small signal, with R′_L = n_o² R_L the plate load.')}</p>`);
 }
+// idle rows of a pentode output: screen current, screen-to-cathode voltage, screen dissipation
+function kdScrIdle(r) {
+  const o = r.o, M = r.D.out.model;
+  return [[TR('Screen current I_g2, idle'), fx(o.I2 * 1e3, 2) + ' mA'], [TR('Screen supply / screen to cathode'), `${fx(o.Vg2, 0)} V / ${fx(o.Vg2k, 1)} V`],
+    [TR('Screen dissipation, idle'), fx(r.Pg2, 2) + ' W' + (M.Pg2 > 0 ? ' ' + TR('of') + ' ' + M.Pg2 + ' W' : '')]];
+}
+// large-signal rows of a pentode output, as [label, value of one solution]
+const kdScrRows = () => {
+  const mA = I => fx(I * 1e3, 1);
+  return [['Screen current, min / mean / max', Z => `${mA(Z.ig2_.min)} / ${mA(Z.ig2_.mean)} / ${mA(Z.ig2_.max)} mA`],
+    ['Screen to cathode, min / max', Z => `${fx(Z.vg2k_.min, 0)} / ${fx(Z.vg2k_.max, 0)} V`], ['Screen dissipation', Z => fx(Z.Pg2, 2) + ' W']];
+};
+// mean power drawn from the output side's supplies: E_b alone, or with the screen's own supply
+const kdPinO = (D, Z) => !Z.scr ? D.out.Vb * Z.ip_.mean : D.out.Vb * Z.ip_.mean + (D.out.g2feed === 'ul' ? D.out.Vb : +D.out.Vs) * Z.ig2_.mean;
 function kdLargeTable(L) {
   if (!L) return '';
   const a = L.Llev, b = L.Lmax, mA = I => fx(I * 1e3, 1), D = L.D, s = D.s === 1 ? 1 : -1, two = Math.abs(L.vlev - L.vmax) > 1e-3;
@@ -229,6 +253,7 @@ function kdLargeTable(L) {
     row('THD / H2 / H3', L2 => `${fx(L2.thd, 2)} / ${fx(L2.h2, 2)} / ${fx(L2.h3, 2)} %`),
     row('Driver current, min / mean / max', L2 => `${mA(L2.id_.min)} / ${mA(L2.id_.mean)} / ${mA(L2.id_.max)} mA`),
     row('Output plate current, min / mean / max', L2 => `${mA(L2.ip_.min)} / ${mA(L2.ip_.mean)} / ${mA(L2.ip_.max)} mA`),
+    ...(b.scr ? kdScrRows().map(([n, f]) => row(n, f)) : []),
     row('Highest V_g,o (output grid to cathode)', L2 => fx(Math.abs(L2.vgkoMax) < 0.05 ? 0 : L2.vgkoMax, 1) + ' V'),
     row('Class', L2 => L2.a2 ? 'A2' : 'A1'),
     ...(L.a2 ? [row('Peak grid current / power into the grid', L2 => L2.a2 ? `${mA(L2.igMax)} mA / ${SI(L2.Pgrid, 'W')}` : '—')] : []),
@@ -258,7 +283,6 @@ function cdBudget(L) {
 }
 function cdSwingTxt(L) { return `${TR('Output cathode swing')}: ${fx(cdSwing(L.Llev), 1)} V pk ${TR('at this level')}, ${fx(cdSwing(L.Lmax), 1)} V pk ${TR('at the maximum')}.`; }
 function cdOpHTML() {
-  if (!kdOutOk()) return `<p class="note" style="padding:0 14px">${TR('Cathode drive needs a triode or a triode-connected output tube: choose one, or triode connection, in the Connection tab.')}</p>`;
   const L = kdLarge(); if (!L) return '<p class="fatal">' + TR('The driver could not be solved with these values.') + '</p>';
   const top = `<div class="tctl cdtop" id="cdTop"><h4 class="fgrp" style="margin-top:0">${TR('Drive, at the drive stage’s grid')}</h4>
     <div id="kdSl">${kdSliderHTML('kvmax', 'Maximum drive at the drive stage grid: the design point', L.vlim, L.vmax) + kdSliderHTML('kvpk', 'Drive level, 0 to the maximum', L.vmax, L.vlev)}</div>
@@ -272,41 +296,51 @@ function cdBodyHTML(L) {
   const pane = (h, left, right) => `<h3 class="cdpane">${TR(h)}</h3><div class="tgrid sgrid">${left}<div>${right}</div></div>`;
   const outT = `<div class="tblk kv stg">${T([['Output plate current, min / mean / max', Z => `${mA(Z.ip_.min)} / ${mA(Z.ip_.mean)} / ${mA(Z.ip_.max)}`],
     ['Output plate-to-cathode, min / max', Z => `${fx(Z.vpko_.min, 0)} / ${fx(Z.vpko_.max, 0)} V`], ['Highest V_g,o (output grid to cathode)', Z => fx(Math.abs(Z.vgkoMax) < 0.05 ? 0 : Z.vgkoMax, 1) + ' V'],
-    ['Output plate dissipation', Z => fx(Z.Pdo, 1) + ' W'], ['Class', Z => Z.a2 ? 'A2' : 'A1']])}${tbl(null, [[TR('Output idle current'), mA(r.o.I)], [TR('Output plate / cathode voltage'), `${fx(r.o.Vp, 1)} V / ${fx(r.o.Vk, 2)} V`], [TR('Output grid bias V_G,o, to ground'), fx(r.o.VG, 2) + ' V'], ['μ_o / r_po ' + TR('at Q'), `${fx(r.so.mu, 2)} / ${SI(r.so.rp, 'Ω')}`]])}</div>`;
+    ['Output plate dissipation', Z => fx(Z.Pdo, 1) + ' W'], ...(X.scr ? kdScrRows() : []), ['Class', Z => Z.a2 ? 'A2' : 'A1']])}${tbl(null, [[TR('Output idle current'), mA(r.o.I)], [TR('Output plate / cathode voltage'), `${fx(r.o.Vp, 1)} V / ${fx(r.o.Vk, 2)} V`], [TR('Output grid bias V_G,o, to ground'), fx(r.o.VG, 2) + ' V'], ['μ_o / r_po ' + TR('at Q'), `${fx(r.so.mu, 2)} / ${SI(r.so.rp, 'Ω')}`], ...(X.scr ? kdScrIdle(r) : [])])}</div>`;
   const drvT = `<div class="tblk kv stg">${T([['Driver current, min / mean / max', Z => `${mA(Z.id_.min)} / ${mA(Z.id_.mean)} / ${mA(Z.id_.max)}`],
     ['Driver plate-to-cathode, min / max', Z => `${fx(Z.vpkd_.min, 0)} / ${fx(Z.vpkd_.max, 0)} V`], ['Driver plate dissipation', Z => fx(Z.Pdd, 2) + ' W']])}${tbl(null, [[TR('Driver idle current'), fx(r.d.I * 1e3, 2) + ' mA'], [TR('Driver plate / cathode voltage'), `${fx(r.d.Vp, 1)} V / ${fx(r.d.Vk, 2)} V`], ['μ_d / r_pd ' + TR('at Q'), `${fx(r.sd.mu, 2)} / ${SI(r.sd.rp, 'Ω')}`], [TR('Load on the driver, R_ip + n_i²(R_is + Z_in,k)'), SI(r.ss.Ld, 'Ω')]])}</div>`;
-  const io = Z => Z.ip_.mean, idd = Z => Z.id_.mean, Pin = Z => D.out.Vb * io(Z) + D.Vb * idd(Z), cmp = L.m.cmp, gr = tubeRes;
+  const io = Z => Z.ip_.mean, idd = Z => Z.id_.mean, Pin = Z => kdPinO(D, Z) + D.Vb * idd(Z), cmp = L.m.cmp, gr = tubeRes;
   const whole = `<div class="tblk kv stg"><h3>${TR('Whole stage')}</h3>${T([['Output power P_o', Z => SI(Z.Po, 'W')], ['THD / H2 / H3', Z => `${fx(Z.thd, 2)} / ${fx(Z.h2, 2)} / ${fx(Z.h3, 2)} %`],
-    ['Output supply E_b: current / power', Z => `${mA(io(Z))} / ${fx(D.out.Vb * io(Z), 1)} W`], ['Drive supply E_bd: current / power', Z => `${mA(idd(Z))} / ${fx(D.Vb * idd(Z), 1)} W`],
-    ['Efficiency P_o / (E_b I_o + E_bd I_d)', Z => fx(100 * Z.Po / Math.max(Pin(Z), 1e-9), 1) + ' %'], ['Share of P_o: driver / output tube', Z => `${fx(100 * Z.shD, 1)} / ${fx(100 * Z.shO, 1)} %`]])}
+    ['Output supply E_b: current / power', Z => `${mA(io(Z))} / ${fx(D.out.Vb * io(Z), 1)} W`], ...(X.scr ? [['Screen supply: current / power', Z => `${mA(Z.ig2_.mean)} / ${fx(kdPinO(D, Z) - D.out.Vb * io(Z), 2)} W`]] : []), ['Drive supply E_bd: current / power', Z => `${mA(idd(Z))} / ${fx(D.Vb * idd(Z), 1)} W`],
+    [X.scr ? 'Efficiency P_o / (all supplies)' : 'Efficiency P_o / (E_b I_o + E_bd I_d)', Z => fx(100 * Z.Po / Math.max(Pin(Z), 1e-9), 1) + ' %'], ['Share of P_o: driver / output tube', Z => `${fx(100 * Z.shD, 1)} / ${fx(100 * Z.shO, 1)} %`]])}
     ${tbl(null, [[TR('Gain A, driver grid to output plate'), `${fx(r.ss.A, 3)} × (${fx(20 * Math.log10(r.ss.A), 1)} dB)`], [TR('Output resistance Z_o at the plate'), SI(r.ss.Zo, 'Ω')],
       [TR('Same output tube grid-driven, to its own A1 onset'), cmp ? `${SI(cmp.Po, 'W')} ${TR('at')} ${fx(cmp.vg, 1)} V pk` : '—'], ...(gr ? [[TR('Same output tube grid-driven, at the tube stage’s maximum drive'), SI(gr.P1max, 'W')]] : [])])}</div>`;
   const B = kdBalOk(D) ? kdBal() : null;
+  // a pentode's screen may add windings (UL tap, separate winding): the same one-off rebuild as the grid-driven stage's button
+  const wb = X.scr ? `<div class="tblk"><button type="button" class="btn pri" id="tApply">${TR('Rebuild the windings from this stage')}</button><p class="note" id="tApplyMsg">${TR('One-off: splits the primary at an ultralinear tap, or adds a separate screen winding, and copies each winding’s AC and DC current at the maximum drive. Edit freely below.')}</p></div>` : '';
   return pane('Output tube', outT, fig('cKdO', 'Plate plot of the output tube, cathode-driven', 'kdOLegend')) +
     pane('Drive tube', drvT, fig('cKdD', 'Plate plot of the drive tube', 'kdDLegend')) +
-    pane('Interaction', whole, `${fig('cKdW', 'Waveforms over one cycle, cathode drive', 'kdWLegend')}${B ? fig('cKdP', 'Output power and THD against drive', 'kdPLegend') : ''}`) + `<div class="cdbal">${kdBalHTML()}</div>`;
+    pane('Interaction', whole + wb, `${fig('cKdW', 'Waveforms over one cycle, cathode drive', 'kdWLegend')}${B ? fig('cKdP', 'Output power and THD against drive', 'kdPLegend') : ''}`) + `<div class="cdbal">${kdBalHTML()}</div>`;
 }
 // plate curves of one tube (triode, or a pentode strapped as a triode), in its own plate-to-cathode frame
-function cdCurves(M, Vmax, mu) {
-  const cut = Vmax / Math.max(mu || 5, 1), step = niceStep(cut / 1.6), grids = [], vs = Array.from({ length: 121 }, (_, i) => Vmax * i / 120);
+// scr: a pentode output ({ D, r }): the curves are at the idle screen-to-cathode voltage (a UL tap moves it with the plate), and
+// the grid steps span its grid base, from 0 V (or above, for A2) down to cutoff
+function cdCurves(M, Vmax, mu, scr, vgMax = 0) {
+  const vs = Array.from({ length: 121 }, (_, i) => Vmax * i / 120);
+  if (scr) {
+    const r = scr.r, base = Math.max(5, -r.o.Vgk * 2.2), step = niceStep(base / 6), top = Math.max(0, Math.ceil(vgMax / step - 0.3) * step), grids = [];
+    for (let g = top; g >= -base && grids.length < 14; g -= step) grids.push(+g.toFixed(3));
+    return { step, grids, vs, series: grids.map(g => ({ x: vs, y: vs.map(v => TUBE.kdCurve(scr.D, r, g, v) * 1e3), c: '--mute', w: 1.1 })) };
+  }
+  const cut = Vmax / Math.max(mu || 5, 1), step = niceStep(cut / 1.6), grids = [];
   for (let g = 0; g >= -cut * 1.05 && grids.length < 14; g -= step) grids.push(+g.toFixed(3));
   return { step, grids, vs, series: grids.map(g => ({ x: vs, y: vs.map(v => TUBE.ipO(M, g, v) * 1e3), c: '--mute', w: 1.1 })) };
 }
 function cdPlate(cv, o) {
-  const { M, Vmax, ymax, mu, loci, Q, lines, lg, strap } = o, cu = cdCurves(M, Vmax, mu), lim = limitLines(M, Vmax, ymax, strap);
+  const { M, Vmax, ymax, mu, loci, Q, lines, lg, strap, scr, vgMax } = o, cu = cdCurves(M, Vmax, mu, scr, vgMax), lim = limitLines(M, Vmax, ymax, strap);
   const hyp = { x: cu.vs, y: cu.vs.map(v => v > 1 ? (+M.Pa || 0) / v * 1e3 : NaN), c: '--c5', w: 2 };
   const series = [...cu.series, ...(M.Pa > 0 ? [hyp] : []), ...lines, ...loci, ...lim.series];
   plot(cv, { x: { min: 0, max: Vmax, label: 'plate-to-cathode voltage (V)' }, y: { min: 0, max: ymax, label: 'plate current (mA)' }, series, pts: [Q],
     over: (g, X, Y, Y2, b) => { g.font = '11px Geist, sans-serif'; g.textAlign = 'right'; cu.series.forEach((s, j) => { let i = s.y.length - 1; while (i > 0 && !(s.y[i] < ymax * 0.97)) i--; const yy = Y(s.y[i]) - 4; if (yy > b.y1 + 8 && yy < b.y0 - 2 && s.y[i] > ymax * 0.03) { g.fillStyle = css('--mute'); g.fillText(cu.grids[j] + ' V', Math.min(X(cu.vs[i]), b.x1 - 2), yy); } }); lim.over(g, X, Y, b); } });
-  const el = $('#' + lg); if (el) el.innerHTML = legend([['--mute', TR('Plate curves, V_gk step') + ' ' + cu.step + ' V'], ...(M.Pa > 0 ? [['--c5', `P_a = ${M.Pa} W`]] : []), ...o.items, ...lim.legendItems]).replace('class="legend"', 'style="display:contents"');
+  const el = $('#' + lg); if (el) el.innerHTML = legend([['--mute', TR('Plate curves, V_gk step') + ' ' + cu.step + ' V' + (scr ? ', ' + TR(scr.D.out.g2feed === 'ul' ? 'screen on the tap' : scr.D.out.g2feed === 'wind' && scr.D.out.x > 0 ? 'screen on its winding, following the plate' : 'at the idle screen voltage') : '')], ...(M.Pa > 0 ? [['--c5', `P_a = ${M.Pa} W`]] : []), ...o.items, ...lim.legendItems]).replace('class="legend"', 'style="display:contents"');
 }
 function cdDraw() {
   const L = kdLarge(); if (!L) return; const D = L.D, r = L.r, X = L.Llev, Y = L.Lmax, close = a => [...a, a[0]];
   chart('cKdO', cvO => {
     const Vmax = Math.ceil(Math.max(D.out.Vb, ...Y.vpko) * 1.08 / 50) * 50, ymax = Math.max(10, Math.ceil(Math.max(...Y.ip) * 1e3 * 1.15 / 10) * 10);
     const a2 = close(X.vgko.map(v => v > 0)), seg = (Z, on) => close(Z.ip.map(i => i * 1e3)).map((v, k, arr) => on(k) ? v : NaN);
-    const strap = !TUBE.isTri(D.out.model);
-    cdPlate(cvO, { M: D.out.model, Vmax, ymax, mu: r.so.mu, strap, lines: [],
+    const scr = Y.scr ? { D, r } : null, strap = !scr && !TUBE.isTri(D.out.model);
+    cdPlate(cvO, { M: D.out.model, Vmax, ymax, mu: r.so.mu, strap, scr, vgMax: Y.vgkoMax, lines: [],
       loci: [{ x: close(Y.vpko), y: close(Y.ip.map(i => i * 1e3)), c: '--acc', w: 1.5, dash: 1 }, { x: close(X.vpko), y: seg(X, k => !(a2[k] && !(a2[k - 1] === false && a2[k + 1] === false))), c: '--acc', w: 2.8 },
         ...(X.a2 ? [{ x: close(X.vpko), y: seg(X, k => a2[k] || a2[k - 1] || a2[k + 1]), c: '--c3', w: 3.2 }] : [])],
       Q: { x: r.o.Vp - r.o.Vk, y: r.o.I * 1e3, c: '--acc', label: 'Q ' + fx(r.o.Vp - r.o.Vk, 0) + ' V, ' + fx(r.o.I * 1e3, 0) + ' mA' }, lg: 'kdOLegend',
@@ -340,7 +374,7 @@ function cdDraw() {
 // the Analysis tab with the cathode-driven stage: the voltage driver, the stage's tables in the diagnostics' groups, the comparison
 function cdAnaHTML(gr) {
   const r = kdRun(), L = kdLarge(), so = stageOut();
-  if (!r) return `<p class="note">${kdOutOk() ? TR('The driver could not be solved with these values.') : TR('Cathode drive needs a triode or a triode-connected output tube: choose one, or triode connection, in the Connection tab.')}</p>`;
+  if (!r) return `<p class="note">${TR('The driver could not be solved with these values.')}</p>`;
   const vd = drvOn() ? preTable(preOn() ? (drvRun() || {}).pre : null) + drvTable(drvRun()) : '';
   const tx = so ? `<div class="tblk kv stg"><h3>${TR('What the transformer sees')}</h3>${tbl(null, [[TR('Power at the maximum drive'), SI(so.P1max, 'W')], [TR('Plate load R′_L'), SI(so.P.Raa, 'Ω')], [TR('Source resistance Z_o (grid-driven r_po)'), `${SI(so.ss.Rsrc, 'Ω')} (${SI(r.so.rp, 'Ω')})`],
     [TR('Primary current, AC rms / DC'), `${fx(so.wind.plate.ac * 1e3, 1)} / ${fx(so.wind.plate.dc * 1e3, 1)} mA`], [TR('Same tube grid-driven: power / primary AC'), gr && gr.wind ? `${SI(gr.P1max, 'W')} / ${fx(gr.wind.plate.ac * 1e3, 1)} mA` : '—']])}<p class="note">${TR('Specification source: the cathode-driven stage at its maximum drive. The copper share inside the cathode feedback is not modelled.')}</p></div>` : '';
@@ -349,13 +383,24 @@ function cdAnaHTML(gr) {
 // diagnostics in four groups (output stage, drive stage, interstage, whole stage): every task 004/005 check, moved, plus the new ones
 const cdVhk = M => +M.Vhk > 0 ? +M.Vhk : +((TUBE.typeOf(M.name).d || {}).Vhk) || 0;
 function cdDiag(chk, add, ratingChecks, PB, el) {
-  const L = kdLarge(); if (!L) { add('Output stage', 'info', 'Cathode-driven stage', TR(kdOutOk() ? 'not solved' : 'needs a triode or a triode-connected output tube'), '', ''); return; }
+  const L = kdLarge(); if (!L) { add('Output stage', 'info', 'Cathode-driven stage', TR('not solved'), '', ''); return; }
   const D = L.D, r = L.r, X = L.Lmax, mx = a => Math.max(...a.map(Math.abs)), d = ensureCd();
   // output stage
   const Pao = +D.out.model.Pa || 0;
   if (Pao > 0) chk('Output stage', 'Output plate dissipation with cathode drive', 100 * Math.max(r.Po, X.Pdo) / Pao, `${fx(Math.max(r.Po, X.Pdo), 1)} W of ${Pao} W`, PB, ' %', true, 100, 'Lower idle current or B+.', 'the larger of idle and maximum drive, % of the rating');
   ratingChecks('Output stage', ['Output plate voltage with cathode drive', 'Output peak plate voltage with cathode drive', 'Output cathode current with cathode drive', 'Output peak cathode current with cathode drive'], TUBE.limitsFor(D.out.model),
-    { Vq: r.o.Vp - r.o.Vk, Vpk: X.vpko_.max, Iq: r.o.I, Iavg: X.ik_.mean, Ipk: X.ik_.max });
+    { Vq: r.o.Vp - r.o.Vk, Vpk: X.vpko_.max, Iq: r.o.Ik, Iavg: X.ikc_.mean, Ipk: X.ikc_.max });
+  if (X.scr) {
+    const M = D.out.model, Vg2R = TUBE.limitsFor(M).Vg2, Pg = Math.max(r.Pg2, X.Pg2);
+    if (+M.Pg2 > 0) chk('Output stage', 'Output screen dissipation with cathode drive', 100 * Pg / M.Pg2, `${fx(Pg, 2)} W of ${M.Pg2} W`, PB, ' %', true, 100, 'Lower screen voltage, or less drive into the knee.', 'the larger of idle and maximum drive, % of the rating');
+    else add('Output stage', 'info', 'Output screen dissipation with cathode drive', `${fx(Pg, 2)} W`, 'no rating on file', '');
+    const one = (name, V, note) => { if (Vg2R > 0) chk('Output stage', name, 100 * V / Vg2R, `${fx(V, 0)} V of ${Vg2R} V`, [80, 92, 100], ' %', true, 100, 'A lower screen supply, or a separate screen winding with less voltage.', note);
+      else add('Output stage', 'info', name, `${fx(V, 0)} V`, 'no rating on file', 'If your datasheet gives one, enter it in the Connection tab.'); };
+    one('Output screen voltage against the rating', r.o.Vg2k, 'idle screen-to-cathode voltage against the datasheet maximum');
+    one('Output peak screen voltage against the rating', X.vg2k_.max, 'highest screen-to-cathode voltage at maximum drive against the datasheet maximum');
+    add('Output stage', 'info', 'Output screen current', `${fx(r.o.I2 * 1e3, 2)} mA idle, ${fx(X.ig2_.mean * 1e3, 2)} mA mean, ${fx(X.ig2_.max * 1e3, 1)} mA peak`, 'idle, then mean and peak at maximum drive', '');
+    add('Output stage', 'info', 'Screen-to-cathode swing', `${fx(X.vg2k_.min, 0)} to ${fx(X.vg2k_.max, 0)} V`, D.out.g2feed !== 'ul' && D.out.g2ref === 'cath' ? 'screen decoupled to the cathode: the screen follows it' : 'screen referred to ground: the cathode swing reaches the screen-to-cathode voltage', '');
+  }
   const hk = (grp, nm, M, V) => { const R = cdVhk(M); if (R > 0) chk(grp, nm, 100 * V / R, `${fx(V, 0)} V of ${R} V`, [60, 80, 95], ' %', true, 100, 'Elevate the heater supply (a DC offset on the heater winding) or use a tube with a higher rating.', 'cathode DC plus the swing, % of the datasheet heater–cathode maximum');
     else add(grp, 'info', nm, `${fx(V, 0)} V`, 'no heater–cathode rating on file', 'A directly heated tube: its filament supply carries the cathode swing.'); };
   hk('Output stage', 'Output heater–cathode voltage', D.out.model, mx(X.vk));
@@ -372,7 +417,7 @@ function cdDiag(chk, add, ratingChecks, PB, el) {
     { Vq: r.d.Vp - r.d.Vk, Vpk: X.vpkd_.max, Iq: r.d.I, Iavg: X.id_.mean, Ipk: X.id_.max });
   hk('Drive stage', 'Drive tube heater–cathode voltage', D.model, mx(X.dk));
   add('Drive stage', 'info', 'Drive grid headroom at maximum drive', `${fx(Math.max(0, -X.vgkdMax), 1)} V below 0 V`, 'the drive grid draws no current: the drive stops at its onset', '');
-  const need = r.o.I / D.ni, ratio = Math.round(1e6 * need / Math.max(r.d.I, 1e-12)) / 1e6;
+  const need = r.o.Ik / D.ni, ratio = Math.round(1e6 * need / Math.max(r.d.I, 1e-12)) / 1e6;
   chk('Drive stage', 'Driver current for the output swing', ratio, `I_ok / n_i ${fx(need * 1e3, 1)} mA against I_dq ${fx(r.d.I * 1e3, 1)} mA`, [0.95, 1.0, 1.1], ' ×', true, null, 'A higher driver idle current I_dq, or a higher ratio n_i.', 'a driver-cutoff warning, not a design target: the driver supplies the output cathode current divided by n_i, so above 1 × it cuts off before a full swing to output cutoff. In A2, or when the DC adds, the upward swing can exceed I_ok, so it is not a bound there');
   if (D.mode !== 'cf') {
     const Id = Math.max(r.d.I, X.id_.mean), Vdk = X.x && isFinite(X.x[2]) ? X.x[2] : r.d.Vk;
@@ -393,7 +438,7 @@ function cdDiag(chk, add, ratingChecks, PB, el) {
     add('Interstage', 'info', 'Idle tolerance', `±${fx(B.tol, 1)} mA ${Math.abs(B.d[0]) <= B.tol ? 'covers' : 'does not cover'} Δ at idle (${fx(B.d[0], 2)} mA)`, '±10 % of n_i I_dq and of I_ok, worst case', '');
   }
   if (B && kdStale()) { const b = ensureCd().bal; add('Interstage', 'yellow', 'Interstage balance out of date', `max |Δ| now ${fx(B.max, 2)} mA` + (b.max != null ? ` (was ${fx(b.max, 2)} mA at the last balance)` : ''), 'I_dq was set by the DC balance card for other inputs', 'Press Rebalance on the DC balance card.'); }
-  if (D.s === 1) add('Interstage', 'yellow', 'Drive winding adds the DC', `n_i I_dq + I_ok = ${fx((D.ni * r.d.I + r.o.I) * 1e3, 1)} mA per secondary turn`, 'the cancelling sense keeps the core free of most of the DC', 'Reverse the drive winding (Cancels DC) unless the core is gapped for the sum.');
+  if (D.s === 1) add('Interstage', 'yellow', 'Drive winding adds the DC', `n_i I_dq + I_ok = ${fx((D.ni * r.d.I + r.o.Ik) * 1e3, 1)} mA per secondary turn`, 'the cancelling sense keeps the core free of most of the DC', 'Reverse the drive winding (Cancels DC) unless the core is gapped for the sum.');
   const N = X.id.length, rmsAC = a => { const m = a.reduce((p, q) => p + q, 0) / N; return Math.sqrt(a.reduce((p, q) => p + (q - m) * (q - m), 0) / N); };
   const Pac = D.Rip * rmsAC(X.id) ** 2 + D.Ris * rmsAC(X.ik) ** 2, Pdc = D.Rip * X.id_.mean ** 2 + D.Ris * X.ik_.mean ** 2;
   chk('Interstage', 'Interstage copper loss', 100 * Pac / Math.max(X.Po, 1e-9), `${fx(Pac, 2)} W signal, ${fx(Pdc, 2)} W DC, in R_ip and R_is`, [3, 6, 12], ' %', true, null, 'Lower R_ip and R_is (thicker wire, a larger core).', 'signal power lost in the interstage copper at maximum drive, % of P_o');
@@ -402,8 +447,8 @@ function cdDiag(chk, add, ratingChecks, PB, el) {
   // whole stage
   add('Whole stage', 'info', 'Output power and THD at maximum drive', `${SI(X.Po, 'W')}, THD ${fx(X.thd, 2)} %`, `at ${fx(L.vmax, 2)} V pk on the drive grid`, '');
   add('Whole stage', 'info', 'Gain and output resistance', `A ${fx(r.ss.A, 2)} ×, Z_o ${SI(r.ss.Zo, 'Ω')}`, 'drive grid to output plate, small signal', '');
-  const Pin = D.out.Vb * X.ip_.mean + D.Vb * X.id_.mean;
-  add('Whole stage', 'info', 'Supplies and efficiency at maximum drive', `E_b ${fx(D.out.Vb * X.ip_.mean, 1)} W, E_bd ${fx(D.Vb * X.id_.mean, 1)} W, ${fx(100 * X.Po / Math.max(Pin, 1e-9), 1)} %`, 'P_o / (E_b I_o + E_bd I_d)', '');
+  const Pin = kdPinO(D, X) + D.Vb * X.id_.mean, Pscr = kdPinO(D, X) - D.out.Vb * X.ip_.mean;
+  add('Whole stage', 'info', 'Supplies and efficiency at maximum drive', `E_b ${fx(D.out.Vb * X.ip_.mean, 1)} W, ${X.scr ? TR('screen') + ' ' + fx(Pscr, 2) + ' W, ' : ''}E_bd ${fx(D.Vb * X.id_.mean, 1)} W, ${fx(100 * X.Po / Math.max(Pin, 1e-9), 1)} %`, X.scr ? 'P_o / (all supplies)' : 'P_o / (E_b I_o + E_bd I_d)', '');
   if (L.m.cmp) add('Whole stage', 'info', 'Against grid drive', `${SI(L.m.cmp.Po, 'W')} grid-driven (× ${fx(X.Po / L.m.cmp.Po, 2)})`, 'same output tube, load and bias, to its own A1 onset', '');
   if (!drvOn()) { const sens = L.vmax / Math.SQRT2; add('Whole stage', 'info', 'Input sensitivity', `${fx(sens, 2)} V rms at the drive grid for full power`, 'no voltage driver: switch one on in the Voltage driver tab to grade it against the target', ''); }
 }
@@ -427,7 +472,7 @@ function kdBal() {
     if (kdBalMemo.k !== k) {
       const c = TUBE.kdrvDC(D, r, { vmax: vmax ?? undefined, keep: true }), dv = c.d, n = dv.length;
       const ghost = Iq => { const Dg = { ...D, Iq }, Rg = TUBE.kdrvQ(Dg); return Rg.ok ? TUBE.kdrvDC(Dg, Rg, { vmax: c.vmax }).d : null; };
-      const I0 = r.o.I / D.ni, I1 = Math.max(1e-4, D.Iq - dv[n - 1] / 1e3 / D.ni);
+      const I0 = r.o.Ik / D.ni, I1 = Math.max(1e-4, D.Iq - dv[n - 1] / 1e3 / D.ni);
       // cancel points: sign changes, and an end of the sweep within 0.01 mA of zero
       const ths = [], e0 = Math.abs(dv[0]) < 0.01, e1 = Math.abs(dv[n - 1]) < 0.01;
       if (e0) ths.push(0);
@@ -435,7 +480,7 @@ function kdBal() {
       if (e1) ths.push(1);
       const th = ths.length ? ths[0] : null;
       let w = 0; dv.forEach((v, j) => { if (Math.abs(v) > Math.abs(dv[w])) w = j; });
-      const tol = 0.1 * (D.ni * D.Iq + r.o.I) * 1e3;   // ±10 % of I_dq and of I_ok, worst case
+      const tol = 0.1 * (D.ni * D.Iq + r.o.Ik) * 1e3;   // ±10 % of I_dq and of I_ok, worst case
       kdBalMemo = { k, b: { ...c, Po: c.L.map(X => X.Po), thd: c.L.map(X => X.thd), g0: ghost(I0), g1: ghost(I1), th, ths, w, tol, max: Math.max(...dv.map(Math.abs)), rms: Math.sqrt(dv.reduce((p, q) => p + q * q, 0) / n), D, r } };
       delete kdBalMemo.b.L;
     }
@@ -522,7 +567,7 @@ function kdBalHTML() {
   const slider = `<div class="sl"><label for="ks_kth">${TR('DC cancels at: idle ... full drive')}</label><div class="slr"><input type="range" id="ks_kth" min="0" max="1" step="0.01" value="${fx(thv, 2)}" aria-valuetext="${th == null ? TR('not set') : 'θ ' + fx(th, 2)}"><span class="svu" id="kthV">θ ${th != null ? fx(th, 2) : B.th != null ? '≈ ' + fx(B.th, 2) : '—'}</span></div></div>`;
   const btns = `<div class="kdbal">${KD_BAL.map(([k, l, t]) => `<p style="margin:2px 0"><button type="button" class="btn" data-kbal="${k}">${TR(l)}</button> <span class="note">${TR(t)}</span></p>`).join('')}<p class="note" style="margin:2px 0 8px">${TR('Each mode cancels at the weighted rms drive of its weights; the slider places the cancel point by hand.')}</p></div>`;
   const opt = `<div class="blk">${TR('Optimize for')}<div class="seg" role="group" aria-label="${TR('Optimize for')}"><button type="button" aria-pressed="true">${TR('DC residual')}</button><button type="button" aria-pressed="false" disabled>${TR('Core flux')}</button></div><span class="note">${TR('Core flux comes with the interstage transformer card.')}</span></div>`;
-  const rows = [[TR('Driver idle current I_dq'), mA(D.Iq * 1e3)], [TR('Driver current for the output swing, I_ok / (n_i I_dq)'), fx(r.o.I / (D.ni * D.Iq), 3) + ' ×'],
+  const rows = [[TR('Driver idle current I_dq'), mA(D.Iq * 1e3)], [TR('Driver current for the output swing, I_ok / (n_i I_dq)'), fx(r.o.Ik / (D.ni * D.Iq), 3) + ' ×'],
     [TR('Δ at idle / at maximum drive'), `${mA(B.d[0])} / ${mA(B.d[n - 1])}`], [TR('Largest |Δ| / rms over the sweep'), `${mA(B.max)} / ${mA(B.rms)}`],
     [TR('Cancel point θ'), B.th == null ? TR('the curve does not cross zero') : B.ths.map(t => fx(t, 2) + ' (' + fx(t * B.vmax, 2) + ' V pk)').join(', ')]];
   return head + `<p class="note">${TR('Δ = n_i mean(i_d) − mean(i_k), per secondary turn: the net DC in the interstage core is N_s Δ. It moves with drive because the output’s mean current rises with the signal.')}</p>
@@ -707,7 +752,7 @@ function kdGainSS() {
 }
 function gainHTML() {
   const kd = kdOn();
-  const c = gainChain(); if (!c) return kd ? `<p class="note">${kdOutOk() ? TR('The driver could not be solved with these values.') : TR('Cathode drive needs a triode or a triode-connected output tube: choose one, or triode connection, in the Connection tab.')}</p>` : '<p class="fatal">The tube stage could not be solved with these values.</p>';
+  const c = gainChain(); if (!c) return kd ? `<p class="note">${TR('The driver could not be solved with these values.')}</p>` : '<p class="fatal">The tube stage could not be solved with these values.</p>';
   const d = ensureDrv(), rms = v => v / Math.SQRT2, db = x => 20 * Math.log10(x), sens = rms(c.vin), tgt = +d.sens > 0 ? +d.sens : 1;
   const tot = c.Vspk / c.vin, margin = db(tgt / sens);
   const blocks = [[TR('Input'), sens], ...c.st.map(s => [s.name, rms(s.vout)])];
@@ -788,9 +833,9 @@ tubeBand.addEventListener('click', e => {
   kdBalMsg = ''; quickTube(); drvRefresh(true); save();
 });
 tubeBand.addEventListener('click', e => {
-  const b = e.target.closest('[data-din],[data-dcp],[data-dkm],[data-dks],[data-kdset]'); if (!b || b.disabled) return; const d = ensureDrv(), c = ensureCd();
+  const b = e.target.closest('[data-din],[data-dcp],[data-dkm],[data-dks],[data-kg2],[data-kdset]'); if (!b || b.disabled) return; const d = ensureDrv(), c = ensureCd();
   if (b.dataset.kdset) { b.textContent = TR('Working…'); setTimeout(() => kdSetIdq('minimax'), 20); return; }
-  if (b.dataset.din) d.inMode = b.dataset.din; else if (b.dataset.dkm) c.kmode = b.dataset.dkm; else if (b.dataset.dks) c.ks = +b.dataset.dks; else d.coupling = b.dataset.dcp;
+  if (b.dataset.din) d.inMode = b.dataset.din; else if (b.dataset.dkm) c.kmode = b.dataset.dkm; else if (b.dataset.dks) c.ks = +b.dataset.dks; else if (b.dataset.kg2) c.g2ref = b.dataset.kg2; else d.coupling = b.dataset.dcp;
   quickTube(); drvRefresh(true);
 });
 { const uT = updateTubeView; updateTubeView = function () { uT(); drvRefresh(false); preRefresh(false); }; }

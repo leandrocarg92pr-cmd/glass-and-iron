@@ -203,7 +203,7 @@ const SCHEM = (() => {
   // ---------- single-ended cathode drive: driver → interstage transformer → drive winding in the output cathode ----------
   // o: { mode: 'cc'|'cf', s (drive-winding sense, ±1), label, out, Vb, Rk, VG, VGo, ni, Rip, Ris, kfb }
   function kdrive(o) {
-    const parts = [], W = 640, H = 316, cf = o.mode === 'cf', xP = 284, xS = 320, yT = 60, yB = 150;
+    const parts = [], sc = o.screen, W = !sc ? 640 : sc.feed === 'ul' ? 770 : 830, H = 316, cf = o.mode === 'cf', xP = 284, xS = 320, yT = 60, yB = 150;
     const vR = (x, y0, y1, lab, left) => { parts.push(wire([[x, y0], [x, y0 + 8]]), `<rect x="${x - 6}" y="${y0 + 8}" width="12" height="${y1 - y0 - 16}" class="res"/>`, wire([[x, y1 - 8], [x, y1]])); if (lab) parts.push(lbl(left ? x - 10 : x + 10, (y0 + y1) / 2 + 4, lab, left ? 'sm end' : 'sm')); };
     // X_ab in a label is set as a subscript (dy, not baseline-shift, which Firefox ignores)
     const sub = t => t.replace(/\b([nRVk])_(ip|is|i|k|G,o|G|fb|z|s)(?![A-Za-z0-9_])/g, '$1<tspan dy="0.25em" font-size="75%">$2</tspan><tspan dy="-0.1875em">&#8203;</tspan>');
@@ -239,11 +239,28 @@ const SCHEM = (() => {
       const xc = T.T.k[0] + 40; parts.push(wire([[T.T.k[0], ky], [xc, ky], [xc, ky + 23]]), capV(xc, ky + 23), wire([[xc, ky + 29], [xc, ky + 52], [T.T.k[0], ky + 52]]));
     }
     // output tube: cathode on the drive winding, grid at a fixed DC bias, plate to the output transformer
-    const O = tube(560, 170, 38, { label: o.out });
+    const O = tube(560, 170, 38, { label: o.out, screen: !!sc });
     parts.push(O.svg, wire([[xS, yT], [350, yT]]), gnd(350, yT));
     parts.push(wire([[xS, yB], [xS, 292], [560, 292], O.T.k]));
     parts.push(wire([O.T.p, [560, 40]]), `<polygon points="${556},${48} ${560},${40} ${564},${48}" class="arr"/>`, lbl(552, 80, TR('to the output transformer'), 'sm end'));
     parts.push(wire([O.T.g1, [420, O.T.g1[1]]]), dot([420, O.T.g1[1]])); vR(420, O.T.g1[1], O.T.g1[1] + 58, ''); parts.push(supply(420, O.T.g1[1] + 64, `V_G,o ${o.VGo}`));
+    // screen (task 007): a UL tap goes to the output primary; otherwise supply, (choke), decoupling capacitor, (winding), screen
+    if (sc) {
+      const g2 = O.T.g2, x = 660, xc = 790;
+      if (sc.feed === 'ul') parts.push(wire([g2, [x, g2[1]], [x, 60]]), `<polygon points="${x - 4},68 ${x},60 ${x + 4},68" class="arr"/>`, lbl(x + 10, 76, TR('to the UL tap'), 'sm'), lbl(x + 10, 92, `x ${sc.x}`, 'sm'));
+      else {
+        const wound = sc.feed === 'wind', yN = 96;
+        parts.push(supply(x, 28, `V_s ${sc.Vs}`));
+        if (sc.cath) parts.push(wire([[x, 32], [x, 40]]), coil(x, 40, 84, 4, 'left'), wire([[x, 84], [x, yN]]), lbl(x + 10, 66, TR('choke'), 'sm'));
+        else parts.push(wire([[x, 32], [x, yN]]));
+        parts.push(dot([x, yN]));
+        if (wound) parts.push(wire([[x, yN], [x, 106]]), coil(x, 106, 154, 4, 'left'), wire([[x, 154], [x, g2[1]], g2]), lbl(x + 10, 128, TR('screen winding'), 'sm'), lbl(x + 10, 144, `x ${sc.x}`, 'sm'));
+        else parts.push(wire([[x, yN], [x, g2[1]], g2]));
+        parts.push(wire([[x, yN], [xc, yN], [xc, 112]]), capV(xc, 112));
+        if (sc.cath) parts.push(wire([[xc, 118], [xc, 252], [560, 252]]), dot([560, 252]));
+        else parts.push(wire([[xc, 118], [xc, 130]]), gnd(xc, 130));
+      }
+    }
     // ends left of the output tube's envelope, in the free space between the drive winding and the tube
     if (o.kfb > 0) parts.push(lbl(505, O.T.g1[1] - 10, `+ k_fb ${o.kfb} × ${TR('plate signal')}`, 'sm end'));
     return `<svg viewBox="0 0 ${W} ${H}" class="schem" role="img" aria-label="${TR('Cathode drive')}">${sub(parts.join(''))}</svg>`;

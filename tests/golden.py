@@ -24,7 +24,7 @@ SCOPE = ['check.py', 'check2.py', 'check3.py', 'check4.py', 'check5.py', 'check6
          'check9.py', 'check10.py', 'check11.py', 'check12.py', 'check13.py', 'check14.py', 'check15.py',
          'check16.py', 'check17.py', 'check18.py', 'check19.py', 'check20.py', 'check21.py', 'check22.py',
          'check23.py', 'check24.py', 'check25.py', 'check26.py', 'check27.py', 'check28.py', 'check29.py',
-         'check31.py',
+         'check31.py', 'check46.py',
          'ro.py', 'boot.py', 'classic.py', 'fresh.py', 'libnames.py']
 EXTRAS = {'ro.py', 'boot.py', 'classic.py', 'fresh.py', 'libnames.py', 'saved.py', 'notice.py'}
 
