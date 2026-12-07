@@ -28,7 +28,7 @@ GRAB = """() => { const m = document.querySelector('#manualBox').cloneNode(true)
   m.querySelectorAll('[data-go]').forEach(a => a.setAttribute('href', '#s-' + a.dataset.go));
   return m.innerHTML; }"""
 
-async def manuals():
+async def manuals(out):
     async with async_playwright() as p:
         b = await p.chromium.launch()
         for lang, name, title in (('en', 'User manual.html', 'Glass & Iron: user manual'),
@@ -39,13 +39,23 @@ async def manuals():
             await pg.click('#manOpen'); await pg.wait_for_timeout(800)
             body = await pg.evaluate(GRAB)
             assert not errs and len(body) > 10000, (lang, errs, len(body))
-            write(os.path.join(OUT, name), '<!doctype html><html lang="%s"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            write(os.path.join(out, name), '<!doctype html><html lang="%s"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
                   '<title>%s</title><style>%s</style><body><h1>%s</h1>\n%s\n</body></html>\n' % (lang, title.replace('&', '&amp;'), CSS, title.replace('&', '&amp;'), body))
             await pg.close()
         await b.close()
 
 def main():
-    shutil.rmtree(OUT, ignore_errors=True); os.makedirs(OUT)
+    # build beside the real folder and swap it in only when everything, the browser-made manuals included, succeeded:
+    # a failed run (for instance Chromium not found) must leave the committed user-folder/ untouched
+    new = OUT + '.new'
+    shutil.rmtree(new, ignore_errors=True); os.makedirs(new)
+    try:
+        build(new)
+    except BaseException:
+        shutil.rmtree(new, ignore_errors=True); raise
+    shutil.rmtree(OUT, ignore_errors=True); os.rename(new, OUT)
+
+def build(OUT):
     shutil.copyfile(os.path.join(ROOT, 'index.html'), os.path.join(OUT, 'Glass and Iron.html'))
     for n in os.listdir(os.path.join(ROOT, 'userdocs')):
         shutil.copyfile(os.path.join(ROOT, 'userdocs', n), os.path.join(OUT, n))
@@ -56,7 +66,7 @@ def main():
     for t in lib['tubes']:
         n = safe_name(t['name']); assert n.lower() not in seen, n; seen.add(n.lower())
         write(os.path.join(tubes, 'single files', n + '.tube.json'), json.dumps(t, ensure_ascii=False, indent=1))
-    asyncio.run(manuals())
+    asyncio.run(manuals(OUT))
     ph = sum('placeholder' in (t.get('notes') or '') for t in lib['tubes'])
     print('user-folder: %d tubes (%d with placeholder ratings)' % (len(lib['tubes']), ph))
 
