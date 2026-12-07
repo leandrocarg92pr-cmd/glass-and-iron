@@ -35,12 +35,12 @@ nothing above 1e-4 without the owner's approval. Cases that pass at the default 
 A tolerance can also depend on the value: `at(path, expected)` returns overrides for one number. `GROUP_TOL` and
 `CASE_TOL` in `cases.ts` hold the group and per-case rules, each with its measurement.
 
-Known sensitive output: `resp.tFull` (THD of the magnetizing current at full power, 10 to 250 Hz) in `tx-design`. The
-cause is `jaRun` in `engine.js`: it integrates the hysteresis loop in `ceil(|tot|/dBmax)` sub-steps, a count that jumps
-with the input, and saturation amplifies it. Points below 1 % THD use the default tolerance; 1 % to 100 % use 1e-5;
-above 100 % (core saturated, 10 to 17 Hz at full power) only rel 0.5, because a 1e-15 change in the drive moves them by
-up to 3.7e-1 and the value is not converged to better than a few percent even on one machine (finer step: 1e-3 to
-7e-2). Hardening the integrator would change every hysteresis number, so it is a separate physics task (task 008b).
+Known sensitive output: `resp.tFull` (THD of the magnetizing current at full power, 10 to 250 Hz) in `tx-design`. It comes
+from `jaRun` in `engine.js`, the hysteresis loop. With the first-order step (before task 009) the sub-step count jumped
+with the input and a 1e-15 change moved saturated points by up to 3.7e-1; the second-order (Heun) step removed that.
+What is left: points with expected THD above 100 % (core saturated, 10 to 17 Hz at full power) use rel 3e-2 (measured up
+to 3.3e-3 between Linux and Windows); 1 % to 100 % use rel 1e-8 (measured 1.1e-9); below 1 % the default. About 1 % integration
+error remains in deep saturation (a future task); it does not affect the comparison, which is against the legacy engine itself.
 
 | File | Role |
 |---|---|
