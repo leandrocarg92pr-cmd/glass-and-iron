@@ -1,9 +1,0 @@
-Push-pull EI core #sizeW -> Searching…
-Push-pull EI core #sizeV -> EI-114 × 38, GO EI is the lightest that meets the specification: 3.06 kg, 760 cm³ outside, 501 turns, ΔT 20 °C, 94.0 % efficient. The smallest is EI-105 × 52.5,
-Push-pull Toroid #sizeW -> 100/50 × 40, M19 0.35 is the lightest that meets the specification: 2.58 kg, 637 cm³ outside, 790 turns, ΔT 24 °C, 92.5 % efficient. The smallest is 100/50 × 40
-Push-pull Toroid #sizeV -> 100/50 × 40, M19 0.35 is the smallest that meets the specification: 2.58 kg, 637 cm³ outside, 790 turns, ΔT 24 °C, 92.5 % efficient. The lightest is 100/50 × 40
-Single-ended EI core #sizeW -> EI-84 × 42, GO EI is the lightest that meets the specification: 1.70 kg, 378 cm³ outside, 616 turns, ΔT 15 °C, 92.8 % efficient. The smallest is EI-84 × 42, GO
-Single-ended EI core #sizeV -> EI-84 × 42, GO EI is the smallest that meets the specification: 1.70 kg, 378 cm³ outside, 616 turns, ΔT 15 °C, 92.8 % efficient. The lightest is EI-84 × 42, GO
-Single-ended Toroid #sizeW -> 80/40 × 32, M19 0.35 is the lightest that meets the specification: 1.29 kg, 325 cm³ outside, 1234 turns, ΔT 18 °C, 90.5 % efficient. The smallest is 80/40 × 32,
-Single-ended Toroid #sizeV -> 80/40 × 32, M19 0.35 is the smallest that meets the specification: 1.29 kg, 325 cm³ outside, 1234 turns, ΔT 18 °C, 90.5 % efficient. The lightest is 80/40 × 32,
-no errors
