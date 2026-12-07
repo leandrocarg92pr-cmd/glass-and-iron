@@ -1,4 +1,5 @@
 # Push-pull class AB design card: closed forms against the task 001 acceptance numbers and TUBE.ideal, and the card itself
+from tests.wait import quiet, until
 from txpaths import APP
 import asyncio, re, sys
 from playwright.async_api import async_playwright
@@ -12,7 +13,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); pg = await b.new_page(viewport={'width': 1450, 'height': 1000})
         errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
-        await pg.goto(APP); await pg.wait_for_timeout(1800)
+        await pg.goto(APP); await quiet(pg)
         ev = pg.evaluate
         # A
         A = await ev("CLASSAB.analyse(430, .05, 6600, 50)")
@@ -38,7 +39,7 @@ async def main():
             w=Math.max(w, Math.abs(CLASSAB.D(a,430,Iq,1650)/i.Pd-1), Math.abs(CLASSAB.Pout(a,430,1650)/i.Pout-1)); } return w;})()""")
         need(worst < 1e-3, f'closed forms equal TUBE.ideal within 0.1 % (worst {worst:.1e})')
         # the card
-        await pg.click('[data-ttab="ana"]'); await pg.wait_for_timeout(1500)
+        await pg.click('[data-ttab="ana"]'); await quiet(pg)
         need(await pg.locator('#abBox #cAB').count() == 1, 'card in the Analysis tab (push-pull)')
         table = "[...document.querySelectorAll('#abTab tr')].slice(1).map(r=>[...r.cells].map(c=>c.innerText.trim()))"
         rows = await ev(table)
@@ -58,30 +59,30 @@ async def main():
         intro = await pg.inner_text('#abBox .abintro')
         need(all(s in intro for s in ['α', 'α*', 'p0', 'pmax', 'Pref', 'PD', 'Eb', 'RB', 'Vkn']) and not any(s in intro for s in 'λγρ') and await pg.locator('#abBox .abintro dt').count() == 12, 'introduction with the symbol definitions')
         shot = "document.querySelector('#cAB').toDataURL()"
-        await pg.locator('#cAB').scroll_into_view_if_needed(); await pg.mouse.move(0, 0); await pg.wait_for_timeout(500)
+        await pg.locator('#cAB').scroll_into_view_if_needed(); await pg.mouse.move(0, 0); await quiet(pg)
         both = await ev(shot); seen = [both]
         for v in ['ideal', 'full']:
-            await pg.click(f'[data-abview="{v}"]'); await pg.mouse.move(0, 0); await pg.wait_for_timeout(500); seen.append(await ev(shot))
+            await pg.click(f'[data-abview="{v}"]'); await pg.mouse.move(0, 0); await quiet(pg); seen.append(await ev(shot))
             need(await pg.get_attribute(f'[data-abview="{v}"]', 'aria-pressed') == 'true' and await pg.locator('[data-abview][aria-pressed="true"]').count() == 1, f'{v} selected')
         need(len(set(seen)) == 3, 'each selection draws a different plot')
         need(len(await ev(table)) == len(rows), 'the table keeps both models')
-        await pg.click('[data-abview="both"]'); await pg.mouse.move(0, 0); await pg.wait_for_timeout(500)
-        await pg.fill('[data-ab="Vs"]', '80'); await pg.wait_for_timeout(700)
+        await pg.click('[data-abview="both"]'); await pg.mouse.move(0, 0); await quiet(pg)
+        await pg.fill('[data-ab="Vs"]', '80'); await quiet(pg)
         need((await ev("""[...document.querySelectorAll('#abSum tr')].map(r=>r.cells[1].innerText)"""))[1] != before[1], 'a typed knee voltage changes alpha bar')
-        await pg.fill('[data-ab="r"]', '0.5'); await pg.wait_for_timeout(500)
+        await pg.fill('[data-ab="r"]', '0.5'); await quiet(pg)
         need('must be larger' in await pg.inner_text('#abDes') and await pg.is_disabled('#abApply'), 'rho below gamma is refused with a message')
         for k, v in [('Vs', '50'), ('Is', '400'), ('W', '25'), ('r', '0.8')]: await pg.fill(f'[data-ab="{k}"]', v)
-        await pg.wait_for_timeout(700)
-        await pg.click('#abApply'); await pg.wait_for_timeout(1500)
+        await quiet(pg)
+        await pg.click('#abApply'); await quiet(pg)
         said = await pg.inner_text('#abSaid'); load = await pg.inner_text('#tRead')
         need(said.startswith('Applied'), f'Apply: {said}')
         sm = await ev("[...document.querySelectorAll('#abSum tr')].map(r=>r.cells[1].innerText)")
         need(abs(float(sm[0]) - .16206) < 5e-4, f'after Apply the stage has the designed lambda ({sm[0]})')
-        await pg.set_viewport_size({'width': 390, 'height': 840}); await pg.wait_for_timeout(700)
+        await pg.set_viewport_size({'width': 390, 'height': 840}); await quiet(pg)
         need(await ev("document.documentElement.scrollWidth <= 391"), 'no sideways scroll at 390 px')
         await pg.set_viewport_size({'width': 1450, 'height': 1000})
-        await pg.locator('header button', has_text='Single-ended').first.click(); await pg.wait_for_timeout(1500)
-        await pg.click('[data-ttab="ana"]'); await pg.wait_for_timeout(1000)
+        await pg.locator('header button', has_text='Single-ended').first.click(); await quiet(pg)
+        await pg.click('[data-ttab="ana"]'); await quiet(pg)
         need(await pg.locator('#abBox').count() == 0, 'no card for single-ended')
         need(not errs, f'no page errors {errs[:3]}')
         await b.close()

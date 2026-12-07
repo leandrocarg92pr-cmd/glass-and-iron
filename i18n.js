@@ -1207,7 +1207,8 @@ function trNode(root) {
   // whole sentences with inline markup
   els.forEach(el => {
     if (!el.isConnected || el.dataset.i18n_html || !i18nInlineOnly(el) || i18nSkipEl(el)) return;
-    const k = i18nKeyHTML(el), u = i18nLookup(k); if (u == null) return;
+    if (el.parentElement && el.parentElement.closest('[data-i18n_html]')) return;   // already translated whole: the subscript pass re-wraps the new text, which must not be translated again (a loop every frame)
+    const k = i18nKeyHTML(el), u = i18nLookup(k); if (u == null || u === k) return;
     const orig = el.innerHTML; el.innerHTML = u; el.dataset.i18n_html = '1';
     i18nDone.push(() => { if (el.isConnected) { el.innerHTML = orig; delete el.dataset.i18n_html; } });
   });

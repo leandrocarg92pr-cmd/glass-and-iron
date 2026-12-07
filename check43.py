@@ -2,6 +2,7 @@
 # TUBE.kdrvLarge / kdrvDC / kdrvBalance / kdrvFlatten (tables 1, 2, 4, 5, 6), the flattened design against ngspice run live
 # on the app's transient netlist with the zener (table 3), and the Driver tab: the DC balance card, the classic design,
 # the bias selector, Flatten, the balance buttons, the cancel-point slider, the diagnostic bands, English and Spanish
+from tests.wait import quiet, until
 from txpaths import APP, tmp, fr, NGSPICE
 import asyncio, json, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -103,43 +104,43 @@ async def main():
         b = await p.chromium.launch(**({'channel': 'msedge'} if os.name == 'nt' else {})); pg = await b.new_page(viewport={'width': 1450, 'height': 1100}); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)[:300])); pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
         pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
-        await pg.goto(APP); await pg.wait_for_timeout(2000)
+        await pg.goto(APP); await quiet(pg)
         # the classic: only blue, green and info
-        await pg.select_option('#classicD', '300bkd'); await pg.wait_for_timeout(6000)
-        await pg.evaluate("document.querySelector('#diagGo').click()"); await pg.wait_for_timeout(3000)
+        await pg.select_option('#classicD', '300bkd'); await quiet(pg)
+        await pg.evaluate("document.querySelector('#diagGo').click()"); await quiet(pg)
         rows = await pg.evaluate(ROWS)
         off = [r for r in rows if not r.startswith(('dg-blue', 'dg-green', 'dg-info'))]
         need(rows and not off, f'classic "300B cathode drive, about 11 W": only blue, green and info ({len(rows)} rows) {off}')
         need(any('Interstage DC (net)' in r and r.startswith('dg-info') for r in rows), 'diagnostics: the Interstage DC (net) info row')
         rr = [r for r in rows if 'Driver current for the output swing' in r]
         need(rr and 'Blue ≤ 0.95 ×' in rr[0] and 'Yellow ≤ 1.1 ×' in rr[0] and rr[0].startswith('dg-green'), f'driver-current diagnostic: bands 0.95 / 1.0 / 1.1, green at 1.0 ({rr[:1]})')
-        await pg.evaluate("document.querySelector('[data-ttab=op]').click()"); await pg.wait_for_timeout(3000)
+        await pg.evaluate("document.querySelector('[data-ttab=op]').click()"); await quiet(pg)
         st = await pg.evaluate("(() => { const d = ensureCd(), L = kdLarge(); return [d.kal, d.Iqd, L.vlim, L.Lmax.Po, !!document.querySelector('#kdBal'), !!document.querySelector('#cKdB'), cdSchemHTML().includes('class=\"zen\"')]; })()")
         need(abs(st[0] - 0.0879) < 1e-6 and st[1] == 35 and abs(st[2] - 23.01) < 0.02 and abs(st[3] - 10.859) < 0.01 and st[4] and st[5] and st[6],
              f'classic in the Load line card: alpha {st[0]}, I_dq {st[1]} mA, maximum {st[2]:.2f} V pk, P_o {st[3]:.3f} W; card, plot and the zener in the schematic')
-        await pg.locator('#kdBal').scroll_into_view_if_needed(); await pg.wait_for_timeout(400)
+        await pg.locator('#kdBal').scroll_into_view_if_needed(); await quiet(pg)
         await pg.locator('#kdBal').screenshot(path=fr('c43_flat_en.png'))
         # self-bias, then the balance buttons
-        await pg.click('[data-kbm=rk]'); await pg.wait_for_timeout(2500)
+        await pg.click('[data-kbm=rk]'); await quiet(pg)
         need(await pg.evaluate("+ensureCd().kal === 1 && !cdSchemHTML().includes('class=\"zen\"')"), 'Self-bias: alpha 1, the schematic back to R_k')
         for m, ref in (('minimax', 37.16), ('uniform', 36.51), ('clean', 35.62)):
-            await pg.click(f'[data-kbal={m}]'); await pg.wait_for_timeout(9000)
+            await pg.click(f'[data-kbal={m}]'); await quiet(pg)
             v = await pg.evaluate("+ensureCd().Iqd")
             need(abs(v - ref) < 0.05, f'{m} button: I_dq {v} mA (engine {ref})')
-        await pg.click('[data-kbal=minimax]'); await pg.wait_for_timeout(9000)
+        await pg.click('[data-kbal=minimax]'); await quiet(pg)
         await pg.locator('#kdBal').screenshot(path=fr('c43_minimax_en.png'))
         txt = await pg.inner_text('#kdBal')
         need('Cancel point θ' in txt and '0.70' in txt and 'Δ at idle / at maximum drive' in txt, 'card readouts after Minimax: cancel point 0.70')
         # the slider: theta 1 sets I_dq near 39.4 and keeps the mark; a typed I_dq clears it
-        await pg.evaluate("(() => { const s = document.querySelector('#ks_kth'); s.value = '1'; s.dispatchEvent(new Event('input', { bubbles: true })); })()"); await pg.wait_for_timeout(8000)
+        await pg.evaluate("(() => { const s = document.querySelector('#ks_kth'); s.value = '1'; s.dispatchEvent(new Event('input', { bubbles: true })); })()"); await quiet(pg, 700)   # the slider sets I_dq after a 350 ms debounce
         v = await pg.evaluate("[+ensureCd().Iqd, ensureCd().kth]")
         need(39.2 < v[0] < 39.8 and v[1] == 1, f'cancel-point slider at full drive: I_dq {v[0]} mA, mark {v[1]}')
-        await pg.evaluate("document.querySelector('[data-ttab=conn]').click()"); await pg.wait_for_timeout(1500)
-        await pg.fill('[data-cv=Iqd]', '36'); await pg.wait_for_timeout(3000)
+        await pg.evaluate("document.querySelector('[data-ttab=conn]').click()"); await quiet(pg)
+        await pg.fill('[data-cv=Iqd]', '36'); await quiet(pg)
         need(await pg.evaluate("ensureCd().kth === '' && +ensureCd().Iqd === 36 && ensureCd().Iqov === true"), 'a typed I_dq (Connection card) clears the slider mark and marks the override')
-        await pg.evaluate("document.querySelector('[data-ttab=op]').click()"); await pg.wait_for_timeout(2500)
+        await pg.evaluate("document.querySelector('[data-ttab=op]').click()"); await quiet(pg)
         # Flatten
-        await pg.click('#kdFlat'); await pg.wait_for_timeout(9000)
+        await pg.click('#kdFlat'); await quiet(pg)
         v = await pg.evaluate("[+ensureCd().kal, +ensureCd().Iqd]")
         need(abs(v[0] - 0.0879) < 0.001 and v[1] == 35, f'Flatten: alpha {v[0]}, I_dq {v[1]} mA')
         need(await pg.locator('[data-kbal]').count() == 4 and await pg.locator('#kdBal button[disabled]', has_text='Core flux').count() == 1, 'four balance buttons; Core flux disabled')
@@ -149,13 +150,13 @@ async def main():
         pg.on('pageerror', lambda e: errs.append(str(e)[:300])); pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
         pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
         await pg.add_init_script("(() => { const k = 'txdesign-ui', u = JSON.parse(localStorage.getItem(k) || '{}'); u.set = Object.assign(u.set || {}, { lang: 'es' }); localStorage.setItem(k, JSON.stringify(u)); })()")
-        await pg.goto(APP); await pg.wait_for_timeout(2000)
-        await pg.select_option('#classicD', '300bkd'); await pg.wait_for_timeout(6000)
-        await pg.evaluate("document.querySelector('[data-ttab=op]').click()"); await pg.wait_for_timeout(3000)
+        await pg.goto(APP); await quiet(pg)
+        await pg.select_option('#classicD', '300bkd'); await quiet(pg)
+        await pg.evaluate("document.querySelector('[data-ttab=op]').click()"); await quiet(pg)
         txt = await pg.inner_text('#kdBal')
         need('Balance de CC en el interetapa' in txt and 'Aplanar' in txt and 'Punto de cancelación θ' in txt and 'Optimizar para' in txt, 'Spanish: the card is translated')
-        await pg.locator('#kdBal').scroll_into_view_if_needed(); await pg.wait_for_timeout(400); await pg.locator('#kdBal').screenshot(path=fr('c43_flat_es.png'))
-        await pg.click('[data-kbm=rk]'); await pg.wait_for_timeout(2500); await pg.click('[data-kbal=minimax]'); await pg.wait_for_timeout(9000)
+        await pg.locator('#kdBal').scroll_into_view_if_needed(); await quiet(pg); await pg.locator('#kdBal').screenshot(path=fr('c43_flat_es.png'))
+        await pg.click('[data-kbm=rk]'); await quiet(pg); await pg.click('[data-kbal=minimax]'); await quiet(pg)
         await pg.locator('#kdBal').screenshot(path=fr('c43_minimax_es.png'))
         need(not errs, f'no page errors {errs}')
         await b.close()

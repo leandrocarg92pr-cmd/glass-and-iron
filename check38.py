@@ -1,5 +1,6 @@
 # Linear pentode two-port (task 002): acceptance conductances, screen winding, constant beta against the previous release,
 # ngspice on the exported subcircuit, and the Connection tab in both source forms and every screen feed
+from tests.wait import quiet, until
 from txpaths import APP, repo, tmp, fr, NGSPICE
 import asyncio, json, re, subprocess, sys
 from playwright.async_api import async_playwright
@@ -53,7 +54,7 @@ async def main():
         pg.on('pageerror', lambda e: errs.append(str(e)[:300])); pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
         pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
         await pg.add_init_script("localStorage.setItem('txdesign-test-alltabs','1')")
-        await pg.goto(APP); await pg.wait_for_timeout(1500)
+        await pg.goto(APP); await quiet(pg)
         ev = pg.evaluate
         o = await ev(JS, T)
         # acceptance table, tangent, 0.5 %  (g_mp, g_ms mA/V; the rest uA/V; I_S mA)
@@ -89,38 +90,38 @@ async def main():
                     worst = max(worst, rel(sp, app) if app > 1e-6 else abs(sp - app) / 1e-3); shown.append(f'{sp*1e3:.4f}/{app*1e3:.4f}')
             need(worst < 0.001, f'ngspice, {sr} screen row (worst {worst:.1e}) mA ngspice/app ' + ' '.join(shown[:4]))
         # the Connection tab
-        await pg.select_option('#classicD', '6v6pp'); await pg.wait_for_timeout(2500)
-        await pg.click('#tubeBand [data-lin="lin"]'); await pg.wait_for_timeout(2500)
+        await pg.select_option('#classicD', '6v6pp'); await quiet(pg)
+        await pg.click('#tubeBand [data-lin="lin"]'); await quiet(pg)
         need((await ev(LIN))["srow"] == 'own', 'a new linear model takes own screen slopes')
         read = lambda: ev("Object.fromEntries([...document.querySelectorAll('#tubeBand [data-tl],#tubeBand [data-ld]')].map(i=>[i.dataset.tl||i.dataset.ld, +i.value]))")
-        await pg.click('[data-linf="nort"]'); await pg.wait_for_timeout(500); N = await read()
-        await pg.click('[data-linf="thev"]'); await pg.wait_for_timeout(500); V = await read()
+        await pg.click('[data-linf="nort"]'); await quiet(pg); N = await read()
+        await pg.click('[data-linf="thev"]'); await quiet(pg); V = await read()
         e = max(rel(V['mu'], N['gm'] * N['rp']), rel(V['mups'], N['gps'] * N['rp'] / 1000), rel(V['musg'], N['gms'] * N['rs']), rel(V['musp'], N['gsp'] * N['rs'] / 1000),
                 rel(V['rp'], N['rp']), rel(V['rs'], N['rs']), rel(V['gmV'], N['gm']), rel(V['gps'], N['gps']), rel(V['gms'], N['gms']), rel(V['gsp'], N['gsp']))
         need(e < 2e-3, f'voltage-source and current-source fields agree (worst {e:.1e})')
         txt = await pg.inner_text('#tRead')
         need(all(t in txt for t in ('Plate, voltage form', 'Screen, current form', 'own slopes')) and 'Screen winding x' not in txt, 'readout: both rows in both forms, no winding line for a fixed screen')
         async def typed(**v):
-            for k, x in v.items(): await pg.fill(f'[data-tl="{k}"]', x); await pg.press(f'[data-tl="{k}"]', 'Tab'); await pg.wait_for_timeout(900)
-            await pg.wait_for_timeout(900); return await ev(LIN)
+            for k, x in v.items(): await pg.fill(f'[data-tl="{k}"]', x); await pg.press(f'[data-tl="{k}"]', 'Tab'); await quiet(pg)
+            await quiet(pg); return await ev(LIN)
         L0 = await ev(LIN); L1 = await typed(rp='50')
         need(rel(L1['rp'], 5e4) < 1e-9 and rel(L1['gm'] * L1['rp'], L0['gm'] * L0['rp']) < 1e-9 and rel(L1['mus'], L0['mus']) < 1e-9 and L1['gms'] == L0['gms'] and not L1['auto'], 'voltage form: typing r_p keeps the mu values')
         L2 = await typed(rs='20')
         need(rel(L2['gms'] / L2['gss'], L1['gms'] / L1['gss']) < 1e-9 and rel(L2['gss'], 5e-5) < 1e-9, 'voltage form: typing r_s keeps mu_sg and mu_sp')
-        await pg.click('[data-linf="nort"]'); await pg.wait_for_timeout(500)
+        await pg.click('[data-linf="nort"]'); await quiet(pg)
         L3 = await typed(gm='5', rp='80')
         need(rel(L3['gm'] / L3['mus'], L2['gm'] / L2['mus']) < 1e-9 and L3['gms'] == L2['gms'] and rel(L3['gm'], 5e-3) < 1e-9, 'current form: typing g_mp and r_p keeps g_ps and the screen row')
         L4 = await typed(gsp='-0.5')
         need(rel(L4['gsp'], -5e-7) < 1e-9, 'a negative g_sp can be typed')
         # switching the row with typed values keeps the typed plate row
-        await pg.select_option('#tLinS', 'beta'); await pg.wait_for_timeout(1800)
+        await pg.select_option('#tLinS', 'beta'); await quiet(pg)
         L5 = await ev(LIN)
         need(L5['srow'] == 'beta' and rel(L5['gm'], 5e-3) < 1e-9 and await ev("tubeParams().model.srow") == 'beta' and await pg.locator('[data-tl="k2"]').count() == 1, 'constant beta selectable, typed plate row kept')
-        await pg.select_option('#tLinS', 'own'); await pg.wait_for_timeout(1000)
-        await pg.check('#tLinAuto'); await pg.wait_for_timeout(1800)
+        await pg.select_option('#tLinS', 'own'); await quiet(pg)
+        await pg.check('#tLinAuto'); await quiet(pg)
         # every screen feed
         for md in ('pent', 'ul', 'wind', 'tri'):
-            await pg.select_option('#sG2', md); await pg.wait_for_timeout(2500)
+            await pg.select_option('#sG2', md); await quiet(pg)
             r = await ev(RUN)
             x, q = r['x'], r['q']; G = q['gpp'] + x * (q['gps'] + q['gsp']) + x * x * q['gss']; txt = await pg.inner_text('#tRead')
             need(r['P1'] > 1 and r['srow'] == 'own' and (r['c'] > 0 or (rel(r['G'], G) < 0.001 and rel(r['gf'], q['gmp'] + x * q['gms']) < 0.001)) and ('Screen winding x' in txt) == (x > 0),
@@ -128,7 +129,7 @@ async def main():
             if md == 'ul':
                 await pg.locator('.linbox').screenshot(path=fr('c38_box_nort.png'))
                 await pg.locator('#tRead .tblk', has_text='Linear model in use').screenshot(path=fr('c38_read.png'))
-                await pg.click('[data-linf="thev"]'); await pg.wait_for_timeout(500); await pg.locator('.linbox').screenshot(path=fr('c38_box_thev.png')); await pg.click('[data-linf="nort"]')
+                await pg.click('[data-linf="thev"]'); await quiet(pg); await pg.locator('.linbox').screenshot(path=fr('c38_box_thev.png')); await pg.click('[data-linf="nort"]')
         v = await ev(f"[stageFromOPT().P1, {RUN}.P1]")
         need(rel(v[0], v[1]) < 0.01, f'power transformer link uses the same two-port ({v[0]:.2f} W, {v[1]:.2f} W)')
         # a design saved before the screen row had its own slopes
@@ -138,14 +139,14 @@ async def main():
         c2 = await b.new_context(viewport={'width': 1450, 'height': 1000}); p2 = await c2.new_page()
         p2.on('pageerror', lambda e: errs.append(str(e)[:300]))
         await p2.add_init_script("localStorage.setItem('txdesign-test-alltabs','1'); localStorage.setItem('txdesign-ui', JSON.stringify({set:{bootLast:true}})); localStorage.setItem('txdesign-v1'," + json.dumps(old) + ")")
-        await p2.goto(APP); await p2.wait_for_timeout(3000)
+        await p2.goto(APP); await quiet(p2)
         r = await p2.evaluate("(()=>{ const M = tubeParams().model; return [M.type, M.srow, M.gm, TUBE.currents(M, -10, 262, 300)] })()")
         ip = 0.004 * (-10 + 22) + 300 / 90000
         need(r[0] == 'lin' and r[1] == 'beta' and r[2] == 0.004 and rel(r[3][0], ip) < 1e-12 and rel(r[3][1], 0.1 * ip) < 1e-12, f'an older saved linear model loads as constant beta, values unchanged {r[:3]}')
         need(await p2.locator('#tLinS').input_value() == 'beta', 'and the screen row selector shows it')
         await c2.close()
         # a triode keeps the single source
-        await pg.select_option('#sPreset', '300B'); await pg.wait_for_timeout(3000)
+        await pg.select_option('#sPreset', '300B'); await quiet(pg)
         info = await ev("(()=>{ const M = tubeParams().model; return [M.type, M.tri, M.srow || '', M.gm > 0] })()")
         need(await pg.locator('#tLinS').count() == 0 and await pg.locator('.linsvg svg').count() == 1 and info == ['lin', True, '', True], f'triode: one source, no screen row {info}')
         await pg.locator('.linbox').screenshot(path=fr('c38_box_tri.png'))

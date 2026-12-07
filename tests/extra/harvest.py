@@ -1,3 +1,4 @@
+import os as _wo, sys as _ws; _ws.path.insert(0, _wo.path.dirname(_wo.path.dirname(_wo.path.abspath(__file__)))); from wait import quiet, until
 import os as _os, sys as _sys; _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', '..'))
 from txpaths import APP, repo, tmp, fr, uri, NGSPICE
 import asyncio, json, sys
@@ -26,12 +27,12 @@ async def main():
         # Windows: Edge. Playwright's headless Chromium shell crashes there ~7 s after choosing the cath/ltp driver in Spanish.
         b=await p.chromium.launch(**({'channel': 'msedge'} if _os.name == 'nt' else {})); ctx=await b.new_context(viewport={'width':1500,'height':1200}, accept_downloads=True); pg=await ctx.new_page()
         errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
-        await pg.goto(APP); await pg.wait_for_timeout(1200)
+        await pg.goto(APP); await quiet(pg)
         await pg.evaluate("(()=>{const k='txdesign-ui';const u=JSON.parse(localStorage.getItem(k)||'{}');u.set=Object.assign(u.set||{},{lang:'es',cards:'open'});localStorage.setItem(k,JSON.stringify(u));})()")
-        await pg.reload(); await pg.wait_for_timeout(1500); await pg.evaluate(HOOK)
+        await pg.reload(); await quiet(pg); await pg.evaluate(HOOK)
         async def snap(tag):
-            await pg.wait_for_timeout(700); n = await pg.evaluate(COLLECT); print(tag, n, flush=True)
-        async def tog(v): await pg.locator(f'header [data-v="{v}"]').first.click(); await pg.wait_for_timeout(900)
+            await pg.wait_for_timeout(700); n = await pg.evaluate(COLLECT); print(tag, n, flush=True)   # a search may still be running: the page is not quiet
+        async def tog(v): await pg.locator(f'header [data-v="{v}"]').first.click(); await quiet(pg)
         async def safe(coro):
             try: await coro
             except Exception as e: print('  skip:', str(e)[:80])
@@ -47,7 +48,7 @@ async def main():
                 await safe(pg.evaluate("document.querySelector('[data-ttab=conn]').click()")); await safe(pg.select_option('#sG2', md)); await snap(f'{topo} feed {md}')
             await safe(pg.fill('#sn_c','10')); await safe(pg.press('#sn_c','Enter')); await snap(f'{topo} cathode')
             await safe(pg.click('[data-lin=lin]')); await snap(f'{topo} linear'); await safe(pg.click('[data-lin=lin]'))
-            for fam in ['ayumi','cl','own']: await safe(pg.click(f'[data-fam={fam}]')); await pg.wait_for_timeout(2500)
+            for fam in ['ayumi','cl','own']: await safe(pg.click(f'[data-fam={fam}]')); await quiet(pg)
             await snap(f'{topo} families')
             await safe(pg.evaluate("document.querySelector('[data-ttab=conn]').click()"))
             for bm in ['cath','zener']:
@@ -74,11 +75,11 @@ async def main():
             # task 006: the cathode-driven topology (triode output), its Load line card, the voltage driver and gain in that mode
             if topo=='SE':
                 await safe(pg.evaluate("document.querySelector('[data-ttab=conn]').click()")); await safe(pg.select_option('#sPreset', '300B'))
-                await safe(pg.click('[data-stopo=CD]')); await pg.wait_for_timeout(4000); await snap('SE cd conn')
-                for tab in ['op','drv','gain','ana']: await safe(pg.evaluate(f"document.querySelector('[data-ttab={tab}]').click()")); await pg.wait_for_timeout(1500); await snap(f'SE cd {tab}')
-                await safe(pg.evaluate("document.querySelector('[data-ttab=conn]').click()")); await safe(pg.click('[data-kbm=zr]')); await safe(pg.click('[data-dks=\"1\"]')); await pg.wait_for_timeout(2500); await snap('SE cd zener adds')
+                await safe(pg.click('[data-stopo=CD]')); await quiet(pg); await snap('SE cd conn')
+                for tab in ['op','drv','gain','ana']: await safe(pg.evaluate(f"document.querySelector('[data-ttab={tab}]').click()")); await quiet(pg); await snap(f'SE cd {tab}')
+                await safe(pg.evaluate("document.querySelector('[data-ttab=conn]').click()")); await safe(pg.click('[data-kbm=zr]')); await safe(pg.click('[data-dks=\"1\"]')); await quiet(pg); await snap('SE cd zener adds')
                 await safe(pg.evaluate("document.querySelector('[data-ttab=op]').click()")); await snap('SE cd op adds')
-                await safe(pg.evaluate("document.querySelector('[data-ttab=conn]').click()")); await safe(pg.click('[data-dks=\"-1\"]')); await safe(pg.click('[data-stopo=SE]')); await pg.wait_for_timeout(2000)
+                await safe(pg.evaluate("document.querySelector('[data-ttab=conn]').click()")); await safe(pg.click('[data-dks=\"-1\"]')); await safe(pg.click('[data-stopo=SE]')); await quiet(pg)
             # diagnostics popups
             rows = await pg.evaluate("document.querySelectorAll('[data-di]').length")
             for i in range(rows):
@@ -89,7 +90,7 @@ async def main():
         await safe(pg.evaluate("document.querySelector('#spiceBox details.box') && (document.querySelector('#spiceBox details.box').open=true)"))
         await safe(pg.set_input_files('#spLog', [tmp('c_ppul_ac.log'),tmp('c_ppul_tran.log')])); await snap('spice')
         # core comparison
-        await safe(pg.click('#tradeRun')); await pg.wait_for_timeout(15000); await snap('trade')
+        await safe(pg.click('#tradeRun')); await quiet(pg); await snap('trade')
         # combined search: a normal run, one nothing can meet (closest designs and their misses), a response goal
         optw = "!document.querySelector('#oRun').disabled && document.querySelector('#optBox .osum')"
         async def orun(tag):

@@ -1,5 +1,6 @@
 # Single-ended cathode drive (task 003): the acceptance table (linear case, 0.1 %), the default 300B / ECC99 case for both
 # drivers against ngspice with the same tube laws (DC points, A and Z_o within 1 %), and the Driver tab in the app
+from tests.wait import quiet, until
 from txpaths import APP, tmp, fr, NGSPICE
 import asyncio, json, re, subprocess, sys
 from playwright.async_api import async_playwright
@@ -38,22 +39,22 @@ async def main():
         b = await p.chromium.launch(); pg = await b.new_page(viewport={'width': 1450, 'height': 1100}); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)[:300])); pg.on('console', lambda m: m.type == 'error' and errs.append(m.text))
         pg.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
-        await pg.goto(APP); await pg.wait_for_timeout(2000)
-        await pg.locator('header button', has_text='Single-ended').first.click(); await pg.wait_for_timeout(1500)
-        await pg.evaluate("document.querySelector('[data-ttab=conn]').click()"); await pg.wait_for_timeout(500)
-        await pg.select_option('#sPreset', '300B'); await pg.wait_for_timeout(2000)
+        await pg.goto(APP); await quiet(pg)
+        await pg.locator('header button', has_text='Single-ended').first.click(); await quiet(pg)
+        await pg.evaluate("document.querySelector('[data-ttab=conn]').click()"); await quiet(pg)
+        await pg.select_option('#sPreset', '300B'); await quiet(pg)
         run0 = await pg.evaluate("(() => { const r = TUBE.run({ ...tubeParams(), vpk: null, drive: 1 }); return [r.P1max, r.thd] })()")
         # task 006: the cathode-driven stage is a topology of the Connection card (it was a Driver-tab option)
         need(await pg.locator('[data-stopo=CD]').count() == 1, 'single-ended: the cathode-driven topology offered in the Connection card')
-        await pg.click('[data-stopo=CD]'); await pg.wait_for_timeout(3000)
+        await pg.click('[data-stopo=CD]'); await quiet(pg)
         for mode in ('cc', 'cf'):
-            await pg.evaluate("document.querySelector('[data-ttab=conn]').click()"); await pg.wait_for_timeout(500)
-            await pg.click(f'[data-dkm="{mode}"]'); await pg.wait_for_timeout(1200)
+            await pg.evaluate("document.querySelector('[data-ttab=conn]').click()"); await quiet(pg)
+            await pg.click(f'[data-dkm="{mode}"]'); await quiet(pg)
             for kfb in ('0', '0.1'):
-                await pg.evaluate("document.querySelector('[data-ttab=conn]').click()"); await pg.wait_for_timeout(500)
-                await pg.fill('[data-cv="kfb"]', kfb); await pg.wait_for_timeout(1200)
+                await pg.evaluate("document.querySelector('[data-ttab=conn]').click()"); await quiet(pg)
+                await pg.fill('[data-cv="kfb"]', kfb); await quiet(pg)
                 sch = await pg.locator('#schemFig svg.schem').count()
-                await pg.evaluate("document.querySelector('[data-ttab=ana]').click()"); await pg.wait_for_timeout(1200)
+                await pg.evaluate("document.querySelector('[data-ttab=ana]').click()"); await quiet(pg)
                 rows = dict(await pg.evaluate(READ)); e = await pg.evaluate(ENG)
                 num = lambda key: float(re.sub(r'[^0-9.\-]', '', rows[key].split('×')[0].split('(')[0].replace('k', '')))
                 A = num('Gain A, driver grid to output plate')
@@ -62,13 +63,13 @@ async def main():
             if mode == 'cc': await pg.locator('#tRead').screenshot(path=fr('c39_cc.png'))
         run1 = await pg.evaluate("(() => { const r = TUBE.run({ ...tubeParams(), vpk: null, drive: 1 }); return [r.P1max, r.thd] })()")
         need(run0 == run1, f'the output stage results do not change with cathode drive ({run0[0]:.3f} W)')
-        await pg.evaluate("document.querySelector('[data-ttab=ana]').click()"); await pg.wait_for_timeout(1500)
+        await pg.evaluate("document.querySelector('[data-ttab=ana]').click()"); await quiet(pg)
         ana = await pg.inner_text('#tubeBand')
         need('Cathode drive' in ana and 'Drive stage' in ana and 'Whole stage' in ana, 'Analysis tab: the cathode-driven tables, grouped (drive stage, whole stage)')
         # a pentode output (not triode-connected) is refused with a message
-        await pg.evaluate("document.querySelector('[data-ttab=conn]').click()"); await pg.wait_for_timeout(500)
-        await pg.select_option('#sPreset', '6V6GT'); await pg.wait_for_timeout(2000)
-        await pg.evaluate("document.querySelector('[data-ttab=op]').click()"); await pg.wait_for_timeout(800)
+        await pg.evaluate("document.querySelector('[data-ttab=conn]').click()"); await quiet(pg)
+        await pg.select_option('#sPreset', '6V6GT'); await quiet(pg)
+        await pg.evaluate("document.querySelector('[data-ttab=op]').click()"); await quiet(pg)
         need('needs a triode or a triode-connected output tube' in await pg.inner_text('#tubeBand'), 'a pentode output asks for a triode or triode connection')
         need(not errs, f'no page errors {errs}')
         await b.close()
