@@ -7,9 +7,8 @@ Updated 2026-12-07.
   Windows: static 34 s, ui 106 s, engine 285 s, full 1162 s (--jobs 3) or 892 s (--jobs 4). Linux 2 cores: static 21 s, ui 69 s.
 - Task 011 DONE (main 3925f5a, no app change, nothing to publish): `changed` is function-level (tests/fplan.py, tests/fmap.json; `--explain`, `--parts`). abApply edit: 1 check (was 35); setMaterial: 2 (was 49); abKnee still 28 (the AB card redraws on every push-pull redraw); top-level code (consts, I18N tables) and engine.js stay part-level. Mutation test: red checks were all selected. mkmap about 28 min; full --jobs 4 890 s ALL GREEN. Open limits: almost every check*.py only prints (no failure path); literal sleeps 301 s remain (check32, check34, check44, harvest); regr.js not run (needs fr/tube.bak.js).
 - Hysteresis in deep saturation (THD above 100 %, up to 15 % error just past the knee): future task, in docs/11-roadmap.md.
-## Next session (pick one)
-- Task 007 (pentode and tetrode cathode-driven), brief ready: tasks/007-cathode-driven-pentode.md.
-- Or: turn print-only checks into assertions or baseline cases (list in tasks/010-result.md); with that, a function-level `changed` actually protects the 28 checks it selects. Optional 011b: print a hint when a function runs in more than 20 checks.
+## Next session: task 012 (brief written: tasks/012-golden-outputs.md, not started)
+- Golden outputs for the print-only checks, so a wrong number turns a check red and `changed` selections can fail; mutation acceptance. Alternative: task 007 (pentode and tetrode cathode-driven), brief ready: tasks/007-cathode-driven-pentode.md. Optional 011b: hint when a function runs in more than 20 checks.
 ## Windows notes
 - saved.py 600 s and harvest 642 s with --jobs 3; release.py gives heavy checks 600-900 s (others 300 s). harvest.py uses Edge on Windows (headless shell crashes on cath/ltp in Spanish).
 - `git pull` on main once said "Already up to date" while behind; check `git status -sb` after pulling. checks print UTF-8: use PYTHONIOENCODING=utf-8 when running one by hand.
