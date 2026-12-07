@@ -13,7 +13,7 @@ Worked case and numbers: project doc `claude/13-cathode-drive-worked-case.md` (3
 Task 006: topology in the Connection card, own Load line card (output tube, drive tube, interaction), transformer specified from the composite, Driver tab renamed Voltage driver, diagnostics regrouped, saved-design migration. Task 007: pentode and tetrode output with every screen feed. Brief files tasks/006-cathode-driven-ops.md, tasks/007-cathode-driven-pentode.md.
 
 ## Then
-- Test tiers (static, ui, engine, full) and parallel runs: baseline repaired in task 008; hysteresis integrator second order in task 009; then the levels plan (PAGEERR detection in release.py, lint of the bundle, `pnpm check` as the fast tier, waits on conditions instead of sleeps).
+- Test tiers (static, ui, engine, full, changed) and parallel runs: baseline repaired in task 008; hysteresis integrator second order in task 009 (done); task 010 (tasks/010-test-levels.md): failure detection that sees PAGEERR and FAIL, levels in release.py, file-to-check map, waits on conditions, parallel full run.
 - Hysteresis in deep saturation (future task, recorded 2026-12-06): with Heun about 1 % error remains on the THD curve where the core is driven past the knee (expected THD above 100 %). Candidates: finer base step, extra sub-steps at reversals, adaptive step on $\mathrm{d}M/\mathrm{d}H$. Needs a baseline recapture and the port changed in step.
 - Solid-state parts: BJT/FET two-terminal network for cathode bias; CCS on the long-tailed-pair tail; regulated supplies with MOSFET current limiter (voltages and currents to be asked).
 - Screen follower, pseudo-UL, UL cathode follower.
