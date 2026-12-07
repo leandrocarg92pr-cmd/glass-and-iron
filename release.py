@@ -30,7 +30,8 @@ for _s in (sys.stdout, sys.stderr): _s.reconfigure(encoding='utf-8', errors='rep
 BAD = re.compile(r'^\s*(FAIL|PAGEERR)|^(errs|errors) \[[^\]]|Traceback|pageerror:', re.M)
 LIMIT = 300                      # per-step time limit, as in the old ship.sh
 SLOW = {'saved.py': 900, 'harvest.py': 900,   # saved.py boots ~145 browser contexts; harvest ~550 s alone on Windows
-        'check30.py': 600, 'check42.py': 600, 'check43.py': 600, 'check44.py': 600}   # 150-220 s alone; over 300 s with --jobs 4 on 4 CPUs
+        'check30.py': 600, 'check42.py': 600, 'check43.py': 600, 'check44.py': 600,   # 150-220 s alone; over 300 s with --jobs 4 on 4 CPUs
+        'check45.py': 900}   # ~290 s alone on Windows (170 s of it ngspice on 2 threads); 606 s with --jobs 4 on 4 CPUs
 ENGLISH = re.compile(r'\b(the|and|of|with|to|for|is|from|this|that|your)\b')
 LEVELS = ('static', 'ui', 'engine', 'full', 'changed')
 
