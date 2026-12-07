@@ -6,10 +6,10 @@ numbers, commits since the map included) and maps each hunk to the functions it 
     start <= a and a + 1 <= end (the innermost such function);
   - a changed old line L touches every function that starts or ends on L, plus the innermost function that
     strictly contains L; with neither, the line is top-level;
-  - top-level: the part-level rule for that part (every check whose map.json entry lists it, harvest for a
-    part with text, saved.py for SAVED_PARTS);
-  - a start-up function (run by the bare start-up) selects every check that runs the part (task 012: the ui
-    level alone missed check2 for edits in render and TUBE run); a function no check ran selects the
+  - top-level: the part-level rule for that part (every check whose map.json entry lists it, plus every check
+    that loads the page (page_checks), harvest for a part with text, saved.py for SAVED_PARTS);
+  - a start-up function (run by the bare start-up) selects the same checks (task 012: the ui level, and
+    map.json for tube.js, missed check2 for edits in render and TUBE run); a function no check ran selects the
     smoke set and prints NOT COVERED; any other function selects the checks that ran it;
   - harvest: the hunk has a quote, backtick, TR( or I18N on a changed line (old or new side) and harvest ran
     the function (or the hunk is top-level), in a part with user-visible text;
@@ -74,6 +74,11 @@ def touched(fns, starts, a, n):
         if b is not None: out.add(b)
     return sorted(out)
 
+def page_checks(fm):
+    """The checks that load the page (all but the Node-only ones): each runs every part's top-level code and
+    start-up functions, whatever map.json lists (it lists a part only when a check ran more than its start-up)."""
+    return [n for n, e in fm['checks'].items() if set(e) != {'_node'}]
+
 def select(part, M, mp, ui_level, smoke, textless, saved_parts, explain=print):
     """[(step name, reason)] for one changed part, or None to fall back to the part-level rule."""
     fm = M.fm
@@ -90,6 +95,7 @@ def select(part, M, mp, ui_level, smoke, textless, saved_parts, explain=print):
         explain('     %s: more than 40 %% of its lines changed since the map, part-level (refresh: python tests/mkmap.py)' % part); return None
     starts = [f[0] for f in fns]
     part_rule = [n for n, e in mp.items() if part in e['parts'] and n != 'harvest.py']
+    part_rule += [n for n in page_checks(fm) if n not in part_rule and n != 'harvest.py']
     text = part not in textless
     out = []
     def add(names, why):

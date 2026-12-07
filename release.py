@@ -229,6 +229,8 @@ def changed_plan(parts_mode=False, say_=print):
             else:
                 for n, e in mp.items():
                     if f in e['parts']: add(n, f)
+                if fm:                                  # top-level code runs in every check that loads the page
+                    for n in fplan.page_checks(fm.fm): add(n, f + ' (loads the page)')
                 if f not in TEXTLESS: add('harvest', f + ' has user-visible text')
                 if f in SAVED_PARTS: add('saved.py', f + ' (saved sessions)')
             if f in ENGINE_FILES:
