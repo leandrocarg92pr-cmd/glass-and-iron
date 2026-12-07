@@ -1,0 +1,16 @@
+mat sel GO-EI
+Bac/Bmax after NO35: = 0.49 T = 1.36 T
+hier material: ['2 · Material\tNon-oriented 0.35 mm (M330-35A / M19): Js 1.60 T, μr 600 initial to 11000 max. usable flux Blim 1.45 T (91 % of Js). Bac 34 % = 0.49 T, peak 94 % = 1.36 T; core loss 0.40 W/kg at the design point, density 7650 kg/m³']
+back GO: = 0.54 T = 1.50 T
+ 156 core and material combinations compared. Each line is one material's best bass for its weight.
+ (mm)	Material	Bac / Bpeak limits	Bdc	Weight	Outside volume	Full power down to	Turns	Fill	ΔT	Cu / core loss	Efficiency at full power	Specific power	Lp	Lp / Ll	THD 0.1 W, 65 Hz	THD 1 W, 65 Hz
+Use	EI-66 × 27.5	GO EI	0.54 / 1.50 T	0.88 T	0.69 kg	163 cm³
+66 × 55 × 45 mm	158 Hz	1200	79 %	11 °C	1.4 W / 530 mW	90.6 %	27.1 W/kg	4.85 H	2890	0.21 %	0.36 %
+Use	EI-66 × 33	GO EI	0.54 / 1.50 T	0.87 T	0.81 kg	183 cm³
+66 × 55 × 50 mm	131 Hz	1199	79 %	10 °C	1.53 W / 488 mW	90.3 %	23.0 W/kg	5.81 H	3200	0.16 %	0.27 %
+Use	EI-76 × 25.4	M19 0.35	0.49 / 1.36 T	0.73 T	0.89 kg	226 cm³
+76 × 64 × 47 mm	107 Hz	1824	84 %	12 °C	2.27 W / 542 mW	86.9 %	21.0 W/kg	7.37 H	1691	0.12 %	0.23 %
+Use	EI-76 × 25.4	GO EI	0.54 / 1.50
+without NI80: 115 core and material combinations compared. Each line is one material's best bass for its weight.
+use: Using EI-76 × 25.4, M19 0.35; lowest full-power frequency raised to 108 Hz. NO35
+no errors

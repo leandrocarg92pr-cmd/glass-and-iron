@@ -1,0 +1,9 @@
+start vpk 37.52 | bias -37.5 V · grid-current onset 37.5 V pk · maximum at the onset · this drive 0.0 dB re maximum
+sig sliders 4 ['37.5', '37.5', '37.5', '37.5']
+typed 40 -> bias -37.5 V · grid-current onset 37.5 V pk · maximum at the onset · this drive -5.5 dB re maximum | sig ['20', '20', '20', '20']
+readout: ['Output power (fundamental)\t14.8\u202fW\t49.9\u202fW', 'Drive per grid, peak\t20.00 V\t37.52 V', 'Against the grid-current onset (37.5 V)\t5.5 dB below\tat the onset']
+near onset 73 -> snapped 36.5 | max 37.52
+sig 95 -> tube 37.5 | bias -37.5 V · grid-current onset 37.5 V pk · maximum at the onset · this drive -0.0 dB re maximum
+warn: []
+readout P: 155 H Primary inductance Lp / Ll = 6.7×10⁴ 4.44 Hz Low −3 dB 0.07 × fpw (65 Hz) 135 kHz High −3 dB 4.48 decades from fL
+no errors

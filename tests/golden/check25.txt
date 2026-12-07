@@ -1,0 +1,15 @@
+Push-pull #sizeW EI-105 × 35, GO EI is the lightest that meets the specification: 2.35 kg, 590 cm³ outside, 2706 turns, ΔT 16 °C, 92.7 % efficient. The smallest is EI-96 × 48, GO EI (571 cm³).
+   current row: Use EI-105 × 35 (current) lightest for 65 Hz (2.35 kg as specified) GO EI 0.99 / 1.50 T 0.11 T 2.39 kg 588 cm³ 105 × 88 × 64 mm 58 Hz 3024 83 % 18 °C 7.15 W / 1.36 W 92.2 % 41.7 W/kg 277 H 3.44e+4 0.0
+   hier core: ['4 · Core\tEI-105, a 35.0 × S 35.0 mm; build 84 % of the window width (limit 85 %)']
+Push-pull #sizeV EI-96 × 48, GO EI is the smallest that meets the specification: 2.56 kg, 571 cm³ outside, 2158 turns, ΔT 16 °C, 93.2 % efficient. The lightest is EI-105 × 35, GO EI (2.35 kg).
+   current row: Use EI-96 × 48 (current) smallest for 65 Hz (571 cm³ as specified) GO EI 0.99 / 1.50 T 0.08 T 2.56 kg 569 cm³ 96 × 80 × 74 mm 63 Hz 2226 82 % 16 °C 5.63 W / 1.73 W 93.1 % 39.0 W/kg 211 H 4.49e+4 0.063
+   hier core: ['4 · Core\tEI-96, a 32.0 × S 48.0 mm; build 82 % of the window width (limit 85 %)']
+Single-ended #sizeW EI-76 × 38.1, GO EI is the lightest that meets the specification: 1.28 kg, 288 cm³ outside, 1819 turns, ΔT 11 °C, 86.2 % efficient. The smallest is EI-76 × 38.1, GO EI (288 cm³).
+   current row: Use EI-76 × 38.1 (current) lightest for 65 Hz (1.28 kg as specified); smallest for 65 Hz (288 cm³ as specified) GO EI 0.54 / 1.50 T 0.93 T 1.28 kg 288 cm³ 76 × 64 × 59 mm 65 Hz 1827 84 % 11 °C 2.68 W
+   hier core: ['4 · Core\tEI-76, a 25.4 × S 38.1 mm; build 84 % of the window width (limit 85 %)']
+Single-ended #sizeV EI-76 × 38.1, GO EI is the smallest that meets the specification: 1.28 kg, 288 cm³ outside, 1819 turns, ΔT 11 °C, 86.2 % efficient. The lightest is EI-76 × 38.1, GO EI (1.28 kg).
+   current row: Use EI-76 × 38.1 (current) lightest for 65 Hz (1.28 kg as specified); smallest for 65 Hz (288 cm³ as specified) GO EI 0.54 / 1.50 T 0.93 T 1.28 kg 288 cm³ 76 × 64 × 59 mm 65 Hz 1827 84 % 11 °C 2.68 W
+   hier core: ['4 · Core\tEI-76, a 25.4 × S 38.1 mm; build 84 % of the window width (limit 85 %)']
+headers ['', 'Core × stack (mm)', 'Material', 'Bac / Bpeak limits', 'Bdc', 'Weight', 'Outside volume', 'Full power down to', 'Turns', 'Fill', 'ΔT', 'Cu / core loss', 'Efficiency at full power', 'Specific power', 'Lp', 'Lp / Ll', 'THD 0.1 W, 65 Hz', 'THD 1 W, 65 Hz']
+first cell is Use: Use
+no errors

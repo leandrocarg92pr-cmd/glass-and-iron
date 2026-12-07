@@ -1,0 +1,110 @@
+Power and distortion
+	This drive	Maximum
+Output power (fundamental)	49.9 W	49.9 W
+THD, no global feedback	3.11 %	3.11 %
+H2 / H3 / H5 (%)	0.00 / 2.42 / 1.96	0.00 / 2.42 / 1.96
+Efficiency, plate + screen supply	59 %	59 %
+Grid drive
+	This drive	Maximum
+Drive per grid, peak	37.52 V	37.52 V
+Against the grid-current onset (37.5 V)	at the onset	at the onset
+Highest Vg1k reached	-0.00 V	0.00 V
+Grid bias, to ground	-37.5 V
+Input network
+Cin (g1) + Cga × (1 + |A|), Miller	15.2 + 1.10 × 11.6 = 28 pF
+Grid stopper corner 1/(2πRgs Cin)	5.69 MHz
+Coupling corner 1/(2π(Rd + Rg)Cc)	11.1 Hz
+Rg against the datasheet maximum	100 kΩ / 500 kΩ
+Tube stage −3 dB, low / high	11.1 Hz / 181 kHz
+Driver stage
+Idle current	1.85 mA / 1.58 mA
+Plate / cathode voltage	248 / 242 V / 37.7 V
+μ / rp at Q	47.7 / 19.1 kΩ · 47.0 / 21 kΩ
+Gain to each output	16.84 × (output 1) · 16.48 × (output 2)
+Balance, output 2 ÷ output 1	0.978
+Output resistance	41.1 kΩ / 43.7 kΩ
+Drive the output stage needs, per grid	37.5 V pk
+Largest clean output (grid current or cutoff)	79.2 V pk (6.5 dB above the need)
+Input for full drive	2.323 V pk (1.643 V rms)
+THD at full drive	0.71 % / 0.78 %
+Plate dissipation	0.39 W / 0.32 W of 2.5 W
+Voltage gain
+Input sensitivity for full power	1.643 V rms
+Target	1.00 V rms
+Gain missing	4.3 dB
+Input to speaker	21.7 dB
+Plate and screen
+	This drive	Maximum
+Plate dissipation (idle 21.5 W)	15.6 W	15.6 W
+Screen dissipation	1.45 W	1.45 W
+Peak plate current	234 mA	234 mA
+Cathode current, average (DC rating 150 mA)	98 mA	98 mA
+Cathode current, peak	251 mA	251 mA
+Highest plate-to-cathode voltage	819 V	819 V
+Lowest plate voltage	41 V	41 V
+Conduction per tube	360° class A	360° class A
+Load
+Zaa / Vp,max	6.6 kΩ / 595 V
+Turns ratio for 8 Ω	28.72 : 1
+Straight-line output / dissipation per tube	45.7 W / 12.3 W
+Class-A share of the swing	42 %
+α = v̂/Vq, α* = Iq Zaa / (2 Vq)	0.904, 0.384
+What the transformer sees (small signal at Q)
+gm / rp / μ (g1 to plate)	6.46 mA/V / 234 kΩ / 1512.2
+Source R plate to plate, this connection	6.24 kΩ
+Same tube as a plain pentode	468 kΩ
+Gain, grid to plate-to-plate	10.62 ×
+Local feedback from the windings	5.9 dB
+Low −3 dB, this source / pentode source	4.44 Hz / 8.86 Hz
+--- c=10%
+Power and distortion
+	This drive	Maximum
+Output power (fundamental)	10.9 W	40.7 W
+THD, no global feedback	0.45 %	1.63 %
+H2 / H3 / H5 (%)	0.00 / 0.45 / 0.04	0.00 / 1.21 / 1.07
+Efficiency, plate + screen supply	20 %	55 %
+Grid drive
+	This drive	Maximum
+Drive per grid, peak	37.52 V	73.23 V
+Against the grid-current onset (73.2 V)	5.8 dB below	at the onset
+Highest Vg1k reached	-19.01 V	0.00 V
+Grid bias, to ground	-37.5 V
+Input network
+Cin (g1) + Cga × (1 + |A|), Miller	15.2 + 1.10 × 6.0 = 22 pF
+Grid stopper corner 1/(2πRgs Cin)	7.31 MHz
+Coupling corner 1/(2π(Rd + Rg)Cc)	11.1 Hz
+Rg against the datasheet maximum	100 kΩ / 500 kΩ
+Tube stage −3 dB, low / high	11.1 Hz / 232 kHz
+Driver stage
+Idle current	1.85 mA / 1.58 mA
+Plate / cathode voltage	248 / 242 V / 37.7 V
+μ / rp at Q	47.7 / 19.1 kΩ · 47.0 / 21 kΩ
+Gain to each output	16.84 × (output 1) · 16.48 × (output 2)
+Balance, output 2 ÷ output 1	0.97
+build Pa, Sa, Ka, S, Sb, Pb, Kb, S, Pa, Sa, Ka, S, Sb, Pb, Kb
+113 H
+Primary inductance
+Lp / Ll = 6.2×10⁴
+2.57 Hz
+Low −3 dB
+0.04 × fpw (65 Hz)
+141 kHz
+High −3 dB
+4.74 decades from fL
+1.09 T
+Peak flux
+68 % of Blim (1.60 T)
+3.4×10⁰
+Damping factor
+Zout 2.33 Ω at the 8 Ω speaker
+92.7 %
+Efficiency
+PCu / PFe = 1.4
+12 °C
+Temperature rise
+30 % of ΔTmax (40 °C)
+3.44 kg
+Weight
+23.7 W/kg, Cu 8 %
+PT band hidden: True
+no errors

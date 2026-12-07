@@ -1,0 +1,11 @@
+start: Single-ended | Output transformer | EI | DC on | Gap auto
+PT: Push-pull | Power transformer | EI | DC off | None
+['Power stage\t2 × EL34 (pentode) (push-pull), B+ 450 V, 203 mA at full drive (101 mA idle) + 10 mA other = 213 mA DC. Solid state, centre-tapped full wave: HV 693 V CT (347-0-347) at 256 mA rms (capacitor input, 1.2 × Idc). Heaters 6.3 V 3.90 A.']
+PT windings: ['P pri 1 0.27 1', 'HV out V 693.3 0.27', 'H out V 6.3 0.8']
+PT windings gz34: ['P pri 1 0.71 1', 'HV out V 717.9 0.37', 'H out V 6.3 1.41', 'R out V 5 auto']
+PT toroid: Push-pull | Power transformer | Toroid | DC off | None
+PT with SE stage: ['Power stage\t1 × EL34 (pentode) (single-ended), B+ 300 V, 85 mA at full drive (78 mA idle) + 10 mA other = 95 mA DC. Solid state, centre-tapped full wave: HV 463 V CT (231-0-231) at 114 mA rms (capacitor input, 1.2 × Idc). Heaters 6.3 V 2.40 A.']
+back to OPT: Push-pull | Output transformer | EI | DC on | None Vb 450
+after reload: Push-pull | Output transformer | EI | DC on | None
+PT after reload: Push-pull | Power transformer | Toroid | DC off | None
+no errors

@@ -1,0 +1,26 @@
+header: ['About', 'Single-ended', 'Push-pull', 'Output transformer', 'Power transformer', 'EI', 'Toroid', 'DC on', 'DC off', 'Gap auto', 'Manual', 'None']
+hier: ▾ | Design hierarchy | 1 · Specification	50.0 W into 3.4 kΩ, source 6.24 kΩ, 50 mA DC per tube; full power down to 65 Hz at Bac ≤ 0.992 T; fL target 35 Hz | Rating	guitar: sine clipped to a square wave, 100 % of the time at full overdrive. Flux turns ×1.571, currents ×1.414, output 100.0 W | 2 · Material	Grain-oriented 0.35 mm in EI stack: Js 1.95 T, μr 1200 initial to 15000 max. usable flux Blim 1.60 T (82 % of Js). Bac 62 % = 0.99 T, peak 94 % = 1.50 T; core loss 0.84 W/kg at the design point, density 7650 kg/m³ | 3 · Turns: flux rule	1252 turns keep the peak flux swing at 0.992 T at 65 Hz (
+od options ['6 dB past clipping: edge of breakup', '12 dB: crunch', '20 dB: high gain', 'Square wave (limit)']
+ 175 core and material combinations compared. Each line is one material's best bass for its weight.
+Rank and plot by
+Weight
+Outside volume
+GO EI
+M19 0.35
+M800 0.5
+50 % Ni
+80 % Ni
+Not best for its weight
+	Core × stack (mm)	Material	Bac / Bpeak limits	Bdc	Weight	Outside volume	Full power down to	Turns	Fill	ΔT	Cu / core loss	Efficiency at full power	Specific power	Lp	Lp / Ll	THD 0.1 W, 65 Hz	THD 1 W, 65 Hz
+Use	EI-84 × 35	GO EI	0.99 / 1.50 T	0.03 T	1.37 kg	316 cm³
+84 × 70 × 54 mm	176 Hz	896	67 %	20 °C	2.38 W / 4.04 W	94.0 %	72.8 W/kg	26.1 H	5.21e+4	1.9 %	0.61 %
+Use	EI-76 × 50.8	GO EI	0.99 / 1.50 T	0.02 T	1.61 kg	336 cm³
+76 × 64 × 70 mm	152 Hz	790	74 %	19 °C	2.47 W / 3.87 W	94.0 %	62.1 W/kg	28.1 H	5.58e+4	1.9 %	0.62 %
+Use	EI-84 × 42	GO EI	0.99 / 1.50 T	0.03 T	1.63 kg	357 cm³
+84 × 70 × 61 mm	147 Hz	896	67 %	18 °C	2.59 W / 3.7 W	94.1 %	61.4 W/kg	31.4 H	5.74e+4	1.9 %	0.61 %
+Use	EI-96 × 32	M19 0.35	0.90 / 1.36 T	0.03 T	1.75 kg	434 cm³
+96 × 80 × 57 mm	116 Hz	1438	77 %	20 °C	4.15 W / 3.86 W	92.6
+after 12dB: ▾ | Design hierarchy | 1 · Specification	50.0 W into 3.4 kΩ, source 6.24 kΩ, 50 mA DC per tube; full power down to 65 Hz at Bac ≤ 0.992 T; fL target 35 Hz | Rating	guitar: sine clipped 12 dB past its peak, 100 % of the time at full overdrive. Flux turns ×1.445, currents ×1.336, output 89.3 W | 2 · Material	Grain-oriented 0.35 mm in EI stack: Js 1.95 T, μr 1200 initial to 15000 max. usable flux Blim 1.60 T (82 % of Js). Bac 62 % = 0.99 T, peak 94 % = 1.50 T; core loss 0.85 W/kg at the design poin
+stale? True
+use: Using EI-84 × 35, GO EI; lowest full-power frequency raised to 177 Hz.
+no errors

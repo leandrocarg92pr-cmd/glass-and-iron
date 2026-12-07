@@ -1,0 +1,9 @@
+fresh boot tube: 6V6GT (beam) | stored: none
+after SE click stored: OPT-SE-EI EL34 Vb300
+reload (bootLast off) tube: 6V6GT (beam) topo PP? true | stored: OPT-SE-EI EL34 Vb300
+after tick (confirm accepted → reload) tube: EL34 (pentode) topo SE? true
+reset on SE tube: ?
+reset on PP tube: 6V6GT (beam) OPT-PP-EI 6V6GT Vb322
+Diagnostics ✓
+unticked reload tube: 6V6GT (beam)
+errs []

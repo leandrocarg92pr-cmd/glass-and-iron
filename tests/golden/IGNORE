@@ -1,0 +1,10 @@
+# Golden outputs (tests/golden.py): each match below is removed before comparing; a line left empty is dropped.
+# Format: regex, then ' # ' and the reason. '@name.py ' in front limits a pattern to one script.
+@check7.py \s\d+\.\d+s$ # wall-clock seconds of the drag (34.8 s to 44.3 s over three runs)
+@check17.py \s\d+\.\d+s$ # wall-clock seconds of the page load and the sine switch
+@check18.py \{'median': [\d.]+, 'max': [\d.]+\} # per-input redraw milliseconds (timing)
+@check19.py ^trade \d+\.\d+s # wall-clock seconds of the trade-off search
+@check20.py ^trade \d+\.\d+s # wall-clock seconds of the trade-off search
+@check21.py size \d+\.\d+s # wall-clock seconds of the size search
+@check25.py \s\d+\.\d+s(?= ) # wall-clock seconds of the size search
+@check27.py \s\d+\.\d+s$ # wall-clock seconds of four drags

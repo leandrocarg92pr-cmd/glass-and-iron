@@ -1,0 +1,9 @@
+Single-ended  EI-76 × 38.1, GO EI is the lightest that meets the specification: 1.28 kg, 288 cm³ outside, 1819 turns, ΔT 11 °C, 86.2 % efficient. The smallest is EI-76 × 38.1, GO EI (288 cm³).
+  mat GO-EI Bac = 0.54 T readout 13.1 H Primary inductance Lp / Ll = 2.5×10³ 16.7 Hz Low −3 dB 0.26 × fpw (65 Hz) 111 kHz High −3 dB 3.82 decades from fL 1.47 T Peak flux 92 % of Blim (1.60 T)
+Push-pull  EI-105 × 35, GO EI is the lightest that meets the specification: 2.35 kg, 590 cm³ outside, 2706 turns, ΔT 16 °C, 92.7 % efficient. The smallest is EI-96 × 48, GO EI (571 cm³).
+  mat GO-EI Bac = 0.99 T readout 229 H Primary inductance Lp / Ll = 3.5×10⁴ 3.07 Hz Low −3 dB 0.05 × fpw (65 Hz) 149 kHz High −3 dB 4.69 decades from fL 1.09 T Peak flux 68 % of Blim (1.60 T) 1
+use: Using EI-84 × 35, GO EI; lowest full-power frequency raised to 156 Hz.
+stale after use? False
+BH f: B swing at 156 Hz	-0.584 to 0.680 T | el.f 156
+stale after J change? True
+no errors

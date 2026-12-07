@@ -1,0 +1,3 @@
+range ±250 A/m
+range ±10 kA/m
+no errors

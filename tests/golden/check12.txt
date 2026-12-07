@@ -1,0 +1,3 @@
+['Against the grid-current onset (37.5 V)\tat the onset\tat the onset']
+['Against the grid-current onset (73.2 V)\tat the onset\tat the onset']
+no errors

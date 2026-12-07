@@ -1,0 +1,6 @@
+axes 700.0 300.0 Q 430.0 50.0
+after drag: Vb 465 Iq 75 axV 700
+typed 1e9 -> 900
+fit scale -> 1200 600
+readout: 556 H Primary inductance Lp / Ll = 1.3×10⁴ 1.66 Hz Low −3 dB 0.03 × fpw (65 Hz) 43.6 kHz High −3 dB 4.42 decades from fL 1.23 T Peak flux 77 % of Blim (1.60 T)
+no errors

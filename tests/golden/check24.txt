@@ -1,0 +1,12 @@
+layout ctl x,y,w [43, 602, 330] plot [391, 602, 1006] read [43, 3030, 1354]
+blocks ['Power and distortion', 'Grid drive', 'Input network', 'Driver stage', 'Voltage gain', 'Plate and screen', 'Load', 'What the transformer sees (small signal at Q)']
+lin fields ['mu=2534', 'mups=168.7', 'rp=234.2', 'musg=18.43', 'musp=0', 'rs=29.19', 'Vco=-41.97', 'Vcs=-38.21', 'Rk=193.2']
+lin block ['Output power (fundamental)\t60.9\u202fW\t60.9\u202fW', 'What the transformer sees (small signal at Q)', 'Plate, voltage form: μpg, μps, rp\t2534.3, 168.70, 234\u202fkΩ', 'Plate, current form: gmp, gps\t10.823 mA/V, 720.4 µA/V', 'Screen, voltage form: μsg, μsp, rs\t18.43, 0.0000, 29.2\u202fkΩ']
+full P1 line ['Output power (fundamental)\t49.9\u202fW\t49.9\u202fW']
+nort fields ['gm=10.82', 'gps=720.4', 'rp=234.2', 'gms=0.6315', 'gsp=0', 'rs=29.19', 'Vco=-41.97', 'Vcs=-38.21', 'Rk=193.2']
+auto after edit False ['Knee line\tip ≤ vpk / 300\u202fΩ', 'Extraction\ttyped values']
+tangent ['gm=6.458', 'gps=720.4', 'rp=234.2', 'gms=0.3768', 'gsp=0', 'rs=29.19', 'Vco=-44.97', 'Vcs=-38.68', 'Rk=193.2'] ['Output power (fundamental)\t34\u202fW\t34\u202fW']
+after Vb 400 ['gm=6.758', 'gps=746', 'rp=202.2', 'gms=0.4234', 'gsp=0', 'rs=25.98', 'Vco=-41.27', 'Vcs=-35.79', 'Rk=209.9']
+300B lin fields ['gm=4.571', 'rp=0.8449', 'Vco=4.21', 'Rk=0']
+back to full 0
+no errors

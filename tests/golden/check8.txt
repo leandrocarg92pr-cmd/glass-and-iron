@@ -1,0 +1,4 @@
+hover: Section 6: S (out, parallel sections) · 61 turns in 2 layers · up to 60 turns per layer · wire 0.78 mm, 0.877 mm over enamel · 1.80 mm thick, at 8.54–10.35 mm from the core · mean turn 235.4 mm · R 599 mΩ
+box field S: 60
+tor hover: Section 3: H (out) · 21 turns in 1 layer · up to 62 turns per layer · wire 1.41 mm, 1.565 mm over enamel · 1.57 mm thick
+no errors

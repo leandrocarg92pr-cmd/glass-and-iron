@@ -1,0 +1,8 @@
+SE gap None: 5.68 H Primary inductance Lp / Ll = 7.9×10⁻¹ 22.8 Hz Low −3 dB 0.35 × fpw (65 Hz) 1.44 kHz High −3 dB 1.80 decades from fL 1.99 T Peak flux 124 % of Blim (1.60 T) 2.5×10⁻¹ Damping factor Zout 32.4 Ω a
+  gap card present: 0
+SE gap Auto: 10.2 H Primary inductance Lp / Ll = 7×10³ 21.6 Hz Low −3 dB 0.33 × fpw (65 Hz) 130 kHz High −3 dB 3.78 decades from fL 1.30 T Peak flux 81 % of Blim (1.60 T) 1.3×10⁰ Damping factor Zout 6.3 Ω at the 8
+THD table: THD at 65 Hz, this drive	0.224 % Fundamental at the primary, this drive	167 V rms
+THD at 10 V p-p: THD at 65 Hz, this drive	0.168 % Fundamental at the primary, this drive	90.3 V rms | tube field 10
+after reload: response card closed: 1 | core band closed: True
+reopened, canvas width 430.65625
+no errors

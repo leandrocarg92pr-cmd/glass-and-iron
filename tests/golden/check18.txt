@@ -1,0 +1,4 @@
+hyst on  per input ms
+after settle ok
+hyst off per input ms
+no errors

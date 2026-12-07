@@ -1,0 +1,11 @@
+dialog open True
+theme dark fs 17.25px fig h 360 compact True
+notes hidden none
+Vb slider max 600
+S slider max 100
+sig f max 3.6989700043360187
+manual len 44968
+trade hdr ['Lp / Ll', 'THD 0.05 W, 65 Hz', 'THD 0.5 W, 65 Hz'] 128 core and material combinations compared. Each line is one material's best bass for its weight.
+after reload theme dark Vb max 600
+after reset theme None Vb max 900
+no errors

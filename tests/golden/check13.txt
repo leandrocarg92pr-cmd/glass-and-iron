@@ -1,0 +1,8 @@
+default: Static curves at the screen supply, Vg1k step 5 V, Vg2 = 430 V (= B+)
+Vs=300: Static curves at the screen supply, Vg1k step 5 V, Vg2 = 300 V
+Vs=200: Static curves at the screen supply, Vg1k step 2.5 V, Vg2 = 200 V
+datasheet mode: Static curves at the datasheet screen voltage, Vg1k step 2 V, Vg2 = 170 V | field 170
+no errors
+snap on, Vs 300 | drive 37.52 | []
+snap on, Vs 200 | drive 37.52 | []
+no errors

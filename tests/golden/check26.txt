@@ -1,0 +1,170 @@
+== Single-ended | nav: Diagnostics: 3 ✕ · 1 !
+?
+0 Rainbow
+⚠
+0 Black
+✕
+3 Red
+!
+1 Yellow
+✓
+1 Green
+✓
+26 Blue
+ Only show problems
+Show inputs
+Heat and efficiency
+	!	Insertion loss
+Lower winding resistance.
+	0.65 dB	Blue ≤ 0.3 dB · Green ≤ 0.5 dB · Yellow ≤ 1 dB · Red > 1 dB
+	✓	Temperature rise	7 °C (100 % overdrive)	Blue ≤ 30 °C · Green ≤ 40 °C · Yellow ≤ 55 °C · Red ≤ 65 °C · Black > 65 °C; 65 °C is the class A (105 °C) insulation limit at 40 °C ambient
+	✓	Efficiency at full power	88.1 %	Blue ≥ 88 % · Green ≥ 85 % · Yellow ≥ 80 % · Red < 80 %; at this power
+Windings
+	i	Primary to secondary	up to ≈ 600 V pk (B+ 300 V plus the swing)	hi-pot test ≈ 2.2 kV (2V + 1 kV)
+	✓	Highest current density	2.44 A/mm² (S)	Blue ≤ 2.5 A/mm² · Green ≤ 3 A/mm² · Yellow ≤ 4.5 A/mm² · Red ≤ 8 A/mm² · Black > 8 A/mm²; natural cooling; short duty tolerates more
+	✓	Window fill (build / width)	48 %	Blue ≤ 75 % · Green ≤ 85 % · Yellow ≤ 95 % · Red > 95 %; above 100 % it does not fit
+	✓	Layer-to-layer stress	83 V pk over 0.098 mm = 0.8 kV/mm (P)	Blue ≤ 3 kV/mm · Green ≤ 5 kV/mm · Yellow ≤ 8 kV/mm · Red ≤ 12 kV/mm · Black > 12 kV/mm; working stress for film insulation
+Magnetics
+	✕	Magnetizing ÷ load current at fpw
+More inductance: more turns, more core area, or a smaller gap.
+	57 %	Blue ≤ 15 % · Green ≤ 30 % · Yellow ≤ 45 % · Red > 45 %; keeps the tube load line straight at the lowest note
+	✓	Peak flux at the lowest full-power frequency	1.30 T (Bdc 0.76 + Bac 0.54)	Blue ≤ 1.35 T · Green ≤ 1.5 T · Yellow ≤ 1.65 T · Red ≤ 1.89 T · Black > 1.89 T; your limit 1.50 T; black is saturation (0.97 Js): current spikes
+	✓	DC flux	0.76 T (39 % of Js)	Blue ≤ 0.4 Js · Green ≤ 0.6 Js · Yellow ≤ 0.75 Js · Red > 0.75 Js
+	✓	Gap fringing	gap 0.14 mm, Ff 1.01	Blue ≤ 1.15 · Green ≤ 1.3 · Yellow ≤ 1.6 · Red > 1.6; Ff (gap ≪ √Ac)
+Response
+	✓	Combined low −3 dB	29.6 Hz (0.46 × fpw)	Blue ≤ 0.35 × fpw · Green ≤ 0.5 × fpw · Yellow ≤ 1 × fpw · Red > 1 × fpw
+	✓	Low −3 dB	21.6 Hz (0.33 × fpw)	Blue ≤ 0.35 × fpw · Green ≤ 0.5 × fpw · Yellow ≤ 1 × fpw · Red > 1 × fpw
+	✓	High −3 dB	130 kHz	Blue ≥ 30 kHz · Green ≥ 20 kHz · Yellow ≥ 10 kHz · Red < 10 kHz; 10 kHz is enough for guitar
+	✓	HF resonance peak	0.0 dB	Blue ≤ 0.5 dB · Green ≤ 1 dB · Yellow ≤ 3 dB · Red > 3 dB; above 3 dB it rings
+	✓	Rac / Rdc at 20 kHz	1.12 ×	Blue ≤ 1.2 × · Green ≤ 1.5 × · Yellow ≤ 3 × · Red > 3 ×
+	✓	Combined high −3 dB	103 kHz	Blue ≥ 30 kHz · Green ≥ 20 kHz · Yellow ≥ 10 kHz · Red < 10 kHz; 10 kHz is enough for guitar
+Tube stage
+	i	Peak plate voltage against the rating	492 V	no peak rating on file
+	i	Peak cathode current against the rating	168 mA	no rating on file
+	✕	Plate dissipation idle
+== Push-pull | nav: Diagnostics: 1 ✕ · 2 !
+?
+0 Rainbow
+⚠
+0 Black
+✕
+1 Red
+!
+2 Yellow
+✓
+5 Green
+✓
+25 Blue
+ Only show problems
+Show inputs
+Heat and efficiency
+	✓	Insertion loss	0.36 dB	Blue ≤ 0.3 dB · Green ≤ 0.5 dB · Yellow ≤ 1 dB · Red > 1 dB
+	✓	Temperature rise	13 °C (100 % overdrive)	Blue ≤ 30 °C · Green ≤ 40 °C · Yellow ≤ 55 °C · Red ≤ 65 °C · Black > 65 °C; 65 °C is the class A (105 °C) insulation limit at 40 °C ambient
+	✓	Efficiency at full power	93.2 %	Blue ≥ 93 % · Green ≥ 90 % · Yellow ≥ 85 % · Red < 85 %; at this power
+Windings
+	i	Primary to secondary	up to ≈ 1290 V pk (B+ 430 V plus the swing)	hi-pot test ≈ 3.6 kV (2V + 1 kV)
+	✓	Highest current density	2.48 A/mm² (S)	Blue ≤ 2.5 A/mm² · Green ≤ 3 A/mm² · Yellow ≤ 4.5 A/mm² · Red ≤ 8 A/mm² · Black > 8 A/mm²; natural cooling; short duty tolerates more
+	✓	Window fill (build / width)	62 %	Blue ≤ 75 % · Green ≤ 85 % · Yellow ≤ 95 % · Red > 95 %; above 100 % it does not fit
+	✓	Layer-to-layer stress	213 V pk over 0.101 mm = 2.1 kV/mm (Pa)	Blue ≤ 3 kV/mm · Green ≤ 5 kV/mm · Yellow ≤ 8 kV/mm · Red ≤ 12 kV/mm · Black > 12 kV/mm; working stress for film insulation
+Magnetics
+	✓	Peak flux at the lowest full-power frequency	1.04 T (Bdc 0.05 + Bac 0.99)	Blue ≤ 1.35 T · Green ≤ 1.5 T · Yellow ≤ 1.65 T · Red ≤ 1.89 T · Black > 1.89 T; your limit 1.50 T; black is saturation (0.97 Js): current spikes
+	✓	DC flux	0.05 T (3 % of Js)	Blue ≤ 0.4 Js · Green ≤ 0.6 Js · Yellow ≤ 0.75 Js · Red > 0.75 Js
+	✓	Gap fringing	gap 0.02 mm, Ff 1.00	Blue ≤ 1.15 · Green ≤ 1.3 · Yellow ≤ 1.6 · Red > 1.6; Ff (gap ≪ √Ac)
+	✓	Magnetizing ÷ load current at fpw	12 %	Blue ≤ 15 % · Green ≤ 30 % · Yellow ≤ 45 % · Red > 45 %; keeps the tube load line straight at the lowest note
+Response
+	✓	Rac / Rdc at 20 kHz	1.31 ×	Blue ≤ 1.2 × · Green ≤ 1.5 × · Yellow ≤ 3 × · Red > 3 ×
+	✓	Low −3 dB	4.44 Hz (0.07 × fpw)	Blue ≤ 0.35 × fpw · Green ≤ 0.5 × fpw · Yellow ≤ 1 × fpw · Red > 1 × fpw
+	✓	High −3 dB	135 kHz	Blue ≥ 30 kHz · Green ≥ 20 kHz · Yellow ≥ 10 kHz · Red < 10 kHz; 10 kHz is enough for guitar
+	✓	HF resonance peak	0.0 dB	Blue ≤ 0.5 dB · Green ≤ 1 dB · Yellow ≤ 3 dB · Red > 3 dB; above 3 dB it rings
+	✓	Combined low −3 dB	12.6 Hz (0.19 × fpw)	Blue ≤ 0.35 × fpw · Green ≤ 0.5 × fpw · Yellow ≤ 1 × fpw · Red > 1 × fpw
+	✓	Combined high −3 dB	100 kHz	Blue ≥ 30 kHz · Green ≥ 20 kHz · Yellow ≥ 10 kHz · Red < 10 kHz; 10 kHz is enough for guitar
+Tube stage
+	i	Peak plate voltage against the rating	819 V	no peak rating on file
+	i	Peak cathode current against the rating	251 mA	no rating on file
+	✕	Plate dissipation idle
+Lower idle current.
+	21.5 W of 25 W	Blue ≤ 60 % · Green ≤ 70 % · Yellow ≤ 85 % · Red ≤
+== Power | nav: Diagnostics: 2 ✕
+?
+0 Rainbow
+⚠
+0 Black
+✕
+2 Red
+!
+0 Yellow
+✓
+4 Green
+✓
+5 Blue
+ Only show problems
+Show inputs
+Engine
+	✕	Calculation warning
+Winding build 19.6 mm exceeds the window width 16.0 mm.
+Heat and efficiency
+	✓	Efficiency at full power	92.7 %	Blue ≥ 93 % · Green ≥ 90 % · Yellow ≥ 85 % · Red < 85 %; at this power
+	✓	Worst regulation	6.0 %	Blue ≤ 6 % · Green ≤ 10 % · Yellow ≤ 15 % · Red > 15 %
+	✓	Temperature rise	27 °C	Blue ≤ 30 °C · Green ≤ 40 °C · Yellow ≤ 55 °C · Red ≤ 65 °C · Black > 65 °C; 65 °C is the class A (105 °C) insulation limit at 40 °C ambient
+Windings
+	✕	Window fill (build / width)
+Larger core, thinner wire, or fewer turns.
+	123 %	Blue ≤ 75 % · Green ≤ 85 % · Yellow ≤ 95 % · Red > 95 %; above 100 % it does not fit
+	✓	Highest current density	2.50 A/mm² (H)	Blue ≤ 2.5 A/mm² · Green ≤ 3 A/mm² · Yellow ≤ 4.5 A/mm² · Red ≤ 8 A/mm² · Black > 8 A/mm²; natural cooling; short duty tolerates more
+	✓	Layer-to-layer stress	116 V pk over 0.109 mm = 1.1 kV/mm (HV)	Blue ≤ 3 kV/mm · Green ≤ 5 kV/mm · Yellow ≤ 8 kV/mm · Red ≤ 12 kV/mm · Black > 12 kV/mm; working stress for film insulation
+Magnetics
+	✓	No-load current	71.6 mA (8 % of full load)	Blue ≤ 5 % · Green ≤ 10 % · Yellow ≤ 18 % · Red > 18 %
+	✓	Peak flux at +10 % line	1.43 T (90 % of Js)	Blue ≤ 0.85 Js · Green ≤ 0.92 Js · Yellow ≤ 0.95 Js · Red ≤ 1 Js · Black > 1 Js; black: saturates on high mains (inrush and overheating)
+	✓	Peak flux at the lowest full-power frequency	1.30 T (Bdc 0.00 + Bac 1.30)	Blue ≤ 1.3 T · Green ≤ 1.45 T · Yellow ≤ 1.44 T · Red ≤ 1.55 T · Black > 1.55 T; your limit 1.45 T; black is saturation (0.97 Js): current spikes
+	✓	Gap fringing	gap 0.02 mm, Ff 1.00	Blue ≤ 1.15 · Green ≤ 1.3 · Yellow ≤ 1.6 · Red > 1.6; Ff (gap ≪ √Ac)
+Tick a row to highlight the inputs that drive it, in every section and card.
+Clear highlights
+✓ Blue: fine, room to spare · ✓ Green: fine, near the limit · ! Yellow: acceptable, under spec · ✕ Red: significantly under spec · ⚠ Black: hazard, an absolute maximum broken · ? Rainbow: nonsensical, an input or a result that cannot be physical · i Information.
+Rules of thumb from common practice (natural-convection transformers, class A insulation, audio and mains design guides). They flag where to look; a design can break a rule on purpose, such as a guitar transformer that saturates a little on the lowest notes.
+== nonsense, problems only | nav: Diagnostics: 2 🌈 · 1 ⚠ · 4 ✕ · 3 !
+?
+2 Rainbow
+⚠
+1 Black
+✕
+4 Red
+!
+3 Yellow
+✓
+5 Green
+✓
+21 Blue
+ Only show problems
+Show inputs
+Inputs
+	?	Usable flux above saturation
+Set Blim below Js (typically 0.75–0.85 Js).
+	Blim 2.5 T > Js 1.95 T	must hold for a physical design
+	?	AC flux limit above the peak limit
+Bac % must not exceed the peak %.
+	99 % > 94 %	must hold for a physical design
+Engine
+	✕	Calculation warning
+Peak flux 2.49 T exceeds the limit 2.35 T.
+	✕	Calculation warning
+Core is driven into saturation at the operating peak.
+Heat and efficiency
+	!	Efficiency at full power
+Thicker wire (lower J), lower flux, or a larger core.
+	85.6 %	Blue ≥ 93 % · Green ≥ 90 % · Yellow ≥ 85 % · Red < 85 %; at this power
+Magnetics
+	⚠	Peak flux at the lowest full-power frequency
+More turns, larger core area, or a larger gap.
+	2.49 T (Bdc 0.01 + Bac 2.47)	Blue ≤ 2.12 T · Green ≤ 2.35 T · Yellow ≤ 1.75 T · Red ≤ 1.89 T · Black > 1.89 T; your limit 2.35 T; black is saturation (0.97 Js): current spikes
+	✕	Magnetizing ÷ load current at fpw
+More inductance: more turns, more core area, or a smaller gap.
+	38463 %	Blue ≤ 15 % · Green ≤ 30 % · Yellow ≤ 45 % · Red > 45 %; keeps the tube load line straight at the lowest note
+Tube stage
+	✕	Plate dissipation idle
+Lower idle current.
+	21.5 W of 25 W	Blue ≤ 60 % · Green ≤ 70 % · Yellow ≤ 85 % · Red ≤ 100 % · Black > 100 %; % of the rating
+Driver
+	!	Driver balance
+Raise Ra2 a little against Ra1, or a larger tail resistor (or a current-source tail).
+	0.978 (2.2 %)	Blue ≤ 1 % · Green ≤ 2
+no errors

@@ -1,0 +1,25 @@
+Model parameters: Koren
+	Tube stage now	Fitted
+μ	11	11
+exponent	1.35	1.35
+kG1	650	650
+kG2	4200	4200
+kP	60	60
+kVB	24	24
+RMS error 0.00 mA, worst point 0.00 mA, over 72 points.
+Use the fitted model in the tube stage
+Library name
+Save to the tube library
+Small signal at a point: your curves against the model
+Vp (V)
+Vg1k (V)
+	From traces	Model
+Ip	147 mA	147 mA
+gm	14.55 mA/V	14.72 mA/V
+rp	83 kΩ	79.4 kΩ
+μ = gm rp	1208.3	1168.4
+Transfer curves
+Read from your traces at Vp
+Model
+preset now custom
+no errors

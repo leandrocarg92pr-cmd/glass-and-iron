@@ -1,0 +1,11 @@
+SE default | BH: B swing at 65 Hz	0.424 to 1.093 T B ac (half of peak to peak)	0.335 T Primary voltage, rms (full primary)	159 V (droops to 95 % at this f)
+   IM: Load current, primary-referred (rms)	53.1 mA Magnetizing current (rms / peak)	23.4 mA / 34.5 mA Magnetizing ÷ load	44.1 % They are equal at (this drive)	≈ 28.2 Hz Core-loss current (design point)	3.18 mA
+SE 10 Hz | BH: B swing at 10 Hz	-0.205 to 1.722 T (over the limit) B ac (half of peak to peak)	0.963 T Primary voltage, rms (full primary)	70.6 V (droops to 42 % at this f)
+   IM: Load current, primary-referred (rms)	23.5 mA Magnetizing current (rms / peak)	70.2 mA / 109 mA Magnetizing ÷ load	298.3 % They are equal at (this drive)	≈ 28.2 Hz Core-loss current (design point)	3.18 mA
+PP default | BH: B swing at 65 Hz	-0.582 to 0.683 T B ac (half of peak to peak)	0.632 T Primary voltage, rms (full primary)	573 V
+   IM: Load current, primary-referred (rms)	86.8 mA Magnetizing current (rms / peak)	8.07 mA / 11.9 mA Magnetizing ÷ load	9.3 % They are equal at (this drive)	≈ 20 Hz Core-loss current (design point)	4.6 mA
+PT | BH: B swing at 50 Hz	-1.304 to 1.304 T B ac (half of peak to peak)	1.304 T Primary voltage, rms	220 V
+   IM: Load current, primary-referred (rms)	903 mA Magnetizing current (rms / peak)	69 mA / 116 mA Magnetizing ÷ load	7.6 % They are equal at (this drive)	≈ 39.8 Hz Core-loss current (design point)	19.1 mA
+PP no tube | BH: B swing at 65 Hz	-0.581 to 0.681 T B ac (half of peak to peak)	0.631 T Primary voltage, rms (full primary)	574 V
+   IM: Load current, primary-referred (rms)	87 mA Magnetizing current (rms / peak)	8.09 mA / 11.9 mA Magnetizing ÷ load	9.3 % They are equal at (this drive)	≈ 20 Hz Core-loss current (design point)	4.6 mA
+no errors

@@ -1,0 +1,5 @@
+msg: Calibration: click a point on the image whose voltage and current you know (for example the origin).
+msg: Type the true voltage and current of both points in the fields at left.
+Vpmax slider 595
+['Output power (fundamental)\t54.1\u202fW\t54.1\u202fW']
+no errors

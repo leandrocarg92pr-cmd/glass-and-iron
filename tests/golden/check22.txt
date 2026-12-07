@@ -1,0 +1,18 @@
+widths spec/hier, stacked: [1353.625, 1353.625, True]
+T labels: = 0.54 T = 1.50 T pct 34 94 Blim 1.6
+after 40 %: = 0.64 T ['3 · Turns: flux rule\t1039 turns keep the peak flux swing at 0.64 T at 65 Hz (clipped drive)']
+NO35: = 0.58 T = 1.36 T Blim 1.45
+outZ opts ['2 Ω', '4 Ω', '8 Ω', '16 Ω'] 8
+winding val after 4 Ω: ['4'] ['▾', 'Diagnostics', '?', '0 Rainbow']
+ (mm)	Material	Bac / Bpeak limits	Bdc	Weight	Outside volume	Full power down to	Turns	Fill	ΔT	Cu / core loss	Efficiency at full power	Specific power	Lp	Lp / Ll	THD 0.1 W, 65 Hz	THD 1 W, 65 Hz
+Use	EI-66 × 22	M19 0.35	0.58 / 1.36 T	0.69 T	0.56 kg	147 cm³
+66 × 55 × 40 mm	185 Hz	1198	83 %	13 °C	1.32 W / 997 mW	89.0 %	33.1 W/kg	3.33 H	2031	0.48 %	0.94 %
+Use	EI-66 × 22	GO EI	0.64 / 1.50 T	0.84 T	0.56 kg	147 cm³
+66 × 55 × 40 mm	167 Hz	1200	83 %	11 °C	1.31 W / 632 mW	90.6 %	33.1 W/kg	3.88 H	2363	0.28 %	0.49 %
+Use	EI-66 × 27.5	M19 0.35	0.58 / 1.36 T	0.69 T	0.69 kg	166 cm³
+66 × 55 × 46 mm	148 Hz	1198	83 %	12 °C	1.44 W / 922 mW	88.8 %	27.1 W/kg	4.16 H	2324	0.34 %	0.64 %
+Use	EI-66 × 27.5	GO EI	0.64 / 1.50 T	0.84 T	0.69 kg	166 cm³
+66 × 55 × 46 mm	134 Hz	1199	83 %	11 °C	1.44 W / 570 mW	90.3 %	27.1 W/kg	4.85 H	2708	0.20 %	0.34 %
+Use	EI-66 × 33	GO EI	0.64 / 1.50 T	0.84 T	0.81 kg	186 cm³
+66 × 55 × 51 mm	1
+no errors

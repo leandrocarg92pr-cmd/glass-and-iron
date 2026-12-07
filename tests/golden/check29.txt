@@ -1,0 +1,33 @@
+tabs: ['Connection', 'Load line and quiescent point', 'Preamp', 'Voltage driver', 'Voltage gain', 'Interpolation lab', 'Tube library (0)', 'Analysis']
+families: ['koren', 'ayumi', 'cl', 'pow', 'poly2', 'poly3', 'poly4', 'table']
+Model Parameters RMS error Worst point
+Use Koren closest fitted model 5 0.00 mA 0.00 mA Save
+Use Ayumi 8 8.11 mA 23.33 mA Save
+Use Child–Langmuir 5 11.89 mA 34.88 mA Save
+Use Power law with knee 6 2.51 mA 7.29 mA Save
+Use Polynomial surface, degree 2 6 12.69 mA 48.30 mA Save
+Use Polynomial surface, degree 3 10 5.43 mA 17.72 mA Save
+Use Polynomial surface, degree 4 15 1.88 mA 6.50 mA Save
+Use Interpolated table exact on the data, no extrapolation 48 0.00 mA 0.00 mA Save
+readout head: Model parameters: Polynomial surface, degree 3 | fModel poly3
+model panel: Model and ratings: Polynomial surface
+preset select: Presets: 6550 (beam), EL34 (pentode), 6L6GC (beam), 6V6GT (beam), KT88 (beam), 300B (triode), 2A3 (triode) / Your library: EL34 test · Polynomial surface, degree 3, EL34 test · Interpolated table | sel=Custom (edited)
+tube read: Power and distortion | 	This drive	Maximum | Output power (fundamental)	10.1 W	10.1 W | THD, no global feedback	8.16 %	8.16 % | H2 / H3 / H5 (%)	3.73 / 7.16 / 0.11	3.73 / 7.16 / 0.11 | Efficiency, plate + scree
+library: Tube Model Plate Heater Lab data Saved
+Use EL34 test Polynomial surface, degree 3 pentode 25 W 6.3 V 1.5 A 6 traces 2026-12-07 Open in lab Export Delete
+Use EL34 test · Interpolated table Interpolated table pentode 25 W 6.3 V 1.5 A 6 traces 2026-12-07 Open in lab Export Delete
+export: EL34 test.tube.json txdesign-tube poly traces 6
+after delete+import: 3
+open in lab: fModel table traces 6
+selected lib: EL34 test · Interpolated table
+session: My amp.txsession.json txdesign-session 1 designs, images 0
+after open session Vb = 420 | Opened session "My amp".
+settings files: Where things are kept |  | This is the browser view: the library lives in this browser, and sessions are saved and opened as files through your downloads. |  | Tube lib
+no errors (browser)
+folder files: ['~/Documents/Glass and Iron/Tube library/KT88 lab.tube.json']
+lib note: Folder: ~/Documents/Glass and Iron/Tube library
+folder files: ['~/Documents/Glass and Iron/Tube library/KT88 lab.tube.json', '~/Documents/Glass and Iron/Sessions/Amplifier 2026-12-07.txsession.json']
+session rows: 1
+msg: Opened session "Amplifier 2026-12-07".
+after trash: ['~/Documents/Glass and Iron/Sessions/Amplifier 2026-12-07.txsession.json']
+no errors (app)

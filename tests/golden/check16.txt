@@ -1,0 +1,8 @@
+design cards: 3 boxes: 1
+construction cards: 2 boxes: 4
+analysis cards: 13 boxes: 0
+docs cards: 0 boxes: 3
+active: Analysis
+S applied: 50
+PT freq heading: Regulation | tube hidden True
+no errors

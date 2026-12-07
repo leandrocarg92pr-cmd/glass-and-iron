@@ -1,0 +1,5 @@
+380 Static curves at the screen supply, Vg1k step 5 V, Vg2 = 380 V (= B+) | Static curve through Q, this connection (-32.0 V) | Vg1k = 0 with this connection: the A1 / A2 boundary | Pa = 25 W | Ideal clas
+430 Static curves at the screen supply, Vg1k step 5 V, Vg2 = 430 V (= B+) | Static curve through Q, this connection (-37.5 V) | Vg1k = 0 with this connection: the A1 / A2 boundary | Pa = 25 W | Ideal clas
+470 Static curves at the screen supply, Vg1k step 5 V, Vg2 = 470 V (= B+) | Static curve through Q, this connection (-42.0 V) | Vg1k = 0 with this connection: the A1 / A2 boundary | Pa = 25 W | Ideal clas
+Vs slider present: 1
+no errors

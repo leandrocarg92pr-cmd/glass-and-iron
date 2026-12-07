@@ -1,0 +1,12 @@
+cards 1
+At 65 Hz, this drive	7.25 W out, 83.1 % efficient
+Copper loss (AC + magnetizing + DC)	1.25 W (DC 548 mW)
+Core loss at Bac 0.334 T	223 mW
+after f=20 Hz: At 20 Hz, this drive	3.72 W out, 66.6 % efficient
+Copper loss (AC + magnetizing + DC)	1.6 W (DC 548 mW)
+Core loss at Bac 0.778 T	258 mW
+4 moves
+PP: At 65 Hz, this drive	46.2 W out, 92.9 % efficient
+Copper loss (AC + magnetizing + DC)	2.32 W (DC 327 mW)
+Core loss at Bac 0.632 T	1.19 W
+no errors
