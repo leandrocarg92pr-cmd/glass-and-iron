@@ -2,6 +2,7 @@
 """Build Glass & Iron and run its checks, on Linux, macOS or Windows.
 
     python release.py [static|ui|engine|full|changed] [--jobs N] [--verbose] [--allow-skips] [--dry-run] [--explain] [--parts]
+    python release.py --update-golden [names]   rewrite the golden outputs (tests/golden.py) and print their diff
 
     static    build, user folder, node --check of every part, lint of the built bundle for undefined names,
               frontend baseline (legacy engines). About a minute. Any edit.
@@ -21,6 +22,8 @@ alone; then harvest and saved.py start, then the rest longest first, by the last
 import concurrent.futures as cf, glob, json, os, re, shutil, subprocess, sys, threading, time
 from txpaths import ROOT, FR, fr, NGSPICE
 sys.path.insert(0, os.path.join(ROOT, "tests")); import fplan     # function-level `changed` (task 011)
+import golden                                                     # golden outputs of the print-only checks (task 012)
+for _s in (sys.stdout, sys.stderr): _s.reconfigure(encoding='utf-8', errors='replace')   # µ, Ω in details and diffs
 
 # a step also fails on a line starting with FAIL or PAGEERR, a traceback, a page error, or a non-empty
 # "errs [...]" / "errors [...]" list (boot, classic, libnames print their page errors that way)
@@ -45,6 +48,12 @@ allow_skips = '--allow-skips' in args
 explain = '--explain' in args          # changed: per hunk, the function and the checks it picks
 parts_only = '--parts' in args         # changed: the part-level rule only (tests/map.json), as before task 011
 jobs = min(3, os.cpu_count() or 1)
+update_golden = None                   # --update-golden [names]: the scripts whose golden output to rewrite
+if '--update-golden' in args:
+    i = args.index('--update-golden'); j = i + 1
+    while j < len(args) and not args[j].startswith('-'): j += 1
+    update_golden = [os.path.basename(a) for a in args[i + 1:j]] or list(golden.SCOPE); del args[i:j]
+    update_golden = [n if n.endswith('.py') else n + '.py' for n in update_golden]
 if '--jobs' in args:
     i = args.index('--jobs'); jobs = max(1, int(args[i + 1])); del args[i:i + 2]
 pos = [a for a in args if not a.startswith('-')]
@@ -77,19 +86,20 @@ def record(name, state, detail='', lines=5, secs=None):
         elif state == 'skip': print('SKIP ' + name + (': ' + detail if detail else ''), flush=True)
         else: print('ok   ' + name + took, flush=True)
 
-def sh(cmd, timeout=LIMIT, cwd=None, extra_env=None):
-    """Run a command; returns (exit code, output, seconds). A timeout counts as a failure (124)."""
-    t = time.time()
+def sh(cmd, timeout=LIMIT, cwd=None, extra_env=None, stdout=False):
+    """Run a command; returns (exit code, output, seconds), and stdout alone as a fourth item if asked.
+    A timeout counts as a failure (124)."""
+    t, so = time.time(), ''
     try:
         p = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=timeout,
                            env=dict(env, **(extra_env or {})), cwd=cwd)
-        rc, out = p.returncode, (p.stdout or '') + (p.stderr or '')
+        rc, so, out = p.returncode, p.stdout or '', (p.stdout or '') + (p.stderr or '')
     except subprocess.TimeoutExpired as e:
         out = e.stdout.decode('utf-8', 'replace') if isinstance(e.stdout, bytes) else (e.stdout or '')
         rc, out = 124, out + '\ntimed out after %d s' % timeout
     except FileNotFoundError as e:
         rc, out = 127, str(e)
-    return rc, out, time.time() - t
+    return (rc, out, time.time() - t, so) if stdout else (rc, out, time.time() - t)
 
 def timed(name, rc, secs):
     with LOCK: timings.append({'name': name, 'seconds': round(secs, 2), 'exit': rc})
@@ -100,14 +110,15 @@ def step(name, cmd, timeout=LIMIT, needs=(), cwd=None, extra_env=None, judge=Non
     if missing:
         what = {'frontend': 'frontend/node_modules (run pnpm install in frontend)'}.get(missing[0], missing[0])
         return record(name, 'skip', '%s not found' % what)
-    rc, out, secs = sh(cmd, timeout, cwd, extra_env); timed(name, rc, secs)
-    if judge: good, detail = judge(rc, out)
+    rc, out, secs, so = sh(cmd, timeout, cwd, extra_env, stdout=True); timed(name, rc, secs)
+    if judge: good, detail = judge(rc, out, so) if getattr(judge, 'lines', 0) else judge(rc, out)
     else: good, detail = rc == 0 and not BAD.search(out), out
-    record(name, 'ok' if good else 'fail', detail, secs=secs)
+    record(name, 'ok' if good else 'fail', detail, lines=getattr(judge, 'lines', 5), secs=secs)
 
 def py_step(rel):
     name = os.path.basename(rel)
-    step(name, [sys.executable, rel], timeout=SLOW.get(name, LIMIT), needs=NEEDS.get(name, ()))
+    step(name, [sys.executable, rel], timeout=SLOW.get(name, LIMIT), needs=NEEDS.get(name, ()),
+         judge=golden.judge(name, BAD) if name in golden.SCOPE else None)
 
 def node_step(rel):
     step(os.path.basename(rel), ['node', rel], needs=['node'])
@@ -208,7 +219,7 @@ def changed_plan(parts_mode=False, say_=print):
     shown = re.compile(r'top-level|start-up|NOT COVERED|part-level|changed since')
     for f in files:
         b = os.path.basename(f)
-        if f in FULL_FILES: print('     %s: harness file, full run' % f); return None
+        if f in FULL_FILES or f.startswith('tests/golden'): print('     %s: harness file, full run' % f); return None
         if STATIC_ONLY.search(f): continue
         if f in parts:
             sel = fm and fplan.select(f, fm, mp, ui_level, UI_SMOKE, TEXTLESS, SAVED_PARTS,
@@ -256,8 +267,14 @@ elif level == 'full':
 else:
     plan = []
 
+if update_golden is not None:
+    out_of_scope = [n for n in update_golden if n not in golden.SCOPE]
+    if out_of_scope: sys.exit('not in golden.SCOPE (tests/golden.py): ' + ', '.join(out_of_scope))
+    level, plan = 'update-golden', [('py', ex(n) if n in golden.EXTRAS else n) for n in update_golden]
+
 if '--dry-run' in sys.argv:
-    print('%s: %d steps after static: %s' % (level, len(plan), ', '.join(os.path.basename(t) if t else 'Spanish scan' for _, t in plan) or 'none'))
+    tag = lambda t: os.path.basename(t) + (' golden' if os.path.basename(t) in golden.SCOPE else '')
+    print('%s: %d steps after static: %s' % (level, len(plan), ', '.join(tag(t) if t else 'Spanish scan' for _, t in plan) or 'none'))
     sys.exit(0)
 
 t0 = time.time()
@@ -271,6 +288,19 @@ record('build', 'ok'); say('   index.html %d bytes' % os.path.getsize('index.htm
 rc, out, secs = sh([sys.executable, 'make_user_folder.py'], timeout=600); timed('user folder', rc, secs)
 if rc != 0: record('user folder', 'fail', out); summary()
 record('user folder', 'ok')
+
+if update_golden is not None:                      # run the scripts, rewrite their goldens, print the diffs; no checks
+    def regold(kind, rel):
+        name = os.path.basename(rel)
+        rc, out, secs, so = sh([sys.executable, rel], timeout=SLOW.get(name, LIMIT), stdout=True); timed(name, rc, secs)
+        if rc != 0 or BAD.search(out): return record(name, 'fail', out + '\n(golden not written)', secs=secs)
+        d = golden.update(name, so)
+        with LOCK: print(d or '     %s: golden unchanged' % name, flush=True)
+        record(name, 'ok', secs=secs)
+    with cf.ThreadPoolExecutor(jobs) as pool:
+        for f in cf.as_completed([pool.submit(regold, *w) for w in plan]):
+            if f.exception(): record('internal error', 'fail', repr(f.exception()))
+    summary()
 
 # ---------------------------------------------------------------- the pool
 def last_times():
