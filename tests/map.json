@@ -1,0 +1,678 @@
+{
+ "generated": "2026-12-07",
+ "method": "Chromium precise coverage per check, minus a bare start-up; Node-run parts from the check source",
+ "parts": [
+  "engine.js",
+  "tube.js",
+  "templates.js",
+  "manual.js",
+  "manual_es.js",
+  "ui.js",
+  "libui.js",
+  "fomui.js",
+  "spiceui.js",
+  "i18n.js",
+  "schem.js",
+  "drvui.js",
+  "optui.js",
+  "zobui.js",
+  "abui.js",
+  "shell.html"
+ ],
+ "checks": {
+  "boot.py": {
+   "parts": [
+    "tube.js",
+    "templates.js",
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "drvui.js",
+    "zobui.js"
+   ]
+  },
+  "check.py": {
+   "parts": [
+    "engine.js",
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "drvui.js",
+    "optui.js",
+    "zobui.js",
+    "abui.js",
+    "shell.html"
+   ]
+  },
+  "check10.py": {
+   "parts": [
+    "engine.js",
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "drvui.js",
+    "optui.js",
+    "zobui.js",
+    "abui.js"
+   ]
+  },
+  "check11.py": {
+   "parts": [
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "drvui.js",
+    "zobui.js",
+    "abui.js"
+   ]
+  },
+  "check12.py": {
+   "parts": [
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "drvui.js",
+    "zobui.js",
+    "abui.js"
+   ]
+  },
+  "check13.py": {
+   "parts": [
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "drvui.js",
+    "zobui.js",
+    "abui.js"
+   ]
+  },
+  "check14.py": {
+   "parts": [
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "zobui.js"
+   ]
+  },
+  "check15.py": {
+   "parts": [
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "drvui.js",
+    "optui.js",
+    "zobui.js",
+    "abui.js"
+   ]
+  },
+  "check16.py": {
+   "parts": [
+    "engine.js",
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "optui.js",
+    "zobui.js",
+    "shell.html"
+   ]
+  },
+  "check17.py": {
+   "parts": [
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "zobui.js"
+   ]
+  },
+  "check18.py": {
+   "parts": [
+    "engine.js",
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "zobui.js"
+   ]
+  },
+  "check19.py": {
+   "parts": [
+    "engine.js",
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "drvui.js",
+    "optui.js",
+    "zobui.js",
+    "abui.js"
+   ]
+  },
+  "check2.py": {
+   "parts": [
+    "engine.js",
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "drvui.js",
+    "optui.js",
+    "zobui.js",
+    "abui.js",
+    "shell.html"
+   ]
+  },
+  "check20.py": {
+   "parts": [
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "optui.js",
+    "zobui.js"
+   ]
+  },
+  "check21.py": {
+   "parts": [
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "drvui.js",
+    "optui.js",
+    "zobui.js",
+    "abui.js"
+   ]
+  },
+  "check22.py": {
+   "parts": [
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "optui.js",
+    "zobui.js"
+   ]
+  },
+  "check23.py": {
+   "parts": [
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "optui.js",
+    "zobui.js"
+   ]
+  },
+  "check24.py": {
+   "parts": [
+    "tube.js",
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "drvui.js",
+    "zobui.js",
+    "abui.js"
+   ]
+  },
+  "check25.py": {
+   "parts": [
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "drvui.js",
+    "optui.js",
+    "zobui.js",
+    "abui.js"
+   ]
+  },
+  "check26.py": {
+   "parts": [
+    "engine.js",
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "drvui.js",
+    "optui.js",
+    "zobui.js",
+    "abui.js"
+   ]
+  },
+  "check27.py": {
+   "parts": [
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "drvui.js",
+    "zobui.js",
+    "abui.js"
+   ]
+  },
+  "check28.py": {
+   "parts": [
+    "engine.js",
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "drvui.js",
+    "optui.js",
+    "zobui.js",
+    "abui.js"
+   ]
+  },
+  "check29.py": {
+   "parts": [
+    "tube.js",
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "drvui.js",
+    "zobui.js",
+    "abui.js"
+   ]
+  },
+  "check3.py": {
+   "parts": [
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "drvui.js",
+    "zobui.js",
+    "abui.js"
+   ]
+  },
+  "check30.py": {
+   "parts": [
+    "engine.js",
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "drvui.js",
+    "optui.js",
+    "zobui.js",
+    "abui.js"
+   ]
+  },
+  "check31.py": {
+   "parts": [
+    "tube.js",
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "drvui.js",
+    "zobui.js",
+    "abui.js"
+   ]
+  },
+  "check32.py": {
+   "parts": [
+    "tube.js",
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "drvui.js",
+    "zobui.js",
+    "abui.js"
+   ]
+  },
+  "check33.py": {
+   "parts": [
+    "tube.js",
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "schem.js",
+    "drvui.js",
+    "zobui.js",
+    "abui.js"
+   ],
+   "node": [
+    "tube.js"
+   ]
+  },
+  "check34.py": {
+   "parts": [
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "optui.js",
+    "zobui.js"
+   ]
+  },
+  "check35.py": {
+   "parts": [
+    "engine.js",
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "optui.js",
+    "zobui.js",
+    "shell.html"
+   ]
+  },
+  "check36.py": {
+   "parts": [
+    "engine.js",
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "optui.js",
+    "zobui.js",
+    "shell.html"
+   ]
+  },
+  "check37.py": {
+   "parts": [
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "drvui.js",
+    "zobui.js",
+    "abui.js",
+    "shell.html"
+   ]
+  },
+  "check38.py": {
+   "parts": [
+    "tube.js",
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "schem.js",
+    "drvui.js",
+    "zobui.js",
+    "abui.js"
+   ]
+  },
+  "check39.py": {
+   "parts": [
+    "tube.js",
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "schem.js",
+    "drvui.js",
+    "zobui.js",
+    "abui.js"
+   ],
+   "node": [
+    "tube.js"
+   ]
+  },
+  "check4.py": {
+   "parts": [
+    "tube.js",
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "drvui.js",
+    "zobui.js",
+    "abui.js"
+   ]
+  },
+  "check40.py": {
+   "parts": [
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "drvui.js",
+    "zobui.js",
+    "abui.js"
+   ]
+  },
+  "check41.py": {
+   "parts": [
+    "engine.js"
+   ],
+   "node": [
+    "engine.js"
+   ]
+  },
+  "check42.py": {
+   "parts": [
+    "tube.js",
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "schem.js",
+    "drvui.js",
+    "zobui.js",
+    "abui.js"
+   ],
+   "node": [
+    "tube.js"
+   ]
+  },
+  "check43.py": {
+   "parts": [
+    "tube.js",
+    "templates.js",
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "schem.js",
+    "drvui.js",
+    "zobui.js",
+    "abui.js"
+   ],
+   "node": [
+    "tube.js"
+   ]
+  },
+  "check44.py": {
+   "parts": [
+    "tube.js",
+    "templates.js",
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "schem.js",
+    "drvui.js",
+    "zobui.js",
+    "abui.js"
+   ]
+  },
+  "check5.py": {
+   "parts": [
+    "tube.js",
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "drvui.js",
+    "zobui.js",
+    "abui.js"
+   ],
+   "node": [
+    "tube.js"
+   ]
+  },
+  "check6.py": {
+   "parts": [
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "drvui.js",
+    "zobui.js",
+    "abui.js"
+   ]
+  },
+  "check7.py": {
+   "parts": [
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "drvui.js",
+    "zobui.js",
+    "abui.js"
+   ]
+  },
+  "check8.py": {
+   "parts": [
+    "engine.js",
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "drvui.js",
+    "optui.js",
+    "zobui.js",
+    "abui.js",
+    "shell.html"
+   ]
+  },
+  "check9.py": {
+   "parts": [
+    "engine.js",
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "drvui.js",
+    "optui.js",
+    "zobui.js",
+    "abui.js"
+   ]
+  },
+  "classic.py": {
+   "parts": [
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "zobui.js",
+    "shell.html"
+   ]
+  },
+  "fresh.py": {
+   "parts": [
+    "ui.js",
+    "i18n.js"
+   ]
+  },
+  "harvest.py": {
+   "parts": [
+    "engine.js",
+    "tube.js",
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "schem.js",
+    "drvui.js",
+    "optui.js",
+    "zobui.js",
+    "abui.js"
+   ]
+  },
+  "libnames.py": {
+   "parts": [
+    "libui.js"
+   ]
+  },
+  "notice.py": {
+   "parts": [
+    "tube.js",
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js",
+    "drvui.js",
+    "zobui.js",
+    "abui.js"
+   ]
+  },
+  "ro.py": {
+   "parts": []
+  },
+  "saved.py": {
+   "parts": [
+    "ui.js",
+    "libui.js",
+    "fomui.js",
+    "spiceui.js",
+    "i18n.js"
+   ]
+  }
+ }
+}

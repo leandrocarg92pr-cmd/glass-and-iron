@@ -27,7 +27,7 @@ LEVELS = ('static', 'ui', 'engine', 'full', 'changed')
 
 EXTRA = ['ro.py', 'boot.py', 'classic.py', 'fresh.py', 'libnames.py', 'saved.py', 'notice.py']   # the old quick list
 UI_SMOKE = ['boot.py', 'classic.py', 'fresh.py', 'ro.py', 'notice.py', 'libnames.py']
-UI_CHECKS = ['check6.py', 'check17.py', 'check12.py', 'check25.py', 'check15.py']   # fast checks covering the most UI parts (tests/map.json)
+UI_CHECKS = ['check8.py', 'check9.py', 'check10.py', 'check15.py', 'check26.py']   # 18-22 s each, 9-11 parts each in tests/map.json
 ENGINE_NODE = ['test.js', 'tests/extra/eng.js', 'tests/extra/drv.js']   # regr.js needs a hand-made tube.bak.js: not run
 ENGINE_CHECKS = ['check41.py', 'check5.py', 'check31.py', 'check33.py', 'check38.py', 'check39.py', 'check42.py', 'check43.py', 'check44.py']
 NEEDS = {'check5.py': ['node'], 'check41.py': ['node'], 'check42.py': ['node'], 'check43.py': ['node'],
@@ -156,6 +156,84 @@ def summary():
     print('SOMETHING FAILED' if bad else 'GREEN WITH SKIPS (%d)' % len(skipped) if skipped else 'ALL GREEN')
     sys.exit(1 if bad else 0)
 
+
+def ex(t): return os.path.join('tests', 'extra', t)
+
+def suite_steps():
+    """The full run in its usual order: extra tests, every check (C-locale sorted, like the old ship.sh), Spanish scan."""
+    return [('py', ex(t)) for t in EXTRA] + [('py', f) for f in sorted(glob.glob('check*.py'))] + [('harvest', None)]
+
+# ---------------------------------------------------------------- changed
+TEXTLESS = {'engine.js', 'tube.js', 'wolpert.js', 'test.js'}          # parts with no user-visible text
+SAVED_PARTS = {'ui.js', 'libui.js', 'templates.js', 'shell.html'}
+FULL_FILES = {'release.py', 'build.py', 'txpaths.py', 'tests/serve.py', 'tests/wait.py', 'make_user_folder.py'}
+STATIC_ONLY = re.compile(r'^(docs/|tasks/|frontend/|userdocs/|user-folder/|tests/lint/|tests/cov/|tests/mkmap\.py$|tests/map\.json$|index\.html$|ship\.sh$|\.gitignore$)|\.md$')
+ENGINE_FILES = {'engine.js', 'tube.js', 'wolpert.js', 'test.js', 'tests/extra/eng.js', 'tests/extra/drv.js', 'tests/extra/regr.js'}
+NODE_HELPERS = {'tests/extra/pre.js': 'check33.py', 'tests/extra/kdrv.js': 'check39.py', 'tests/extra/pp.json': 'harvest'}
+
+def changed_files():
+    git = lambda *a: subprocess.run(['git', *a], capture_output=True, text=True, encoding='utf-8').stdout.splitlines()
+    files = [f for f in git('diff', '--name-only', 'origin/main') if f]
+    new = [f for f in git('ls-files', '--others', '--exclude-standard') if f]
+    files += [f for f in new if f.endswith(('.js', '.py', '.html', '.json'))]
+    for f in new:
+        if f not in files: print('     (untracked, not considered: %s)' % f)
+    return sorted(set(files))
+
+def changed_plan():
+    """Steps for the files changed against origin/main (and the working tree), each with its reasons; None = full."""
+    parts = set(re.findall(r"\('/\*[A-Z0-9]+\*/',\s*'([\w.]+)'\)", open('build.py', encoding='utf-8').read())) | {'shell.html'}
+    mp = json.load(open(os.path.join('tests', 'map.json'), encoding='utf-8'))['checks'] if os.path.exists(os.path.join('tests', 'map.json')) else {}
+    suite = {os.path.basename(f): (k, f) for k, f in suite_steps() if f} | {'harvest': ('harvest', None)}
+    why, files = {}, changed_files()
+    add = lambda name, reason: why.setdefault(name, []).append(reason)
+    print('changed: ' + (', '.join(files) or 'nothing'))
+    for f in files:
+        b = os.path.basename(f)
+        if f in FULL_FILES: print('     %s: harness file, full run' % f); return None
+        if STATIC_ONLY.search(f): continue
+        if f in parts:
+            for n, e in mp.items():
+                if f in e['parts']: add(n, f)
+            if f not in TEXTLESS: add('harvest', f + ' has user-visible text')
+            if f in SAVED_PARTS: add('saved.py', f + ' (saved sessions)')
+            if f in ENGINE_FILES:
+                for n in ENGINE_NODE + ENGINE_CHECKS: add(os.path.basename(n), f + ' (engine level)')
+            continue
+        if f in ENGINE_FILES:
+            for n in ENGINE_NODE + ENGINE_CHECKS: add(os.path.basename(n), f + ' (engine level)')
+            continue
+        if f in NODE_HELPERS: add(NODE_HELPERS[f], f); continue
+        if b in suite and (f == b or f == ex(b).replace(os.sep, '/')): add(b, 'the script itself'); continue
+        if f.startswith('tests/extra/'): continue                      # a helper script outside the suite
+        print('     %s: unknown file type, full run' % f); return None
+    missing = sorted(set(suite) - set(mp) - {'harvest'})
+    for n in missing: add(n, 'not in tests/map.json (run python tests/mkmap.py)')
+    order = [os.path.basename(n) for n in ENGINE_NODE] + [os.path.basename(f) for k, f in suite_steps() if f] + ['harvest']
+    plan = []
+    for n in order:
+        if n not in why: continue
+        print('     %-12s %s' % (n, '; '.join(dict.fromkeys(why.pop(n)))))
+        if n.endswith('.js'): plan.append(('node', next(x for x in ENGINE_NODE if os.path.basename(x) == n)))
+        else: plan.append(suite[n])
+    return plan
+
+if level == 'ui':
+    plan = [('py', ex(t)) for t in UI_SMOKE] + [('py', f) for f in UI_CHECKS]
+elif level == 'engine':
+    plan = [('node', f) for f in ENGINE_NODE] + [('py', f) for f in ENGINE_CHECKS]
+elif level == 'changed':
+    plan = changed_plan()
+    if plan is None: level, plan = 'full', suite_steps()
+elif level == 'full':
+    plan = suite_steps()
+else:
+    plan = []
+
+if '--dry-run' in sys.argv:
+    print('%s: %d steps after static: %s' % (level, len(plan), ', '.join(os.path.basename(t) if t else 'Spanish scan' for _, t in plan) or 'none'))
+    sys.exit(0)
+
 t0 = time.time()
 (FR / 'h').mkdir(parents=True, exist_ok=True)
 shutil.copyfile(os.path.join('tests', 'extra', 'pp.json'), fr('pp.json'))
@@ -171,20 +249,10 @@ record('user folder', 'ok')
 say('== static')
 node_check(); lint(); baseline()
 
-if level == 'ui':
-    say('== ui smoke set')
-    for t in UI_SMOKE: py_step(os.path.join('tests', 'extra', t))
-    for f in UI_CHECKS: py_step(f)
-elif level == 'engine':
-    say('== engine')
-    for f in ENGINE_NODE: node_step(f)
-    for f in ENGINE_CHECKS: py_step(f)
-elif level == 'full':
-    say('== extra tests')
-    for t in EXTRA: py_step(os.path.join('tests', 'extra', t))
-    say('== check suite')
-    for f in sorted(glob.glob('check*.py')): py_step(f)        # sorted like the old ship.sh glob (C locale)
-    say('== Spanish scan')
-    harvest()
+say('== %s: %d steps' % (level, len(plan)))
+for kind, target in plan:
+    if kind == 'py': py_step(target)
+    elif kind == 'node': node_step(target)
+    else: harvest()
 
 summary()

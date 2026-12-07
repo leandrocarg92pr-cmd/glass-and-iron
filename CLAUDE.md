@@ -35,6 +35,7 @@ I18N (i18n.js), SCHEM (schem.js), LIBUI (libui.js), FOM (fomui.js), SPICEUI (spi
 5. Commit and push; copy the changed source files to the folder on Leandro's computer.
 
 ## Tests
+- **Adding or changing a check:** run `python tests/mkmap.py <name>` (all checks without a name) so `tests/map.json`, which `python release.py changed` reads, lists the source parts it executes.
 - `check*.py` (36): set `localStorage['txdesign-test-alltabs']='1'`, which shows the Connection, Load line and Analysis tabs together and keeps the old boot (blank single-ended design).
 - `tests/extra/`: readout tiles, boot and reset, classic design (no warnings), fresh load in both languages, diagnostics, startup guard, Spanish harvest (`harvest.py`), the tuning harness (`tune.py '<json patch>'` prints every non-green check for a patched push-pull design), engine regression and driver tests. They write to `fr` in the temp folder (`/tmp/fr` on Linux, `%TEMP%\fr` on Windows; `TX_TMP` overrides).
 - Sample files live in the repo (`tests/fixtures/`, `fittest/`); a check must not read uploads or hand-made files in the temp folder. Checks that reload the page use `tests/serve.py` (a local web server): headless Chromium sometimes loses saved storage when reloading a `file://` page.
