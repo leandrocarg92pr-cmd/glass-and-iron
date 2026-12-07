@@ -3,41 +3,20 @@
 mkmap.py runs each check with this folder on PYTHONPATH, so Python imports this module at start-up and the checks
 need no edits. It wraps Playwright's async API: every new page starts Chromium's precise coverage (CDP
 Profiler.startPreciseCoverage) before its first navigation, and the coverage is taken before each goto, reload and
-close. Functions that ran are mapped to the source part they come from (the files build.py splices into
-index.html) and written to GI_COVERAGE as {part: [function start offsets]}."""
-import atexit, json, os, re
+close. Every function V8 reports (count 0 too) is mapped back to the source part it comes from by replaying
+build.py's splice (provenance.py) and written to GI_COVERAGE as
+{part: [[start, end, startLine, endLine, name, ran], ...]}: start/end are character offsets in the part's text,
+lines are 1-based and inclusive, ran is 1 if the function was called at least once in this check.
+V8 lists only the functions it compiled: a function never parsed in any check is absent (its lines fall to the
+enclosing function, or are top-level)."""
+import atexit, json, os, re, sys
 
 OUT = os.environ.get('GI_COVERAGE')
 if OUT:
-    ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    _read = lambda f: open(os.path.join(ROOT, f), encoding='utf-8').read()
-    PARTS = re.findall(r"\('/\*[A-Z0-9]+\*/',\s*'([\w.]+)'\)", _read('build.py'))
-    TEXT = {p: _read(p).strip() for p in PARTS if p != 'ui.js'}   # stripped: a part's last newline may differ
-    ran = {}          # part -> set of function start offsets (UTF-16 units, relative to the part's text in its block)
-    seg_cache = {}    # script source hash -> list of (start, end, part, base)
-
-    def u16(s):
-        return len(s.encode('utf-16-le')) // 2
-
-    def segments(src):
-        """Byte ranges of a script block that belong to each part, in UTF-16 offsets."""
-        key = hash(src)
-        if key in seg_cache: return seg_cache[key]
-        segs = []
-        for p, t in TEXT.items():
-            i = src.find(t)
-            if i >= 0:
-                a = u16(src[:i]); segs.append((a, a + u16(t), p))
-        segs.sort()
-        rest = 'ui.js' if any(p == 'i18n.js' for *_, p in segs) else None   # the UI block: what no sub-part covers is ui.js
-        if rest is None and not segs: rest = 'shell.html'                   # the shell's own inline scripts
-        seg_cache[key] = (segs, rest); return seg_cache[key]
-
-    def part_of(src, off):
-        segs, rest = segments(src)
-        for a, b, p in segs:
-            if a <= off < b: return p, off - a
-        return rest, off
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from provenance import Provenance
+    PV = Provenance()
+    fns = {}          # (part, start, end) -> [start, end, startLine, endLine, name, ran]
 
     async def take(sess):
         try:
@@ -52,13 +31,17 @@ if OUT:
                 continue
             for fn in sc.get('functions', []):
                 r = fn['ranges'][0]
-                if r['count'] <= 0: continue
-                p, off = part_of(src, r['startOffset'])
-                if p: ran.setdefault(p, set()).add(off)
+                m = PV.locate(src, r['startOffset'], r['endOffset'])
+                if not m: continue
+                part, a, b, la, lb = m
+                e = fns.setdefault((part, a, b), [a, b, la, lb, fn.get('functionName', ''), 0])
+                if r['count'] > 0: e[5] = 1
         dump()
 
     def dump():
-        with open(OUT, 'w', encoding='utf-8') as f: json.dump({p: sorted(v) for p, v in ran.items()}, f)
+        out = {}
+        for (p, _, _), e in sorted(fns.items()): out.setdefault(p, []).append(e)
+        with open(OUT, 'w', encoding='utf-8') as f: json.dump(out, f)
 
     atexit.register(dump)
 
