@@ -8,7 +8,8 @@ numbers, commits since the map included) and maps each hunk to the functions it 
     strictly contains L; with neither, the line is top-level;
   - top-level: the part-level rule for that part (every check whose map.json entry lists it, harvest for a
     part with text, saved.py for SAVED_PARTS);
-  - a start-up function (run by the bare start-up) selects the ui level; a function no check ran selects the
+  - a start-up function (run by the bare start-up) selects every check that runs the part (task 012: the ui
+    level alone missed check2 for edits in render and TUBE run); a function no check ran selects the
     smoke set and prints NOT COVERED; any other function selects the checks that ran it;
   - harvest: the hunk has a quote, backtick, TR( or I18N on a changed line (old or new side) and harvest ran
     the function (or the hunk is top-level), in a part with user-visible text;
@@ -109,9 +110,11 @@ def select(part, M, mp, ui_level, smoke, textless, saved_parts, explain=print):
             s, e, name = fns[i]
             label = '%s %s:%d-%d' % (name or '(anonymous)', part, s, e)
             if i in M.uni.get(part, ()):
-                sel = ui_level + (['harvest'] if quote else [])
+                # every check that loads the part runs it; since task 012 (golden outputs) any of them can read a
+                # number it computes, so the ui level alone is unsound: select every check that runs the part
+                sel = part_rule + (['harvest'] if quote else [])
                 add(sel, 'start-up function ' + label)
-                explain('     %-28s start-up function %s: ui level%s' % (where, name or '(anonymous)', ' + harvest' if quote else ''))
+                explain('     %-28s start-up function %s: every check of the part, %d steps%s' % (where, name or '(anonymous)', len(sel), ' + harvest' if quote else ''))
                 continue
             ran = M.ran.get(part, {}).get(i, [])
             if not ran:
