@@ -57,6 +57,17 @@ def snapshot():
 def common_dir(d):
     return (pathlib.Path(d) / git('rev-parse', '--git-common-dir', cwd=d, check=False)).resolve()
 
+def package_manager():
+    """pnpm as a command: installed, or through Node's corepack, or fetched by npx."""
+    for name, rest in (('pnpm', []), ('corepack', ['pnpm']), ('npx', [])):
+        exe = shutil.which(name)
+        if not exe: continue
+        if name == 'npx':
+            try: major = re.search(r'"packageManager":\s*"pnpm@(\d+)', (COPY / 'frontend' / 'package.json').read_text(encoding='utf-8'))
+            except OSError: major = None
+            rest = ['--yes', 'pnpm@' + (major.group(1) if major else 'latest')]
+        return [exe, *rest]
+
 def prepare(commit):
     if COPY.exists() and any(COPY.iterdir()):
         if not (COPY / '.git').is_file() or common_dir(COPY) != common_dir(HERE):
@@ -69,10 +80,11 @@ def prepare(commit):
     front, stamp = COPY / 'frontend', COPY / 'frontend' / 'node_modules' / '.bg-lock'
     lock = git('rev-parse', commit + ':frontend/pnpm-lock.yaml', check=False)
     if not stamp.is_file() or stamp.read_text() != lock:
-        pnpm = shutil.which('pnpm')
-        if not pnpm: return print('pnpm not found: lint and the engine baseline will be skipped, so full cannot be green')
+        pnpm = package_manager()
+        if not pnpm: return print('no pnpm, corepack or npx found: lint and the engine baseline will be skipped, so full cannot be green')
         print('installing the copy\'s frontend packages (first run, or the lock file changed)')
-        if subprocess.run([pnpm, 'install', '--frozen-lockfile'], cwd=str(front)).returncode: sys.exit('pnpm install failed in %s' % front)
+        env = dict(os.environ, COREPACK_ENABLE_DOWNLOAD_PROMPT='0', CI='true')
+        if subprocess.run([*pnpm, 'install', '--frozen-lockfile'], cwd=str(front), env=env).returncode: sys.exit('pnpm install failed in %s' % front)
         stamp.write_text(lock)
 
 def start(args):

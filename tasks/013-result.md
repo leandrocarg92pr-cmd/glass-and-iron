@@ -14,3 +14,6 @@
 - App: two Spanish strings added (peak flux over the limit). NOT PUBLISHED.
 - bg.py was run on Linux only; its Windows branches (tasklist, taskkill, no-window start) are untested.
 - Not done: most of full is the browser checks. Next gains: check45 (143 s), check44 (102 s), fixed sleeps.
+- Windows, first bg.py run (--jobs 3): full 914 s (1162 s before task 013, same --jobs). Not green: check45
+  (ngspice cannot write to a path with spaces: now runs in the netlist's folder), check29 (golden held the
+  day's date: ignored now), no pnpm on PATH so the copy had no frontend packages (corepack / npx fallback).

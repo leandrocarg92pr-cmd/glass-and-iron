@@ -8,3 +8,4 @@
 @check21.py size \d+\.\d+s # wall-clock seconds of the size search
 @check25.py \s\d+\.\d+s(?= ) # wall-clock seconds of the size search
 @check27.py \s\d+\.\d+s$ # wall-clock seconds of four drags
+@check29.py \b20\d\d-\d\d-\d\d\b # the day of the run (UTC) in session names and library rows

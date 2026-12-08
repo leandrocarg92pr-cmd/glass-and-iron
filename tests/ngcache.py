@@ -51,10 +51,12 @@ def _write(p, s):
     with open(p, 'wb') as f: f.write(s.encode('latin-1'))
 
 def ng(netlist, timeout=300, log=None):
+    netlist = os.path.abspath(netlist)
+    here = os.path.dirname(netlist)      # ngspice runs here: wrdata takes a bare file name, as it cannot take a path with spaces
     with open(netlist, encoding='utf-8', errors='replace') as f: text = f.read()
     cmd = [NGSPICE, '-b', netlist] + (['-o', log] if log else [])
     outs = re.findall(r'^\s*(?:wrdata|write)\s+"?([^\s"]+)', text, re.M | re.I)
-    outs = [p if os.path.isabs(p) else os.path.abspath(p) for p in outs]
+    outs = [os.path.join(here, p) for p in outs]          # an absolute p stays as it is
     d = folder()
     if d:
         try: entry = os.path.join(d, _key(netlist, text, bool(log)) + '.json')
@@ -69,7 +71,7 @@ def ng(netlist, timeout=300, log=None):
         except (OSError, ValueError, KeyError): pass                # damaged entry: run again
     for p in outs + ([log] if log else []):
         if os.path.exists(p): os.remove(p)                          # never read or store a stale result
-    r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    r = subprocess.run(cmd, cwd=here, capture_output=True, text=True, timeout=timeout)
     if d and r.returncode == 0 and all(os.path.isfile(p) for p in outs + ([log] if log else [])):
         try:
             os.makedirs(d, exist_ok=True)

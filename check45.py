@@ -46,7 +46,7 @@ def run(item):
     i, (name, c) = item
     ac = spice(f'c45_{i}.cir', c['net'])
     dat = tmp(f'c45_{i}.dat')
-    tr = spice(f'c45_{i}t.cir', c['tran'].replace('.endc', f'wrdata {dat} isc ipl\n.endc'))
+    tr = spice(f'c45_{i}t.cir', c['tran'].replace('.endc', f'wrdata c45_{i}.dat isc ipl\n.endc'))
     return name, c, ac, tr, [[float(v) for v in r.split()] for r in open(dat).read().split('\n') if r.strip()]
 
 # the numbers of the first full run: a change of the model shows here

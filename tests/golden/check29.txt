@@ -14,8 +14,8 @@ model panel: Model and ratings: Polynomial surface
 preset select: Presets: 6550 (beam), EL34 (pentode), 6L6GC (beam), 6V6GT (beam), KT88 (beam), 300B (triode), 2A3 (triode) / Your library: EL34 test · Polynomial surface, degree 3, EL34 test · Interpolated table | sel=Custom (edited)
 tube read: Power and distortion | 	This drive	Maximum | Output power (fundamental)	10.1 W	10.1 W | THD, no global feedback	8.16 %	8.16 % | H2 / H3 / H5 (%)	3.73 / 7.16 / 0.11	3.73 / 7.16 / 0.11 | Efficiency, plate + scree
 library: Tube Model Plate Heater Lab data Saved
-Use EL34 test Polynomial surface, degree 3 pentode 25 W 6.3 V 1.5 A 6 traces 2026-12-07 Open in lab Export Delete
-Use EL34 test · Interpolated table Interpolated table pentode 25 W 6.3 V 1.5 A 6 traces 2026-12-07 Open in lab Export Delete
+Use EL34 test Polynomial surface, degree 3 pentode 25 W 6.3 V 1.5 A 6 traces  Open in lab Export Delete
+Use EL34 test · Interpolated table Interpolated table pentode 25 W 6.3 V 1.5 A 6 traces  Open in lab Export Delete
 export: EL34 test.tube.json txdesign-tube poly traces 6
 after delete+import: 3
 open in lab: fModel table traces 6
@@ -26,8 +26,8 @@ settings files: Where things are kept |  | This is the browser view: the library
 no errors (browser)
 folder files: ['~/Documents/Glass and Iron/Tube library/KT88 lab.tube.json']
 lib note: Folder: ~/Documents/Glass and Iron/Tube library
-folder files: ['~/Documents/Glass and Iron/Tube library/KT88 lab.tube.json', '~/Documents/Glass and Iron/Sessions/Amplifier 2026-12-07.txsession.json']
+folder files: ['~/Documents/Glass and Iron/Tube library/KT88 lab.tube.json', '~/Documents/Glass and Iron/Sessions/Amplifier .txsession.json']
 session rows: 1
-msg: Opened session "Amplifier 2026-12-07".
-after trash: ['~/Documents/Glass and Iron/Sessions/Amplifier 2026-12-07.txsession.json']
+msg: Opened session "Amplifier ".
+after trash: ['~/Documents/Glass and Iron/Sessions/Amplifier .txsession.json']
 no errors (app)
