@@ -17,3 +17,4 @@
 - Windows, first bg.py run (--jobs 3): full 914 s (1162 s before task 013, same --jobs). Not green: check45
   (ngspice cannot write to a path with spaces: now runs in the netlist's folder), check29 (golden held the
   day's date: ignored now), no pnpm on PATH so the copy had no frontend packages (corepack / npx fallback).
+- Windows, second bg.py run (2026-12-07, --jobs 3, 9674c4f): full 964 s ALL GREEN (63/63), mkmap 1929 s, 48 min in all.
