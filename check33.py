@@ -1,6 +1,7 @@
 # preamp stage: the app against ngspice (same tube law), and its place in the app
 from tests.wait import quiet, until
 from txpaths import APP, repo, tmp, fr, uri, NGSPICE
+from tests.ngcache import ng
 import asyncio, json, re, subprocess, sys
 from playwright.async_api import async_playwright
 bad = []
@@ -8,7 +9,7 @@ def check(name, ok, info=''):
     print(('pass ' if ok else 'FAIL ') + name + ' ' + str(info))
     if not ok: bad.append(name)
 def spice(f):
-    return subprocess.run([NGSPICE, '-b', f], capture_output=True, text=True, timeout=250).stdout
+    return ng(f, 250)
 app = json.loads(subprocess.run(['node', 'tests/extra/pre.js', tmp('c_pre.cir'), tmp('c_pre1.cir')], capture_output=True, text=True, check=True).stdout)
 out = spice(tmp('c_pre.cir'))
 def val(k): return float(re.search(r'^' + re.escape(k) + r'\s*=\s*(\S+)', out, re.M).group(1))

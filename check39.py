@@ -2,6 +2,7 @@
 # drivers against ngspice with the same tube laws (DC points, A and Z_o within 1 %), and the Driver tab in the app
 from tests.wait import quiet, until
 from txpaths import APP, tmp, fr, NGSPICE
+from tests.ngcache import ng
 import asyncio, json, re, subprocess, sys
 from playwright.async_api import async_playwright
 bad = []
@@ -19,7 +20,7 @@ for ref in REF:
     need(e < 1e-3, f"{ref[0]} R_ip/R_is {ref[1]}/{ref[2]} k_fb {ref[3]}: A {r['A']:.4f} Z_o {r['Zo']:.1f} Z_in,k {r['Zk']:.1f} load {r['Ld']:.0f} (worst {e:.1e})")
 # ngspice: the same circuit, same tube laws
 for k, c in o['cases'].items():
-    out = subprocess.run([NGSPICE, '-b', tmp(f"c39_{k}.cir")], capture_output=True, text=True, timeout=250).stdout
+    out = ng(tmp(f"c39_{k}.cir"), 250)
     v = lambda n: float(re.search(r'^' + re.escape(n) + r'\s*=\s*(\S+)', out, re.M).group(1))
     try:
         pairs = [('driver current', c['d']['I'], v('i(v.x1.vpd)')), ('driver cathode', c['d']['Vk'], v('v(x1.dk)')),

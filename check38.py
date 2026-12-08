@@ -2,6 +2,7 @@
 # ngspice on the exported subcircuit, and the Connection tab in both source forms and every screen feed
 from tests.wait import quiet, until
 from txpaths import APP, repo, tmp, fr, NGSPICE
+from tests.ngcache import ng
 import asyncio, json, re, subprocess, sys
 from playwright.async_api import async_playwright
 bad = []
@@ -80,7 +81,7 @@ async def main():
         for sr in ('own', 'beta'):
             net, pts = await ev(NET, [T, sr])
             f = tmp(f'c38_{sr}.cir'); open(f, 'w').write(net)
-            out = subprocess.run([NGSPICE, '-b', f], capture_output=True, text=True, timeout=120).stdout
+            out = ng(f, 120)
             val = lambda k: -float(re.search(re.escape(k) + r'\s*=\s*(\S+)', out).group(1))
             worst = 0; shown = []
             for i, (vp, ip, ig2) in enumerate(pts):

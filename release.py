@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build Glass & Iron and run its checks, on Linux, macOS or Windows.
 
-    python release.py [static|ui|engine|full|changed] [--jobs N] [--verbose] [--allow-skips] [--dry-run] [--explain] [--parts]
+    python release.py [static|ui|engine|full|changed] [--jobs N] [--verbose] [--allow-skips] [--dry-run] [--explain] [--parts] [--no-cache]
     python release.py --update-golden [names]   rewrite the golden outputs (tests/golden.py) and print their diff
 
     static    build, user folder, node --check of every part, lint of the built bundle for undefined names,
@@ -18,11 +18,14 @@ Every run prints the 10 slowest steps and writes fr/timings.json. Publishing is 
 
 --jobs N runs N steps at once (default: the smaller of 3 and the number of CPUs). Build and user folder run first and
 alone; then harvest and saved.py start, then the rest longest first, by the last fr/timings.json. Each Chromium needs
-300-500 MB: use --jobs 1 or 2 on a machine with little memory. Each step prints as it finishes; the summary is sorted."""
+300-500 MB: use --jobs 1 or 2 on a machine with little memory. Each step prints as it finishes; the summary is sorted.
+harvest and saved.py run as three pieces each (tests/shards.py). ngspice results are cached by netlist (tests/ngcache.py);
+--no-cache runs every ngspice again. python bg.py runs full and mkmap in the background on a separate copy."""
 import concurrent.futures as cf, glob, json, os, re, shutil, subprocess, sys, threading, time
 from txpaths import ROOT, FR, fr, NGSPICE
 sys.path.insert(0, os.path.join(ROOT, "tests")); import fplan     # function-level `changed` (task 011)
 import golden                                                     # golden outputs of the print-only checks (task 012)
+from shards import SHARDS
 for _s in (sys.stdout, sys.stderr): _s.reconfigure(encoding='utf-8', errors='replace')   # µ, Ω in details and diffs
 
 # a step also fails on a line starting with FAIL or PAGEERR, a traceback, a page error, or a non-empty
@@ -49,6 +52,7 @@ allow_skips = '--allow-skips' in args
 explain = '--explain' in args          # changed: per hunk, the function and the checks it picks
 parts_only = '--parts' in args         # changed: the part-level rule only (tests/map.json), as before task 011
 jobs = min(3, os.cpu_count() or 1)
+if '--no-cache' in args: os.environ['GI_NGCACHE'] = '0'   # before env is copied below
 update_golden = None                   # --update-golden [names]: the scripts whose golden output to rewrite
 if '--update-golden' in args:
     i = args.index('--update-golden'); j = i + 1
@@ -155,15 +159,15 @@ def baseline():
     step('frontend baseline (legacy)', ['node', vitest, 'run', 'tests/baseline', '-t', 'legacy'], cwd='frontend',
          needs=['node', 'frontend'], judge=lambda rc, out: (rc == 0, out))
 
-def harvest():
-    if os.path.exists(fr('h/miss.json')): os.remove(fr('h/miss.json'))   # never judge a stale result
-    rc, out, secs = sh([sys.executable, os.path.join('tests', 'extra', 'harvest.py')], timeout=SLOW['harvest.py'])
-    timed('harvest.py', rc, secs)
-    miss = fr('h/miss.json')
-    if not os.path.exists(miss): return record('Spanish scan (harvest produced no miss.json)', 'fail', out)
+def harvest(part, args):
+    miss, scan = fr('h/miss_%s.json' % part), 'Spanish scan %s' % part
+    if os.path.exists(miss): os.remove(miss)                              # never judge a stale result
+    rc, out, secs = sh([sys.executable, os.path.join('tests', 'extra', 'harvest.py'), *args], timeout=SLOW['harvest.py'])
+    timed('harvest.py ' + part, rc, secs)
+    if not os.path.exists(miss): return record(scan + ' (harvest produced no result)', 'fail', out, secs=secs)
     left = [k for k in json.load(open(miss, encoding='utf-8')) if ENGLISH.search(k)]
-    if left: record('Spanish scan: %d untranslated strings' % len(left), 'fail', '\n'.join(k[:120] for k in left[:15]), lines=15, secs=secs)
-    else: record('Spanish scan (no English left in Spanish mode)', 'ok', secs=secs)
+    if left: record(scan + ': %d untranslated strings' % len(left), 'fail', '\n'.join(k[:120] for k in left[:15]), lines=15, secs=secs)
+    else: record(scan + ' (no English left in Spanish mode)', 'ok', secs=secs)
 
 def summary():
     bad = [n for n, st in results if st == 'fail']
@@ -190,8 +194,8 @@ def suite_steps():
 # ---------------------------------------------------------------- changed
 TEXTLESS = {'engine.js', 'tube.js', 'wolpert.js', 'test.js'}          # parts with no user-visible text
 SAVED_PARTS = {'ui.js', 'libui.js', 'templates.js', 'shell.html'}
-FULL_FILES = {'release.py', 'tests/fplan.py', 'build.py', 'txpaths.py', 'tests/serve.py', 'tests/wait.py', 'make_user_folder.py'}
-STATIC_ONLY = re.compile(r'^(docs/|tasks/|frontend/|userdocs/|user-folder/|tests/lint/|tests/cov/|tests/mkmap\.py$|tests/map\.json$|tests/fmap\.json$|index\.html$|ship\.sh$|\.gitignore$)|\.md$')
+FULL_FILES = {'release.py', 'tests/fplan.py', 'build.py', 'txpaths.py', 'tests/serve.py', 'tests/wait.py', 'tests/ngcache.py', 'tests/shards.py', 'make_user_folder.py'}
+STATIC_ONLY = re.compile(r'^(docs/|tasks/|frontend/|userdocs/|user-folder/|tests/lint/|tests/cov/|tests/mkmap\.py$|tests/map\.json$|tests/fmap\.json$|index\.html$|ship\.sh$|bg\.py$|\.gitignore$)|\.md$')
 ENGINE_FILES = {'engine.js', 'tube.js', 'wolpert.js', 'test.js', 'tests/extra/eng.js', 'tests/extra/drv.js', 'tests/extra/regr.js'}
 NODE_HELPERS = {'tests/extra/pre.js': 'check33.py', 'tests/extra/kdrv.js': 'check39.py', 'tests/extra/pp.json': 'harvest'}
 
@@ -313,16 +317,28 @@ def last_times():
 def run(kind, target):
     if kind == 'py': py_step(target)
     elif kind == 'node': node_step(target)
-    elif kind == 'harvest': harvest()
+    elif kind == 'harvest': harvest(*target)
+    elif kind == 'shard':
+        script, label, extra = target
+        name = '%s %s' % (os.path.basename(script), label)
+        step(name, [sys.executable, script, *extra], timeout=SLOW.get(os.path.basename(script), LIMIT))
     else: target()
 
 def tname(kind, target):
-    return 'harvest.py' if kind == 'harvest' else target.__name__ if kind == 'fn' else os.path.basename(target)
+    if kind == 'shard': return '%s %s' % (os.path.basename(target[0]), target[1])
+    return 'harvest.py ' + target[0] if kind == 'harvest' else target.__name__ if kind == 'fn' else os.path.basename(target)
 
-work = [('fn', node_check), ('fn', lint), ('fn', baseline)] + plan
+def split(kind, target):
+    """harvest and saved.py become their pieces; every other step stays one."""
+    if kind == 'harvest': return [('harvest', s) for s in SHARDS['harvest.py']]
+    name = os.path.basename(target) if kind == 'py' else None
+    if name in SHARDS and name not in golden.SCOPE: return [('shard', (target, *s)) for s in SHARDS[name]]
+    return [(kind, target)]
+
+work = [('fn', node_check), ('fn', lint), ('fn', baseline)] + [w for p in plan for w in split(*p)]
 past = last_times()
-first = {'harvest.py': 0, 'saved.py': 1}                     # the two longest start first, whatever the last run says
-work.sort(key=lambda w: (first.get(tname(*w), 2), -past.get(tname(*w), 0)))
+first = {'harvest.py': 0, 'saved.py': 1}                     # the long pieces start first, whatever the last run says
+work.sort(key=lambda w: (first.get(tname(*w).split()[0], 2), -past.get(tname(*w), 0)))
 say('== static + %s: %d steps, %d at a time' % (level, len(work), jobs))
 with cf.ThreadPoolExecutor(jobs) as pool:
     for f in cf.as_completed([pool.submit(run, *w) for w in work]):

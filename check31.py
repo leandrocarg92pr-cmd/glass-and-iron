@@ -1,4 +1,5 @@
 from txpaths import APP, repo, tmp, fr, uri, NGSPICE
+from tests.ngcache import ng
 import asyncio, sys, subprocess
 from playwright.async_api import async_playwright
 async def case(pg, topo, g2=None, c=None, tag=''):
@@ -11,7 +12,7 @@ async def case(pg, topo, g2=None, c=None, tag=''):
     for bt,fn in [('#spTran',tmp(f'c_{tag}_tran.cir')),('#spAC',tmp(f'c_{tag}_ac.cir'))]:
         async with pg.expect_download() as d: await pg.click(bt)
         await (await d.value).save_as(fn)
-        lg=fn.replace('.cir','.log'); subprocess.run([NGSPICE,'-b',fn,'-o',lg],capture_output=True,timeout=300); logs.append(lg)
+        lg=fn.replace('.cir','.log'); ng(fn, 300, log=lg); logs.append(lg)
     await pg.set_input_files('#spLog', logs); await pg.wait_for_timeout(800)
     rows=await pg.evaluate("[...document.querySelectorAll('#spiceBox table.res tr')].map(r=>r.innerText.replace(/\\s+/g,' ').trim())")
     print('==',tag); print('\n'.join(rows))

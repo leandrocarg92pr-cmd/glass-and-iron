@@ -4,6 +4,7 @@
 # the bias selector, Flatten, the balance buttons, the cancel-point slider, the diagnostic bands, English and Spanish
 from tests.wait import quiet, until
 from txpaths import APP, tmp, fr, NGSPICE
+from tests.ngcache import ng
 import asyncio, json, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from playwright.async_api import async_playwright
@@ -84,7 +85,7 @@ need(relp(k['cmp'], 7.324) and near(k['flat']['Po'] / k['cmp'], 1.417, 0.01) and
 # table 3: ngspice, live
 def spice(name, net):
     f = tmp(f'c43_{name}.cir'); open(f, 'w').write(net)
-    s = subprocess.run([NGSPICE, '-b', f], capture_output=True, text=True, timeout=400).stdout
+    s = ng(f, 400)
     g = lambda n: float(re.search(r'^' + n + r'\s*=\s*(\S+)', s, re.M).group(1))
     return {'Po': g('po'), 'thd': float(re.search(r'THD:\s*(\S+)\s*%', s).group(1)), 'id': 1e3 * g('idavg'), 'io': 1e3 * g('ioavg'), 'iomax': 1e3 * g('iomax')}
 need('VZ dk nz' in o['net']['max'] and 'RK nz 0' in o['net']['max'], 'flattened netlist: zener VZ and R_s in the driver cathode')

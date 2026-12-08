@@ -5,6 +5,7 @@ from tests.wait import quiet, until
 from tests.kdpent import FEEDS, ROWS, settle, tab, start, feed, diag
 import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tests'))
 from txpaths import repo, tmp, fr, NGSPICE
+from tests.ngcache import ng
 from serve import app_url
 import asyncio, json, math, re, subprocess
 from concurrent.futures import ThreadPoolExecutor
@@ -37,7 +38,7 @@ o = json.loads(subprocess.run(['node', '-e', JS, repo('tube.js'), repo('out/spic
 
 def spice(name, net):
     f = tmp(name); open(f, 'w').write(net)
-    return subprocess.run([NGSPICE, '-b', f], capture_output=True, text=True, timeout=400).stdout
+    return ng(f, 400)
 def val(out, k):
     m = re.search(r'^' + re.escape(k) + r'\s*=\s*([-\d.eE+]+)', out, re.M)
     return float(m.group(1)) if m else float('nan')

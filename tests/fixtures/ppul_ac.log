@@ -1,0 +1,16 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * glass & iron spice export: push-pull output stage and transformer
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+No. of Data Rows : 241
+gmax                =  7.102909e-01 at=  8.413951e+02
+g1k                 =  7.102895e-01
+fl                  =  4.471357e+00
+fh                  =  1.516590e+05
+Note: Simulation executed from .control section 

@@ -35,6 +35,8 @@ I18N (i18n.js), SCHEM (schem.js), LIBUI (libui.js), FOM (fomui.js), SPICEUI (spi
 5. Commit and push; copy the changed source files to the folder on Leandro's computer.
 
 ## Tests
+- **Background:** `python bg.py` runs full and mkmap on a separate copy (`status`, `maps`, `stop`, `mkmap`; README.md). Prefer it to waiting on a foreground full run.
+- ngspice goes through `tests/ngcache.py` (`ng(file)`), never `subprocess` directly. The pieces of `saved.py` and `harvest.py` are listed in `tests/shards.py`.
 - **Levels:** `python release.py --dry-run [level]` lists what a level runs; the lint step (`tests/lint/eslint.config.mjs`) flags undefined names in the built bundle and needs `pnpm install` in `frontend`.
 - **Adding or changing a check:** run `python tests/mkmap.py <name>` (all checks without a name, about 30 min with `--jobs 3`; commit first). It writes `tests/map.json` (parts per check) and `tests/fmap.json` (functions per check, tied to the committed blob of each part). Also rerun it with no name after large edits: `changed` prints the lines changed since the map and falls back to parts above 40 %.
 - **`release.py changed`** (rules in README.md): a hunk inside a function selects the checks that ran it; start-up function or top-level code → every check that loads the page (since task 012); never-run function → smoke set + `NOT COVERED`; Spanish scan only for quotes, `TR(` or `I18N`; engine files still run `engine`. `--explain` shows each hunk, `--parts` the part-level rule only.

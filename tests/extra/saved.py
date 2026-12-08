@@ -1,7 +1,8 @@
 """Saved browser data must never leave the app without its top figures.
 1. Readout strip switched off in the saved settings (the state a downloaded copy picked up): the app says so and
    one button brings the figures back.
-2. "Open the last session" with a saved design that lacks any one field: the app starts and shows the figures."""
+2. "Open the last session" with a saved design that lacks any one field: the app starts and shows the figures.
+--shard i/n tries every n-th damaged session only (release.py runs the n shards side by side)."""
 import asyncio, copy, json, os, sys
 from playwright.async_api import async_playwright
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
@@ -9,6 +10,7 @@ from txpaths import APP as URL
 PROBE = """({n: document.querySelectorAll('#readout .ro').length, h: document.getElementById('readout').getBoundingClientRect().height,
   nan: /NaN/.test(document.getElementById('readout').innerText), overlay: !!document.getElementById('gbUI'),
   off: document.getElementById('roOff').getBoundingClientRect().height, warn: document.getElementById('warns').innerText})"""
+SHARD, SHARDS = map(int, sys.argv[sys.argv.index('--shard') + 1].split('/')) if '--shard' in sys.argv else (1, 1)
 async def main():
     bad = []
     async with async_playwright() as p:
@@ -34,7 +36,8 @@ async def main():
         S = ses['stores'][ses['key']]
         paths = [(a,) for a in S] + [(a, c) for a in ('el', 'tube', 'ins', 'mat', 'ei', 'gap') if isinstance(S.get(a), dict) for c in S[a]]
         paths += [('tube', 'model', c) for c in S['tube']['model']]
-        for path in paths + [('proj',), ('proj.cores',)]:
+        todo = (paths + [('proj',), ('proj.cores',)])[SHARD - 1::SHARDS]
+        for path in todo:
             t = copy.deepcopy(ses)
             if path == ('proj',): del t['proj']
             elif path == ('proj.cores',): del t['proj']['cores']
@@ -52,6 +55,6 @@ async def main():
         if 'filled with the default' in r['warn']: bad.append(('complete session reported as incomplete', r['warn']))
         await ctx.close(); await b.close()
     for x in bad: print(*x)
-    print(len(paths) + 2, 'incomplete sessions tried,', len(bad), 'failures')
+    print(len(todo), 'of', len(paths) + 2, 'incomplete sessions tried,', len(bad), 'failures')
     sys.exit(1 if bad else 0)
 asyncio.run(main())

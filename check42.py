@@ -4,6 +4,7 @@
 # Driver tab (defaults, large-signal table, sense, A2 option)
 from tests.wait import quiet, until
 from txpaths import APP, tmp, NGSPICE
+from tests.ngcache import ng
 import asyncio, json, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from playwright.async_api import async_playwright
@@ -59,13 +60,13 @@ need(o['lim']['why'] == ['cutoff'] and 17 < o['lim']['v'] < 22, 'default design:
 # ngspice, live
 def spice(k, net):
     f = tmp(f'c42_{k}.cir'); open(f, 'w').write(net)
-    s = subprocess.run([NGSPICE, '-b', f], capture_output=True, text=True, timeout=280).stdout
+    s = ng(f, 280)
     g = lambda n: float(re.search(r'^' + n + r'\s*=\s*(\S+)', s, re.M).group(1))
     h = dict(re.findall(r'^\s*([12])\s+\d+\s+(\S+)', s, re.M))
     return {'Po': g('po'), 'fund': float(h['1']), 'thd': float(re.search(r'THD:\s*(\S+)\s*%', s).group(1)), 'id': 1e3 * g('idavg'), 'ip': 1e3 * g('ioavg'), 'vg': g('vgkmax')}
 with ThreadPoolExecutor(5) as ex:
     fut = {k: ex.submit(spice, k, c['net']) for k, c in o['net'].items()}
-    fp = ex.submit(lambda: subprocess.run([NGSPICE, '-b', (lambda f: (open(f, 'w').write(o['pent']['net']), f)[1])(tmp('c42_pent.cir'))], capture_output=True, text=True, timeout=250).stdout)
+    fp = ex.submit(lambda: ng((lambda f: (open(f, 'w').write(o['pent']['net']), f)[1])(tmp('c42_pent.cir')), 250))
     for k, c in o['net'].items():
         try: sp = fut[k].result()
         except Exception as e: need(False, f'ngspice {k}: {e}'); continue

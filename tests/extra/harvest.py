@@ -6,7 +6,7 @@ from playwright.async_api import async_playwright
 COLLECT = r"""() => {
   const out = window.__miss || (window.__miss = {});
   const ES = window.__esVals || (window.__esVals = new Set(Object.values(__i18n.dict.es).map(v=>String(v).replace(/\s+/g,' ').trim())));
-  const add = (k, kind) => { k = k.replace(/\s+/g,' ').trim(); if (!/[A-Za-z]{3,}/.test(k) || ES.has(k)) return; const t = i18nTmpl(k).key; if (i18nLookup(k) != null) return; out[t] = out[t] || {kind, n:0, ex:k}; out[t].n++; };
+  const add = (k, kind) => { k = k.replace(/\s+/g,' ').trim(); if (!/[A-Za-z]{3,}/.test(k)) return; (window.__seen||(window.__seen={}))[i18nTmpl(k).key]=1; if (ES.has(k)) return; const t = i18nTmpl(k).key; if (i18nLookup(k) != null) return; out[t] = out[t] || {kind, n:0, ex:k}; out[t].n++; };
   const skip = el => { for (let p=el; p; p=p.parentNode) if (p.nodeType===1 && (['SCRIPT','STYLE','TEXTAREA','CODE','PRE','svg'].includes(p.nodeName) || (p.dataset && p.dataset.noi18n!=null))) return true; return false; };
   document.querySelectorAll('*').forEach(el => {
     if (skip(el)) return;
@@ -20,8 +20,12 @@ COLLECT = r"""() => {
   return Object.keys(out).length; }"""
 HOOK = r"""() => { window.__miss = window.__miss || {};
   const P = CanvasRenderingContext2D.prototype, f = P.fillText;
-  P.fillText = function(t,...a){ try { if (typeof t==='string' && /[A-Za-z]{3,}/.test(t) && TR(t)===t) { const k=i18nTmpl(t).key; window.__miss[k]=window.__miss[k]||{kind:'canvas',n:0,ex:t}; window.__miss[k].n++; } } catch(e){} return f.call(this,t,...a); };
+  P.fillText = function(t,...a){ try { if (typeof t==='string' && /[A-Za-z]{3,}/.test(t)) (window.__seen||(window.__seen={}))[i18nTmpl(t).key]=1; if (typeof t==='string' && /[A-Za-z]{3,}/.test(t) && TR(t)===t) { const k=i18nTmpl(t).key; window.__miss[k]=window.__miss[k]||{kind:'canvas',n:0,ex:t}; window.__miss[k].n++; } } catch(e){} return f.call(this,t,...a); };
 }"""
+# --part se | pp | rest walks one third of the app only (release.py runs the three side by side); without it, all three
+# in one page. Output: fr/h/miss[_part].json (untranslated strings) and seen[_part].json (every string looked at).
+PART = sys.argv[sys.argv.index('--part') + 1] if '--part' in sys.argv else None
+TAG = '_' + PART if PART else ''
 async def main():
     async with async_playwright() as p:
         # Windows: Edge. Playwright's headless Chromium shell crashes there ~7 s after choosing the cath/ltp driver in Spanish.
@@ -36,7 +40,7 @@ async def main():
         async def safe(coro):
             try: await coro
             except Exception as e: print('  skip:', str(e)[:80])
-        for topo in ['SE','PP']:
+        for topo in [t for t in ['SE','PP'] if PART in (None, t.lower())]:
             await tog(topo)
             for core in ['EI','TOR']:
                 await tog(core); await snap(f'{topo} {core}')
@@ -53,7 +57,7 @@ async def main():
             await safe(pg.evaluate("document.querySelector('[data-ttab=conn]').click()"))
             for bm in ['cath','zener']:
                 await safe(pg.select_option('#sBias', bm)); await snap(f'{topo} bias {bm}')
-                if topo=='PP': await safe(pg.select_option('#sKsh','each')); await snap(f'{topo} bias {bm} each')
+                if topo=='PP': await safe(pg.click('[data-ksh=each]')); await snap(f'{topo} bias {bm} each'); await safe(pg.click('[data-ksh=shared]'))
                 for rv in ['st','all','tx']: await safe(pg.click(f'button[data-rview={rv}]')); await snap(f'{topo} resp {rv}')
                 await safe(pg.evaluate(f"document.querySelector('[data-ttab=ana]').click()")); await snap(f'{topo} ana {bm}')
                 await safe(pg.evaluate(f"document.querySelector('[data-ttab=op]').click()")); await snap(f'{topo} op {bm}')
@@ -67,7 +71,13 @@ async def main():
                 await safe(pg.select_option('#dTopo', tp)); await snap(f'{topo} drv {tp}')
                 await safe(pg.evaluate("document.querySelector('[data-ttab=gain]').click()")); await snap(f'{topo} gain {tp}')
                 await safe(pg.evaluate("document.querySelector('[data-ttab=drv]').click()"))
-            if topo=='PP': await safe(pg.click('[data-din=diff]')); await snap('PP drv diff')
+            if topo=='PP':   # the differential input is offered by the long-tailed pair with the preamp off
+                preamp = "(()=>{const c=document.querySelector('#pOn'); if(c)c.click()})()"
+                await safe(pg.evaluate("document.querySelector('[data-ttab=pre]').click()")); await safe(pg.evaluate(preamp))
+                await safe(pg.evaluate("document.querySelector('[data-ttab=drv]').click()")); await safe(pg.select_option('#dTopo','ltp'))
+                await safe(pg.click('[data-din=diff]')); await snap('PP drv diff'); await safe(pg.click('[data-din=se]'))
+                await safe(pg.evaluate("document.querySelector('[data-ttab=pre]').click()")); await safe(pg.evaluate(preamp))
+                await safe(pg.evaluate("document.querySelector('[data-ttab=drv]').click()")); await safe(pg.select_option('#dTopo','cath'))
             await safe(pg.evaluate("document.querySelector('[data-ttab=conn]').click()"))
             if topo=='PP':
                 for sh in ['each','shared']: await safe(pg.click(f'[data-ksh={sh}]')); await snap(f'PP share {sh}')
@@ -86,25 +96,32 @@ async def main():
                 await safe(pg.evaluate(f"(()=>{{const r=document.querySelectorAll('[data-di]')[{i}]; r.dispatchEvent(new MouseEvent('mouseover',{{bubbles:true}})); r.dispatchEvent(new FocusEvent('focusin',{{bubbles:true}}));}})()"))
                 await pg.wait_for_timeout(60); await pg.evaluate(COLLECT)
             await snap(f'{topo} diag popups ({rows})')
-        # SPICE compare with logs
-        await safe(pg.evaluate("document.querySelector('#spiceBox details.box') && (document.querySelector('#spiceBox details.box').open=true)"))
-        await safe(pg.set_input_files('#spLog', [tmp('c_ppul_ac.log'),tmp('c_ppul_tran.log')])); await snap('spice')
-        # core comparison
-        await safe(pg.click('#tradeRun')); await quiet(pg); await snap('trade')
-        # combined search: a normal run, one nothing can meet (closest designs and their misses), a response goal
-        optw = "!document.querySelector('#oRun').disabled && document.querySelector('#optBox .osum')"
-        async def orun(tag):
-            await safe(pg.click('#oRun')); await safe(pg.wait_for_function(optw, timeout=120000)); await snap(tag)
-        await orun('opt'); await safe(pg.click('[data-ouse="0"]')); await snap('opt use')
-        await safe(pg.fill('input[data-ov="eff"]','99.5')); await snap('opt stale'); await orun('opt none')
-        await safe(pg.fill('input[data-ov="eff"]','90')); await safe(pg.click('#oUndo'))
-        # power transformer
-        await tog('PT'); await snap('PT EI'); await orun('opt PT'); await tog('TOR'); await snap('PT TOR'); await tog('EI'); await tog('OPT')
-        # settings tabs
-        await pg.click('#setOpen')
-        for st in ['display','sliders','plots','files']: await safe(pg.click(f'[data-stab={st}]')); await snap(f'set {st}')
-        await pg.click('#setClose')
+        if PART in (None, 'rest'):
+          if PART: await tog('PP')   # the design the full walk is on at this point
+          # SPICE compare with logs
+          await safe(pg.evaluate("document.querySelector('#spiceBox details.box') && (document.querySelector('#spiceBox details.box').open=true)"))
+          await safe(pg.set_input_files('#spLog', [repo('tests/fixtures/ppul_ac.log'),repo('tests/fixtures/ppul_tran.log')])); await snap('spice')
+          # every core material's description
+          for m in await pg.evaluate("[...document.querySelectorAll('#matSel option')].map(o=>o.value)"):
+              await safe(pg.evaluate("m => { const s = document.querySelector('#matSel'); s.value = m; s.dispatchEvent(new Event('input', {bubbles:true})); s.dispatchEvent(new Event('change', {bubbles:true})); }", m)); await quiet(pg); await pg.evaluate(COLLECT)
+          await snap('materials')
+          # core comparison
+          await safe(pg.click('#tradeRun')); await quiet(pg); await snap('trade')
+          # combined search: a normal run, one nothing can meet (closest designs and their misses), a response goal
+          optw = "!document.querySelector('#oRun').disabled && document.querySelector('#optBox .osum')"
+          async def orun(tag):
+              await safe(pg.click('#oRun')); await safe(pg.wait_for_function(optw, timeout=120000)); await snap(tag)
+          await orun('opt'); await safe(pg.click('[data-ouse="0"]')); await snap('opt use')
+          await safe(pg.fill('input[data-ov="eff"]','99.5')); await snap('opt stale'); await orun('opt none')
+          await safe(pg.fill('input[data-ov="eff"]','90')); await safe(pg.click('#oUndo'))
+          # power transformer
+          await tog('PT'); await snap('PT EI'); await orun('opt PT'); await tog('TOR'); await snap('PT TOR'); await tog('EI'); await tog('OPT')
+          # settings tabs
+          await pg.click('#setOpen')
+          for st in ['display','sliders','plots','files']: await safe(pg.click(f'[data-stab={st}]')); await snap(f'set {st}')
+          await pg.click('#setClose')
         miss = await pg.evaluate("window.__miss")
-        json.dump(miss, open(fr('h/miss.json'),'w',encoding='utf-8'), ensure_ascii=False, indent=0)
+        json.dump(miss, open(fr(f'h/miss{TAG}.json'),'w',encoding='utf-8'), ensure_ascii=False, indent=0)
+        json.dump(sorted(await pg.evaluate("Object.keys(window.__seen||{})")), open(fr(f'h/seen{TAG}.json'),'w',encoding='utf-8'), ensure_ascii=False, indent=0)
         print('TOTAL', len(miss), '| errors:', errs[:3] or 'none'); await b.close()
 asyncio.run(main())

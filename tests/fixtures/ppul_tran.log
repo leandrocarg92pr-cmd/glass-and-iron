@@ -1,0 +1,115 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * glass & iron spice export: push-pull output stage and transformer
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+bplus                                      430
+pa                                     426.782
+a1_r                                   426.782
+ta                                      428.61
+a2_r                                    428.61
+pa_t                                   426.782
+g2a                                     428.61
+xua.z                                 0.202734
+ga                                    -37.5163
+xua.e1                                 5.71225
+b2_r                                       430
+tb                                      428.61
+b1_r                                    428.61
+pb                                     426.782
+pb_t                                   426.782
+g2b                                     428.61
+xub.z                                 0.202734
+gb                                    -37.5163
+xub.e1                                 5.71225
+out                                          0
+ls_r                                         0
+csh_c                                  426.782
+csh_e                                  426.782
+pa_00                                        0
+pa_01                                  20.9084
+pa_02                                 0.168246
+pa_03                                0.0987666
+pa_04                                  42.4696
+bpa_04#branch                                0
+vb#branch                           -0.0987666
+bpa_03#branch                                0
+bpa_02#branch                                0
+visa#branch                        0.000392539
+bpa_01#branch                                0
+vipa#branch                          0.0489907
+bpa_00#branch                                0
+b.xub.be1#branch                  -5.71225e-09
+b.xub.bz#branch                   -2.02734e-10
+b.xua.be1#branch                  -5.71225e-09
+b.xua.bz#branch                   -2.02734e-10
+vcsh#branch                                  0
+ls#branch                                    0
+lb1#branch                           0.0489907
+lb2#branch                           0.0493833
+la2#branch                          -0.0493833
+la1#branch                          -0.0489907
+ecsh#branch                                  0
+vgb#branch                                   0
+visb#branch                        0.000392539
+vipb#branch                          0.0489907
+vga#branch                                   0
+
+
+No. of Data Rows : 5001
+
+  Measurements for Transient Analysis
+
+pout                =  4.597709e+01 from=  3.000000e-02 to=  4.000000e-02
+ia_avg              =  8.981279e-02 from=  3.000000e-02 to=  4.000000e-02
+ia_pk               =  2.241234e-01 at=  3.025182e-02
+va_min              =  3.823362e+01 at=  3.924982e-02
+pa_a                =  1.472264e+01 from=  3.000000e-02 to=  4.000000e-02
+pg2_a               =  1.410575e+00 from=  3.000000e-02 to=  4.000000e-02
+ig2_avg             =  4.899073e-03 from=  3.000000e-02 to=  4.000000e-02
+ib_avg              =  1.888187e-01 from=  3.000000e-02 to=  4.000000e-02
+pin                 =  8.119205e+01 from=  3.000000e-02 to=  4.000000e-02
+
+Fourier analysis for v(out):
+  No. Harmonics: 10, THD: 3.62805 %, Gridsize: 200, Interpolation Degree: 1
+
+Harmonic Frequency   Magnitude   Phase       Norm. Mag   Norm. Phase
+-------- ---------   ---------   -----       ---------   -----------
+ 0       0           0.0367348   0           0           0          
+ 1       1000        27.1023     179.75      1           0          
+ 2       2000        0.0155604   88.888      0.000574138 -90.862    
+ 3       3000        0.810897    178.476     0.0299199   -1.2737    
+ 4       4000        0.00363213  -89.971     0.000134016 -269.72    
+ 5       5000        0.555204    -1.8952     0.0204855   -181.65    
+ 6       6000        9.44401e-06 27.1995     3.48458e-07 -152.55    
+ 7       7000        0.00365979  -43.561     0.000135036 -223.31    
+ 8       8000        0.000843134 84.1137     3.11093e-05 -95.636    
+ 9       9000        0.027857    174.646     0.00102784  -5.104     
+
+
+
+
+Total analysis time (seconds) = 0.835
+
+Total elapsed time (seconds) = 0.840 
+
+Total DRAM available = 8023.758 MB.
+DRAM currently available = 5129.543 MB.
+Maximum ngspice program size =   23.156 MB.
+Current ngspice program size =   14.918 MB.
+
+Shared ngspice pages =   11.453 MB.
+Text (code) pages =    6.156 MB.
+Stack = 0 bytes.
+Library pages =    3.832 MB.
+

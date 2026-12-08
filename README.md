@@ -27,6 +27,7 @@ Run:
     python release.py ui        # static + the UI smoke set: about 2 minutes (quick is the same)
     python release.py engine    # static + the engine checks (Node, ngspice): about 5 minutes
     python release.py           # full: every check and the Spanish scan, about 20 minutes; ends in ALL GREEN
+    python bg.py                # full + test maps in the background, on a separate copy (below)
     ./ship.sh [level]           # the same through bash (Git Bash on Windows)
 
 Which one: after a UI-only edit, `changed` then `ui`; after an engine edit, `engine`; before publishing, `full`.
@@ -37,6 +38,16 @@ Chromium needs 300 to 500 MB, so use `--jobs 1` or `2` on a machine with little 
 on 4 CPUs saves about 2 minutes but leaves the machine busy.
 `--dry-run` lists the steps a level would run. Every run writes `fr/timings.json`; the next run starts
 the longest steps first.
+
+**In the background.** `python bg.py` copies the repository as it is (uncommitted and new files too) to a git
+worktree next to it (`<folder>-bg`, reused; `GI_BG_DIR` overrides), runs `full` there and, if green, `mkmap`.
+It returns at once and survives closing the terminal; keep working in the main folder. `python bg.py status`
+shows progress and the result, `python bg.py maps` brings the two map files back (commit them), `python bg.py
+stop` ends it, `python bg.py mkmap` makes the maps alone. Logs are in `<folder>-bg-tmp`.
+
+`saved.py` and `harvest.py` each run as three pieces (`tests/shards.py`). ngspice results are cached by netlist,
+included files and ngspice executable (`tests/ngcache.py`; `%LOCALAPPDATA%\gi-ngspice-cache` or
+`~/.cache/gi-ngspice`), so an unchanged circuit is not simulated again; `--no-cache` simulates everything.
 
 `changed` picks checks per function from `tests/fmap.json`, with `tests/map.json` (source parts per
 check) as the fallback; `--parts` uses only the part map, `--explain` shows each hunk and what it picked.

@@ -22,6 +22,7 @@ import concurrent.futures as cf, datetime, glob, json, os, random, re, subproces
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cov'))
 from txpaths import ROOT, APP, FR, fr
+from shards import SHARDS
 
 os.chdir(ROOT)
 COV = FR / 'cov'; COV.mkdir(parents=True, exist_ok=True)
@@ -55,18 +56,31 @@ def blobs():
     dirty = [p for p in PARTS if subprocess.run(['git', 'diff', '--quiet', 'HEAD', '--', p]).returncode]
     return {p: git('rev-parse', 'HEAD:' + p) for p in PARTS}, dirty
 
-def covered(name, script, timeout=600):
-    out = COV / (name + '.json')
+def covered(name, script, timeout=600, args=(), label=None):
+    out = COV / (name + ('.' + label.replace(' ', '_') if label else '') + '.json')
     if out.exists(): out.unlink()
     env = dict(os.environ, PYTHONUTF8='1', PYTHONIOENCODING='utf-8', GI_COVERAGE=str(out),
                PYTHONPATH=os.pathsep.join([os.path.join(ROOT, 'tests', 'cov'), os.environ.get('PYTHONPATH', '')]))
     try:
-        p = subprocess.run([sys.executable, script], capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=timeout, env=env)
+        p = subprocess.run([sys.executable, script, *args], capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=timeout, env=env)
         rc = p.returncode
     except subprocess.TimeoutExpired:
         rc = 124
     data = json.load(open(out, encoding='utf-8')) if out.exists() else None
     return name, rc, data
+
+def merged(results):
+    """One coverage result from the pieces of a script: a function ran if any piece ran it."""
+    rc = next((r for _, r, _ in results if r == 124), next((r for _, r, _ in results if r), 0))
+    if any(d is None for _, _, d in results): return results[0][0], rc or 1, None
+    fns = {}
+    for _, _, data in results:
+        for p, fs in data.items():
+            for f in fs:
+                e = fns.setdefault((p, f[0], f[1]), list(f)); e[5] = e[5] or f[5]
+    out = {}
+    for (p, _, _), e in sorted(fns.items()): out.setdefault(p, []).append(e)
+    return results[0][0], rc, out
 
 def node_parts(script):
     """Parts a check hands to Node: named in its source or in the tests/extra/*.js it runs."""
@@ -180,9 +194,15 @@ def main():
     old = json.load(open(OUT, encoding='utf-8'))['checks'] if args and os.path.exists(OUT) else {}
     res, missing, cov, extra = dict(old), [], {}, {}
     with cf.ThreadPoolExecutor(jobs) as ex:
-        futs = [ex.submit(covered, n, all_checks[n], SLOW.get(n, 600)) for n in sorted(names, key=lambda n: -SLOW.get(n, 0))]
+        pieces, futs = {}, {}
+        for n in sorted(names, key=lambda n: -SLOW.get(n, 0)):
+            for label, args in SHARDS.get(n, [(None, [])]):
+                futs[ex.submit(covered, n, all_checks[n], SLOW.get(n, 600), args, label)] = n
+        left = {n: list(futs.values()).count(n) for n in names}
         for f in cf.as_completed(futs):
-            n, rc, data = f.result()
+            n = futs[f]; pieces.setdefault(n, []).append(f.result()); left[n] -= 1
+            if left[n]: continue
+            n, rc, data = merged(pieces[n]) if n in SHARDS else pieces[n][0]
             extra[n] = node_parts(all_checks[n])
             if rc == 124: print('TIMEOUT', n, '(coverage incomplete)', flush=True); missing.append(n); continue
             if data is None and not extra[n]: missing.append(n); print('NO COVERAGE', n, 'rc', rc, flush=True); continue
