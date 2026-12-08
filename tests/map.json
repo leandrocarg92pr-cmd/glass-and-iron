@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-07",
+ "generated": "2026-12-08",
  "method": "Chromium precise coverage per check, minus a bare start-up; Node-run parts from the check source",
  "parts": [
   "engine.js",
@@ -380,15 +380,13 @@
   },
   "check34.py": {
    "parts": [
-    "engine.js",
     "ui.js",
     "libui.js",
     "fomui.js",
     "spiceui.js",
     "i18n.js",
     "optui.js",
-    "zobui.js",
-    "shell.html"
+    "zobui.js"
    ]
   },
   "check35.py": {
