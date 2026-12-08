@@ -36,7 +36,7 @@ def alive(pid):
     if not pid: return False
     if os.name == 'nt':                                        # os.kill would end the process on Windows
         out = subprocess.run(['tasklist', '/FI', 'PID eq %d' % pid, '/NH'], capture_output=True, text=True, errors='replace').stdout
-        return re.search(r'\b%d\b' % pid, out) is not None
+        return re.search(r'^py\S*\s+%d\b' % pid, out, re.M | re.I) is not None   # python*.exe: a restart can give the number to another program
     try: os.kill(pid, 0)
     except OSError: return False
     try: return open('/proc/%d/stat' % pid).read().rsplit(')', 1)[1].split()[0] != 'Z'
